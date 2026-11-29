@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>粗糙斜面—光滑圆弧：运动与能量演示</title>
+<style>
+  :root{
+    --bg:#f4f6f8;
+    --panel:#ffffffee;
+    --line:#111827;
+    --muted:#667085;
+    --border:#d8dee7;
+    --blue:#2563eb;
+    --orange:#e67e22;
+    --green:#169b62;
+    --red:#d9485f;
+    --shadow:0 10px 32px rgba(25,35,55,.10);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#e9edf2;font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#111827}
+  button,input{font:inherit}
+  .app{width:100vw;height:100vh;display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,10.5vw,430px);background:var(--bg)}
+  .stage{position:relative;min-width:0;overflow:hidden;background:linear-gradient(180deg,#fbfcfd 0%,#f3f6f8 100%)}
+  .sceneScroll{position:absolute;inset:0;overflow:auto;z-index:0}
+  svg{display:block;width:100%;height:100%}
+  .sceneScroll svg{height:auto}
+  .hud{position:absolute;z-index:2;left:26px;top:24px;display:grid;grid-template-columns:repeat(3,minmax(190px,1fr));gap:14px;width:min(830px,64%);pointer-events:none}
+  .metric{background:rgba(255,255,255,.90);border:1px solid rgba(210,218,228,.9);border-radius:18px;padding:16px 18px;backdrop-filter:blur(8px);box-shadow:0 6px 24px rgba(25,35,55,.08)}
+  .metric .k{font-size:14px;color:var(--muted);letter-spacing:.04em}
+  .metric .v{font-size:34px;line-height:1.1;font-weight:750;font-variant-numeric:tabular-nums;margin-top:5px}
+  .metric .u{font-size:13px;color:var(--muted);margin-left:4px;font-weight:600}
+  .metric.speed .v{color:var(--blue)}
+  .metric.energy .v{color:var(--green)}
+  .metric.work .v{color:var(--orange)}
+  .status{position:absolute;z-index:2;left:28px;bottom:26px;background:rgba(255,255,255,.9);border:1px solid rgba(210,218,228,.9);border-radius:14px;padding:11px 14px;font-size:14px;color:#475467;box-shadow:0 6px 22px rgba(25,35,55,.07);pointer-events:none}
+  .status strong{color:#111827}
+  .panel{position:relative;background:var(--panel);border-left:1px solid var(--border);padding:18px 16px 16px;overflow:auto;box-shadow:-8px 0 28px rgba(25,35,55,.04)}
+  .brand{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 2px 12px;border-bottom:1px solid #edf0f3}
+  .brandText{min-width:0}
+  .brandTitle{font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brandSub{font-size:12px;color:var(--muted);margin-top:3px}
+  .logo{width:44px;height:44px;border:2px solid #1f2937;border-right-color:transparent;border-radius:50%;display:grid;place-items:center;font-family:"STKaiti","KaiTi",serif;font-size:24px;font-weight:700;transform:rotate(-8deg)}
+  .logo span{transform:rotate(8deg)}
+  .section{padding:14px 2px;border-bottom:1px solid #edf0f3}
+  .section:last-child{border-bottom:none}
+  .section h3{font-size:13px;margin:0 0 10px;color:#344054;letter-spacing:.04em}
+  .btnRow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .btnRow.three{grid-template-columns:1fr 1fr 1fr}
+  button{min-height:42px;border:1px solid #cfd6df;background:#fff;border-radius:12px;color:#1f2937;cursor:pointer;font-weight:700;transition:.14s ease}
+  button:hover{border-color:#aeb8c6;background:#f8fafc}
+  button:active{transform:translateY(1px)}
+  button.primary{background:#111827;color:#fff;border-color:#111827}
+  button.active{background:#e9f0ff;border-color:#9bb9f8;color:#174ea6}
+  button:focus-visible,input:focus-visible{outline:3px solid rgba(37,99,235,.22);outline-offset:2px}
+  .control{margin:10px 0 0}
+  .control:first-of-type{margin-top:0}
+  .control label{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#475467;margin-bottom:6px}
+  .control label b{color:#111827;font-variant-numeric:tabular-nums}
+  input[type="range"]{width:100%;accent-color:#111827}
+  .hint{font-size:12px;line-height:1.55;color:#667085;margin-top:8px}
+  .miniGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mini{background:#f7f9fb;border:1px solid #e2e7ee;border-radius:11px;padding:9px 10px}
+  .mini .a{font-size:11px;color:#667085}
+  .mini .b{font-size:15px;font-weight:750;margin-top:2px;font-variant-numeric:tabular-nums}
+  .switchLine{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:#475467}
+  .toggle{position:relative;width:48px;height:28px;flex:0 0 auto}
+  .toggle input{opacity:0;width:0;height:0}
+  .slider{position:absolute;inset:0;background:#d6dde6;border-radius:999px;transition:.2s}
+  .slider:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.18);transition:.2s}
+  .toggle input:checked + .slider{background:#111827}
+  .toggle input:checked + .slider:before{transform:translateX(20px)}
+  .footnote{font-size:11px;line-height:1.45;color:#7a8594;padding:12px 2px 4px}
+  .roughMarks line{stroke:#111827;stroke-width:8;stroke-linecap:round}
+  .trackMain{fill:none;stroke:#111827;stroke-width:13;stroke-linecap:round;stroke-linejoin:round}
+  .guide{stroke:#111827;stroke-width:5;stroke-dasharray:28 22;opacity:.68}
+  .stopShadow rect{fill:#667085;fill-opacity:.20;stroke:#475467;stroke-opacity:.62;stroke-width:8;rx:4}
+  .trajectoryRun line{fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .trajectoryRun .traceHalo{stroke:#fff;stroke-width:13;opacity:.88}
+  .trajectoryRun .traceLine{stroke-width:7}
+  .trajectoryLegend{display:flex;gap:12px;flex-wrap:wrap;margin-top:7px;font-size:11px;color:#667085}
+  .trajectoryLegend span{display:inline-flex;align-items:center;gap:5px}
+  .trajectoryLegend i{display:inline-block;width:18px;height:4px;border-radius:4px}
+  .trajectoryLegend .run1{background:#2563eb}
+  .trajectoryLegend .run2{background:#e4572e}
+  .trajectoryControls{padding:12px 0 0;margin-top:12px;border-top:1px solid #edf0f3}
+  .trajectorySummary{font-size:11px;line-height:1.45;color:#475467;margin-top:5px}
+  .label{font-size:54px;font-weight:750;fill:#111827}
+  .smallLabel{font-size:38px;font-weight:700;fill:#344054}
+  .pointLabel{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:50px;font-weight:700;fill:#111827}
+  .block2d{fill:#f0a24a;stroke:#111827;stroke-width:9}
+  @media (max-width:1100px){
+    .app{grid-template-columns:minmax(0,1fr) 300px}
+    .hud{grid-template-columns:1fr 1fr 1fr;width:72%}
+    .metric{padding:12px 13px}.metric .v{font-size:26px}
+    .panel{padding:12px 10px}.brandTitle{font-size:16px}.section{padding:11px 0}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="stage" id="stage">
+    <div class="hud">
+      <div class="metric speed"><div class="k">实时速率</div><div><span class="v" id="speedVal">0.000</span><span class="u">m/s</span></div></div>
+      <div class="metric energy"><div class="k">机械能 E = K + U</div><div><span class="v" id="energyVal">0.000</span><span class="u">J</span></div></div>
+      <div class="metric work"><div class="k">克服摩擦力做功（累计）</div><div><span class="v" id="workVal">0.000</span><span class="u">J</span></div></div>
+    </div>
+
+    <div class="sceneScroll" id="sceneScroll">
+    <svg id="scene" viewBox="0 0 3200 2160" preserveAspectRatio="xMidYMid meet" aria-label="粗糙斜面与光滑圆弧运动动画">
+      <defs id="sceneDefs">
+      </defs>
+      <g class="world" id="world">
+        <path id="trackMain" class="trackMain" d=""/>
+        <g class="roughMarks" id="roughMarks"></g>
+        <g id="stopShadows" aria-label="物体每次在斜面停下的位置"></g>
+        <g id="trajectoryLayer" style="display:none" aria-label="粗糙斜面上全部已产生轨迹"></g>
+
+        <line id="guideOA" class="guide" x1="0" y1="0" x2="0" y2="0"/>
+        <line id="guideOB" class="guide" x1="0" y1="0" x2="0" y2="0"/>
+        <line id="guideOC" class="guide" x1="0" y1="0" x2="0" y2="0"/>
+        <circle id="centerDot" cx="0" cy="0" r="15" fill="#111827"/>
+        <circle id="cDot" cx="0" cy="0" r="11" fill="#111827"/>
+        <text id="labelO" class="pointLabel" x="0" y="0">O</text>
+        <text id="labelC" class="pointLabel" x="0" y="0">C</text>
+        <text id="labelRough" class="label" x="0" y="0">粗糙斜面</text>
+        <text id="labelSmooth" class="label" x="0" y="0">光滑圆弧</text>
+
+        <g id="object">
+          <rect class="block2d" x="-45" y="-45" width="90" height="90" rx="4"/>
+        </g>
+      </g>
+    </svg>
+    </div>
+
+    <div class="status" id="statusText"><strong>状态：</strong>右端静止，等待释放</div>
+  </main>
+
+  <aside class="panel">
+    <div class="brand">
+      <div class="brandText"><div class="brandTitle">斜面—圆弧能量演示</div><div class="brandSub">宜兴一中 · 陈老师物理工坊</div></div>
+      <div class="logo" aria-hidden="true"><span>陈</span></div>
+    </div>
+
+    <section class="section">
+      <h3>动画</h3>
+      <div class="btnRow three">
+        <button id="playBtn" class="primary" type="button">▶ 播放</button>
+        <button id="stepBtn" type="button">步进</button>
+        <button id="resetBtn" type="button">重置</button>
+      </div>
+      <div class="control">
+        <label><span>播放速度</span><b id="timeScaleOut">1.0×</b></label>
+        <input id="timeScale" type="range" min="0.2" max="5" step="0.2" value="1" />
+      </div>
+    </section>
+
+    <section class="section">
+      <h3>显示</h3>
+      <div class="btnRow">
+        <button id="fullBtn" type="button">全屏</button>
+        <button id="labelsBtn" type="button">隐藏标注</button>
+      </div>
+      <div class="trajectoryControls">
+        <div class="switchLine"><span>显示斜面运动轨迹</span><label class="toggle"><input id="trajectoryToggle" type="checkbox" aria-label="显示斜面运动轨迹"><span class="slider"></span></label></div>
+        <div class="trajectoryLegend"><span><i class="run1"></i>第 1 段</span><span><i class="run2"></i>第 2 段</span><span>箭头表示运动方向</span></div>
+        <div class="hint">所有轨迹均保留到重置；后续轨迹沿斜面法线向下错开，轨迹较多时可在画布内滚动查看。轨迹带长度按实际路程比例绘制。克服摩擦力做功：W<sub>摩</sub> = μₖmg cos45° · s。</div>
+        <div class="trajectorySummary" id="trajectorySummary">已保留轨迹：0 段 · 0.000 m</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h3>物理参数</h3>
+      <div class="control">
+        <label><span>动摩擦因数 μₖ</span><b id="muKOut">0.15</b></label>
+        <input id="muK" type="range" min="0" max="0.9" step="0.01" value="0.15" />
+      </div>
+      <div class="control">
+        <label><span>静摩擦因数 μₛ</span><b id="muSOut">0.20</b></label>
+        <input id="muS" type="range" min="0" max="1.4" step="0.01" value="0.20" />
+      </div>
+      <div class="control">
+        <label><span>圆弧半径 R</span><b id="radiusOut">2.00 m</b></label>
+        <input id="radius" type="range" min="1" max="5" step="0.1" value="2" />
+      </div>
+      <div class="control">
+        <label><span>物体质量 m</span><b id="massOut">1.00 kg</b></label>
+        <input id="mass" type="range" min="0.5" max="5" step="0.1" value="1" />
+      </div>
+      <div class="hint">g = 9.80 m/s²；圆弧光滑。改变参数后会自动重置，以保证能量账本从新的初态开始。</div>
+    </section>
+
+    <section class="section">
+      <h3>实时分量</h3>
+      <div class="miniGrid">
+        <div class="mini"><div class="a">动能 K</div><div class="b" id="kMini">0.000 J</div></div>
+        <div class="mini"><div class="a">重力势能 U</div><div class="b" id="uMini">0.000 J</div></div>
+        <div class="mini"><div class="a">机械能占初值</div><div class="b" id="ratioMini">100.0%</div></div>
+        <div class="mini"><div class="a">斜面累计路程 s</div><div class="b" id="fricDistMini">0.000 m</div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="switchLine"><span>显示圆心辅助线</span><label class="toggle"><input id="guideToggle" type="checkbox" checked><span class="slider"></span></label></div>
+    </section>
+
+      <div class="footnote">理想模型：忽略空气阻力。若 μₛ &lt; tan45° = 1，物体每次在斜面上停下后都会重新下滑；机械能逐次减小并趋近于 0，但不会在有限次往复后因静摩擦停住。</div>
+  </aside>
+</div>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const object = $('object');
+  const trackMain = $('trackMain');
+  const roughMarks = $('roughMarks');
+  const stopShadows = $('stopShadows');
+  const scene = $('scene');
+  const sceneDefs = $('sceneDefs');
+  const sceneScroll = $('sceneScroll');
+  const trajectoryLayer = $('trajectoryLayer');
+  const trajectoryToggle = $('trajectoryToggle');
+  const trajectorySummary = $('trajectorySummary');
+  const guideOA = $('guideOA'), guideOB = $('guideOB'), guideOC = $('guideOC');
+  const centerDot = $('centerDot'), cDot = $('cDot');
+  const labelO = $('labelO'), labelC = $('labelC'), labelRough = $('labelRough'), labelSmooth = $('labelSmooth');
+
+  const g = 9.8;
+  const OX = 1880, OY = 760, Rpx = 860;
+  const thetaC = 3 * Math.PI / 4;
+  const LarcFactor = 3 * Math.PI / 4;
+  const sin45 = Math.SQRT1_2, cos45 = Math.SQRT1_2;
+  const baseViewWidth = 3200, baseViewHeight = 2160;
+  const inclineVisualLength = 1200;
+  const trajectoryLaneGap = 26;
+  const trajectoryBaseOffset = 26;
+  const trajectoryPalette = ['#2563eb','#e4572e','#2a9d58','#8b5cf6','#d946a6','#0891b2','#ca8a04','#4f46e5'];
+
+  let params = { muK:0.15, muS:0.20, R:2.0, m:1.0, timeScale:1.0 };
+  let state = { q:0, v:0, workF:0, frictionDistance:0, t:0, running:false, stuck:false, labels:true };
+  let inclineTrajectories = [];
+  let activeTrajectory = null;
+  let sceneViewMinX = 0;
+  let sceneViewWidth = baseViewWidth;
+  let sceneViewHeight = baseViewHeight;
+  let sceneAnchorScrollLeft = 0;
+  let E0 = 0;
+  let lastTs = 0;
+  let raf = 0;
+
+  function geom(){
+    const A = {x:OX + Rpx, y:OY};
+    const B = {x:OX, y:OY + Rpx};
+    const C = {x:OX + Rpx*Math.cos(thetaC), y:OY + Rpx*Math.sin(thetaC)};
+    const I = {x:C.x - inclineVisualLength*cos45, y:C.y - inclineVisualLength*sin45};
+    return {A,B,C,I};
+  }
+
+  function arcPath(){
+    const {C,I} = geom();
+    const pts = [`M ${I.x.toFixed(1)} ${I.y.toFixed(1)}`, `L ${C.x.toFixed(1)} ${C.y.toFixed(1)}`];
+    const n = 96;
+    for(let i=1;i<=n;i++){
+      const theta = thetaC * (1 - i/n);
+      const x = OX + Rpx*Math.cos(theta);
+      const y = OY + Rpx*Math.sin(theta);
+      pts.push(`L ${x.toFixed(1)} ${y.toFixed(1)}`);
+    }
+    return pts.join(' ');
+  }
+
+  function buildScene(){
+    const {A,B,C,I} = geom();
+    const d = arcPath();
+    trackMain.setAttribute('d', d);
+
+    guideOA.setAttribute('x1',OX); guideOA.setAttribute('y1',OY); guideOA.setAttribute('x2',A.x); guideOA.setAttribute('y2',A.y);
+    guideOB.setAttribute('x1',OX); guideOB.setAttribute('y1',OY); guideOB.setAttribute('x2',B.x); guideOB.setAttribute('y2',B.y);
+    guideOC.setAttribute('x1',OX); guideOC.setAttribute('y1',OY); guideOC.setAttribute('x2',C.x); guideOC.setAttribute('y2',C.y);
+    centerDot.setAttribute('cx',OX); centerDot.setAttribute('cy',OY);
+    cDot.setAttribute('cx',C.x); cDot.setAttribute('cy',C.y);
+    labelO.setAttribute('x',OX-38); labelO.setAttribute('y',OY-45);
+    labelC.setAttribute('x',C.x-72); labelC.setAttribute('y',C.y+60);
+    labelRough.setAttribute('x',I.x+310); labelRough.setAttribute('y',I.y-90);
+    labelSmooth.setAttribute('x',OX+570); labelSmooth.setAttribute('y',OY+760);
+
+    roughMarks.innerHTML = '';
+    const n = 13;
+    for(let i=1;i<=n;i++){
+      const t = i/(n+1);
+      const x = I.x + (C.x-I.x)*t;
+      const y = I.y + (C.y-I.y)*t;
+      const len = 58;
+      const nx = -sin45, ny = cos45;
+      const x2 = x + nx*len, y2 = y + ny*len;
+      const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',x); line.setAttribute('y1',y); line.setAttribute('x2',x2); line.setAttribute('y2',y2);
+      roughMarks.appendChild(line);
+    }
+  }
+
+  function qMax(){ return LarcFactor * params.R; }
+  function heightAt(q){
+    if(q < 0) return -q * sin45;
+    const theta = thetaC - q/params.R;
+    return params.R*sin45 - params.R*Math.sin(theta);
+  }
+  function posAt(q){
+    const {C} = geom();
+    const pxPerM = Rpx / params.R;
+    if(q < 0){
+      const dpx = (-q) * pxPerM;
+      return {x:C.x - dpx*cos45, y:C.y - dpx*sin45, tangent:45};
+    }
+    const theta = thetaC - q/params.R;
+    const x = OX + Rpx*Math.cos(theta);
+    const y = OY + Rpx*Math.sin(theta);
+    const dx = Math.sin(theta), dy = -Math.cos(theta);
+    const tangent = Math.atan2(dy,dx)*180/Math.PI;
+    return {x,y,tangent};
+  }
+
+  function acceleration(q,v){
+    if(q < 0){
+      if(Math.abs(v) < 1e-9){
+        if(params.muS >= 1) return 0;
+        return g*(sin45 - params.muK*cos45);
+      }
+      if(v < 0) return g*(sin45 + params.muK*cos45);
+      return g*(sin45 - params.muK*cos45);
+    }
+    const theta = thetaC - q/params.R;
+    return -g*Math.cos(theta);
+  }
+
+  function reset(){
+    params.muK = +$('muK').value;
+    params.muS = +$('muS').value;
+    params.R = +$('radius').value;
+    params.m = +$('mass').value;
+    params.timeScale = +$('timeScale').value;
+    E0 = params.m*g*params.R*sin45;
+    state.q = qMax();
+    state.v = 0;
+    state.workF = 0;
+    state.frictionDistance = 0;
+    state.t = 0;
+    state.running = false;
+    state.stuck = false;
+    stopShadows.replaceChildren();
+    clearTrajectoryHistory();
+    lastTs = 0;
+    $('playBtn').textContent = '▶ 播放';
+    updateOutputs();
+    render();
+  }
+
+  function frictionSegment(oldQ,newQ){
+    if(oldQ < 0 && newQ < 0) return Math.abs(newQ-oldQ);
+    if(oldQ >= 0 && newQ < 0) return -newQ;
+    if(oldQ < 0 && newQ >= 0) return -oldQ;
+    return 0;
+  }
+
+  function integrate(dt){
+    if(state.stuck) return;
+    const oldQ = state.q;
+    const oldV = state.v;
+    let a = acceleration(state.q,state.v);
+
+    // Semi-implicit Euler with small fixed substeps.
+    state.v += a*dt;
+    state.q += state.v*dt;
+
+    // Right endpoint is the physical release end of the track.
+    const qM = qMax();
+    if(state.q > qM){
+      state.q = qM;
+      state.v = -Math.abs(state.v);
+    }
+
+    const dsF = frictionSegment(oldQ,state.q);
+    if(dsF > 0){
+      state.frictionDistance += dsF;
+      state.workF += params.muK * params.m * g * cos45 * dsF;
+    }
+
+    // Detect an uphill turning point on the incline.
+    let turnQ = null;
+    if(oldQ < 0 && oldV < 0 && state.v >= 0){
+      // 用匀加速关系把本次步进内的转折点插值出来，阴影落在真正的最高点。
+      turnQ = oldQ - (oldV*oldV)/(2*a);
+      leaveStopShadow(turnQ);
+      state.v = 0;
+      if(params.muS >= 1){
+        state.stuck = true;
+        state.running = false;
+        $('playBtn').textContent = '▶ 播放';
+      }
+    }
+
+    recordInclineTrajectory(oldQ,state.q,state.v,turnQ,dsF);
+
+    // Keep the numerical energy ledger tight by correcting only the speed magnitude.
+    const U = params.m*g*heightAt(state.q);
+    const ledgerE = Math.max(E0 - state.workF, U);
+    const Kledger = Math.max(0, ledgerE - U);
+    const sign = state.v === 0 ? 0 : Math.sign(state.v);
+    if(sign !== 0) state.v = sign * Math.sqrt(2*Kledger/params.m);
+
+    // If low-friction incline turn just reached v=0, restart downhill next substep.
+    if(state.q < 0 && Math.abs(state.v) < 1e-10 && !state.stuck && params.muS < 1){
+      state.v = 1e-9;
+    }
+
+    state.t += dt;
+  }
+
+  function leaveStopShadow(q){
+    const p = posAt(q);
+    const rad = p.tangent * Math.PI / 180;
+    const contactNormalX = -Math.sin(rad);
+    const contactNormalY =  Math.cos(rad);
+    const centerToTrack = 39;
+    const cx = p.x - contactNormalX * centerToTrack;
+    const cy = p.y - contactNormalY * centerToTrack;
+    const shadow = document.createElementNS('http://www.w3.org/2000/svg','g');
+    shadow.setAttribute('class','stopShadow');
+    shadow.setAttribute('transform',`translate(${cx.toFixed(2)} ${cy.toFixed(2)}) rotate(${p.tangent.toFixed(2)})`);
+    const silhouette = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    silhouette.setAttribute('x','-45');
+    silhouette.setAttribute('y','-45');
+    silhouette.setAttribute('width','90');
+    silhouette.setAttribute('height','90');
+    shadow.appendChild(silhouette);
+    stopShadows.appendChild(shadow);
+  }
+
+  function clearTrajectoryHistory(){
+    inclineTrajectories = [];
+    activeTrajectory = null;
+    trajectoryLayer.replaceChildren();
+    updateSceneViewBox(true);
+    updateTrajectorySummary();
+  }
+
+  function trajectoryColorFor(index){
+    return trajectoryPalette[index % trajectoryPalette.length];
+  }
+
+  function ensureTrajectoryMarker(index,color){
+    const markerId = `trajectoryArrow${index}`;
+    if($(markerId)) return markerId;
+    const marker = document.createElementNS('http://www.w3.org/2000/svg','marker');
+    marker.setAttribute('id',markerId);
+    marker.setAttribute('markerWidth','12');
+    marker.setAttribute('markerHeight','12');
+    marker.setAttribute('markerUnits','userSpaceOnUse');
+    marker.setAttribute('viewBox','0 0 20 20');
+    marker.setAttribute('refX','18');
+    marker.setAttribute('refY','10');
+    marker.setAttribute('orient','auto');
+    const arrow = document.createElementNS('http://www.w3.org/2000/svg','path');
+    arrow.setAttribute('d','M 0 0 L 20 10 L 0 20 z');
+    arrow.setAttribute('fill',color);
+    marker.appendChild(arrow);
+    sceneDefs.appendChild(marker);
+    return markerId;
+  }
+
+  function beginTrajectory(direction,startQ){
+    const laneIndex = inclineTrajectories.length;
+    const paletteIndex = laneIndex % trajectoryPalette.length;
+    const color = trajectoryColorFor(laneIndex);
+    const group = document.createElementNS('http://www.w3.org/2000/svg','g');
+    group.setAttribute('class',`trajectoryRun ${direction}`);
+    const halo = document.createElementNS('http://www.w3.org/2000/svg','line');
+    halo.setAttribute('class','traceHalo');
+    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('class','traceLine');
+    line.setAttribute('stroke',color);
+    line.setAttribute('marker-end',`url(#${ensureTrajectoryMarker(paletteIndex,color)})`);
+    group.append(halo,line);
+    trajectoryLayer.appendChild(group);
+
+    const run = {direction,startQ,endQ:startQ,distance:0,laneIndex,color,group,halo,line};
+    inclineTrajectories.push(run);
+    activeTrajectory = run;
+    updateSceneViewBox();
+    return run;
+  }
+
+  function finishTrajectory(endQ){
+    if(!activeTrajectory) return;
+    activeTrajectory.endQ = endQ;
+    positionTrajectory(activeTrajectory);
+    activeTrajectory = null;
+  }
+
+  function recordInclineTrajectory(oldQ,newQ,newV,turnQ,distance){
+    if(oldQ >= 0 && newQ < 0){
+      if(activeTrajectory) finishTrajectory(0);
+      beginTrajectory('uphill',0);
+      activeTrajectory.endQ = newQ;
+      activeTrajectory.distance += distance;
+      return;
+    }
+
+    if(turnQ !== null){
+      if(!activeTrajectory) beginTrajectory('uphill',Math.min(0,oldQ));
+      activeTrajectory.distance += distance;
+      finishTrajectory(turnQ);
+      if(!state.stuck && turnQ < 0){
+        beginTrajectory('downhill',turnQ);
+        if(newQ >= 0){
+          finishTrajectory(0);
+        }else{
+          activeTrajectory.endQ = Math.max(turnQ,newQ);
+        }
+      }
+      return;
+    }
+
+    if(oldQ < 0 && newQ >= 0){
+      if(!activeTrajectory) beginTrajectory('downhill',oldQ);
+      activeTrajectory.distance += distance;
+      finishTrajectory(0);
+      return;
+    }
+
+    if(newQ < 0){
+      if(!activeTrajectory){
+        const direction = newV < 0 ? 'uphill' : 'downhill';
+        beginTrajectory(direction,oldQ >= 0 ? 0 : oldQ);
+      }
+      activeTrajectory.endQ = newQ;
+      activeTrajectory.distance += distance;
+    }
+  }
+
+  function updateTrajectorySummary(){
+    if(!trajectorySummary) return;
+    trajectorySummary.textContent = `已保留轨迹：${inclineTrajectories.length} 段 · ${format(state.frictionDistance,3)} m`;
+  }
+
+  function positionTrajectory(run){
+    const offset = trajectoryBaseOffset + run.laneIndex * trajectoryLaneGap;
+    const start = posAt(run.startQ);
+    const end = posAt(run.endQ);
+    // Shift each run along the lower-side normal, perpendicular to the incline.
+    const x1 = start.x - sin45 * offset;
+    const y1 = start.y + cos45 * offset;
+    const x2 = end.x - sin45 * offset;
+    const y2 = end.y + cos45 * offset;
+    [run.halo,run.line].forEach(line=>{
+      line.setAttribute('x1',x1.toFixed(2));
+      line.setAttribute('y1',y1.toFixed(2));
+      line.setAttribute('x2',x2.toFixed(2));
+      line.setAttribute('y2',y2.toFixed(2));
+    });
+  }
+
+  function updateSceneViewBox(resetScroll=false){
+    const wasAtAnchor = Math.abs(sceneScroll.scrollLeft - sceneAnchorScrollLeft) < 3;
+    const lastLane = inclineTrajectories.length - 1;
+    const lastOffset = lastLane < 0 ? 0 : trajectoryBaseOffset + lastLane * trajectoryLaneGap;
+    const {I,C} = geom();
+    const minX = lastLane < 0 ? 0 : Math.min(0,Math.floor(I.x - sin45 * lastOffset - 160));
+    const neededHeight = Math.ceil(C.y + cos45 * lastOffset + 240);
+    sceneViewMinX = minX;
+    sceneViewWidth = baseViewWidth - sceneViewMinX;
+    sceneViewHeight = Math.max(baseViewHeight,neededHeight);
+    scene.setAttribute('viewBox',`${sceneViewMinX} 0 ${sceneViewWidth} ${sceneViewHeight}`);
+
+    // Keep the original drawing scale as the scrollable canvas grows.
+    const scale = sceneScroll.clientWidth / baseViewWidth;
+    scene.style.width = `${sceneViewWidth * scale}px`;
+    scene.style.height = `${sceneViewHeight * scale}px`;
+    const nextAnchorScrollLeft = -sceneViewMinX * scale;
+    if(resetScroll){
+      sceneScroll.scrollLeft = 0;
+      sceneScroll.scrollTop = 0;
+    }else if(wasAtAnchor){
+      sceneScroll.scrollLeft = nextAnchorScrollLeft;
+    }
+    sceneAnchorScrollLeft = nextAnchorScrollLeft;
+  }
+
+  function renderTrajectories(){
+    if(activeTrajectory) positionTrajectory(activeTrajectory);
+    trajectoryLayer.style.display = trajectoryToggle.checked ? '' : 'none';
+    updateTrajectorySummary();
+  }
+
+  function stepSimulation(simDt){
+    const maxStep = 1/720;
+    const n = Math.max(1, Math.ceil(simDt/maxStep));
+    const dt = simDt/n;
+    for(let i=0;i<n;i++) integrate(dt);
+  }
+
+  function energyData(){
+    const U = params.m*g*heightAt(state.q);
+    const K = 0.5*params.m*state.v*state.v;
+    const E = K + U;
+    return {K,U,E};
+  }
+
+  function format(n,d=3){
+    if(!Number.isFinite(n)) return '0.000';
+    if(Math.abs(n)<0.0005) n=0;
+    return n.toFixed(d);
+  }
+
+  function motionStatus(){
+    if(state.stuck) return '斜面上静止（最大静摩擦力足以平衡下滑分力）';
+    if(!state.running && state.t===0) return '右端静止，等待释放';
+    if(state.q < 0){
+      if(state.v < -1e-6) return '粗糙斜面：向上减速，机械能持续转化为内能';
+      if(state.v > 1e-6) return '粗糙斜面：向下运动，仍在克服摩擦力做功';
+      return '粗糙斜面：到达最高点，正在判断是否能重新下滑';
+    }
+    if(state.v < 0) return '光滑圆弧：向左运动，机械能保持不变';
+    if(state.v > 0) return '光滑圆弧：向右运动，机械能保持不变';
+    return '光滑圆弧：瞬时静止';
+  }
+
+  function render(){
+    const p = posAt(state.q);
+    // 轨道点 p 是接触位置。让方块始终位于轨道的内侧/上侧，
+    // 底面沿局部切线贴着轨道，并向轨道内轻微压入，避免出现视觉缝隙。
+    const rad = p.tangent * Math.PI / 180;
+    const contactNormalX = -Math.sin(rad);
+    const contactNormalY =  Math.cos(rad);
+    const centerToTrack = 39; // 方块半边长为45 px，因此约有6 px“陷入”轨道
+    const cx = p.x - contactNormalX * centerToTrack;
+    const cy = p.y - contactNormalY * centerToTrack;
+    object.setAttribute('transform',`translate(${cx.toFixed(2)} ${cy.toFixed(2)}) rotate(${p.tangent.toFixed(2)})`);
+    renderTrajectories();
+
+    const {K,U,E} = energyData();
+    $('speedVal').textContent = format(Math.abs(state.v),3);
+    $('energyVal').textContent = format(E,3);
+    $('workVal').textContent = format(state.workF,3);
+    $('kMini').textContent = `${format(K,3)} J`;
+    $('uMini').textContent = `${format(U,3)} J`;
+    $('fricDistMini').textContent = `${format(state.frictionDistance,3)} m`;
+    const ratio = E0>0 ? Math.max(0,Math.min(1,E/E0)) : 0;
+    $('ratioMini').textContent = `${(ratio*100).toFixed(1)}%`;
+    $('statusText').innerHTML = `<strong>状态：</strong>${motionStatus()}`;
+  }
+
+  function updateOutputs(){
+    $('muKOut').textContent = (+$('muK').value).toFixed(2);
+    $('muSOut').textContent = (+$('muS').value).toFixed(2);
+    $('radiusOut').textContent = `${(+ $('radius').value).toFixed(2)} m`;
+    $('massOut').textContent = `${(+ $('mass').value).toFixed(2)} kg`;
+    $('timeScaleOut').textContent = `${(+ $('timeScale').value).toFixed(1)}×`;
+  }
+
+  function frame(ts){
+    if(!state.running){ raf = requestAnimationFrame(frame); return; }
+    if(!lastTs) lastTs = ts;
+    const realDt = Math.min(0.05,(ts-lastTs)/1000);
+    lastTs = ts;
+    stepSimulation(realDt*params.timeScale);
+    render();
+    raf = requestAnimationFrame(frame);
+  }
+
+  $('playBtn').addEventListener('click',()=>{
+    if(state.stuck) return;
+    state.running = !state.running;
+    lastTs = 0;
+    $('playBtn').textContent = state.running ? 'Ⅱ 暂停' : '▶ 播放';
+  });
+  $('stepBtn').addEventListener('click',()=>{
+    state.running = false; $('playBtn').textContent='▶ 播放';
+    if(!state.stuck){ stepSimulation(1/30); render(); }
+  });
+  $('resetBtn').addEventListener('click',reset);
+
+  ['muK','muS','radius','mass'].forEach(id=>{
+    $(id).addEventListener('input',()=>{updateOutputs(); reset();});
+  });
+  $('timeScale').addEventListener('input',()=>{
+    params.timeScale = +$('timeScale').value; updateOutputs();
+  });
+
+  $('labelsBtn').addEventListener('click',()=>{
+    state.labels = !state.labels;
+    [labelO,labelC,labelRough,labelSmooth,cDot,centerDot].forEach(el=>el.style.display=state.labels?'':'none');
+    $('labelsBtn').textContent = state.labels ? '隐藏标注' : '显示标注';
+  });
+  $('guideToggle').addEventListener('change',e=>{
+    [guideOA,guideOB,guideOC].forEach(el=>el.style.display=e.target.checked?'':'none');
+  });
+  trajectoryToggle.addEventListener('change',renderTrajectories);
+  window.addEventListener('resize',()=>updateSceneViewBox());
+  $('fullBtn').addEventListener('click',async()=>{
+    try{
+      if(!document.fullscreenElement) await document.documentElement.requestFullscreen();
+      else await document.exitFullscreen();
+    }catch(_){ }
+  });
+
+  buildScene();
+  updateOutputs();
+  reset();
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

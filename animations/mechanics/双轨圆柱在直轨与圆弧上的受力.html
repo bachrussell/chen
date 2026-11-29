@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>双轨圆柱 3D 受力教学动画 v2</title>
+<style>
+  :root{
+    --bg:#eef1eb; --panel:#f8faf6; --ink:#1f2521; --muted:#657067; --line:#cfd6cf;
+    --blue:#2366c9; --red:#d94a3a; --green:#278a57; --amber:#b87918;
+    --black:#202522; --rail:#707873; --rail-hi:#a8afaa; --body:#d8b27a; --body-edge:#5f5548;
+    --panelW: clamp(245px, 14.5vw, 330px);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  body{touch-action:none}
+  #app{width:100vw;height:100vh;display:grid;grid-template-columns:minmax(0,1fr) var(--panelW);background:var(--bg)}
+  #stage{position:relative;min-width:0;min-height:0;overflow:hidden}
+  #view{display:block;width:100%;height:100%;background:var(--bg);touch-action:none;cursor:grab}
+  #view.dragging{cursor:grabbing}
+  .logo{position:absolute;left:22px;top:18px;z-index:5;display:flex;align-items:center;gap:10px;pointer-events:none;color:#2d3430;font-weight:650;letter-spacing:.04em;font-size:clamp(14px,1vw,21px)}
+  .logo-mark{width:34px;height:34px;border:1.8px solid #6f786f;border-radius:50%;display:grid;place-items:center;font-family:STKaiti,"KaiTi",serif;font-size:20px;background:#f4f6f1cc}
+  .hud{position:absolute;left:22px;bottom:20px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;max-width:min(720px,70%);pointer-events:none}
+  .chip{padding:8px 11px;border:1px solid #d1d7d0;border-radius:9px;background:#f8faf6e6;backdrop-filter:blur(2px);font-variant-numeric:tabular-nums;font-size:clamp(12px,.9vw,17px);box-shadow:0 1px 0 rgba(255,255,255,.7) inset}
+  .chip b{font-weight:700}
+  .chip.red{border-color:#e6b4ad}.chip.green{border-color:#a9d1ba}.chip.blue{border-color:#aec4e9}.chip.warn{border-color:#e0c79d;color:#7a5416}
+  .event{position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:6;padding:8px 13px;border-radius:999px;border:1px solid #d3d9d3;background:#f8faf6e8;font-size:14px;opacity:0;transition:opacity .18s;pointer-events:none}
+  .event.show{opacity:1}
+  #panel{height:100vh;overflow:auto;background:var(--panel);border-left:1px solid #d7ddd7;padding:14px 13px 18px;scrollbar-width:thin}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .panel-title{font-size:16px;font-weight:760;letter-spacing:.02em}.subtle{font-size:12px;color:var(--muted)}
+  .group{border-top:1px solid #dfe4df;padding-top:12px;margin-top:12px}
+  .group:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .group h3{font-size:13px;margin:0 0 9px;color:#4c574f;font-weight:700}
+  .row{display:flex;gap:7px;align-items:center;margin:7px 0}
+  .row.wrap{flex-wrap:wrap}
+  button,.seg button{appearance:none;border:1px solid #cbd2cb;background:#fff;color:#2b322d;border-radius:8px;min-height:42px;padding:0 11px;font-size:13px;font-weight:650;cursor:pointer}
+  button:hover{background:#f4f7f2}button:active{transform:translateY(1px)}button.active{border-color:#87978c;background:#e8ede7}
+  button.primary{flex:1;background:#2f3933;color:#fff;border-color:#2f3933}button.primary:hover{background:#26302b}
+  .iconbtn{width:42px;padding:0;font-size:18px}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;width:100%}.seg button{padding:0;min-height:38px}.seg button.active{background:#2f3933;color:#fff;border-color:#2f3933}
+  .preset-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%}.preset-grid button{min-height:38px;padding:3px 6px;font-size:12px;line-height:1.2}.preset-grid button.active{background:#2f3933;color:#fff;border-color:#2f3933}
+  label.switchrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;margin:7px 0;min-height:35px}
+  .switch{position:relative;width:42px;height:24px;flex:0 0 auto}.switch input{opacity:0;width:0;height:0}.slider{position:absolute;inset:0;border-radius:999px;background:#c9d0ca;transition:.16s}.slider:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #879087;transition:.16s}.switch input:checked+.slider{background:#56635b}.switch input:checked+.slider:before{transform:translateX(18px)}
+  .control{margin:9px 0 12px}.control .lab{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#4e5a52;margin-bottom:5px}.control output{font-variant-numeric:tabular-nums;color:#202722;font-weight:700}
+  input[type=range]{width:100%;accent-color:#56635b}
+  select{width:100%;min-height:40px;border:1px solid #cbd2cb;border-radius:8px;background:#fff;padding:0 8px;font-size:13px;color:#2b322d}
+  details{border-top:1px solid #dfe4df;margin-top:12px;padding-top:10px}summary{cursor:pointer;font-size:13px;font-weight:700;color:#4b564f;margin-bottom:8px}
+  .note{font-size:12px;line-height:1.55;color:#5d675f;background:#f1f4ef;border:1px solid #dce2dc;border-radius:8px;padding:9px 10px}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;font-size:12px;color:#4f5952}.lg{display:flex;align-items:center;gap:6px}.sw{width:22px;height:3px;border-radius:2px}.sw.black{background:var(--black)}.sw.blue{background:var(--blue)}.sw.red{background:var(--red)}.sw.green{background:var(--green);height:5px}
+  .timeline{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:5;width:min(46vw,720px);min-width:320px;padding:9px 12px 8px;border:1px solid #d2d8d2;border-radius:11px;background:#f8faf6e8;backdrop-filter:blur(2px)}
+  .timeline .top{display:flex;justify-content:space-between;font-size:11px;color:#5f6a61;margin-bottom:3px}.timeline input{width:100%}
+  .warningBox{display:none;font-size:12px;line-height:1.45;color:#7b5012;background:#fbf5e8;border:1px solid #e6c98c;border-radius:8px;padding:8px 9px;margin-top:8px}.warningBox.show{display:block}
+  @media (max-width:980px){:root{--panelW:250px}.timeline{width:45vw}.logo{left:14px;top:12px}.hud{left:14px;bottom:16px}.chip{padding:6px 8px}.panel-title{font-size:14px}}
+  @media (max-width:760px){#app{grid-template-columns:1fr 220px}.timeline{display:none}.hud{max-width:58%}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="stage" aria-label="三维双轨圆柱动画区">
+    <canvas id="view"></canvas>
+    <div class="logo"><div class="logo-mark">陈</div><div>宜兴一中 · 陈老师</div></div>
+    <div id="event" class="event">关键点慢放</div>
+    <div id="hud" class="hud">
+      <div class="chip"><b>v</b> = <span id="hudV">0.00</span> m/s</div>
+      <div class="chip red"><b>f₁</b> = <span id="hudF1">0.00</span> N</div>
+      <div class="chip red"><b>f₂</b> = <span id="hudF2">0.00</span> N</div>
+      <div class="chip green"><b>F<sub>向</sub></b> = <span id="hudFc">0.00</span> N</div>
+      <div id="stateChip" class="chip blue">上直轨 · 向左运动</div>
+    </div>
+    <div class="timeline" id="timelineWrap">
+      <div class="top"><span>时间轴（拖动时自动暂停）</span><span><span id="timeNow">0.00</span> / <span id="timeMax">0.00</span> s</span></div>
+      <input id="timeline" type="range" min="0" max="1" step="0.001" value="0" aria-label="时间轴" />
+    </div>
+  </section>
+
+  <aside id="panel">
+    <div class="panel-head"><div><div class="panel-title">双轨圆柱 · 3D 观察</div><div class="subtle">滑动摩擦 · 水平轨道</div></div><button id="fullscreenBtn" class="iconbtn" title="全屏" aria-label="全屏">⛶</button></div>
+
+    <div class="group">
+      <div class="row"><button id="playBtn" class="primary">▶ 播放</button><button id="resetBtn">重置</button><button id="viewResetBtn" title="恢复默认视角">视角</button></div>
+      <div class="seg" id="speedSeg"><button data-speed="0.25">0.25×</button><button class="active" data-speed="1">1×</button><button data-speed="2">2×</button></div>
+    </div>
+
+    <div class="group">
+      <h3>镜头</h3>
+      <div class="preset-grid" id="cameraPreset" role="group" aria-label="镜头预设">
+        <button class="active" data-preset="overview" aria-pressed="true" title="全景 · 观察运动形式">全景</button>
+        <button data-preset="follow" aria-pressed="false" title="跟随 · 后上方">跟随</button>
+        <button data-preset="curve" aria-pressed="false" title="圆弧特写 · 推荐">圆弧特写</button>
+        <button data-preset="force" aria-pressed="false" title="受力特写">受力特写</button>
+        <button data-preset="top" aria-pressed="false" title="俯视 · 速度/向心方向">俯视</button>
+      </div>
+      <div class="note" style="margin-top:7px">空白处拖动旋转视角；滚轮或双指缩放。特写镜头会自动跟随圆柱。</div>
+    </div>
+
+    <div class="group">
+      <h3>圆筒显示</h3>
+      <div class="seg" id="cylinderModeSeg" aria-label="圆筒显示模式">
+        <button data-mode="solid">实心</button><button class="active" data-mode="perspective">透视</button><button data-mode="vectors">隐藏圆筒</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>教学开关</h3>
+      <label class="switchrow">受力分析总开关 <span class="switch"><input id="forceToggle" type="checkbox" checked><span class="slider"></span></span></label>
+      <label class="switchrow">弹力（两侧支持力） <span class="switch"><input id="normalToggle" type="checkbox" checked><span class="slider"></span></span></label>
+      <label class="switchrow">摩擦力（两侧） <span class="switch"><input id="frictionToggle" type="checkbox" checked><span class="slider"></span></span></label>
+      <label class="switchrow">向心力（径向合力） <span class="switch"><input id="centripetalToggle" type="checkbox"><span class="slider"></span></span></label>
+      <label class="switchrow">力的水平分量 <span class="switch"><input id="componentsToggle" type="checkbox"><span class="slider"></span></span></label>
+      <label class="switchrow">关键点慢放 <span class="switch"><input id="slowToggle" type="checkbox" checked><span class="slider"></span></span></label>
+      <label class="switchrow">点名与圆心参考线 <span class="switch"><input id="labelsToggle" type="checkbox" checked><span class="slider"></span></span></label>
+      <label class="switchrow">力的文字标签 <span class="switch"><input id="forceLabelsToggle" type="checkbox" checked><span class="slider"></span></span></label>
+      <div class="legend">
+        <div class="lg"><span class="sw black"></span>重力</div><div class="lg"><span class="sw blue"></span>支持力</div>
+        <div class="lg"><span class="sw red"></span>摩擦力</div><div class="lg"><span class="sw green"></span>向心力</div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>参数</h3>
+      <div class="control"><div class="lab"><span>初速度 <i>v</i><sub>0</sub></span><output id="v0Out">6.20 m/s</output></div><input id="v0" type="range" min="2" max="12" step="0.1" value="6.2"></div>
+      <div class="control"><div class="lab"><span>动摩擦因数 μ</span><output id="muOut">0.040</output></div><input id="mu" type="range" min="0.01" max="0.12" step="0.005" value="0.04"></div>
+      <div class="control"><div class="lab"><span>半圆半径 <i>R</i></span><output id="rOut">6.0 m</output></div><input id="radius" type="range" min="3" max="10" step="0.5" value="6"></div>
+      <div class="control"><div class="lab"><span>接触半角 θ</span><output id="thetaOut">45°</output></div><input id="theta" type="range" min="30" max="60" step="1" value="45"></div>
+      <div id="warningBox" class="warningBox"></div>
+      <div class="note">摩擦力箭头为便于观察按统一比例放大；读数以数值显示为准。</div>
+    </div>
+
+    <details>
+      <summary>模型说明</summary>
+      <div class="note">忽略圆柱尺寸相对轨道长度与曲率半径的影响；圆柱沿轨道滑动，不额外表现自身滚动。为便于教室观察，圆柱视觉尺寸作适度放大（不参与物理计算）；可切换实心、透视或隐藏圆筒，轨道和受力信息保持显示。圆弧段以质心半径 R 计算。两接触点均保持滑动时，切向总摩擦力恒为 μ(N₁+N₂)。“向心力”仅表示实际力合力的径向分量，不是额外的一种力。</div>
+    </details>
+  </aside>
+</div>
+
+<script>
+(()=>{
+'use strict';
+// =========================
+// 1. 配置与 DOM
+// =========================
+const $=s=>document.querySelector(s);
+const canvas=$('#view'), ctx=canvas.getContext('2d',{alpha:false});
+const dom={
+ play:$('#playBtn'), reset:$('#resetBtn'), viewReset:$('#viewResetBtn'), full:$('#fullscreenBtn'), preset:$('#cameraPreset'),
+ force:$('#forceToggle'), normal:$('#normalToggle'), friction:$('#frictionToggle'), cent:$('#centripetalToggle'), comps:$('#componentsToggle'), slow:$('#slowToggle'), labels:$('#labelsToggle'), forceLabels:$('#forceLabelsToggle'),
+ v0:$('#v0'), mu:$('#mu'), R:$('#radius'), th:$('#theta'), v0Out:$('#v0Out'), muOut:$('#muOut'), rOut:$('#rOut'), thOut:$('#thetaOut'),
+ warn:$('#warningBox'), timeline:$('#timeline'), timeNow:$('#timeNow'), timeMax:$('#timeMax'),
+ hudV:$('#hudV'), hudF1:$('#hudF1'), hudF2:$('#hudF2'), hudFc:$('#hudFc'), state:$('#stateChip'), event:$('#event')
+};
+const C={bg:'#eef1eb', ink:'#202522', muted:'#7b857d', rail:'#6f7772', railHi:'#aeb5b0', railDark:'#535a56', body:'#d8b27a', body2:'#c99757', bodyEdge:'#5f5548', red:'#d94a3a', blue:'#2366c9', green:'#278a57', black:'#202522', pale:'#c7cec8', cyan:'#4a98a5'};
+const G=9.8, MASS=1.0;
+const VIS_RADIUS=.96, VIS_LENGTH=2.75; // 教学视觉放大，不参与物理计算
+let DPR=Math.min(devicePixelRatio||1,2);
+let W=1,H=1;
+
+const state={playing:false,t:0,speed:1,last:performance.now(),draggingTimeline:false,pausedByInvalid:false,cylinderMode:'perspective',visualPaceCap:null};
+const params={v0:6.2,mu:.04,R:6,theta:45,L:8};
+const FRICTION_ARROW_SCALE=12;
+
+// =========================
+// 2. 向量与相机
+// =========================
+const V=(x=0,y=0,z=0)=>({x,y,z});
+const add=(a,b)=>V(a.x+b.x,a.y+b.y,a.z+b.z), sub=(a,b)=>V(a.x-b.x,a.y-b.y,a.z-b.z), mul=(a,k)=>V(a.x*k,a.y*k,a.z*k);
+const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
+const cross=(a,b)=>V(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x);
+const len=a=>Math.hypot(a.x,a.y,a.z), norm=a=>{const l=len(a)||1;return mul(a,1/l)};
+const mix=(a,b,t)=>V(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,a.z+(b.z-a.z)*t);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+
+const cam={target:V(0,0,0),yaw:-0.85,pitch:0.72,dist:24,fov:48,mode:'overview',targetYaw:-.85,targetPitch:.72,targetDist:24,targetTarget:V(0,0,0)};
+function cameraPos(){
+ const cp=Math.cos(cam.pitch); return add(cam.target,V(cam.dist*cp*Math.cos(cam.yaw),cam.dist*cp*Math.sin(cam.yaw),cam.dist*Math.sin(cam.pitch)));
+}
+function cameraBasis(){const p=cameraPos(), f=norm(sub(cam.target,p)), r=norm(cross(f,V(0,0,1))), u=norm(cross(r,f)); return {p,f,r,u};}
+function project(p){
+ const b=cameraBasis(), rel=sub(p,b.p), z=dot(rel,b.f); if(z<.15)return null;
+ const x=dot(rel,b.r), y=dot(rel,b.u), focal=(Math.min(W,H)*.5)/Math.tan(cam.fov*Math.PI/360);
+ return {x:W*.5+x*focal/z,y:H*.5-y*focal/z,z,scale:focal/z};
+}
+function depth(p){const b=cameraBasis();return dot(sub(p,b.p),b.f)};
+function easeCam(){
+ const q=.11; cam.yaw += (cam.targetYaw-cam.yaw)*q; cam.pitch += (cam.targetPitch-cam.pitch)*q; cam.dist += (cam.targetDist-cam.dist)*q; cam.target=mix(cam.target,cam.targetTarget,q);
+}
+function activePreset(){return dom.preset.querySelector('button.active')?.dataset.preset||'overview'}
+function markPreset(mode){dom.preset.querySelectorAll('button[data-preset]').forEach(b=>{const active=b.dataset.preset===mode;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))})}
+function choosePreset(mode){markPreset(mode);cam.mode=mode}
+
+// =========================
+// 3. 物理模型与跑道参数化
+// =========================
+function thetaRad(){return params.theta*Math.PI/180}
+function accelT(){return params.mu*G/Math.cos(thetaRad())}
+function stopTime(){return params.v0/accelT()}
+function totalS(){return params.v0*stopTime()-.5*accelT()*stopTime()**2}
+function perimeter(){return 2*params.L+2*Math.PI*params.R}
+function sAt(t){const ts=Math.min(t,stopTime());return params.v0*ts-.5*accelT()*ts*ts}
+function vAt(t){return Math.max(0,params.v0-accelT()*Math.min(t,stopTime()))}
+
+// 从 B 点沿上方直轨向左出发，再依次经过左圆弧、下方直轨和右圆弧。
+// s 是连续弧长；各段交界处的位置、切向一致，速度大小不会跳变。
+function pathAt(s){
+ const P=perimeter(); let q=((s%P)+P)%P, R=params.R, L=params.L;
+ const arc=Math.PI*R;
+ if(q<=L){const pos=V(L/2-q,R,0),t=V(-1,0,0);return {pos,t,inward:V(0,-1,0),curve:false,seg:'上直轨',progress:q/L};}
+ q-=L;
+ if(q<=arc){
+   const a=Math.PI/2+q/R; // 左半圆：π/2 -> 3π/2
+   const pos=V(-L/2+R*Math.cos(a),R*Math.sin(a),0);
+   const t=norm(V(-Math.sin(a),Math.cos(a),0));
+   const inward=norm(V(-L/2-pos.x,-pos.y,0));
+   return {pos,t,inward,curve:true,seg:'左半圆',progress:q/arc,angle:a};
+ }
+ q-=arc;
+ if(q<=L){const pos=V(-L/2+q,-R,0),t=V(1,0,0);return {pos,t,inward:V(0,1,0),curve:false,seg:'下直轨',progress:q/L};}
+ q-=L;
+ const a=3*Math.PI/2+q/R; // 右半圆：3π/2 -> 5π/2
+ const pos=V(L/2+R*Math.cos(a),R*Math.sin(a),0);
+ const t=norm(V(-Math.sin(a),Math.cos(a),0));
+ const inward=norm(V(L/2-pos.x,-pos.y,0));
+ return {pos,t,inward,curve:true,seg:'右半圆',progress:q/arc,angle:a};
+}
+function forces(t){
+ const v=vAt(t), p=pathAt(sAt(t)), th=thetaRad();
+ const sumN=MASS*G/Math.cos(th); let Nout=sumN/2,Nin=sumN/2,Fc=0;
+ if(p.curve){Fc=MASS*v*v/params.R; const dN=Fc/Math.sin(th); Nout=(sumN+dN)/2; Nin=(sumN-dN)/2;}
+ return {v,p,Nout,Nin,fout:params.mu*Math.max(0,Nout),fin:params.mu*Math.max(0,Nin),Fc,valid:Nin>=-1e-8};
+}
+function reachAprime(){return totalS()>=params.L+Math.PI*params.R-1e-6}
+function validAtArcEntry(){
+ const v2=Math.max(0,params.v0*params.v0-2*accelT()*params.L);
+ const inwardN=(MASS*G/Math.cos(thetaRad())-MASS*v2/params.R/Math.sin(thetaRad()))/2;
+ return inwardN>=-1e-8;
+}
+
+// =========================
+// 4. 3D 绘制工具（Canvas 透视投影）
+// =========================
+let drawables=[];
+function queueLine(a,b,color,width=2,dash=[],alpha=1,layer=0){const pa=project(a),pb=project(b);if(!pa||!pb)return;drawables.push({d:(pa.z+pb.z)/2,layer,fn(){ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);ctx.stroke();ctx.restore();}})}
+function queuePoly(points,fill,stroke=null,lw=1,alpha=1,layer=0){const pp=points.map(project);if(pp.some(x=>!x))return;const d=pp.reduce((s,p)=>s+p.z,0)/pp.length;drawables.push({d,layer,fn(){ctx.save();ctx.globalAlpha=alpha;ctx.beginPath();ctx.moveTo(pp[0].x,pp[0].y);for(let i=1;i<pp.length;i++)ctx.lineTo(pp[i].x,pp[i].y);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}ctx.restore();}})}
+function queueCircle3D(p,r,fill,stroke=C.bodyEdge,lw=1,alpha=1,layer=0){const pp=project(p);if(!pp)return;const rr=Math.max(1.5,r*pp.scale);drawables.push({d:pp.z,layer,fn(){ctx.save();ctx.globalAlpha=alpha;ctx.beginPath();ctx.arc(pp.x,pp.y,rr,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke()}ctx.restore();}})}
+function queueText3D(p,text,color=C.ink,size=14,bg=true){const pp=project(p);if(!pp)return;drawables.push({d:pp.z-.01,layer:3,fn(){ctx.save();ctx.font=`600 ${size}px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const m=ctx.measureText(text);if(bg){ctx.fillStyle='rgba(248,250,246,.88)';ctx.fillRect(pp.x-m.width/2-5,pp.y-size*.65-2,m.width+10,size+5)}ctx.fillStyle=color;ctx.fillText(text,pp.x,pp.y);ctx.restore();}})}
+function queueArrow3D(start,vec,color,width=3,label='',labelColor=color,alpha=1){
+ const mag=len(vec); if(mag<1e-5)return; const end=add(start,vec), ps=project(start),pe=project(end); if(!ps||!pe)return;
+ const dx=pe.x-ps.x,dy=pe.y-ps.y,screenLen=Math.hypot(dx,dy); if(screenLen<1)return;
+ const ux=dx/screenLen,uy=dy/screenLen,nx=-uy,ny=ux;
+ const headLen=Math.min(Math.max(9,width*3.4),screenLen*.66),baseX=pe.x-ux*headLen,baseY=pe.y-uy*headLen;
+ const baseW=Math.max(6,width*3.2),tipW=Math.max(4,width*1.25);
+ const d=(ps.z+pe.z)/2,layer=state.cylinderMode==='solid'?0:2;
+ drawables.push({d,layer,fn(){ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(ps.x,ps.y);ctx.lineTo(baseX,baseY);ctx.stroke();ctx.beginPath();ctx.moveTo(baseX+nx*baseW/2,baseY+ny*baseW/2);ctx.lineTo(pe.x+nx*tipW/2,pe.y+ny*tipW/2);ctx.lineTo(pe.x-nx*tipW/2,pe.y-ny*tipW/2);ctx.lineTo(baseX-nx*baseW/2,baseY-ny*baseW/2);ctx.closePath();ctx.fill();if(label&&dom.forceLabels.checked){const ang=Math.atan2(dy,dx);ctx.font=`700 ${Math.max(13,width*4)}px "Times New Roman","PingFang SC",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='rgba(248,250,246,.92)';const lx=pe.x+16*Math.cos(ang),ly=pe.y+16*Math.sin(ang);const m=ctx.measureText(label);ctx.fillRect(lx-m.width/2-3,ly-9,m.width+6,18);ctx.fillStyle=labelColor;ctx.fillText(label,lx,ly);}ctx.restore();}})
+}
+function tubePolyline(points,r,color){
+ for(let i=0;i<points.length-1;i++){
+   const p0=points[i],p1=points[i+1],mid=mul(add(p0,p1),.5), pr=project(mid); if(!pr)continue;
+   // 以屏幕线宽近似圆轨，加入高光边。
+   const a=project(p0),b=project(p1); if(!a||!b)continue; const w=Math.max(2.2,r*pr.scale*2);
+   drawables.push({d:(a.z+b.z)/2,layer:0,fn(){ctx.save();ctx.lineCap='round';ctx.strokeStyle=C.railDark;ctx.lineWidth=w+1.4;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke();ctx.strokeStyle=C.railHi;ctx.globalAlpha=.65;ctx.lineWidth=Math.max(1,w*.22);ctx.stroke();ctx.restore();}})
+ }
+}
+function drawCylinder(center,tangent,nSide,rc,lenC,alpha=1){
+ const z=V(0,0,1), half=lenC/2, ringN=18, A=add(center,mul(tangent,-half)),B=add(center,mul(tangent,half));
+ const bodyLayer=state.cylinderMode==='solid'?1:0;
+ const ringA=[],ringB=[];
+ for(let i=0;i<ringN;i++){const a=2*Math.PI*i/ringN; const off=add(mul(nSide,rc*Math.cos(a)),mul(z,rc*Math.sin(a))); ringA.push(add(A,off));ringB.push(add(B,off));}
+ for(let i=0;i<ringN;i++){const j=(i+1)%ringN; const light=.84+.12*Math.cos(2*Math.PI*i/ringN); const shade=`rgb(${Math.round(216*light)},${Math.round(178*light)},${Math.round(122*light)})`;queuePoly([ringA[i],ringA[j],ringB[j],ringB[i]],shade,C.bodyEdge,.6,alpha,bodyLayer)}
+ queuePoly(ringA,C.body2,C.bodyEdge,1,alpha,bodyLayer); queuePoly([...ringB].reverse(),C.body,C.bodyEdge,1,alpha,bodyLayer);
+ // 轴向细线，帮助观察朝向
+ queueLine(add(A,mul(z,rc*.98)),add(B,mul(z,rc*.98)),'#777d78',1.2,[],alpha*.8,bodyLayer);
+}
+
+function makeRailSamples(side){
+ const pts=[],N=220, P=perimeter(), rc=VIS_RADIUS, th=thetaRad(), offset=side*rc*Math.sin(th); // side=+1 轨道位于局部 inward 一侧
+ for(let i=0;i<=N;i++){
+   const p=pathAt(P*i/N), n=p.inward;
+   const z=0; // 轨道圆杆中心；圆杆上表面与圆柱接触点相接
+   pts.push(add(add(p.pos,mul(n,offset)),V(0,0,z)));
+ }
+ return pts;
+}
+
+function drawTrack(){tubePolyline(makeRailSamples(+1),.10,C.rail);tubePolyline(makeRailSamples(-1),.10,C.rail);
+ // 关键点标记
+ if(dom.labels.checked){
+   const R=params.R,L=params.L,z=.12;
+   [['A',V(-L/2,R,z)],['B',V(L/2,R,z)],['A′',V(-L/2,-R,z)],['B′',V(L/2,-R,z)]].forEach(([txt,p])=>queueText3D(add(p,V(0,0,.45)),txt,C.ink,15,true));
+   queueCircle3D(V(L/2,0,-.02),.08,C.ink,null,0,1);queueText3D(V(L/2,0,.35),'O₂',C.ink,13,true);
+   queueCircle3D(V(-L/2,0,-.02),.08,C.ink,null,0,1);queueText3D(V(-L/2,0,.35),'O₁',C.ink,13,true);
+ }
+}
+
+function drawForces(F, center, t, inward, curve){
+ const th=thetaRad(), rc=VIS_RADIUS, z=V(0,0,1), side=inward;
+ const cIn=add(center,add(mul(side,rc*Math.sin(th)),mul(z,-rc*Math.cos(th))));
+ const cOut=add(center,add(mul(side,-rc*Math.sin(th)),mul(z,-rc*Math.cos(th))));
+ const maxF=Math.max(MASS*G,F.Nout,F.Nin,F.fout,F.fin,F.Fc,1), k=1.65/maxF;
+ // contact dots
+ if(state.cylinderMode!=='solid' && dom.force.checked && (dom.normal.checked || dom.friction.checked || dom.comps.checked)){
+   queueCircle3D(cIn,.105,'#343a36','#ffffff',1.2,1,2);
+   queueCircle3D(cOut,.105,'#343a36','#ffffff',1.2,1,2);
+ }
+ if(dom.force.checked){
+   queueArrow3D(center,mul(z,-MASS*G*k),C.black,3,'mg');
+   const dirNin=norm(add(mul(side,-Math.sin(th)),mul(z,Math.cos(th))));
+   const dirNout=norm(add(mul(side,Math.sin(th)),mul(z,Math.cos(th))));
+   if(dom.normal.checked){
+     queueArrow3D(cIn,mul(dirNin,F.Nin*k),C.blue,3,'N内');
+     queueArrow3D(cOut,mul(dirNout,F.Nout*k),C.blue,3,'N外');
+   }
+   if(dom.friction.checked){
+     queueArrow3D(cIn,mul(t,-F.fin*k*FRICTION_ARROW_SCALE),C.red,3,'f内');
+     queueArrow3D(cOut,mul(t,-F.fout*k*FRICTION_ARROW_SCALE),C.red,3,'f外');
+   }
+   if(!curve){ // 直轨用侧1/侧2更贴切
+     // 标签保持不额外叠加，HUD 用 f1/f2。
+   }
+   if(dom.comps.checked&&curve){
+     // 水平分量：外轨向内、内轨向外
+     const s=.9; queueArrow3D(add(center,V(0,0,.05)),mul(inward,F.Nout*Math.sin(th)*k*s),C.cyan,2,'N外·sinθ');
+     queueArrow3D(add(center,V(0,0,.05)),mul(inward,-F.Nin*Math.sin(th)*k*s),C.cyan,2,'N内·sinθ');
+   }
+ }
+ if(dom.cent.checked&&curve){queueArrow3D(add(center,V(0,0,.05)),mul(inward,F.Fc*k*1.15),C.green,5,'F向');}
+ if(dom.labels.checked&&curve){
+   const ctr=add(center,mul(inward,params.R)); queueLine(center,ctr,C.pale,1.5,[6,6],.85);
+ }
+}
+
+function render(){
+ ctx.fillStyle=C.bg;ctx.fillRect(0,0,W,H);drawables=[];
+ state.cylinderMode=$('#cylinderModeSeg button.active')?.dataset.mode||'perspective';
+ const F=forces(state.t), p=F.p, rc=VIS_RADIUS, z0=rc*Math.cos(thetaRad())+.10;
+ const center=add(p.pos,V(0,0,z0)); const side=p.inward;
+ updateCameraTarget(F,center);
+ easeCam();
+ // 不再把大面积“地面”加入透视深度排序。旧版中该不透明多边形会错误遮挡远处轨道和圆柱。
+ const alpha=state.cylinderMode==='perspective'?.36:1;
+ drawTrack();
+ if(state.cylinderMode!=='vectors')drawCylinder(center,p.t,side,rc,VIS_LENGTH,alpha);
+ drawForces(F,center,p.t,side,p.curve);
+ drawables.sort((a,b)=>(a.layer||0)-(b.layer||0) || b.d-a.d);for(const o of drawables)o.fn();
+ updateHUD(F);
+}
+
+function updateCameraTarget(F,center){
+ const p=F.p;
+ if(cam.mode==='overview'){cam.targetTarget=V(0,0,0);cam.targetDist=2*params.R+params.L+7;cam.targetYaw=-.85;cam.targetPitch=.78}
+ else if(cam.mode==='top'){cam.targetTarget=V(0,0,0);cam.targetDist=2*params.R+params.L+8;cam.targetYaw=-Math.PI/2;cam.targetPitch=1.48}
+ else if(cam.mode==='follow'){
+   cam.targetTarget=add(center,mul(p.t,1.0)); cam.targetDist=8.4; const a=Math.atan2(p.t.y,p.t.x);cam.targetYaw=a+Math.PI+.18;cam.targetPitch=.46;
+ }
+ else if(cam.mode==='curve'){
+   cam.targetTarget=add(center,V(0,0,.1));cam.targetDist=7.0; const side=p.inward;cam.targetYaw=Math.atan2(side.y,side.x)+Math.PI;cam.targetPitch=.40;
+ }
+ else if(cam.mode==='force'){
+   cam.targetTarget=add(center,V(0,0,.1));cam.targetDist=5.1; const side=p.inward;cam.targetYaw=Math.atan2(side.y,side.x)+Math.PI+.18;cam.targetPitch=.31;
+ }
+}
+
+// =========================
+// 5. UI、状态与交互
+// =========================
+function updateHUD(F){
+ dom.hudV.textContent=F.v.toFixed(2);dom.hudF1.textContent=F.fin.toFixed(2);dom.hudF2.textContent=F.fout.toFixed(2);dom.hudFc.textContent=F.Fc.toFixed(2);
+ dom.timeNow.textContent=state.t.toFixed(2); dom.timeMax.textContent=stopTime().toFixed(2); dom.timeline.value=stopTime()?state.t/stopTime():0;
+ let txt=F.p.seg; if(F.p.seg==='上直轨')txt+=' · 向左运动';if(F.p.curve)txt+=` · 外侧摩擦 ${F.fout>F.fin?'更大':'='} 内侧`;
+ if(F.v<=.001)txt+=' · 已停止';dom.state.textContent=txt;
+ const s=sAt(state.t), arcStart=params.L, arcEnd=params.L+Math.PI*params.R;
+ const nearA=Math.abs(s-arcStart)<.45, nearAprime=Math.abs(s-arcEnd)<.55;
+ dom.event.textContent=nearA?'A：进入圆弧，速度连续':nearAprime?'A′：离开圆弧，速度连续':'';dom.event.classList.toggle('show',dom.slow.checked&&(nearA||nearAprime));
+ if(F.p.curve&&!F.valid){state.playing=false;state.pausedByInvalid=true;dom.play.textContent='▶ 播放';}
+}
+function refreshParams(){
+ params.v0=+dom.v0.value;params.mu=+dom.mu.value;params.R=+dom.R.value;params.theta=+dom.th.value;
+ dom.v0Out.textContent=params.v0.toFixed(2)+' m/s';dom.muOut.textContent=params.mu.toFixed(3);dom.rOut.textContent=params.R.toFixed(1)+' m';dom.thOut.textContent=params.theta.toFixed(0)+'°';
+ dom.warn.classList.remove('show');let msgs=[];
+ if(!validAtArcEntry())msgs.push('进入圆弧时内轨支持力将≤0，双轨同时接触模型失效。');
+ if(!reachAprime())msgs.push('当前参数下圆柱会在到达 A′ 前因摩擦停止。');
+ if(msgs.length){dom.warn.textContent=msgs.join(' ');dom.warn.classList.add('show')}
+ state.t=0;state.visualPaceCap=null;state.playing=false;state.pausedByInvalid=false;dom.play.textContent='▶ 播放';dom.timeMax.textContent=stopTime().toFixed(2);fitOverview();
+}
+function fitOverview(){cam.mode=activePreset(); if(cam.mode==='overview'){cam.target=V(0,0,0);cam.yaw=-.85;cam.pitch=.78;cam.dist=2*params.R+params.L+7;cam.targetTarget=V(0,0,0);cam.targetYaw=cam.yaw;cam.targetPitch=cam.pitch;cam.targetDist=cam.dist}}
+function resetAll(){state.t=0;state.visualPaceCap=null;state.playing=false;state.pausedByInvalid=false;dom.play.textContent='▶ 播放';fitOverview()}
+
+dom.play.addEventListener('click',()=>{if(state.t>=stopTime()-.001){state.t=0;state.visualPaceCap=null}state.playing=!state.playing;state.pausedByInvalid=false;dom.play.textContent=state.playing?'❚❚ 暂停':'▶ 播放';state.last=performance.now()});
+dom.reset.addEventListener('click',resetAll);
+dom.viewReset.addEventListener('click',fitOverview);
+dom.preset.addEventListener('click',e=>{const b=e.target.closest('button[data-preset]');if(b)choosePreset(b.dataset.preset)});
+$('#cylinderModeSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-mode]');if(!b)return;$('#cylinderModeSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));state.cylinderMode=b.dataset.mode;});
+[dom.v0,dom.mu,dom.R,dom.th].forEach(el=>el.addEventListener('input',refreshParams));
+$('#speedSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-speed]');if(!b)return;state.speed=+b.dataset.speed;state.visualPaceCap=null;$('#speedSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b))});
+dom.slow.addEventListener('change',()=>{state.visualPaceCap=null});
+dom.timeline.addEventListener('pointerdown',()=>{state.draggingTimeline=true;state.playing=false;dom.play.textContent='▶ 播放'});
+dom.timeline.addEventListener('input',()=>{state.t=+dom.timeline.value*stopTime();state.visualPaceCap=null});
+window.addEventListener('pointerup',()=>state.draggingTimeline=false);
+dom.full.addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}});
+window.addEventListener('keydown',e=>{if(e.target.matches('input,select,button'))return;if(e.code==='Space'){e.preventDefault();dom.play.click()}else if(e.key==='r'||e.key==='R')resetAll();else if(e.key==='f'||e.key==='F')dom.full.click();else if(e.key==='ArrowRight'){state.playing=false;state.t=clamp(state.t+.05,0,stopTime())}else if(e.key==='ArrowLeft'){state.playing=false;state.t=clamp(state.t-.05,0,stopTime())}});
+
+// 相机手势：拖动旋转，滚轮缩放；触屏两指缩放。
+let drag=null,lastPinch=0;
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);if(!drag){drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.classList.add('dragging')}});
+canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;markPreset('overview');cam.mode='manual';cam.targetYaw-=dx*.006;cam.targetPitch=clamp(cam.targetPitch+dy*.006,.12,1.50);cam.targetTarget=cam.target;cam.targetDist=cam.dist;});
+canvas.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id){drag=null;canvas.classList.remove('dragging')}});
+canvas.addEventListener('wheel',e=>{e.preventDefault();cam.mode='manual';cam.targetDist=clamp(cam.dist*Math.exp(e.deltaY*.001),4,60)},{passive:false});
+
+function resize(){const r=canvas.getBoundingClientRect();DPR=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*DPR));canvas.height=Math.max(1,Math.round(r.height*DPR));W=r.width;H=r.height;ctx.setTransform(DPR,0,0,DPR,0,0)}
+new ResizeObserver(resize).observe(canvas);resize();
+
+function frame(now){
+ const dt=Math.min(.05,(now-state.last)/1000);state.last=now;
+ if(state.playing&&!state.draggingTimeline){
+   const F=forces(state.t), s=sAt(state.t);
+   let localSpeed=state.speed;
+   if(dom.slow.checked){
+     const d=Math.min(Math.abs(s-params.L),Math.abs(s-(params.L+Math.PI*params.R)));
+     if(d<.65){const slowFactor=.25+.75*d/.65, cap=F.v*state.speed*slowFactor;state.visualPaceCap=state.visualPaceCap===null?cap:Math.min(state.visualPaceCap,cap)}
+     if(state.visualPaceCap!==null&&F.v>1e-6)localSpeed=Math.min(localSpeed,state.visualPaceCap/F.v);
+   }
+   if(F.p.curve&&!F.valid){state.playing=false;state.pausedByInvalid=true;dom.play.textContent='▶ 播放'}
+   else {state.t=Math.min(stopTime(),state.t+dt*localSpeed);if(state.t>=stopTime()-.0001){state.playing=false;dom.play.textContent='▶ 播放'}}
+ }
+ render();requestAnimationFrame(frame)
+}
+refreshParams();state.last=performance.now();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

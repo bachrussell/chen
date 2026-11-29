@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>圆锥摆断绳与平抛</title><style>*{box-sizing:border-box}body{margin:0;background:#eef3f9;color:#20344a;font:16px system-ui}header{padding:24px 30px;background:white;border-bottom:1px solid #dce5ef}h1{margin:0 0 8px;font-size:26px}header p{margin:0;color:#63758a}main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;padding:20px;max-width:1600px;margin:auto}.card{background:white;border-radius:16px;padding:20px;box-shadow:0 4px 22px #233b5510}canvas{width:100%;height:680px;display:block;touch-action:none;cursor:grab}h2{font-size:18px;margin:0 0 16px}button{border:0;border-radius:9px;padding:12px 16px;background:#e6edf7;color:#20344a;font:inherit;cursor:pointer}button.primary{background:#2563eb;color:white}button.cut{background:#ea741c;color:white}button:disabled{opacity:.4;cursor:default}.buttons{display:flex;gap:9px;flex-wrap:wrap}label{display:block;margin:18px 0 7px}input[type=range]{width:100%;accent-color:#2563eb}input[type=number]{width:90px;padding:8px;border:1px solid #cbd5e1;border-radius:6px}select{padding:8px;border:1px solid #cbd5e1;border-radius:6px}.equation{background:#f3f7fe;padding:15px;border-radius:10px;line-height:1.9;margin-top:14px}.result{color:#7c3aed;font-size:24px;font-weight:700}.hint{font-size:13px;color:#697c91;line-height:1.7}.status{padding:9px 14px;background:#eff6ff;border-radius:8px;margin-bottom:12px;color:#2563eb}.legend{font-size:13px;display:flex;gap:18px;flex-wrap:wrap}.legend span:nth-child(1){color:#2563eb}.legend span:nth-child(2){color:#e97720}.legend span:nth-child(3){color:#7c3aed}@media(max-width:950px){main{grid-template-columns:1fr}canvas{height:560px}}</style>
+<header><h1>圆锥摆 → 断绳 → 平抛</h1><p>观察切向速度与地面投影，用直角三角形求落地点到 O′ 的距离。</p></header><main><section class="card"><div id="status" class="status"></div><canvas id="scene"></canvas><div class="legend"><span>● 蓝色：圆周运动与投影</span><span>● 橙色：平抛与地面投影</span></div><p class="hint">单指或鼠标拖动旋转视角；双指捏合或滚轮缩放。初始场景放大 2 倍。右上角俯视图显示真实直角，落地后标记 B 点。</p></section><aside class="card"><h2>控制运动</h2><div class="buttons"><button class="primary" id="play">暂停</button><button class="cut" id="cut">立即断绳</button><button id="reset">重置</button></div><label>自动断绳时刻（从重置起）</label><input id="auto" type="number" min="0" max="60" step="0.1" value="3"> 秒 <label><input id="autoOn" type="checkbox"> 启用自动断绳</label><label>动画速度 <select id="speed"><option value="0.2">0.2×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label><label>绳长 L：<b id="lv"></b> m</label><input id="length" type="range" min="1" max="3" step="0.1" value="2"><label>绳与竖直方向夹角 θ：<b id="av"></b>°</label><input id="angle" type="range" min="15" max="60" step="1" value="35"><label>断绳时小球高度 h：<b id="hv"></b> m</label><input id="height" type="range" min="0.5" max="3" step="0.1" value="1.5"><p class="hint">调整物理参数会重置。忽略空气阻力，g = 9.8 m/s²。落地后小球停留在 B。</p><button id="viewReset">恢复视角（2×）</button></aside></main>
+<script>
+const $=id=>document.getElementById(id),canvas=$('scene'),ctx=canvas.getContext('2d');let state='circle',running=true,time=0,phase=0,release=null,trail=[],last=0;const g=9.8;let L,theta,h,r,v,omega,T;
+function params(){L=+$('length').value;theta=+$('angle').value*Math.PI/180;h=+$('height').value;r=L*Math.sin(theta);omega=Math.sqrt(g/(L*Math.cos(theta)));v=r*omega;T=Math.sqrt(2*h/g);$('lv').textContent=L.toFixed(1);$('av').textContent=$('angle').value;$('hv').textContent=h.toFixed(1)}
+function reset(){params();state='circle';time=0;phase=-Math.PI/2;release=null;trail=[];running=true;$('play').textContent='暂停';$('cut').disabled=false;update()}
+function cut(){if(state!=='circle')return;release={x:r*Math.cos(phase),z:r*Math.sin(phase),vx:-v*Math.sin(phase),vz:v*Math.cos(phase),at:time};state='flight';trail=[[release.x,h,release.z]];$('cut').disabled=true;update()}
+function ball(t){if(!release)return [r*Math.cos(phase),h,r*Math.sin(phase)];let u=Math.min(T,Math.max(0,t-release.at));return [release.x+release.vx*u,Math.max(0,h-g*u*u/2),release.z+release.vz*u]}
+function update(){$('status').textContent=`${state==='circle'?'圆周运动':state==='flight'?'断绳后平抛':'已落地 · 小球静止'}　｜　时间 ${time.toFixed(2)} s${release?'　｜　断绳时刻 '+release.at.toFixed(2)+' s':''}`}
+let yaw=Math.atan2(.65,.85),elevation=.4,zoom=2;
+const pointers=new Map();let gesture=null;
+function beginGesture(){const ps=[...pointers.values()];gesture=ps.length>1?{distance:Math.hypot(ps[1].x-ps[0].x,ps[1].y-ps[0].y),zoom}:{x:ps[0]?.x,y:ps[0]?.y,yaw,elevation};}
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});beginGesture();canvas.style.cursor='grabbing'});
+canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const ps=[...pointers.values()];if(ps.length>1){let d=Math.hypot(ps[1].x-ps[0].x,ps[1].y-ps[0].y);if(gesture.distance>0)zoom=Math.max(.5,Math.min(5,gesture.zoom*d/gesture.distance))}else{yaw=gesture.yaw+(e.clientX-gesture.x)*.008;elevation=Math.max(.08,Math.min(Math.PI/2-.04,gesture.elevation+(e.clientY-gesture.y)*.006))}});
+function endPointer(e){pointers.delete(e.pointerId);beginGesture();if(!pointers.size)canvas.style.cursor='grab'}
+canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);canvas.addEventListener('lostpointercapture',endPointer);
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.5,Math.min(5,zoom*Math.exp(-e.deltaY*.001)))},{passive:false});
+$('viewReset').onclick=()=>{yaw=Math.atan2(.65,.85);elevation=.4;zoom=2;beginGesture()};
+
+function line(a,b,color,width=2,dash=[]){ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();ctx.setLineDash([])}function text(s,p,color='#20344a'){ctx.fillStyle=color;ctx.font='15px system-ui';ctx.fillText(s,p[0]+8,p[1]-9)}function dot(p,color,size=6){ctx.fillStyle=color;ctx.beginPath();ctx.arc(...p,size,0,Math.PI*2);ctx.fill()}function path(points,project,color,dash=[]){ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash(dash);points.forEach((p,i)=>{let q=project(p);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.stroke();ctx.setLineDash([])}function arrow(a,b,color){line(a,b,color,3);let q=Math.atan2(b[1]-a[1],b[0]-a[0]);line(b,[b[0]-11*Math.cos(q-.4),b[1]-11*Math.sin(q-.4)],color,3);line(b,[b[0]-11*Math.cos(q+.4),b[1]-11*Math.sin(q+.4)],color,3)}
+// Orbit camera above the horizontal y=0 ground. Its right, up and forward
+// vectors are orthogonal; a positive elevation places the eye above the ground.
+function makeCamera({yaw,elevation,distance,targetHeight,scale,center}) {
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),ce=Math.cos(elevation),se=Math.sin(elevation);
+  const toCamera=([x,y,z])=>{
+    const right=x*cy-z*sy,depth=x*sy+z*cy,height=y-targetHeight;
+    return [right,depth*se+height*ce,distance+depth*ce-height*se];
+  };
+  return {toCamera,radiusAt(p,radius){return scale*distance*radius/toCamera(p)[2]},project(p){
+    const [right,up,depth]=toCamera(p),perspective=distance/depth;
+    return [center[0]+scale*perspective*right,center[1]-scale*perspective*up];
+  }};
+}
+
+function drawBallShadow(p,camera){
+  const points=[];
+  for(let i=0;i<=40;i++){const a=i/40*Math.PI*2;points.push(camera.project([p[0]+.14*Math.cos(a),.002,p[2]+.14*Math.sin(a)]))}
+  ctx.beginPath();points.forEach((q,i)=>i?ctx.lineTo(...q):ctx.moveTo(...q));ctx.closePath();
+  ctx.fillStyle=`rgba(43,54,70,${.06+.10*(1-p[1]/h)})`;ctx.fill();
+}
+function drawBall(p,camera){
+  const [x,y]=camera.project(p),radius=Math.max(3,camera.radiusAt(p,.10));
+  const surface=ctx.createRadialGradient(x-radius*.36,y-radius*.40,radius*.03,x+radius*.14,y+radius*.15,radius*1.17);
+  surface.addColorStop(0,'#fff8d8');surface.addColorStop(.20,'#ffda79');surface.addColorStop(.48,'#f6a32c');surface.addColorStop(.77,'#c96d16');surface.addColorStop(1,'#633009');
+  ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fillStyle=surface;ctx.fill();
+  ctx.strokeStyle='rgba(112,61,13,.35)';ctx.lineWidth=.7;ctx.stroke();
+  const shine=ctx.createRadialGradient(x-radius*.34,y-radius*.42,0,x-radius*.34,y-radius*.42,radius*.34);
+  shine.addColorStop(0,'rgba(255,255,255,.90)');shine.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.beginPath();ctx.arc(x-radius*.34,y-radius*.42,radius*.34,0,Math.PI*2);ctx.fillStyle=shine;ctx.fill();
+}
+
+// A translucent cone shows the surface swept out by the string.
+// Sorting the side panels by camera depth keeps the shading consistent while orbiting.
+function drawCone(circle,apex,camera){
+  const panels=[],rise=apex[1]-h,normalLength=Math.hypot(rise,r);
+  for(let i=0;i<circle.length-1;i++){
+    const angle=(i+.5)/(circle.length-1)*Math.PI*2;
+    const normal=[rise*Math.cos(angle)/normalLength,r/normalLength,rise*Math.sin(angle)/normalLength];
+    const light=Math.max(0,normal[0]*-.45+normal[1]*.8+normal[2]*-.4);
+    const vertices=[apex,circle[i],circle[i+1]];
+    panels.push({vertices,depth:vertices.reduce((sum,p)=>sum+camera.toCamera(p)[2],0)/3,opacity:.055+.08*(1-light)});
+  }
+  panels.sort((a,b)=>b.depth-a.depth);
+  for(const panel of panels){
+    ctx.beginPath();panel.vertices.forEach((p,i)=>{const q=camera.project(p);i?ctx.lineTo(...q):ctx.moveTo(...q)});
+    ctx.closePath();ctx.fillStyle=`rgba(100,137,184,${panel.opacity})`;ctx.fill();
+  }
+}
+
+function draw(){let w=canvas.clientWidth,H=canvas.clientHeight;canvas.width=w*devicePixelRatio;canvas.height=H*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);ctx.clearRect(0,0,w,H);let extent=Math.max(3,r+v*T),s=zoom*Math.min(w*.47/(extent*2.1),H*.7/(h+L+extent*.6)),cx=w*.43,cy=H*.64;const camera=makeCamera({yaw,elevation,distance:extent*4+h+L,targetHeight:h*.45,scale:s,center:[cx,cy]});
+let project=p=>camera.project(p);
+// The grid, both trajectories and every ground projection use the same camera.
+// Depth points away from the eye: far ground moves up and gets smaller.
+let floorExtent=Math.ceil(extent),floor=[[-floorExtent,0,-floorExtent],[floorExtent,0,-floorExtent],[floorExtent,0,floorExtent],[-floorExtent,0,floorExtent]];
+ctx.beginPath();floor.forEach((p,i)=>{let q=project(p);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.closePath();ctx.fillStyle='#f1f5f9';ctx.fill();
+for(let n=-floorExtent;n<=floorExtent;n++){
+line(project([n,0,-floorExtent]),project([n,0,floorExtent]),'#dce5ee',1);
+line(project([-floorExtent,0,n]),project([floorExtent,0,n]),'#dce5ee',1);
+}
+let circle=[];for(let i=0;i<=120;i++){let a=i/120*Math.PI*2;circle.push([r*Math.cos(a),h,r*Math.sin(a)])}let O=[0,h+L*Math.cos(theta),0],origin=[0,0,0],p=ball(time);drawBallShadow(p,camera);drawCone(circle,O,camera);path(circle,project,'#2563eb',[7,5]);path(circle.map(p=>[p[0],0,p[2]]),project,'#2563eb',[5,5]);line(project(O),project(origin),'#94a3b8',1,[5,5]);dot(project(O),'#334155');text('O',project(O));dot(project(origin),'#334155');text('O′',project(origin));if(state==='circle')line(project(O),project(p),'#475569',2.5);let q=[p[0],0,p[2]];line(project(p),project(q),'#94a3b8',1,[4,4]);dot(project(q),'#ea741c',4);if(state!=='landed'){let vx=release?release.vx:-v*Math.sin(phase),vz=release?release.vz:v*Math.cos(phase),vy=release?-g*Math.min(T,time-release.at):0;let k=.6/Math.hypot(vx,vy,vz);let tip=[p[0]+vx*k,p[1]+vy*k,p[2]+vz*k];arrow(project(p),project(tip),'#e97720');text(release?'v':'v₀（切向）',project(tip),'#e97720')}if(release){path(trail,project,'#e97720');path(trail.map(p=>[p[0],0,p[2]]),project,'#e97720',[5,4]);let A=[release.x,0,release.z],B=[release.x+release.vx*T,0,release.z+release.vz*T];const start=[release.x,h,release.z];line(project(start),project(A),'#64748b',1.7,[5,5]);dot(project(start),'#e97720',4);text('起抛点',project(start));line(project(origin),project(A),'#2563eb');line(project(A),project(q),'#e97720',2,[5,4]);dot(project(A),'#2563eb');text('A',project(A));if(state==='landed'){dot(project(B),'#e97720');text('B',project(B))}else{text('水平位移投影',project(A.map((a,i)=>(a+q[i])/2)),'#e97720')};}
+drawBall(p,camera);
+// 地面俯视：保持正交投影，使直角真实可见。
+let side=Math.min(w*.34,215),x=w-side-10,y=15,tc=[x+side/2,y+side/2+20],ts=(side-42)/(2*extent);ctx.fillStyle='#f4f7fc';ctx.fillRect(x,y,side,side+35);text('地面俯视 · O′A ⟂ AB',[x+4,y+26]);let top=p=>[tc[0]+p[0]*ts,tc[1]+p[2]*ts];path(circle.map(p=>[p[0],0,p[2]]),top,'#2563eb',[4,4]);dot(tc,'#334155',4);text('O′',tc);dot(top(p),'#ea741c',4);if(release){let A=[release.x,0,release.z],B=[release.x+release.vx*T,0,release.z+release.vz*T];line(tc,top(A),'#2563eb');line(top(A),top(q),'#e97720');text('A',top(A));if(state==='landed'){text('B',top(B))}let u=[-release.x/r,0,-release.z/r],z=[release.vx/v,0,release.vz/v],k=9/ts;let p1=A.map((a,i)=>a+k*u[i]),p2=A.map((a,i)=>a+k*(u[i]+z[i])),p3=A.map((a,i)=>a+k*z[i]);line(top(p1),top(p2),'#475569',1.5);line(top(p2),top(p3),'#475569',1.5);text('90°',top(p2));}text('空间视图',[15,30]);}
+$('play').onclick=()=>{running=!running;$('play').textContent=running?'暂停':'继续'};$('cut').onclick=cut;$('reset').onclick=reset;['length','angle','height'].forEach(id=>$(id).oninput=reset);
+function tick(now){let dt=last?Math.min((now-last)/1000,.05)*+$('speed').value:0;last=now;if(running&&state!=='landed'){let end=time+dt;if(state==='circle'&&$('autoOn').checked&&+$('auto').value<=end){let target=Math.max(time,+$('auto').value);phase+=omega*(target-time);time=target;cut()}if(state==='circle')phase+=omega*(end-time);time=end;if(release){time=Math.min(time,release.at+T);trail.push(ball(time));if(time>=release.at+T)state='landed'}update()}draw();requestAnimationFrame(tick)}reset();requestAnimationFrame(tick);
+</script></html>

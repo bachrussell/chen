@@ -1,0 +1,1223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101a2a">
+<title>点电荷的电势曲面</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #e9f0f7;
+    --muted: #a5b7cc;
+    --rule: #304157;
+    --panel: #121d2e;
+    --accent: #c7e5f8;
+    --field-line: #a5e8c4;
+    --amber: #ffdc8b;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+    font-size: min(1.1111111vw, 1.9753086vh);
+    font-size: min(1.1111111vw, 1.9753086dvh);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    overflow: hidden;
+    background: #080f1a;
+    color: var(--ink);
+  }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; opacity: .48; }
+  button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-visible {
+    outline: .125rem solid #8fd5f1;
+    outline-offset: .125rem;
+  }
+  [hidden] { display: none !important; }
+
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17.25rem;
+    width: 90rem;
+    height: 50.625rem;
+    background: #101a2a;
+    overflow: hidden;
+  }
+  .page.expanded { position: fixed; inset: 0; z-index: 1; margin: auto; }
+  .stage { min-width: 0; min-height: 0; position: relative; }
+  .plot {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 52% 48%, #1b2a42 0%, #121e31 54%, #0e1828 100%);
+  }
+  #scene { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  #scene[data-view="top"] { cursor: crosshair; }
+  #scene.dragging { cursor: grabbing; }
+  #scene:focus-visible { outline-offset: -.2rem; }
+
+  .masthead {
+    position: absolute;
+    inset: 1.6rem auto auto 1.65rem;
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    pointer-events: none;
+  }
+  h1 { margin: 0; font-size: 1.68rem; font-weight: 710; letter-spacing: -.035em; }
+  .seal {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.75rem;
+    padding: .12rem;
+    border-radius: .17rem;
+    background: #efd9c3;
+  }
+  .seal svg { display: block; width: 100%; height: auto; }
+  .legend {
+    position: absolute;
+    inset: 1.65rem 1.65rem auto auto;
+    width: 10rem;
+    pointer-events: none;
+    font-size: .75rem;
+    color: var(--muted);
+  }
+  .legend-title { display: flex; justify-content: space-between; margin-bottom: .38rem; }
+  .legend-title strong { color: var(--ink); font-weight: 650; }
+  .legend-note { margin: .45rem 0 0; color: var(--muted); font-size: .68rem; text-align: right; }
+  .scale { height: .23rem; border-radius: .3rem; background: linear-gradient(90deg, #69cbe8, #61768e 50%, #ff9479); }
+  .scale-labels { display: flex; justify-content: space-between; margin-top: .31rem; font-variant-numeric: tabular-nums; }
+
+  .controls {
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+    padding: 1.4rem 1.05rem 1.15rem;
+    border-left: 1px solid #36465b;
+    background: var(--panel);
+    scrollbar-width: thin;
+  }
+  .controls section + section { border-top: 1px solid var(--rule); padding-top: 1.05rem; }
+  h2 { margin: 0; font-size: .97rem; font-weight: 670; }
+  .views, .camera-tools, .layers { display: flex; align-items: center; }
+  .views { padding: .17rem; gap: .14rem; background: #0a1321; border: 1px solid var(--rule); border-radius: .5rem; }
+  .view, .camera-button {
+    color: #bdccde;
+    background: transparent;
+    white-space: nowrap;
+    font-size: .82rem;
+  }
+  .view { flex: 1; padding: .48rem .34rem; border: 0; border-radius: .31rem; }
+  .view[aria-pressed="true"] { background: #334760; color: #fff; font-weight: 650; }
+  .view:hover, .camera-button:not(:disabled):hover { color: #fff; }
+  .camera-tools { gap: .4rem; margin-top: auto; }
+  .camera-button {
+    flex: 1;
+    padding: .37rem .46rem;
+    border: 1px solid var(--rule);
+    border-radius: .38rem;
+  }
+  .camera-button:not(:disabled):hover { background: #23354c; }
+  .layers { gap: .68rem; margin-top: .86rem; }
+  .layer { display: inline-flex; gap: .35rem; align-items: center; font-size: .8rem; cursor: pointer; }
+  .layer input { width: .91rem; height: .91rem; margin: 0; accent-color: #a0cae6; cursor: pointer; }
+  .line-key, .field-key { width: .8rem; border-top: .125rem solid #e5edf6; }
+  .field-key { border-color: var(--field-line); }
+  .help { margin: .5rem 0 0; color: var(--muted); font-size: .73rem; line-height: 1.5; }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .configuration { display: flex; align-items: center; justify-content: space-between; gap: .65rem; }
+  .configuration label { font-size: .94rem; font-weight: 670; white-space: nowrap; }
+  .configuration select {
+    min-width: 0;
+    flex: 1;
+    padding: .4rem .45rem;
+    border: 1px solid var(--rule);
+    border-radius: .38rem;
+    background: #1a283a;
+    color: var(--ink);
+    font: inherit;
+    font-size: .82rem;
+  }
+  .charges { display: grid; gap: .58rem; margin-top: .76rem; }
+  .charge label { display: flex; justify-content: space-between; align-items: baseline; gap: .4rem; font-size: .81rem; font-weight: 630; }
+  .charge-name { color: #c8d6e6; }
+  .charge-name sub { font-size: .75em; }
+  .charge output { font-variant-numeric: tabular-nums; }
+  .charge output[data-sign="1"] { color: #ffab95; }
+  .charge output[data-sign="-1"] { color: #88daf1; }
+  input[type="range"] { display: block; width: 100%; margin: .18rem 0 0; height: 1.14rem; accent-color: #a1cce8; cursor: ew-resize; }
+
+  .probe-title { display: flex; justify-content: space-between; align-items: center; gap: .4rem; }
+  #position { color: var(--muted); font-size: .68rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .probe-origin {
+    padding: .26rem .35rem;
+    border: 1px solid var(--rule);
+    border-radius: .31rem;
+    color: var(--accent);
+    background: transparent;
+    font-size: .7rem;
+    white-space: nowrap;
+  }
+  .probe-origin:hover { background: #26374b; }
+  .probe-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-right: .26rem;
+    border-radius: 50%;
+    background: #4e3c24;
+    color: var(--amber);
+    font: 700 .68rem/1 system-ui, sans-serif;
+    vertical-align: .07rem;
+  }
+  .readings { display: grid; grid-template-columns: 1fr 1fr; margin: .57rem 0 0; padding: .55rem 0; border-block: 1px solid var(--rule); }
+  .reading + .reading { padding-left: .72rem; border-left: 1px solid var(--rule); }
+  dt { color: var(--muted); font-size: .72rem; }
+  dd { display: flex; align-items: baseline; flex-wrap: wrap; gap: .1rem .24rem; margin: .14rem 0 0; }
+  .value { font-size: 1.58rem; font-weight: 670; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+  .unit { font-size: .67rem; color: var(--muted); white-space: nowrap; }
+  #probe-note { color: var(--amber); }
+</style>
+</head>
+<body>
+<main class="page" id="app">
+  <section class="stage" aria-label="电势图">
+    <div class="plot" id="plot">
+      <canvas id="scene" data-view="surface" tabindex="0" aria-label="点电荷在 x–y 平面上的电势曲面"
+        aria-describedby="probe-help"><p>此演示需要支持 Canvas 的浏览器。</p></canvas>
+    </div>
+    <header class="masthead">
+      <h1>点电荷的电势曲面</h1>
+      <div class="seal"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 150" role="img" aria-label="陈字印章"><title>陈字篆书风格印章</title><g fill="none" stroke="#a14235" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 8L130 6L132 142L8 144Z" stroke-width="4.2"/><path d="M13 14L124 13L125 137L14 138Z" stroke-width="1.3"/><g stroke-width="3.8"><path d="M23 127V26H54L23 52H54L23 78H54L23 105H51"/><path d="M93 24V128M69 26L93 48L117 25M70 126L93 105L117 126"/><ellipse cx="93" cy="77" rx="26" ry="28"/><path d="M67 77H119"/></g></g></svg></div>
+    </header>
+    <div class="legend" aria-label="颜色标尺，冷色为负电势，暖色为正电势">
+      <div class="legend-title"><strong>电势 V</strong><span>单位 V</span></div>
+      <div class="scale"></div>
+      <div class="scale-labels"><span>负</span><span>0</span><span>正</span></div>
+      <p class="legend-note" id="contour-step">等势线间隔 5 V</p>
+      <p class="legend-note" id="height-note">近电荷处压缩高度</p>
+    </div>
+  </section>
+
+  <aside class="controls" aria-label="视图、电荷与探针控制">
+    <section aria-label="视图设置">
+      <div class="views" role="group" aria-label="视图">
+        <button class="view" type="button" data-view="surface" aria-pressed="true">三维曲面</button>
+        <button class="view" type="button" data-view="top" aria-pressed="false">俯视等势图</button>
+      </div>
+      <div class="layers" role="group" aria-label="图层">
+        <label class="layer"><input id="contours" type="checkbox" checked><span class="line-key" aria-hidden="true"></span>等势线</label>
+        <label class="layer"><input id="field-lines" type="checkbox"><span class="field-key" aria-hidden="true"></span>电场线</label>
+        <label class="layer"><input id="show-probe" type="checkbox" aria-controls="probe-panel">探针</label>
+      </div>
+    </section>
+    <section aria-label="电荷配置">
+      <div class="configuration">
+        <label for="preset">电荷配置</label>
+        <select id="preset">
+          <option value="dipole">等量异种</option>
+          <option value="like">等量同种</option>
+          <option value="unequal">不等量</option>
+          <option value="single">单个点电荷</option>
+          <option value="custom" disabled hidden>自定义</option>
+        </select>
+      </div>
+      <div class="charges">
+        <div class="charge">
+          <label for="q1"><span class="charge-name">电荷 <i>q</i><sub>1</sub></span><output id="q1-value" for="q1">+1.0 nC</output></label>
+          <input id="q1" type="range" min="-2" max="2" step="0.1" value="1">
+        </div>
+        <div class="charge">
+          <label for="q2"><span class="charge-name">电荷 <i>q</i><sub>2</sub></span><output id="q2-value" for="q2">−1.0 nC</output></label>
+          <input id="q2" type="range" min="-2" max="2" step="0.1" value="-1">
+        </div>
+      </div>
+    </section>
+    <section class="probe" id="probe-panel" hidden>
+      <div class="probe-title">
+        <h2><span class="probe-mark" aria-hidden="true">P</span>探针读数</h2>
+        <span id="position"></span>
+        <button class="probe-origin" id="probe-origin" type="button">回原点</button>
+      </div>
+      <dl class="readings" aria-live="polite" aria-atomic="true">
+        <div class="reading">
+          <dt>电势 <i>V</i></dt>
+          <dd><span class="value" id="potential">0.00</span><span class="unit">V</span></dd>
+        </div>
+        <div class="reading">
+          <dt>场强 |<b>E</b>|</dt>
+          <dd><span class="value" id="strength">0.00</span><span class="unit">V/m</span></dd>
+        </div>
+      </dl>
+      <p class="help" id="probe-note" hidden></p>
+    </section>
+    <p class="sr-only" id="probe-help">开启探针后可点击图面取点，或用方向键移动。三维视图可拖动旋转、滚轮或双指缩放。</p>
+    <div class="camera-tools">
+      <button class="camera-button" id="reset" type="button">复位视角</button>
+      <button class="camera-button" id="fullscreen" type="button" aria-pressed="false">全屏</button>
+    </div>
+  </aside>
+</main>
+
+<script>
+'use strict';
+
+const get = id => document.getElementById(id);
+const canvas = get('scene');
+const ctx = canvas.getContext('2d');
+const chargeInputs = [get('q1'), get('q2')];
+const chargeOutputs = [get('q1-value'), get('q2-value')];
+const presets = { dipole: [1, -1], like: [1, 1], unequal: [1.5, -0.6], single: [1, 0] };
+const presetSelect = get('preset');
+const viewButtons = [...document.querySelectorAll('button[data-view]')];
+const probeToggle = get('show-probe');
+const defaultCamera = { azimuth: 0.34, elevation: 0.73, zoom: 1 };
+const camera = { ...defaultCamera };
+const probe = { x: 0, y: 0 };
+const extentX = 4.6;
+const extentY = 3.8;
+const halfSeparation = 1.65;
+const linearV = 16;
+const limitV = 32;
+const heightPerVolt = 0.10;
+const kNano = 8.9875517923;
+const levels = Array.from({ length: 13 }, (_, index) => (index - 6) * 5);
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+let view = 'surface';
+let charges = [];
+let mesh = { vertices: [], faces: [] };
+let chartWidth = 0;
+let chartHeight = 0;
+let pixelRatio = 1;
+let uiScale = 1;
+let projector;
+let projectedFaces;
+let hitCharges = [];
+let framePending = false;
+let meshDirty = true;
+let fieldLinesDirty = true;
+let transition = null;
+
+function sample(x, y) {
+  let potential = 0;
+  let ex = 0;
+  let ey = 0;
+  for (const charge of charges) {
+    const dx = x - charge.x;
+    const dy = y - charge.y;
+    const radius = Math.hypot(dx, dy);
+    if (radius < 1e-8) return null;
+    const contribution = kNano * charge.q / radius;
+    potential += contribution;
+    ex += contribution * dx / (radius * radius);
+    ey += contribution * dy / (radius * radius);
+  }
+  return { potential, ex, ey, strength: Math.hypot(ex, ey) };
+}
+
+function displayHeight(v) {
+  const magnitude = Math.abs(v);
+  if (magnitude <= linearV) return heightPerVolt * v;
+  const tail = limitV - linearV;
+  return Math.sign(v) * heightPerVolt * (limitV - tail * Math.exp(-(magnitude - linearV) / tail));
+}
+
+function heightSlope(v) {
+  return heightPerVolt * Math.exp(-Math.max(0, Math.abs(v) - linearV) / (limitV - linearV));
+}
+
+function pointAlong(a, b, t) {
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+}
+
+function contourSegment(points, z) {
+  const ends = [];
+  for (let i = 0; i < 3; i++) {
+    const a = points[i];
+    const b = points[(i + 1) % 3];
+    const az = a.z - z;
+    const bz = b.z - z;
+    if (Math.abs(az) < 1e-9) ends.push(a);
+    else if (Math.abs(bz) >= 1e-9 && az * bz < 0) {
+      ends.push({ ...pointAlong(a, b, az / (az - bz)), z });
+    }
+  }
+  return ends.length === 2 ? { a: ends[0], b: ends[1] } : null;
+}
+
+function mix(base, tint, t) {
+  return base.map((component, i) => Math.round(component + (tint[i] - component) * t));
+}
+
+function surfaceColor(z, light = 0) {
+  const tint = z >= 0 ? [146, 74, 68] : [28, 105, 133];
+  const amount = Math.pow(Math.min(1, Math.abs(z) / (limitV * heightPerVolt)), 0.62);
+  const rgb = mix([26, 43, 65], tint, amount).map(value => Math.round(value * (1 + light)));
+  return `rgb(${rgb.join(',')})`;
+}
+
+function contourColor(level) {
+  if (level === 0) return '#f1f7ff';
+  return level > 0 ? '#ffc0a7' : '#9fdef4';
+}
+
+function sampleAxis(extent, count, centers) {
+  const offsets = [-0.23, -0.15, -0.09, -0.045, -0.02, 0, 0.02, 0.045, 0.09, 0.15, 0.23];
+  const axis = Array.from({ length: count + 1 }, (_, i) => (i - count / 2) * (2 * extent / count))
+    .filter(value => centers.every(center => Math.abs(value - center) > 0.23));
+  for (const center of centers) {
+    for (const offset of offsets) axis.push(center + offset);
+  }
+  return axis.sort((a, b) => a - b);
+}
+
+function buildMesh() {
+  const xs = sampleAxis(extentX, 86, charges.map(charge => charge.x));
+  const ys = sampleAxis(extentY, 70, charges.length ? [0] : []);
+  const grid = ys.map(y => xs.map(x => {
+    const data = sample(x, y);
+    const source = data ? null : charges.find(charge => charge.x === x && charge.y === y);
+    const v = data ? data.potential : Math.sign(source.q) * Infinity;
+    return { x, y, z: displayHeight(v) };
+  }));
+  const faces = [];
+  const vertices = grid.flat();
+  const contours = levels.map(level => ({
+    z: displayHeight(level), color: contourColor(level), width: level === 0 ? 2.35 : 1.6, segments: []
+  }));
+
+  function addFace(points) {
+    const [a, b, c] = points;
+    const z = (a.z + b.z + c.z) / 3;
+    const data = sample((a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3);
+    const derivative = heightSlope(data.potential);
+    const nx = derivative * data.ex;
+    const ny = derivative * data.ey;
+    const illumination = (-0.48 * nx - 0.40 * ny + 0.78) / Math.hypot(nx, ny, 1);
+    const face = {
+      points, depth: 0, inverseArea: 0,
+      fill: surfaceColor(z, (illumination - 0.78) * 0.34)
+    };
+    const low = Math.min(a.z, b.z, c.z);
+    const high = Math.max(a.z, b.z, c.z);
+    if (high - low > 1e-9) {
+      for (const contour of contours) {
+        if (contour.z < low - 1e-9 || contour.z > high + 1e-9) continue;
+        const segment = contourSegment(points, contour.z);
+        if (!segment) continue;
+        contour.segments.push(segment);
+        vertices.push(segment.a, segment.b);
+      }
+    }
+    faces.push(face);
+  }
+
+  const cells = [];
+  for (let row = 0; row < ys.length - 1; row++) {
+    const line = [];
+    for (let col = 0; col < xs.length - 1; col++) {
+      const a = grid[row][col];
+      const b = grid[row][col + 1];
+      const c = grid[row + 1][col + 1];
+      const d = grid[row + 1][col];
+      line.push({ a, b, c, d });
+      addFace([a, b, c]);
+      addFace([a, c, d]);
+    }
+    cells.push(line);
+  }
+  mesh = { xs, ys, cells, vertices, faces, contours, fieldVertices: [], fieldSegments: [], fieldArrows: [] };
+}
+
+function fieldDirection(x, y, direction) {
+  const data = sample(x, y);
+  if (!data || data.strength < 1e-7) return null;
+  return { x: direction * data.ex / data.strength, y: direction * data.ey / data.strength };
+}
+
+function fieldStep(point, step, direction) {
+  const { x, y } = point;
+  const a = fieldDirection(x, y, direction);
+  if (!a) return null;
+  const b = fieldDirection(x + a.x * step / 2, y + a.y * step / 2, direction);
+  if (!b) return null;
+  const c = fieldDirection(x + b.x * step / 2, y + b.y * step / 2, direction);
+  if (!c) return null;
+  const d = fieldDirection(x + c.x * step, y + c.y * step, direction);
+  if (!d) return null;
+  return {
+    x: x + (a.x + 2 * b.x + 2 * c.x + d.x) * step / 6,
+    y: y + (a.y + 2 * b.y + 2 * c.y + d.y) * step / 6
+  };
+}
+
+function traceFieldLine(source, angle) {
+  const direction = Math.sign(source.q);
+  const seedRadius = 0.055;
+  let current = { x: source.x + seedRadius * Math.cos(angle), y: source.y + seedRadius * Math.sin(angle) };
+  let data = sample(current.x, current.y);
+  const points = [{ x: source.x, y: source.y }, current];
+  for (let i = 0; i < 420; i++) {
+    let nearest = Infinity;
+    for (const charge of charges) {
+      const radius = Math.hypot(charge.x - current.x, charge.y - current.y);
+      nearest = Math.min(radius, nearest);
+      if (radius < 0.035) {
+        points.push({ x: charge.x, y: charge.y });
+        return direction > 0 ? points : points.reverse();
+      }
+    }
+    if (Math.abs(current.x) > 2.1 * extentX || Math.abs(current.y) > 2.1 * extentY) break;
+    const next = fieldStep(current, Math.min(0.072, nearest * 0.34), direction);
+    if (!next) break;
+    const nextData = sample(next.x, next.y);
+    if (!nextData || direction * (data.potential - nextData.potential) <= 0) break;
+    points.push(next);
+    current = next;
+    data = nextData;
+  }
+  return direction > 0 ? points : points.reverse();
+}
+
+function upperIndex(axis, value) {
+  let low = 0;
+  let high = axis.length;
+  while (low < high) {
+    const mid = (low + high) >>> 1;
+    if (axis[mid] <= value) low = mid + 1;
+    else high = mid;
+  }
+  return low;
+}
+
+function meshCell(point) {
+  const col = clamp(upperIndex(mesh.xs, point.x) - 1, 0, mesh.xs.length - 2);
+  const row = clamp(upperIndex(mesh.ys, point.y) - 1, 0, mesh.ys.length - 2);
+  return mesh.cells[row][col];
+}
+
+function cellSide(point, cell) {
+  return (point.y - cell.a.y) / (cell.d.y - cell.a.y) - (point.x - cell.a.x) / (cell.b.x - cell.a.x);
+}
+
+function placeOnSurface(point, cell, upper) {
+  const { a, b, c, d } = cell;
+  const u = (point.x - a.x) / (b.x - a.x);
+  const v = (point.y - a.y) / (d.y - a.y);
+  const z = upper
+    ? (1 - v) * a.z + u * c.z + (v - u) * d.z
+    : (1 - u) * a.z + (u - v) * b.z + v * c.z;
+  return { ...point, z };
+}
+
+function surfacePoint(point) {
+  const cell = meshCell(point);
+  return placeOnSurface(point, cell, cellSide(point, cell) > 0);
+}
+
+function insidePlot(point, margin = 0) {
+  return Math.abs(point.x) <= extentX - margin && Math.abs(point.y) <= extentY - margin;
+}
+
+function addFieldSegment(start, end) {
+  const cuts = [0, 1];
+  for (const [key, axis] of [['x', mesh.xs], ['y', mesh.ys]]) {
+    const delta = end[key] - start[key];
+    if (!delta) continue;
+    const lower = Math.min(start[key], end[key]);
+    const upper = Math.max(start[key], end[key]);
+    for (let i = upperIndex(axis, lower); i < axis.length && axis[i] < upper; i++) {
+      cuts.push((axis[i] - start[key]) / delta);
+    }
+  }
+  cuts.sort((a, b) => a - b);
+
+  function addToFace(a, b, cell, upper) {
+    const segment = { a: placeOnSurface(a, cell, upper), b: placeOnSurface(b, cell, upper) };
+    mesh.fieldSegments.push(segment);
+    mesh.fieldVertices.push(segment.a, segment.b);
+  }
+
+  for (let i = 1; i < cuts.length; i++) {
+    if (cuts[i] - cuts[i - 1] < 1e-8) continue;
+    const midpoint = pointAlong(start, end, (cuts[i - 1] + cuts[i]) / 2);
+    if (!insidePlot(midpoint)) continue;
+    const cell = meshCell(midpoint);
+    const a = pointAlong(start, end, cuts[i - 1]);
+    const b = pointAlong(start, end, cuts[i]);
+    const sideA = cellSide(a, cell);
+    const sideB = cellSide(b, cell);
+    if (sideA * sideB < -1e-14) {
+      const intersection = pointAlong(a, b, sideA / (sideA - sideB));
+      addToFace(a, intersection, cell, sideA > 0);
+      addToFace(intersection, b, cell, sideB > 0);
+    } else {
+      addToFace(a, b, cell, cellSide(midpoint, cell) > 0);
+    }
+  }
+}
+
+function addFieldLine(points) {
+  const arrowCandidates = [];
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1];
+    const b = points[i];
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    if (length < 1e-8) continue;
+    if (insidePlot(a) || insidePlot(b)) {
+      const midpoint = pointAlong(a, b, 0.5);
+      if (charges.every(charge => Math.hypot(midpoint.x - charge.x, midpoint.y - charge.y) >= 0.085)) {
+        addFieldSegment(a, b);
+      }
+    }
+    if (insidePlot(b, 0.24) && charges.every(charge => Math.hypot(b.x - charge.x, b.y - charge.y) > 0.56)) {
+      arrowCandidates.push(i);
+    }
+  }
+  if (arrowCandidates.length) {
+    const i = arrowCandidates[Math.floor(arrowCandidates.length / 2)];
+    mesh.fieldArrows.push({ a: surfacePoint(points[Math.max(0, i - 2)]), b: surfacePoint(points[i]) });
+  }
+}
+
+function buildFieldLines() {
+  if (!charges.length) return;
+  const opposite = charges.length === 2 && Math.sign(charges[0].q) !== Math.sign(charges[1].q);
+  const dipole = opposite && charges[0].q === -charges[1].q;
+  const largest = Math.max(...charges.map(charge => Math.abs(charge.q)));
+  const sources = opposite
+    ? [charges.find(charge => charge.q === largest) || charges.find(charge => Math.abs(charge.q) === largest)]
+    : charges;
+  for (const source of sources) {
+    const count = sources.length === 1 ? 12 : Math.max(4, Math.round(8 * Math.abs(source.q) / largest));
+    const offset = opposite ? 0 : Math.PI / count;
+    for (let i = 0; i < count; i++) {
+      const points = traceFieldLine(source, offset + i * 2 * Math.PI / count);
+      addFieldLine(points);
+      if (dipole && points.every(point => point.x * source.x > 0 || !insidePlot(point))) {
+        // A dipole trajectory can turn outside the traced area. Show its returning branch by symmetry.
+        addFieldLine(points.map(point => ({ x: -point.x, y: point.y })).reverse());
+      }
+    }
+  }
+}
+
+function poseFor(mode) {
+  if (mode === 'top') return { azimuth: 0, elevation: Math.PI / 2, zoom: 1, overhead: 1 };
+  return { ...camera, overhead: 0 };
+}
+
+function smoothstep(t) {
+  return t * t * (3 - 2 * t);
+}
+
+function viewPose(time) {
+  if (!transition) return poseFor(view);
+  const { from, to, started, duration } = transition;
+  const progress = clamp((time - started) / duration, 0, 1);
+  if (progress === 1) {
+    transition = null;
+    return poseFor(view);
+  }
+  const ease = smoothstep(progress);
+  const yaw = to.azimuth - from.azimuth;
+  return {
+    azimuth: from.azimuth + ease * Math.atan2(Math.sin(yaw), Math.cos(yaw)),
+    elevation: from.elevation + ease * (to.elevation - from.elevation),
+    zoom: from.zoom + ease * (to.zoom - from.zoom),
+    overhead: from.overhead + ease * (to.overhead - from.overhead)
+  };
+}
+
+function makeProjector(pose) {
+  const ca = Math.cos(pose.azimuth);
+  const sa = Math.sin(pose.azimuth);
+  const se = Math.sin(pose.elevation);
+  const ce = Math.cos(pose.elevation);
+  const xSpan = Math.abs(ca) * extentX + Math.abs(sa) * extentY;
+  const flatSpan = se * (Math.abs(sa) * extentX + Math.abs(ca) * extentY);
+  const reliefSpan = ce * heightPerVolt * limitV + se * (Math.abs(sa) * halfSeparation + 0.35);
+  const ySpan = Math.max(flatSpan, reliefSpan);
+  const scale = Math.min(
+    (chartWidth - 50) / (2 * xSpan + 0.45),
+    (chartHeight - (47 + 65 * pose.overhead)) / (2 * ySpan + 0.32)
+  ) * pose.zoom;
+  const cx = chartWidth / 2;
+  const cy = chartHeight / 2 + 10 + 7 * pose.overhead;
+
+  return {
+    scale, cx, cy,
+    point(x, y, z, out = {}) {
+      const across = ca * x - sa * y;
+      const away = sa * x + ca * y;
+      out.sx = cx + scale * across;
+      out.sy = cy - scale * (se * away + ce * z);
+      out.depth = -ce * away + se * z;
+      return out;
+    }
+  };
+}
+
+function drawSegments(segments, color, width) {
+  if (!segments.length) return;
+  ctx.beginPath();
+  for (const { a, b } of segments) {
+    ctx.moveTo(a.sx, a.sy);
+    ctx.lineTo(b.sx, b.sy);
+  }
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+function drawLabel(text, x, y, options = {}) {
+  ctx.save();
+  ctx.font = options.font || '11px system-ui, sans-serif';
+  ctx.fillStyle = options.color || '#aebed1';
+  ctx.textAlign = options.align || 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#101a2a';
+  ctx.lineWidth = 3;
+  ctx.strokeText(text, x, y);
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+function drawFrame(overhead) {
+  const p = (x, y, z = 0) => projector.point(x, y, z);
+  const corners = [p(-extentX, -extentY), p(extentX, -extentY), p(extentX, extentY), p(-extentX, extentY)];
+  if (overhead > 0) {
+    ctx.globalAlpha = overhead;
+    const border = corners.map((a, index) => ({ a, b: corners[(index + 1) % corners.length] }));
+    drawSegments(border, '#61758d', 1);
+    const ticks = [];
+    for (const x of [-4, -2, 0, 2, 4]) {
+      const a = p(x, -extentY);
+      ticks.push({ a, b: { sx: a.sx, sy: a.sy + 5 } });
+      drawLabel(String(x).replace('-', '−'), a.sx, a.sy + 14);
+    }
+    for (const y of [-3, 0, 3]) {
+      const a = p(-extentX, y);
+      ticks.push({ a, b: { sx: a.sx - 5, sy: a.sy } });
+      drawLabel(String(y).replace('-', '−'), a.sx - 9, a.sy, { align: 'right' });
+    }
+    drawSegments(ticks, '#8196ad', 1);
+    drawLabel('x / m', (corners[0].sx + corners[1].sx) / 2, corners[1].sy + 29);
+    drawLabel('y / m', corners[3].sx, corners[3].sy - 12, { align: 'left' });
+  }
+  ctx.globalAlpha = 1 - overhead;
+
+  if (overhead < 1) {
+    const xSide = Math.sin(camera.azimuth) >= 0 ? -1 : 1;
+    const ySide = Math.cos(camera.azimuth) >= 0 ? -1 : 1;
+    const x = xSide * (extentX + 0.12);
+    const y = ySide * (extentY + 0.12);
+    const origin = p(x, y);
+    const vertical = p(x, y, 1.4);
+    const xTip = p(-xSide * (extentX + 0.28), y);
+    const yTip = p(x, -ySide * (extentY + 0.28));
+    drawSegments([
+      { a: origin, b: vertical },
+      { a: origin, b: xTip },
+      { a: origin, b: yTip }
+    ], '#627992', 0.95);
+    drawLabel('V', vertical.sx, vertical.sy - 8);
+    drawLabel('x', xTip.sx + 8 * Math.sign(xTip.sx - origin.sx), xTip.sy + 5);
+    drawLabel('y', yTip.sx + 8 * Math.sign(yTip.sx - origin.sx), yTip.sy - 4);
+  }
+  ctx.globalAlpha = 1;
+}
+
+const fieldColor = '#a5e8c4';
+
+const tileSize = 26;
+
+function indexProjectedFaces() {
+  const columns = Math.ceil(chartWidth / tileSize);
+  const rows = Math.ceil(chartHeight / tileSize);
+  const tiles = Array.from({ length: rows * columns }, () => []);
+  for (const face of mesh.faces) {
+    const [a, b, c] = face.points;
+    const area = (b.sy - c.sy) * (a.sx - c.sx) + (c.sx - b.sx) * (a.sy - c.sy);
+    if (Math.abs(area) < 1e-7) continue;
+    face.inverseArea = 1 / area;
+    const left = Math.max(0, Math.floor(Math.min(a.sx, b.sx, c.sx) / tileSize));
+    const right = Math.min(columns - 1, Math.floor(Math.max(a.sx, b.sx, c.sx) / tileSize));
+    const top = Math.max(0, Math.floor(Math.min(a.sy, b.sy, c.sy) / tileSize));
+    const bottom = Math.min(rows - 1, Math.floor(Math.max(a.sy, b.sy, c.sy) / tileSize));
+    for (let row = top; row <= bottom; row++) {
+      for (let col = left; col <= right; col++) tiles[row * columns + col].push(face);
+    }
+  }
+  return { columns, rows, tiles };
+}
+
+function drawMesh(overhead) {
+  for (const point of mesh.vertices) projector.point(point.x, point.y, point.z, point);
+  projectedFaces = null;
+  if (overhead < 1) {
+    for (const face of mesh.faces) {
+      const [a, b, c] = face.points;
+      face.depth = (a.depth + b.depth + c.depth) / 3;
+    }
+    mesh.faces.sort((a, b) => a.depth - b.depth);
+    projectedFaces = indexProjectedFaces();
+  }
+  for (const face of mesh.faces) {
+    const [a, b, c] = face.points;
+    ctx.beginPath();
+    ctx.moveTo(a.sx, a.sy);
+    ctx.lineTo(b.sx, b.sy);
+    ctx.lineTo(c.sx, c.sy);
+    ctx.closePath();
+    ctx.fillStyle = face.fill;
+    ctx.fill();
+    // Cover antialias seams between adjacent triangles.
+    ctx.strokeStyle = ctx.fillStyle;
+    ctx.lineWidth = 1.12;
+    ctx.stroke();
+  }
+}
+
+function isVisible(x, y, depth) {
+  const surface = pickSurface(x, y);
+  return !surface || surface.depth - depth < 0.018;
+}
+
+function drawSurfaceLines(segments, color, width) {
+  if (!projectedFaces) {
+    drawSegments(segments, color, width);
+    return;
+  }
+  // Test short projected pieces against the nearest surface, then stroke them as one layer.
+  ctx.beginPath();
+  for (const { a, b } of segments) {
+    const dx = b.sx - a.sx;
+    const dy = b.sy - a.sy;
+    const dz = b.depth - a.depth;
+    const count = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 3.5));
+    for (let i = 0; i < count; i++) {
+      const middle = (i + 0.5) / count;
+      if (!isVisible(a.sx + dx * middle, a.sy + dy * middle, a.depth + dz * middle)) continue;
+      ctx.moveTo(a.sx + dx * i / count, a.sy + dy * i / count);
+      ctx.lineTo(a.sx + dx * (i + 1) / count, a.sy + dy * (i + 1) / count);
+    }
+  }
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+function drawArrow(a, b) {
+  const length = Math.hypot(b.sx - a.sx, b.sy - a.sy);
+  if (length < 8) return;
+  const angle = Math.atan2(b.sy - a.sy, b.sx - a.sx);
+  const head = Math.min(10, length * 0.4);
+  const side = direction => ({
+    sx: b.sx - head * Math.cos(angle + direction * 0.45),
+    sy: b.sy - head * Math.sin(angle + direction * 0.45)
+  });
+  const segments = [{ a, b }, { a: b, b: side(-1) }, { a: b, b: side(1) }];
+  drawSegments(segments, '#132033', 4.5);
+  drawSegments(segments, '#ffdc8b', 2.25);
+}
+
+function drawFieldArrows() {
+  const p = point => projector.point(point.x, point.y, point.z);
+  for (const arrow of mesh.fieldArrows) {
+    const a = p(arrow.a);
+    const b = p(arrow.b);
+    if (!isVisible(b.sx, b.sy, b.depth)) continue;
+    const dx = b.sx - a.sx;
+    const dy = b.sy - a.sy;
+    if (Math.hypot(dx, dy) < 4) continue;
+    const angle = Math.atan2(dy, dx);
+    const wings = [-0.52, 0.52].map(offset => ({
+      a: { sx: b.sx - 7 * Math.cos(angle + offset), sy: b.sy - 7 * Math.sin(angle + offset) }, b
+    }));
+    drawSegments(wings, '#16283a', 3.5);
+    drawSegments(wings, fieldColor, 1.65);
+  }
+}
+
+function drawSources(overhead) {
+  hitCharges = [];
+  if (charges.length && overhead < 1) {
+    const a = projector.point(-halfSeparation - 0.36, 0, 0);
+    const b = projector.point(halfSeparation + 0.36, 0, 0);
+    ctx.save();
+    ctx.globalAlpha = 1 - overhead;
+    ctx.setLineDash([3, 5]);
+    drawSegments([{ a, b }], '#9aadc4', 1);
+    const right = a.sx > b.sx ? a : b;
+    drawLabel('取样平面', right.sx + 6, right.sy, { align: 'left', color: '#c3cfde' });
+    ctx.restore();
+  }
+  for (const charge of charges) {
+    const color = charge.q > 0 ? '#ff9b82' : '#78d4ed';
+    const label = projector.point(charge.x, charge.y, 0);
+    ctx.beginPath();
+    ctx.arc(label.sx, label.sy, 9, 0, Math.PI * 2);
+    ctx.fillStyle = '#101a2a';
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+    ctx.font = '700 13px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    ctx.fillText(charge.q > 0 ? '+' : '−', label.sx, label.sy);
+    hitCharges.push({ ...label, charge });
+  }
+}
+
+function drawProbe(overhead) {
+  const data = sample(probe.x, probe.y);
+  if (!data) return;
+  const { z } = surfacePoint(probe);
+  const point = projector.point(probe.x, probe.y, z);
+  if (data.strength > 1e-8) {
+    const downhill = -data.strength * heightSlope(data.potential) * (1 - overhead);
+    const length = 1.15 / Math.hypot(1, downhill);
+    const dx = length * data.ex / data.strength;
+    const dy = length * data.ey / data.strength;
+    const arrowEnd = projector.point(probe.x + dx, probe.y + dy, z + length * downhill);
+    drawArrow(point, arrowEnd);
+  }
+  ctx.beginPath();
+  ctx.arc(point.sx, point.sy, 6.8, 0, Math.PI * 2);
+  ctx.fillStyle = '#132033';
+  ctx.fill();
+  ctx.strokeStyle = '#ffdc8b';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+  drawLabel('P', point.sx, point.sy - 15, { color: '#ffdc8b', font: '700 11px system-ui, sans-serif' });
+}
+
+function draw(time = performance.now()) {
+  framePending = false;
+  if (!chartWidth || !chartHeight) return;
+  if (meshDirty) {
+    buildMesh();
+    meshDirty = false;
+  }
+  const showField = get('field-lines').checked;
+  if (showField && fieldLinesDirty) {
+    buildFieldLines();
+    fieldLinesDirty = false;
+  }
+  const pose = viewPose(time);
+  projector = makeProjector(pose);
+  const overhead = smoothstep(clamp((pose.overhead - 0.55) / 0.45, 0, 1));
+  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  ctx.clearRect(0, 0, chartWidth, chartHeight);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  drawMesh(overhead);
+  if (showField) {
+    for (const point of mesh.fieldVertices) projector.point(point.x, point.y, point.z, point);
+    drawSurfaceLines(mesh.fieldSegments, 'rgba(165,232,196,0.78)', 1.3);
+  }
+  if (get('contours').checked) {
+    for (const contour of mesh.contours) drawSurfaceLines(contour.segments, contour.color, contour.width);
+  }
+  drawFrame(overhead);
+  if (showField) drawFieldArrows();
+  drawSources(overhead);
+  if (probeToggle.checked) drawProbe(overhead);
+  if (transition) scheduleDraw();
+}
+
+function scheduleDraw() {
+  if (framePending) return;
+  framePending = true;
+  requestAnimationFrame(draw);
+}
+
+function fitCanvas() {
+  const bounds = get('plot').getBoundingClientRect();
+  uiScale = app.getBoundingClientRect().width / 1440 || 1;
+  const ratio = Math.min(window.devicePixelRatio || 1, 2) * uiScale;
+  const width = bounds.width / uiScale;
+  const height = bounds.height / uiScale;
+  if (width === chartWidth && height === chartHeight && ratio === pixelRatio) return;
+  chartWidth = width;
+  chartHeight = height;
+  pixelRatio = ratio;
+  canvas.width = Math.round(chartWidth * pixelRatio);
+  canvas.height = Math.round(chartHeight * pixelRatio);
+  scheduleDraw();
+}
+
+function format(value, digits = 2) {
+  const safe = Math.abs(value) < 0.5 * 10 ** -digits ? 0 : value;
+  if (Math.abs(safe) >= 10000) return safe.toExponential(2).replace(/-/g, '−');
+  return safe.toFixed(digits).replace('-', '−');
+}
+
+function updateProbe() {
+  get('probe-panel').hidden = !probeToggle.checked;
+  get('position').textContent = `(${format(probe.x, 2)}, ${format(probe.y, 2)}) m`;
+  const data = sample(probe.x, probe.y);
+  get('potential').textContent = data ? format(data.potential) : '—';
+  get('strength').textContent = data ? format(data.strength) : '—';
+  let note = '';
+  if (!data) note = '探针位于点电荷处，电势和场强无定义。';
+  else if (data.strength < 1e-8) note = '此处场强为零。';
+  get('probe-note').textContent = note;
+  get('probe-note').hidden = !note;
+  scheduleDraw();
+}
+
+function updateCharges() {
+  const quantities = chargeInputs.map(input => Number(input.value));
+  charges = quantities.map((q, index) => ({ q, x: index ? halfSeparation : -halfSeparation, y: 0 })).filter(charge => charge.q !== 0);
+  quantities.forEach((q, index) => {
+    const value = `${q > 0 ? '+' : ''}${format(q, 1)} nC`;
+    chargeOutputs[index].textContent = value;
+    chargeOutputs[index].dataset.sign = String(Math.sign(q));
+    chargeInputs[index].setAttribute('aria-valuetext', value);
+  });
+  const match = Object.entries(presets).find(([, values]) => values.every((q, i) => q === quantities[i]));
+  presetSelect.value = match?.[0] ?? 'custom';
+  fieldLinesDirty = true;
+  meshDirty = true;
+  updateProbe();
+}
+
+function animateView(from, to, started) {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  transition = { from, to, started, duration: reduced ? 200 : 850 };
+  scheduleDraw();
+}
+
+function setView(next) {
+  if (next === view) return;
+  const now = performance.now();
+  const from = viewPose(now);
+  view = next;
+  animateView(from, poseFor(next), now);
+  canvas.dataset.view = next;
+  canvas.setAttribute('aria-label', next === 'top' ? 'x–y 平面的俯视等势图' : '点电荷在 x–y 平面上的电势曲面');
+  get('height-note').hidden = next === 'top';
+  for (const button of viewButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.view === next));
+  }
+  get('reset').disabled = next === 'top';
+  updateProbe();
+}
+
+function selectPoint(x, y) {
+  if (!probeToggle.checked || !projector || transition) return;
+  const source = hitCharges.find(point => Math.hypot(point.sx - x, point.sy - y) <= 11);
+  if (source) {
+    probe.x = source.charge.x;
+    probe.y = source.charge.y;
+  } else if (view === 'top') {
+    const worldX = (x - projector.cx) / projector.scale;
+    const worldY = (projector.cy - y) / projector.scale;
+    if (Math.abs(worldX) > extentX || Math.abs(worldY) > extentY) return;
+    probe.x = worldX;
+    probe.y = worldY;
+  } else {
+    const point = pickSurface(x, y);
+    if (!point) return;
+    probe.x = point.x;
+    probe.y = point.y;
+  }
+  updateProbe();
+}
+
+function pickSurface(x, y) {
+  if (!projectedFaces) return null;
+  const { columns, rows, tiles } = projectedFaces;
+  const col = Math.floor(x / tileSize);
+  const row = Math.floor(y / tileSize);
+  if (col < 0 || col >= columns || row < 0 || row >= rows) return null;
+  let hit = null;
+  for (const face of tiles[row * columns + col]) {
+    const [a, b, c] = face.points;
+    const u = ((b.sy - c.sy) * (x - c.sx) + (c.sx - b.sx) * (y - c.sy)) * face.inverseArea;
+    const v = ((c.sy - a.sy) * (x - c.sx) + (a.sx - c.sx) * (y - c.sy)) * face.inverseArea;
+    const w = 1 - u - v;
+    if (u < -1e-7 || v < -1e-7 || w < -1e-7) continue;
+    const depth = a.depth * u + b.depth * v + c.depth * w;
+    if (!hit || depth > hit.depth) {
+      hit = { x: a.x * u + b.x * v + c.x * w, y: a.y * u + b.y * v + c.y * w, depth };
+    }
+  }
+  return hit;
+}
+
+function resetCamera() {
+  const now = performance.now();
+  const from = transition ? viewPose(now) : null;
+  Object.assign(camera, defaultCamera);
+  if (from) animateView(from, poseFor(view), now);
+  else scheduleDraw();
+}
+
+function zoomBy(ratio) {
+  camera.zoom = clamp(camera.zoom * ratio, 0.55, 2.7);
+  scheduleDraw();
+}
+
+presetSelect.addEventListener('change', () => {
+  const quantities = presets[presetSelect.value];
+  if (!quantities) return;
+  quantities.forEach((q, index) => { chargeInputs[index].value = q; });
+  updateCharges();
+});
+for (const input of chargeInputs) input.addEventListener('input', updateCharges);
+for (const button of viewButtons) button.addEventListener('click', () => setView(button.dataset.view));
+get('reset').addEventListener('click', resetCamera);
+get('probe-origin').addEventListener('click', () => {
+  probe.x = 0;
+  probe.y = 0;
+  updateProbe();
+});
+get('contours').addEventListener('change', event => {
+  get('contour-step').hidden = !event.target.checked;
+  scheduleDraw();
+});
+get('field-lines').addEventListener('change', scheduleDraw);
+probeToggle.addEventListener('change', updateProbe);
+
+const pointers = new Map();
+let gestureMoved = false;
+
+function pointerDistance() {
+  const [a, b] = pointers.values();
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+canvas.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || transition) return;
+  canvas.setPointerCapture(event.pointerId);
+  if (!pointers.size) gestureMoved = false;
+  if (pointers.size) gestureMoved = true;
+  pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+});
+
+canvas.addEventListener('pointermove', event => {
+  const previous = pointers.get(event.pointerId);
+  if (!previous) return;
+  const dx = event.clientX - previous.x;
+  const dy = event.clientY - previous.y;
+  if (!gestureMoved && Math.hypot(dx, dy) < 4) return;
+  gestureMoved = true;
+  const before = pointers.size === 2 ? pointerDistance() : 0;
+  pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (view !== 'surface' || transition) return;
+  canvas.classList.add('dragging');
+  if (pointers.size === 2) {
+    if (before > 1) zoomBy(pointerDistance() / before);
+  } else if (pointers.size === 1) {
+    camera.azimuth += dx * 0.009;
+    camera.elevation = clamp(camera.elevation + dy * 0.007, 0.16, 1.52);
+    scheduleDraw();
+  }
+});
+
+function releasePointer(event, allowPick) {
+  if (!pointers.has(event.pointerId)) return;
+  pointers.delete(event.pointerId);
+  if (pointers.size) return;
+  canvas.classList.remove('dragging');
+  if (!gestureMoved && allowPick) {
+    const bounds = canvas.getBoundingClientRect();
+    selectPoint((event.clientX - bounds.left) / uiScale, (event.clientY - bounds.top) / uiScale);
+  }
+}
+
+canvas.addEventListener('pointerup', event => releasePointer(event, true));
+canvas.addEventListener('pointercancel', event => releasePointer(event, false));
+canvas.addEventListener('lostpointercapture', event => releasePointer(event, false));
+canvas.addEventListener('wheel', event => {
+  if (view !== 'surface') return;
+  event.preventDefault();
+  if (transition) return;
+  const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 240 : 1);
+  zoomBy(Math.exp(-clamp(delta, -250, 250) * 0.0018));
+}, { passive: false });
+
+canvas.addEventListener('keydown', event => {
+  const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+  const move = moves[event.key];
+  if (move && probeToggle.checked) {
+    event.preventDefault();
+    const step = event.shiftKey ? 0.5 : 0.1;
+    probe.x = clamp(probe.x + move[0] * step, -extentX, extentX);
+    probe.y = clamp(probe.y + move[1] * step, -extentY, extentY);
+    updateProbe();
+  } else if (view === 'surface' && !transition && ['+', '=', '-', 'Home'].includes(event.key)) {
+    event.preventDefault();
+    if (event.key === 'Home') resetCamera();
+    else zoomBy(event.key === '-' ? 1 / 1.14 : 1.14);
+  }
+});
+
+const app = get('app');
+const fullscreenButton = get('fullscreen');
+const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+
+function syncFullscreen() {
+  const active = !!fullscreenElement() || app.classList.contains('expanded');
+  fullscreenButton.textContent = active ? '退出全屏' : '全屏';
+  fullscreenButton.setAttribute('aria-pressed', String(active));
+  fitCanvas();
+}
+
+fullscreenButton.addEventListener('click', async () => {
+  if (app.classList.contains('expanded')) {
+    app.classList.remove('expanded');
+  } else if (fullscreenElement()) {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    await exit.call(document);
+  } else {
+    const root = document.documentElement;
+    const request = root.requestFullscreen || root.webkitRequestFullscreen;
+    try {
+      if (!request) throw new Error('Fullscreen API unavailable');
+      await request.call(root);
+    } catch {
+      app.classList.add('expanded');
+    }
+  }
+  syncFullscreen();
+});
+
+document.addEventListener('fullscreenchange', syncFullscreen);
+document.addEventListener('webkitfullscreenchange', syncFullscreen);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && app.classList.contains('expanded')) {
+    app.classList.remove('expanded');
+    syncFullscreen();
+  }
+});
+
+new ResizeObserver(fitCanvas).observe(get('plot'));
+window.addEventListener('resize', fitCanvas);
+updateCharges();
+fitCanvas();
+</script>
+</body>
+</html>

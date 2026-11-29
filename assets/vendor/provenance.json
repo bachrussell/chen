@@ -1,0 +1,148 @@
+{
+  "retrievedAt": "2026-10-04",
+  "libraryFilesUnmodified": true,
+  "files": [
+    {
+      "file": "three-0.160.0/build/three.module.min.js",
+      "source": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+      "version": "0.160.0",
+      "license": "MIT",
+      "bytes": 670681,
+      "sha256": "3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6"
+    },
+    {
+      "file": "three-0.160.0/examples/jsm/controls/OrbitControls.js",
+      "source": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js",
+      "version": "0.160.0",
+      "license": "MIT",
+      "bytes": 29868,
+      "sha256": "5a44a9e86a2a0fb11933eed69bc2cd33c76a496854c1aed6ed776efa87d7b064"
+    },
+    {
+      "file": "three-0.160.0/examples/jsm/environments/RoomEnvironment.js",
+      "source": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js",
+      "version": "0.160.0",
+      "license": "MIT",
+      "bytes": 3735,
+      "sha256": "e21f41b7ef2016f2984a5d27850b42dffa797a6a194a138e288b06576d765a7b"
+    },
+    {
+      "file": "three-0.160.0/LICENSE",
+      "source": "https://cdn.jsdelivr.net/npm/three@0.160.0/LICENSE",
+      "version": "0.160.0",
+      "license": "MIT",
+      "bytes": 1081,
+      "sha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d"
+    },
+    {
+      "file": "three-r128/three.min.js",
+      "source": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
+      "version": "0.128.0 (r128)",
+      "license": "MIT",
+      "bytes": 603445,
+      "sha256": "9274bbcec8d96168626c732b5d31c775aa8cfb7eaa0599bec0c175908a2c1ce2"
+    },
+    {
+      "file": "three-r128/LICENSE",
+      "source": "https://cdn.jsdelivr.net/npm/three@0.128.0/LICENSE",
+      "version": "0.128.0 (r128)",
+      "license": "MIT",
+      "bytes": 1081,
+      "sha256": "7dddf7c5b8fd10ee654db8857d75d104b5557889aa5a91fc4ca545ea7c07062f"
+    },
+    {
+      "file": "dat.gui-0.7.9/dat.gui.min.js",
+      "source": "https://cdnjs.cloudflare.com/ajax/libs/dat-gui/0.7.9/dat.gui.min.js",
+      "version": "0.7.9",
+      "license": "Apache-2.0",
+      "bytes": 50323,
+      "sha256": "6e21301e269b7fff15f217c1454b0f614c937d53081e998e8559c26ab0be3944"
+    },
+    {
+      "file": "dat.gui-0.7.9/LICENSE",
+      "source": "https://cdn.jsdelivr.net/npm/dat.gui@0.7.9/LICENSE",
+      "version": "0.7.9",
+      "license": "Apache-2.0",
+      "bytes": 11343,
+      "sha256": "47754d3064047c300714af25258efa782e144fdf1e835bfd1edbeb7f8f4ef9e4"
+    },
+    {
+      "file": "three-0.160.0/examples/jsm/objects/MarchingCubes.js",
+      "source": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/objects/MarchingCubes.js",
+      "version": "0.160.0",
+      "license": "MIT",
+      "bytes": 38025,
+      "sha256": "b1c67207e4d2ab22c6550e57a8b9104896df2598e9bc513ffc4dc50238975e7b"
+    },
+    {
+      "file": "three-0.160.0/examples/jsm/lines/Line2.js",
+      "source": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lines/Line2.js",
+      "version": "0.160.0",
+      "license": "MIT",
+      "bytes": 433,
+      "sha256": "f926f3c903983abbf10e7a30dc5908df71dc6a20117eb67f0f758344d4a76f93"
+    },
+    {
+      "file": "three-0.160.0/examples/jsm/lines/LineGeometry.js",
+      "source": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lines/LineGeometry.js",
+      "version": "0.160.0",
+      "license": "MIT",
+      "bytes": 1458,
+      "sha256": "b7e1952c8891dc7840a9119ce03eeb547825663c831851bd73baf305d4c61c46"
+    },
+    {
+      "file": "three-0.160.0/examples/jsm/lines/LineMaterial.js",
+      "source": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lines/LineMaterial.js",
+      "version": "0.160.0",
+      "license": "MIT",
+      "bytes": 11281,
+      "sha256": "eed69bd471547ca0d15e0e87722530317d5d514f533585948086515c5f308234"
+    },
+    {
+      "file": "three-0.160.0/examples/jsm/lines/LineSegments2.js",
+      "source": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lines/LineSegments2.js",
+      "version": "0.160.0",
+      "license": "MIT",
+      "bytes": 9330,
+      "sha256": "5009e85ffbd09e86003509f7d1001642cfe7594d42192facdde516fcd4418d24"
+    },
+    {
+      "file": "three-0.160.0/examples/jsm/lines/LineSegmentsGeometry.js",
+      "source": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/lines/LineSegmentsGeometry.js",
+      "version": "0.160.0",
+      "license": "MIT",
+      "bytes": 4632,
+      "sha256": "59419cee5eccbaacfab5939871308ee262a63761815f72ff49cbd217fd84fdb7"
+    }
+  ],
+  "moduleGraph": {
+    "examples/jsm/controls/OrbitControls.js": [
+      "three"
+    ],
+    "examples/jsm/environments/RoomEnvironment.js": [
+      "three"
+    ],
+    "examples/jsm/objects/MarchingCubes.js": [
+      "three"
+    ],
+    "examples/jsm/lines/Line2.js": [
+      "../lines/LineSegments2.js",
+      "../lines/LineGeometry.js",
+      "../lines/LineMaterial.js"
+    ],
+    "examples/jsm/lines/LineGeometry.js": [
+      "../lines/LineSegmentsGeometry.js"
+    ],
+    "examples/jsm/lines/LineMaterial.js": [
+      "three"
+    ],
+    "examples/jsm/lines/LineSegments2.js": [
+      "three",
+      "../lines/LineSegmentsGeometry.js",
+      "../lines/LineMaterial.js"
+    ],
+    "examples/jsm/lines/LineSegmentsGeometry.js": [
+      "three"
+    ]
+  }
+}

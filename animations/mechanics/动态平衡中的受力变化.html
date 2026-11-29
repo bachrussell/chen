@@ -1,0 +1,1147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>动态平衡探究 · 陈老师物理工坊</title>
+  <style>
+    :root {
+      --bg:#faf9f6; --ink:#2c2a26; --ink-soft:#5c5852; --ink-faint:#817d76;
+      --accent:#3d5a80; --accent-2:#4a6fa0; --force:#f0182f; --sage:#6d9b83;
+      --mustard:#d5a84e; --reset-bg:rgba(224,122,95,.14); --reset-ink:#984b39;
+      --reset-border:rgba(224,122,95,.28); --reset-hover:rgba(224,122,95,.21);
+      --surface-rgb:255,255,255;
+      --glass-bg:linear-gradient(135deg,rgba(255,255,255,.42),rgba(235,242,249,.20));
+      --glass-border:rgba(255,255,255,.68);
+      --glass-shadow:0 20px 50px rgba(61,90,128,.14),0 4px 12px rgba(44,42,38,.06),
+        inset 0 1px 1px rgba(255,255,255,.78),inset 0 -1px 2px rgba(255,255,255,.14);
+      --card-bg:rgba(var(--surface-rgb),.78); --card-border:rgba(255,255,255,.66);
+      --card-shadow:0 4px 20px rgba(61,90,128,.08),inset 0 1px 1px rgba(255,255,255,.72);
+      --segment-active-bg:rgba(61,90,128,.12); --segment-active-border:rgba(61,90,128,.28);
+      --r-panel:22px; --r-card:22px;
+      --ease-spring:cubic-bezier(.34,1.56,.64,1); --ease-out:cubic-bezier(.22,1,.36,1);
+    }
+    * { box-sizing:border-box; }
+    html,body { width:100%; height:100%; margin:0; overflow:hidden; }
+    body {
+      color:var(--ink);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+      background:linear-gradient(145deg,#fffefa 0%,#faf9f6 52%,#f6f5f1 100%);
+    }
+    button,input { font:inherit; }
+    button { color:inherit; cursor:pointer; }
+    button:active,.action-row:active { transform:scale(.96); }
+    :focus-visible { outline:2px solid #4a6fa0; outline-offset:2px; }
+    .phys { font-family:"Times New Roman",serif; font-style:italic; }
+    .unit,.number { font-family:"Times New Roman",serif; font-style:normal; font-variant-numeric:tabular-nums; }
+    #scene {
+      position:fixed; inset:0; width:100%; height:100%;
+      touch-action:none; user-select:none; cursor:grab;
+    }
+    #scene.dragging { cursor:grabbing; }
+    .liquid-glass,#controls,#title-bar {
+      position:relative; border:1px solid var(--glass-border); background:var(--glass-bg);
+      box-shadow:var(--glass-shadow);
+      backdrop-filter:url(#liquidGlassFilter) blur(3px) saturate(200%) brightness(1.04);
+      -webkit-backdrop-filter:blur(24px) saturate(200%) brightness(1.04);
+    }
+    .liquid-glass::before,#controls::before,#title-bar::before {
+      content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:0;
+      background:radial-gradient(240px circle at var(--mx,50%) var(--my,-60px),rgba(255,255,255,.58),transparent 65%),
+        linear-gradient(115deg,rgba(255,255,255,.52),transparent 28%);
+      mix-blend-mode:overlay;
+    }
+    .liquid-glass::after,#controls::after,#title-bar::after {
+      content:""; position:absolute; inset:0; z-index:3; padding:1.2px; border-radius:inherit; pointer-events:none;
+      background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.24) 27%,rgba(255,255,255,.06) 62%,rgba(255,255,255,.46));
+      -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+      -webkit-mask-composite:xor; mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+      mask-composite:exclude;
+    }
+    #title-bar {
+      position:fixed; z-index:20; top:8px; left:10px; right:10px; height:48px;
+      border-radius:19px; display:flex; align-items:center; padding:5px 7px 5px 8px;
+    }
+    #title-bar > * { position:relative; z-index:1; }
+    #brand {
+      border:0; background:transparent; padding:0; display:flex; align-items:center; gap:8px; min-width:126px;
+      text-align:left;
+    }
+    .brand-mark { width:32px; height:32px; flex:0 0 32px; filter:drop-shadow(0 3px 6px rgba(61,90,128,.22)); }
+    .logo-pendulum { transform-origin:20px 10px; transform-box:view-box; animation:logoSwing 2.6s ease-in-out infinite alternate; }
+    @keyframes logoSwing { from { transform:rotate(-14deg); } to { transform:rotate(14deg); } }
+    .brand-copy { display:grid; line-height:1.05; }
+    .brand-copy strong { font:700 13px/1.1 "Noto Serif SC","Songti SC","STSong","SimSun",serif; letter-spacing:.05em; }
+    .brand-copy small { margin-top:3px; font-size:8px; color:var(--ink-faint); letter-spacing:.18em; }
+    .title-divider { width:1px; height:25px; margin:0 11px; background:rgba(44,42,38,.14); }
+    .title-copy { min-width:0; display:flex; align-items:baseline; gap:10px; white-space:nowrap; }
+    .title-copy h1 { margin:0; overflow:hidden; text-overflow:ellipsis; font:700 16px/1 "Noto Serif SC","Songti SC","STSong","SimSun",serif; }
+    .title-copy span { color:var(--ink-faint); font:600 9px/1 "Times New Roman",serif; letter-spacing:.15em; }
+    #title-actions { margin-left:auto; display:flex; gap:7px; }
+    .title-action {
+      width:34px; height:34px; border:1px solid rgba(61,90,128,.14); border-radius:12px;
+      background:rgba(255,255,255,.42); display:grid; place-items:center;
+      box-shadow:inset 0 1px 1px rgba(255,255,255,.68);
+    }
+    .title-action svg { width:17px; height:17px; }
+    #controls {
+      position:fixed; z-index:18; top:64px; right:16px; width:280px;
+      max-height:calc(100vh - 80px); overflow-y:auto; padding:12px; border-radius:var(--r-panel);
+      scrollbar-width:thin; scrollbar-color:rgba(61,90,128,.26) transparent;
+    }
+    #controls > * { position:relative; z-index:1; }
+    .ios-group { margin-bottom:16px; }
+    .ios-group:last-child { margin-bottom:0; }
+    .ios-group-title {
+      margin:0 8px 6px; color:var(--ink-faint); font-size:11px; font-weight:700; letter-spacing:.08em;
+    }
+    .ios-card {
+      overflow:hidden; border:1px solid var(--card-border); border-radius:var(--r-card);
+      background:var(--card-bg); box-shadow:var(--card-shadow);
+      backdrop-filter:blur(22px) saturate(180%); -webkit-backdrop-filter:blur(22px) saturate(180%);
+    }
+    .scene-segment { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; padding:6px; }
+    .scene-segment button {
+      min-height:44px; padding:5px; border:1px solid transparent; border-radius:13px;
+      background:transparent; color:var(--ink-soft); font-size:12px; font-weight:650;
+    }
+    .scene-segment button.active {
+      color:var(--accent); border-color:var(--segment-active-border); background:var(--segment-active-bg);
+      box-shadow:inset 0 1px 1px rgba(255,255,255,.52),0 3px 10px rgba(61,90,128,.08);
+    }
+    #playback-bar {
+      display:grid; gap:8px; padding:8px; border-radius:var(--r-card);
+      border-top:0; box-shadow:0 4px 20px rgba(61,90,128,.08);
+    }
+    #playback-bar > *::before { content:none !important; }
+    .playback-primary { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:7px; }
+    .playback-primary button { min-height:52px; padding:8px; border:0; border-radius:15px; display:grid; place-items:center; }
+    .playback-main {
+      color:#fff; background:linear-gradient(135deg,var(--accent-2),var(--accent));
+      box-shadow:inset 0 1px 1px rgba(255,255,255,.28),0 5px 12px rgba(61,90,128,.22);
+    }
+    .playback-reset {
+      color:var(--reset-ink); background:var(--reset-bg);
+      box-shadow:inset 0 0 0 1px var(--reset-border);
+    }
+    .playback-reset:hover { background:var(--reset-hover); }
+    .playback-primary svg { width:26px; height:26px; }
+    .playback-secondary { display:grid; grid-template-columns:1fr; }
+    .ctrl-btn {
+      min-height:40px; border:1px solid rgba(61,90,128,.12); border-radius:12px;
+      background:rgba(255,255,255,.28); display:flex; align-items:center; justify-content:center; gap:7px;
+      color:var(--ink-soft); font-size:12px; font-weight:650;
+    }
+    .ctrl-btn svg { width:16px; height:16px; }
+    .progress { width:100%; height:5px; overflow:hidden; border-radius:3px; background:rgba(0,0,0,.08); }
+    .progress-fill { width:0; height:100%; background:linear-gradient(90deg,var(--accent-2),var(--accent)); }
+    .ios-row {
+      min-height:48px; padding:8px 14px; display:flex; align-items:center; gap:10px;
+      position:relative;
+    }
+    .ios-row + .ios-row::before {
+      content:""; position:absolute; top:0; left:14px; right:0; height:.5px; background:rgba(44,42,38,.12);
+    }
+    .ios-label { flex:1; min-width:0; }
+    .ios-label strong { display:block; font-size:12.5px; font-weight:650; }
+    .ios-label small { display:block; margin-top:2px; color:var(--ink-faint); font-size:10px; }
+    .ios-value { color:var(--accent); font-size:11px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .switch {
+      position:relative; width:46px; height:28px; flex:0 0 46px; border:0; border-radius:14px;
+      background:rgba(120,120,128,.18); padding:0; transition:background .18s ease;
+    }
+    .switch::after {
+      content:""; position:absolute; width:24px; height:24px; top:2px; left:2px; border-radius:50%;
+      background:#fff; box-shadow:0 2px 5px rgba(0,0,0,.2); transition:transform .18s var(--ease-spring),width .12s;
+    }
+    .switch[aria-checked="true"] { background:var(--accent-2); }
+    .switch[aria-checked="true"]::after { transform:translateX(18px); }
+    .switch.squash::after { width:27px; }
+    .slider-row { display:grid; grid-template-columns:1fr auto; row-gap:6px; }
+    .slider-row input { grid-column:1 / -1; width:100%; }
+    .ctrl-slider {
+      appearance:none; height:6px; border-radius:3px; outline:none; background:rgba(0,0,0,.08);
+    }
+    .ctrl-slider::-webkit-slider-thumb {
+      appearance:none; width:20px; height:20px; border-radius:50%; background:#fff;
+      border:1px solid rgba(61,90,128,.12); box-shadow:0 2px 7px rgba(0,0,0,.18); transition:transform .15s;
+    }
+    .ctrl-slider::-webkit-slider-thumb:hover { transform:scale(1.08); }
+    .ctrl-slider::-moz-range-thumb {
+      width:20px; height:20px; border-radius:50%; background:#fff; border:1px solid rgba(61,90,128,.12);
+      box-shadow:0 2px 7px rgba(0,0,0,.18);
+    }
+    .force-dot {
+      width:9px; height:9px; border-radius:50%; background:var(--force); flex:0 0 9px;
+      box-shadow:0 0 0 3px rgba(217,111,85,.14);
+    }
+    .action-row {
+      min-height:50px; padding:8px 14px; display:flex; align-items:center; gap:10px;
+      border:0; width:100%; background:transparent; text-align:left;
+    }
+    .action-row + .action-row { border-top:.5px solid rgba(44,42,38,.12); }
+    .ios-tile {
+      width:29px; height:29px; border-radius:8.5px; display:grid; place-items:center; color:#fff; flex:0 0 29px;
+      box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 3px 8px rgba(61,90,128,.12);
+    }
+    .ios-tile svg { width:15px; height:15px; }
+    .tile-view { background:linear-gradient(135deg,#e1bb6d,#bd8731); }
+    .tile-problem { background:linear-gradient(135deg,#8a75aa,#685387); }
+    .tile-about { background:linear-gradient(135deg,#5d6269,#34383d); }
+    .chevron { margin-left:auto; color:var(--ink-faint); }
+    #pause-indicator {
+      position:fixed; z-index:17; top:66px; left:50%; transform:translateX(-50%) translateY(-6px);
+      display:flex; gap:7px; align-items:center; padding:7px 12px; border-radius:14px;
+      color:#70503f; background:rgba(255,252,248,.88); border:1px solid rgba(224,122,95,.32);
+      box-shadow:0 5px 18px rgba(145,87,66,.12); font-size:11px; font-weight:750; letter-spacing:.05em;
+      opacity:0; pointer-events:none; transition:opacity .2s,transform .2s;
+    }
+    #pause-indicator.visible {
+      opacity:1; transform:translateX(-50%) translateY(0); animation:pauseBreath 2s ease-in-out infinite;
+    }
+    #pause-indicator i { width:7px; height:7px; border-radius:50%; background:var(--force); }
+    #pause-indicator small { font:700 8px/1 "Times New Roman",serif; color:#9b705d; letter-spacing:.12em; }
+    @keyframes pauseBreath { 50% { box-shadow:0 5px 20px rgba(145,87,66,.22),0 0 0 4px rgba(224,122,95,.06); } }
+    .tabs {
+      position:sticky; top:-12px; z-index:4; display:none; grid-template-columns:repeat(3,1fr); gap:4px;
+      min-height:56px; padding:5px; margin:-3px 0 12px; border:1px solid rgba(61,90,128,.18);
+      border-radius:28px; background:rgba(232,237,242,.72);
+      box-shadow:inset 0 2px 6px rgba(61,90,128,.10),0 6px 16px rgba(61,90,128,.10);
+      backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    }
+    .tabs.visible { display:grid; }
+    .tabs button {
+      min-height:46px; border:1px solid transparent; border-radius:22px; background:transparent;
+      color:var(--ink-soft); font-size:15px; font-weight:650;
+    }
+    .tabs button.active {
+      color:var(--accent); background:rgba(255,255,255,.94); border-color:rgba(255,255,255,.85);
+      box-shadow:inset 0 1px 1px #fff,0 5px 12px rgba(61,90,128,.13),0 1px 2px rgba(44,42,38,.08);
+    }
+    .overlay {
+      position:fixed; inset:0; z-index:100; display:none; place-items:center; padding:70px 18px 18px;
+      background:rgba(247,248,249,.18);
+    }
+    .overlay.open { display:grid; }
+    #about-overlay { background:rgba(239,242,245,.36); }
+    .modal {
+      position:relative; width:min(520px,calc(100vw - 36px)); max-height:calc(100vh - 96px);
+      overflow:auto; border-radius:24px; padding:22px; z-index:1;
+    }
+    .modal > * { position:relative; z-index:1; }
+    .modal-close {
+      position:absolute; z-index:4; top:12px; right:12px; width:34px; height:34px; border:0;
+      border-radius:12px; background:rgba(255,255,255,.5); display:grid; place-items:center;
+    }
+    .modal-close svg { width:15px; height:15px; }
+    .modal h2 { margin:6px 42px 4px 0; font:700 24px/1.25 "Noto Serif SC","Songti SC","STSong","SimSun",serif; }
+    .modal-sub { color:var(--ink-faint); font-size:11px; letter-spacing:.08em; }
+    .modal p,.modal li { font-size:13px; line-height:1.75; }
+    .version-badge {
+      display:inline-block; margin-top:10px; padding:5px 9px; border-radius:9px;
+      color:var(--accent); background:rgba(61,90,128,.09); border:1px solid rgba(61,90,128,.16);
+      font:700 10px/1 "Times New Roman",serif;
+    }
+    #problem-modal { width:min(640px,calc(100vw - 36px)); }
+    #problem-overlay {
+      display:block; visibility:hidden; pointer-events:none; padding:0; background:transparent;
+    }
+    #problem-overlay.open { display:block; visibility:visible; }
+    #problem-modal {
+      position:absolute; left:16px; top:76px; width:min(380px,calc(100vw - 32px));
+      max-height:calc(100vh - 92px); pointer-events:auto; resize:both;
+    }
+    #problem-drag-handle {
+      margin:-8px 42px 0 -4px; padding:8px 4px 5px; cursor:grab; user-select:none; touch-action:none;
+    }
+    #problem-drag-handle:active { cursor:grabbing; }
+    #problem-drag-handle h2 { margin:0; }
+    .drag-kicker {
+      display:flex; align-items:center; gap:6px; margin-top:4px; color:var(--ink-faint);
+      font-size:10px; font-weight:650; letter-spacing:.05em;
+    }
+    .drag-kicker::before {
+      content:""; width:18px; height:4px; border-radius:3px;
+      background:repeating-linear-gradient(90deg,var(--ink-faint) 0 2px,transparent 2px 4px);
+      opacity:.55;
+    }
+    .problem-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:5px; margin:16px 0 12px; border-radius:18px; background:rgba(61,90,128,.08); }
+    .problem-tabs button {
+      min-height:42px; border:1px solid transparent; border-radius:14px; background:transparent; color:var(--ink-soft); font-weight:650;
+    }
+    .problem-tabs button.active { color:var(--accent); background:rgba(255,255,255,.88); border-color:rgba(61,90,128,.12); box-shadow:0 3px 10px rgba(61,90,128,.08); }
+    #problem-content { min-height:190px; }
+    #problem-content p,
+    #problem-content li { font-size:26px; line-height:1.75; }
+    #problem-content h3 { margin:18px 0 8px; color:var(--accent); font:700 30px/1.4 "Noto Serif SC","Songti SC","STSong","SimSun",serif; }
+    #problem-content .formula {
+      margin:10px 0; padding:10px 12px; border-radius:13px; background:rgba(61,90,128,.07);
+      font:normal 32px/1.6 "Times New Roman",serif;
+    }
+    #toast {
+      position:fixed; z-index:130; left:50%; top:66px; transform:translate(-50%,-12px);
+      opacity:0; pointer-events:none; padding:8px 13px; border-radius:14px; font-size:11px; font-weight:650;
+      transition:.22s var(--ease-out);
+    }
+    #toast.show { opacity:1; transform:translate(-50%,0); }
+    .anim-enter { animation:enter .65s var(--ease-out) both; }
+    #controls.anim-enter { animation-delay:.06s; }
+    @keyframes enter { from { opacity:0; transform:translateY(-10px) scale(.985); } to { opacity:1; transform:none; } }
+    @media (max-width:700px) {
+      .title-copy span { display:none; }
+      .brand-copy { display:none; }
+      #brand { min-width:auto; }
+      .title-divider { margin-inline:7px; }
+    }
+    @media (max-width:600px) {
+      #controls { width:240px; right:8px; padding:10px; }
+      .title-copy h1 { max-width:120px; font-size:14px; }
+      #pause-indicator { left:12px; transform:translateY(-6px); }
+      #pause-indicator.visible { transform:translateY(0); }
+      #problem-modal { left:8px; top:68px; width:calc(100vw - 16px); resize:none; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+      #pause-indicator.visible { animation:none; }
+    }
+  </style>
+</head>
+<body data-ui-tone="light">
+  <svg style="position:absolute;width:0;height:0" aria-hidden="true">
+    <defs>
+      <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#4a6fa0"/><stop offset="1" stop-color="#3d5a80"/>
+      </linearGradient>
+      <linearGradient id="logoSheen" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="rgba(255,255,255,.28)"/><stop offset=".55" stop-color="rgba(255,255,255,0)"/>
+      </linearGradient>
+      <filter id="liquidGlassFilter" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency=".012 .018" numOctaves="2" seed="3" result="noise"/>
+        <feGaussianBlur in="noise" stdDeviation="2" result="blurred"/>
+        <feDisplacementMap in="SourceGraphic" in2="blurred" scale="35" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <canvas id="scene" aria-label="动态平衡探究交互场景"></canvas>
+
+  <header id="title-bar" class="anim-enter">
+    <button id="brand" aria-label="打开关于本课件">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="12" fill="url(#logoGrad)"/>
+        <ellipse cx="20" cy="23" rx="12" ry="6.5" fill="none" stroke="rgba(255,255,255,.30)" stroke-width="1.2"/>
+        <g class="logo-pendulum">
+          <path d="M20 9.5V25" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+          <circle cx="20" cy="27" r="3.3" fill="#fff"/>
+          <circle cx="19" cy="26" r="1" fill="rgba(255,255,255,.55)"/>
+        </g>
+        <path d="M5 3.5h30a9 9 0 0 1 2 7" fill="none" stroke="url(#logoSheen)" stroke-width="2"/>
+      </svg>
+      <span class="brand-copy"><strong>陈老师</strong><small>物理工坊</small></span>
+    </button>
+    <span class="title-divider" aria-hidden="true"></span>
+    <div class="title-copy">
+      <h1>动态平衡探究</h1>
+      <span>DYNAMIC EQUILIBRIUM LAB</span>
+    </div>
+    <div id="title-actions">
+      <button class="title-action" id="btn-about" aria-label="关于本课件" title="关于本课件"><span data-icon="about"></span></button>
+      <button class="title-action" id="btn-fullscreen" aria-label="进入全屏" title="进入全屏"><span data-icon="fullscreen"></span></button>
+    </div>
+  </header>
+
+  <div id="pause-indicator" class="visible" role="status" aria-live="polite">
+    <i aria-hidden="true"></i><span>场景暂停</span><small>PAUSED</small>
+  </div>
+
+  <aside id="controls" class="anim-enter" aria-label="仿真控制面板">
+    <nav class="tabs" id="control-tabs" aria-label="控制面板分页">
+      <button class="active" data-page-target="params" aria-pressed="true">参数</button>
+      <button data-page-target="display" aria-pressed="false">显示</button>
+      <button data-page-target="actions" aria-pressed="false">操作</button>
+    </nav>
+
+    <section class="ios-group always" data-page="params">
+      <div class="ios-group-title">演示控制</div>
+      <div id="playback-bar" class="ios-card">
+        <div class="playback-primary">
+          <button class="playback-main" id="btn-play-toggle" aria-label="开始演示" title="开始演示"><span data-icon="play"></span></button>
+          <button class="playback-reset" id="btn-reset" aria-label="重置演示" title="重置演示"><span data-icon="reset"></span></button>
+        </div>
+        <div class="playback-secondary">
+          <button class="ctrl-btn" id="btn-step"><span data-icon="step"></span><span>单步</span></button>
+        </div>
+        <div class="progress" aria-label="演示进度"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+    </section>
+
+    <section class="ios-group always" data-page="params">
+      <div class="ios-group-title">探究对象</div>
+      <div class="ios-card">
+        <div class="scene-segment" role="group" aria-label="选择例题">
+          <button class="active" data-scene="0" aria-pressed="true">斜板夹球</button>
+          <button data-scene="1" aria-pressed="false">绳结支架</button>
+          <button data-scene="2" aria-pressed="false">半球弹簧</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="ios-group" data-page="params">
+      <div class="ios-group-title">变化参数</div>
+      <div class="ios-card">
+        <div class="ios-row">
+          <div class="ios-label"><strong id="angle-label">木板倾角 <span class="phys">θ</span></strong><small id="angle-range">从 52° 缓慢减小到 0°</small></div>
+          <div class="ios-value"><span id="angle-value" class="number">52.0</span><span class="unit">°</span></div>
+        </div>
+        <div class="ios-row slider-row">
+          <div class="ios-label"><strong>力矢量长度比例</strong></div>
+          <div class="ios-value"><span id="force-scale-value" class="number">2.00</span><span class="unit">×</span></div>
+          <input id="force-scale" class="ctrl-slider" type="range" min="0.5" max="3" value="2" step="0.05" aria-label="力矢量长度比例">
+        </div>
+        <div class="ios-row">
+          <div class="ios-label"><strong>角度自动循环</strong><small>开启后角度持续往返变化</small></div>
+          <button class="switch" id="toggle-loop" role="switch" aria-checked="false" aria-label="角度自动循环"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="ios-group" data-page="display">
+      <div class="ios-group-title">受力显示</div>
+      <div class="ios-card">
+        <div class="ios-row">
+          <span class="force-dot"></span>
+          <div class="ios-label"><strong id="force-label-0">重力 <span class="phys">G</span></strong></div>
+          <button class="switch force-toggle" data-force="0" role="switch" aria-checked="true" aria-label="显示重力"></button>
+        </div>
+        <div class="ios-row">
+          <span class="force-dot"></span>
+          <div class="ios-label"><strong id="force-label-1">墙面对球的支持力 <span class="phys">F</span><sub>1</sub></strong></div>
+          <button class="switch force-toggle" data-force="1" role="switch" aria-checked="true" aria-label="显示墙面支持力"></button>
+        </div>
+        <div class="ios-row">
+          <span class="force-dot"></span>
+          <div class="ios-label"><strong id="force-label-2">木板对球的支持力 <span class="phys">F</span><sub>2</sub></strong></div>
+          <button class="switch force-toggle" data-force="2" role="switch" aria-checked="true" aria-label="显示木板支持力"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="ios-group" data-page="display">
+      <div class="ios-group-title">观察方式</div>
+      <div class="ios-card">
+        <div class="ios-row">
+          <div class="ios-label"><strong>教学辅助线</strong><small>显示角度弧与平衡分量</small></div>
+          <button class="switch" id="toggle-guides" role="switch" aria-checked="true" aria-label="教学辅助线"></button>
+        </div>
+        <div class="ios-row">
+          <div class="ios-label"><strong>三角形合成法</strong><small>关闭时使用平行四边形法</small></div>
+          <button class="switch" id="toggle-triangle" role="switch" aria-checked="false" aria-label="三角形合成法"></button>
+        </div>
+        <div class="ios-row">
+          <div class="ios-label"><strong>交互音效</strong><small>运行声随角速度轻微变化</small></div>
+          <button class="switch" id="toggle-sound" role="switch" aria-checked="true" aria-label="交互音效"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="ios-group" data-page="actions">
+      <div class="ios-group-title">操作</div>
+      <div class="ios-card">
+        <button class="action-row" id="btn-view-reset">
+          <span class="ios-tile tile-view"><span data-icon="viewReset"></span></span>
+          <span class="ios-label"><strong>复位观察视角</strong><small>恢复缩放与平移</small></span>
+          <span class="chevron" data-icon="chevron"></span>
+        </button>
+        <button class="action-row" id="btn-problem">
+          <span class="ios-tile tile-problem"><span data-icon="problem"></span></span>
+          <span class="ios-label"><strong>查看例题与讲解</strong><small>默认不显示答案</small></span>
+          <span class="chevron" data-icon="chevron"></span>
+        </button>
+        <button class="action-row" id="btn-about-row">
+          <span class="ios-tile tile-about"><span data-icon="about"></span></span>
+          <span class="ios-label"><strong>关于本课件</strong><small>版本与操作说明</small></span>
+          <span class="chevron" data-icon="chevron"></span>
+        </button>
+      </div>
+    </section>
+  </aside>
+
+  <div id="problem-overlay" class="overlay open" role="dialog" aria-modal="false" aria-labelledby="problem-title">
+    <article id="problem-modal" class="modal liquid-glass">
+      <button class="modal-close" id="problem-close" aria-label="关闭例题面板"><span data-icon="close"></span></button>
+      <div id="problem-drag-handle">
+        <h2 id="problem-title">例题 1 · 斜板夹球</h2>
+        <div class="drag-kicker">拖动标题可移动窗口</div>
+      </div>
+      <div class="modal-sub">左侧独立窗口 · 题目、答案与解析分层呈现</div>
+      <nav class="problem-tabs" aria-label="例题内容">
+        <button class="active" data-problem-tab="question" aria-pressed="true">题目</button>
+        <button data-problem-tab="answer" aria-pressed="false">答案</button>
+        <button data-problem-tab="analysis" aria-pressed="false">解析</button>
+      </nav>
+      <div id="problem-content"></div>
+    </article>
+  </div>
+
+  <div id="about-overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <article id="about-modal" class="modal liquid-glass">
+      <button class="modal-close" id="about-close" aria-label="关闭关于面板"><span data-icon="close"></span></button>
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" style="width:56px;height:56px">
+        <rect x="1" y="1" width="38" height="38" rx="12" fill="url(#logoGrad)"/>
+        <ellipse cx="20" cy="23" rx="12" ry="6.5" fill="none" stroke="rgba(255,255,255,.30)" stroke-width="1.2"/>
+        <g class="logo-pendulum"><path d="M20 9.5V25" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><circle cx="20" cy="27" r="3.3" fill="#fff"/></g>
+      </svg>
+      <h2 id="about-title">动态平衡探究</h2>
+      <div class="modal-sub">陈老师物理工坊 · 高中物理交互课件</div>
+      <span class="version-badge">v1.5.9 · 2026-07-29</span>
+      <p>通过三个准静态平衡模型，观察约束方向改变时各力的大小变化。支持直接拖动木板或悬点 B、独立隐藏每个力、调整矢量比例、主体锚点缩放以及两种受力合成方法。</p>
+      <h3>更新日志</h3>
+      <ul><li>例题面板默认展开，例题文字放大至原来的 3 倍；例题模式隐藏主场景力矢量及右侧受力分析图，关闭后恢复。</li><li>默认场景视角为 3.4×；力箭头尖端顶角统一为 30°，杆线止于箭头底边。</li><li>切换探究场景时自动关闭三角形合成法并恢复平行四边形法。</li><li>打开“三角形合成法”开关即自动播放两个分力依次平移闭合的动画，无需点击播放。</li><li>历史角度同时保留分力与完整平行四边形虚线。</li><li>默认力矢量比例提升到 2×，原图分力颜色与右侧分析图统一。</li><li>三角形模式保持重力固定并隐藏合力箭头。</li></ul>
+      <p>快捷操作位于对应控件中：空格播放或暂停，右方向键单步，R 重置，F 手动全屏。</p>
+      <p>© 2026 陈老师物理工坊</p>
+    </article>
+  </div>
+
+  <div id="toast" class="liquid-glass" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    "use strict";
+    const ICONS = {
+      play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.2 4.8a1.2 1.2 0 0 1 1.85-1l10.1 7.2a1.2 1.2 0 0 1 0 2l-10.1 7.2a1.2 1.2 0 0 1-1.85-1z"/></svg>',
+      pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="4.5" height="16" rx="1.2" fill="currentColor"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.2" fill="currentColor"/></svg>',
+      step:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 5.5a1 1 0 0 1 1.55-.83l8.8 6.5a1 1 0 0 1 0 1.66l-8.8 6.5A1 1 0 0 1 5 18.5z"/><rect x="17.2" y="5" width="2" height="14" rx="1" fill="currentColor"/></svg>',
+      reset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7V3m0 0h4M5 3l3 3a8 8 0 1 1-2.2 8"/></svg>',
+      about:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10.8v6M12 7.2h.01"/></svg>',
+      fullscreen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>',
+      fullscreenExit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5"/></svg>',
+      close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>',
+      chevron:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+      viewReset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
+      problem:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 4.5v17M9 7h7M9 11h5"/></svg>'
+    };
+    document.querySelectorAll("[data-icon]").forEach(el => { if (ICONS[el.dataset.icon]) el.innerHTML = ICONS[el.dataset.icon]; });
+
+    const canvas = document.getElementById("scene"), ctx = canvas.getContext("2d");
+    const DEFAULT_ZOOM=3.4;
+    let dpr=1, cssW=0, cssH=0, zoom=DEFAULT_ZOOM, offsetX=0, offsetY=0;
+    let sceneIndex=0, progress=0, direction=1, playing=false, loop=false, guides=true, triangleMode=false, soundOn=true;
+    let forceTrianglePhase=0, triangleAnimationToken=0;
+    let forceAnalysisHistory=[], lastForceSnapshotProgress=0, dragHistoryTimer=null;
+    let forceScale=2, forceVisible=[false,false,false], lastTime=performance.now(), toastTimer=null;
+    const pointers=new Map();
+    let dragStart=null, pinchStart=null, activeObjectDrag=null, lastSliderSound=0;
+    const ui = {
+      play:document.getElementById("btn-play-toggle"), progress:document.getElementById("progress-fill"),
+      pause:document.getElementById("pause-indicator"), angleValue:document.getElementById("angle-value"),
+      angleLabel:document.getElementById("angle-label"), angleRange:document.getElementById("angle-range"),
+      controls:document.getElementById("controls")
+    };
+    const problems = [
+      {
+        title:"例题 1 · 斜板夹球",
+        question:`<h3>题目</h3><p>一小球放在竖直墙面与倾斜木板之间。设小球对墙面的压力大小为 <span class="phys">F</span><sub>1</sub>，小球对木板的压力大小为 <span class="phys">F</span><sub>2</sub>。以木板与墙连接点处的水平直线为轴，将木板从图示位置顺时针缓慢转到与墙面垂直的位置。不计摩擦，判断这一过程中 <span class="phys">F</span><sub>1</sub>、<span class="phys">F</span><sub>2</sub> 如何变化。</p><p>请先在场景中隐藏或显示各力，并拖动“力矢量长度比例”观察三力平衡关系。</p>`,
+        answer:`<h3>答案</h3><p><span class="phys">F</span><sub>1</sub> 单调减小，最终减小到 0；<span class="phys">F</span><sub>2</sub> 单调减小，最终等于小球重力 <span class="phys">mg</span>。</p>`,
+        analysis:`<h3>解析</h3><p>1. 木板“缓慢”转动，小球在每一瞬间都可看作处于平衡状态。小球受重力、墙面支持力和木板支持力三个力。</p><p>2. 设木板与水平面的夹角为 <span class="phys">θ</span>，木板支持力垂直于板面。沿水平、竖直方向分解：</p><div class="formula"><i>F</i><sub>1</sub> = <i>F</i><sub>2</sub> sin <i>θ</i><br><i>F</i><sub>2</sub> cos <i>θ</i> = <i>mg</i></div><p>所以：</p><div class="formula"><i>F</i><sub>2</sub> = <i>mg</i> / cos <i>θ</i><br><i>F</i><sub>1</sub> = <i>mg</i> tan <i>θ</i></div><p>3. 木板顺时针转动时 <span class="phys">θ</span> 从初值减小到 0°，cos <span class="phys">θ</span> 增大、tan <span class="phys">θ</span> 减小，因此两压力均减小。</p><p><strong>易错点：</strong>不能只看力的方向变化猜大小；应抓住竖直分量始终平衡重力。</p>`
+      },
+      {
+        title:"例题 2 · 绳结支架",
+        question:`<h3>题目</h3><p>用轻绳 <span class="phys">AO</span>、<span class="phys">BO</span> 悬挂一个重物，初始时 <span class="phys">BO</span> 水平，<span class="phys">O</span> 为半圆形支架的圆心，悬点 <span class="phys">A</span> 固定不动。将悬点 <span class="phys">B</span> 从图示位置沿支架逐渐移动到顶点 <span class="phys">C</span>。判断绳 <span class="phys">OA</span> 和绳 <span class="phys">OB</span> 上拉力大小的变化情况。</p><p>场景中取 <span class="phys">OA</span> 与水平正方向夹角 <span class="phys">α</span> = 135°，<span class="phys">OB</span> 的角度 <span class="phys">β</span> 从 0° 增大到 90°。</p>`,
+        answer:`<h3>答案</h3><p>绳 <span class="phys">OA</span> 的拉力 <span class="phys">T</span><sub>A</sub> 单调减小，最后趋于 0；绳 <span class="phys">OB</span> 的拉力 <span class="phys">T</span><sub>B</sub> 先减小后增大，在 <span class="phys">β</span> = 45° 时最小，最终等于 <span class="phys">mg</span>。</p>`,
+        analysis:`<h3>解析</h3><p>1. 结点 <span class="phys">O</span> 始终受三力并保持平衡：沿 <span class="phys">OA</span> 的拉力 <span class="phys">T</span><sub>A</sub>、沿 <span class="phys">OB</span> 的拉力 <span class="phys">T</span><sub>B</sub> 和向下的重物拉力 <span class="phys">mg</span>。</p><p>2. 分别列水平、竖直方向平衡方程并消元：</p><div class="formula"><i>T</i><sub>A</sub> = <i>mg</i> cos <i>β</i> / sin(<i>α</i> − <i>β</i>)<br><i>T</i><sub>B</sub> = −<i>mg</i> cos <i>α</i> / sin(<i>α</i> − <i>β</i>)</div><p>3. 对本题 <span class="phys">α</span> = 135°。当 <span class="phys">β</span> 从 0° 增大到 90° 时，<span class="phys">T</span><sub>A</sub> 单调减小；<span class="phys">T</span><sub>B</sub> 的分母 sin(135° − <span class="phys">β</span>) 先增大后减小，因此 <span class="phys">T</span><sub>B</sub> 先减小后增大，在 <span class="phys">β</span> = 45° 时最小。</p><p><strong>易错点：</strong>“拉力方向逐渐变陡”并不意味着拉力一定增大；需要结合另一根绳的水平分量共同判断。</p>`
+      },
+      {
+        title:"例题 3 · 半球—弹簧",
+        question:`<h3>题目</h3><p>如图所示，表面光滑的半球形物体固定在水平面上，光滑小环 <span class="phys">D</span> 固定在半球球心 <span class="phys">O</span> 的正上方。轻质弹簧一端用轻质细绳固定在 <span class="phys">A</span> 点，另一端用轻质细绳穿过小环 <span class="phys">D</span> 与放在半球上的小球 <span class="phys">P</span> 相连，<span class="phys">DA</span> 水平。</p><p>现将细绳固定点 <span class="phys">A</span> 水平向右缓慢平移，小球 <span class="phys">P</span> 未到达半球最高点前，下列说法正确的是（　）</p><p>A．弹簧变短<br>B．弹簧变长<br>C．小球对半球的压力变小<br>D．小球对半球的压力变大</p><p>播放场景可观察小球上移，以及力矢量依次平移形成闭合三角形的过程。</p>`,
+        answer:`<h3>答案</h3><p><strong>A．弹簧变短。</strong></p><p>小球对半球的压力大小保持不变。</p>`,
+        analysis:`<h3>解析</h3><p>1. 小球 <span class="phys">P</span> 受到竖直向下的重力 <span class="phys">G</span>、沿 <span class="phys">PD</span> 指向 <span class="phys">D</span> 的绳拉力 <span class="phys">F</span><sub>T</sub>，以及沿 <span class="phys">OP</span> 向外的半球支持力 <span class="phys">F</span><sub>N</sub>。缓慢移动时，小球始终处于平衡状态。</p><p>2. 三个力首尾相接形成的闭合力三角形，与几何三角形 <span class="phys">PDO</span> 相似，因此：</p><div class="formula"><i>F</i><sub>N</sub> / <i>OP</i> = <i>G</i> / <i>OD</i> = <i>F</i><sub>T</sub> / <i>DP</i></div><p>3. <span class="phys">OP</span>、<span class="phys">OD</span> 都是定长，<span class="phys">G</span> 不变，所以 <span class="phys">F</span><sub>N</sub> 不变。小球向最高点移动时 <span class="phys">DP</span> 减小，因此 <span class="phys">F</span><sub>T</sub> 减小。</p><p>4. 轻绳和光滑小环只改变拉力方向，故弹簧弹力也减小。由胡克定律，弹簧形变量减小，弹簧变短，选 A。</p><p><strong>相似对应：</strong><span class="phys">F</span><sub>N</sub> ↔ <span class="phys">OP</span>，<span class="phys">G</span> ↔ <span class="phys">OD</span>，<span class="phys">F</span><sub>T</sub> ↔ <span class="phys">DP</span>。</p>`
+      }
+    ];
+
+    const AUDIO_GAIN_MULTIPLIER=10;
+    let audioCtx=null,audioMaster=null,ambientOsc=null,ambientGain=null;
+    function initAudioMaster(){
+      audioMaster=audioCtx.createGain();
+      const limiter=audioCtx.createDynamicsCompressor();
+      audioMaster.gain.value=AUDIO_GAIN_MULTIPLIER;
+      limiter.threshold.value=-1; limiter.knee.value=0; limiter.ratio.value=20; limiter.attack.value=.002; limiter.release.value=.12;
+      audioMaster.connect(limiter); limiter.connect(audioCtx.destination);
+    }
+    function ensureAudio(){
+      if(!soundOn) return false;
+      if(!audioCtx){ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return false; audioCtx=new AC(); initAudioMaster(); }
+      if(audioCtx.state==="suspended") audioCtx.resume();
+      return true;
+    }
+    function playBlip(startHz,endHz,duration=.06,volume=.008,type="sine"){
+      if(!ensureAudio()) return;
+      const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type=type; osc.frequency.setValueAtTime(startHz,now); osc.frequency.exponentialRampToValueAtTime(endHz,now+duration);
+      gain.gain.setValueAtTime(.0001,now); gain.gain.exponentialRampToValueAtTime(volume,now+.008); gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+      osc.connect(gain).connect(audioMaster); osc.start(now); osc.stop(now+duration+.01);
+    }
+    function updateAmbient(){
+      if(!audioCtx||!ambientGain) return;
+      const target=soundOn&&playing&&!document.hidden&&document.hasFocus()?.0014:0;
+      ambientGain.gain.setTargetAtTime(target,audioCtx.currentTime,.08);
+      ambientOsc.frequency.setTargetAtTime(110+progress*35,audioCtx.currentTime,.08);
+    }
+    function startAmbient(){
+      if(!ensureAudio()||ambientOsc) return;
+      ambientOsc=audioCtx.createOscillator(); ambientGain=audioCtx.createGain();
+      ambientOsc.type="sine"; ambientOsc.frequency.value=120; ambientGain.gain.value=0;
+      ambientOsc.connect(ambientGain).connect(audioMaster); ambientOsc.start(); updateAmbient();
+    }
+
+    function resizeCanvas(){
+      dpr=Math.min(window.devicePixelRatio||1,2); cssW=innerWidth; cssH=innerHeight;
+      canvas.width=Math.round(cssW*dpr); canvas.height=Math.round(cssH*dpr);
+      canvas.style.width=cssW+"px"; canvas.style.height=cssH+"px"; render();
+      requestAnimationFrame(updateControlPagination);
+    }
+    function layoutCenter(){
+      const controlSpace=cssW<=600?258:310;
+      const stageRight=Math.max(420,cssW-controlSpace);
+      const problemOpen=document.getElementById("problem-overlay")?.classList.contains("open");
+      return {x:Math.max(245,stageRight*.46)+(problemOpen&&cssW>900?140:0),y:Math.max(300,cssH*.53)};
+    }
+    function sceneAnchor(){
+      return layoutCenter();
+    }
+    function cameraState(){
+      const a=sceneAnchor();
+      return {a,tx:(1-zoom)*a.x+offsetX,ty:(1-zoom)*a.y+offsetY};
+    }
+    function screenToWorld(x,y){
+      const c=cameraState();
+      return {x:(x-c.tx)/zoom,y:(y-c.ty)/zoom};
+    }
+    function sceneOneGeometry(){
+      const a=layoutCenter(),theta=(52*(1-progress))*Math.PI/180;
+      const baseX=a.x-52,baseY=a.y+88,L=210,R=23,wallX=baseX;
+      const boardEndX=baseX+Math.cos(theta)*L,boardEndY=baseY-Math.sin(theta)*L;
+      const ballX=wallX+R+2;
+      const ballY=baseY-(ballX-baseX)*Math.tan(theta)-R/Math.max(Math.cos(theta),.12);
+      return {a,theta,baseX,baseY,L,R,wallX,boardEndX,boardEndY,ballX,ballY};
+    }
+    function sceneTwoGeometry(){
+      const a=layoutCenter(),beta=progress*Math.PI/2,alpha=135*Math.PI/180;
+      const cx=a.x,cy=a.y+18,R=115;
+      return {
+        a,beta,alpha,cx,cy,R,
+        Ax:cx+Math.cos(alpha)*R,Ay:cy-Math.sin(alpha)*R,
+        Bx:cx+Math.cos(beta)*R,By:cy-Math.sin(beta)*R
+      };
+    }
+    function sceneThreeGeometry(){
+      const a=layoutCenter(),R=78,d=118,phi=(145-50*progress)*Math.PI/180;
+      const cx=a.x,cy=a.y+54,Dx=cx,Dy=cy-d;
+      const Px=cx+R*Math.cos(phi),Py=cy-R*Math.sin(phi);
+      const DP=Math.hypot(Dx-Px,Dy-Py),FT=DP/d,FN=R/d;
+      const Ax=cx+150+120*progress,Ay=Dy;
+      const springLength=38+42*(FT/.83),springLeftX=Ax-springLength;
+      return {a,R,d,phi,cx,cy,Dx,Dy,Px,Py,DP,FT,FN,Ax,Ay,springLength,springLeftX};
+    }
+    function roundedRect(x,y,w,h,r){
+      ctx.beginPath(); ctx.roundRect(x,y,w,h,r);
+    }
+    function seededNoise(x){
+      const v=Math.sin(x*12.9898+78.233)*43758.5453; return v-Math.floor(v);
+    }
+    function drawArrow(x1,y1,x2,y2,label,sub="",options={}){
+      const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy); if(len<4) return;
+      const ux=dx/len,uy=dy/len,h=options.head??11,w=h*Math.tan(Math.PI/12),lineWidth=options.lineWidth??2.8;
+      const shadow=options.shadow!==false;
+      ctx.save(); ctx.strokeStyle="#f0182f"; ctx.fillStyle="#f0182f"; ctx.lineWidth=lineWidth; ctx.lineCap="butt";
+      ctx.shadowColor=shadow?"rgba(240,24,47,.34)":"transparent"; ctx.shadowBlur=shadow?6:0;
+      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-ux*h,y2-uy*h);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-ux*h-uy*w,y2-uy*h+ux*w);ctx.lineTo(x2-ux*h+uy*w,y2-uy*h-ux*w);ctx.closePath();ctx.fill();
+      ctx.shadowBlur=0; const tx=x2+(-uy)*(options.labelOffset??15),ty=y2+ux*(options.labelOffset??15);
+      ctx.fillStyle="#b40018"; ctx.font=`bold italic ${options.labelSize??16}px "Times New Roman"`; ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,tx,ty);
+      if(sub){ const m=ctx.measureText(label).width;ctx.font=`normal ${options.subSize??11}px "Times New Roman"`;ctx.fillText(sub,tx+m*.45+4,ty+4); }
+      ctx.restore();
+    }
+    function drawLabel(x,y,text){
+      ctx.save();ctx.font='600 12px "Microsoft YaHei"'; const w=ctx.measureText(text).width+16;
+      roundedRect(x-w/2,y-13,w,26,8);ctx.fillStyle="rgba(255,255,255,.88)";ctx.fill();ctx.strokeStyle="rgba(61,90,128,.12)";ctx.stroke();
+      ctx.fillStyle="#403d38";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(text,x,y);ctx.restore();
+    }
+    function drawAngleArc(cx,cy,r,a0,a1,label){
+      ctx.save();ctx.strokeStyle="rgba(44,42,38,.42)";ctx.lineWidth=1.4;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(cx,cy,r,a0,a1);ctx.stroke();ctx.setLineDash([]);
+      const a=(a0+a1)/2;ctx.fillStyle="#5c5852";ctx.font='italic 15px "Times New Roman"';ctx.textAlign="center";ctx.fillText(label,cx+Math.cos(a)*(r+16),cy+Math.sin(a)*(r+16));ctx.restore();
+    }
+    function drawSceneOne(){
+      const g=sceneOneGeometry();
+      const {theta,baseX,baseY,L,R,wallX,boardEndX,boardEndY,ballX,ballY}=g;
+      ctx.save();
+      ctx.save();ctx.shadowColor="rgba(44,42,38,.14)";ctx.shadowBlur=18;ctx.shadowOffsetY=8;
+      const wallTop=baseY-L*.88;
+      const wallGrad=ctx.createLinearGradient(wallX-24,0,wallX+12,0);wallGrad.addColorStop(0,"#d8d8d5");wallGrad.addColorStop(.48,"#f0efeb");wallGrad.addColorStop(1,"#c8c9c7");
+      ctx.fillStyle=wallGrad;roundedRect(wallX-14,wallTop,15,L*.94,3);ctx.fill();ctx.restore();
+      ctx.save();ctx.strokeStyle="rgba(94,94,90,.18)";ctx.lineWidth=1;
+      for(let y=wallTop+6,i=0;y<baseY;y+=6,i++){const n=seededNoise(i+2)*8;ctx.beginPath();ctx.moveTo(wallX-12,y);ctx.lineTo(wallX-3-n*.15,y+n*.06);ctx.stroke();}ctx.restore();
+      ctx.save();ctx.shadowColor="rgba(87,61,39,.22)";ctx.shadowBlur=12;ctx.shadowOffsetY=7;ctx.lineWidth=11;ctx.lineCap="round";
+      const wood=ctx.createLinearGradient(baseX,baseY,boardEndX,boardEndY);wood.addColorStop(0,"#8e633e");wood.addColorStop(.35,"#c79a68");wood.addColorStop(.7,"#b27d4d");wood.addColorStop(1,"#d2a773");
+      ctx.strokeStyle=wood;ctx.beginPath();ctx.moveTo(baseX,baseY);ctx.lineTo(boardEndX,boardEndY);ctx.stroke();ctx.restore();
+      ctx.save();ctx.strokeStyle="rgba(83,48,26,.35)";ctx.lineWidth=1.2;ctx.lineCap="round";
+      for(let i=0;i<8;i++){const q=(i+1)/10,off=(seededNoise(i+22)-.5)*4;const px=baseX+(boardEndX-baseX)*q-Math.sin(theta)*off,py=baseY+(boardEndY-baseY)*q-Math.cos(theta)*off;ctx.beginPath();ctx.moveTo(px-Math.cos(theta)*11,py+Math.sin(theta)*11);ctx.lineTo(px+Math.cos(theta)*15,py-Math.sin(theta)*15);ctx.stroke();}ctx.restore();
+      ctx.save();ctx.fillStyle="#777570";ctx.shadowColor="rgba(0,0,0,.2)";ctx.shadowBlur=4;ctx.beginPath();ctx.arc(baseX,baseY,5,0,Math.PI*2);ctx.fill();ctx.fillStyle="#c9c7c1";ctx.beginPath();ctx.arc(baseX,baseY,2.3,0,Math.PI*2);ctx.fill();ctx.restore();
+      ctx.save();ctx.shadowColor="rgba(44,42,38,.25)";ctx.shadowBlur=10;ctx.shadowOffsetY=6;ctx.beginPath();ctx.ellipse(ballX+3,ballY+R*.92,R*.7,R*.22,theta,0,Math.PI*2);ctx.fillStyle="rgba(60,55,48,.18)";ctx.fill();ctx.restore();
+      const ballGrad=ctx.createRadialGradient(ballX-R*.38,ballY-R*.45,5,ballX,ballY,R*1.12);ballGrad.addColorStop(0,"#fff");ballGrad.addColorStop(.24,"#dfe7eb");ballGrad.addColorStop(.68,"#8497a2");ballGrad.addColorStop(1,"#4d5b64");
+      ctx.fillStyle=ballGrad;ctx.beginPath();ctx.arc(ballX,ballY,R,0,Math.PI*2);ctx.fill();ctx.strokeStyle="rgba(49,62,70,.46)";ctx.lineWidth=1.5;ctx.stroke();
+      ctx.save();ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=2;ctx.beginPath();ctx.arc(ballX,ballY,R-4,Math.PI*1.1,Math.PI*1.58);ctx.stroke();ctx.restore();
+      if(guides){ctx.save();ctx.strokeStyle="rgba(44,42,38,.36)";ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(baseX,baseY);ctx.lineTo(baseX+54,baseY);ctx.stroke();ctx.restore();drawAngleArc(baseX,baseY,34,-theta,0,"θ");}
+      const mg=1,n2=1/Math.max(Math.cos(theta),.12),n1=Math.tan(theta);
+      const unit=38*forceScale;
+      drawSceneForceSystem(ballX,ballY,{x:n1,y:0},{x:-Math.sin(theta)*n2,y:-Math.cos(theta)*n2},unit,"F₁","F₂",1.85);
+      ctx.save();ctx.fillStyle="#fff";ctx.strokeStyle="#126aa4";ctx.lineWidth=2;ctx.shadowColor="rgba(18,106,164,.32)";ctx.shadowBlur=7;ctx.beginPath();ctx.arc(boardEndX,boardEndY,7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
+      drawLabel(boardEndX,boardEndY-18,"拖动木板");
+      ctx.restore();
+    }
+    function drawSceneTwo(){
+      const g=sceneTwoGeometry();
+      const {beta,alpha,cx,cy,R,Ax,Ay,Bx,By}=g;
+      ctx.save();
+      ctx.save();ctx.shadowColor="rgba(44,42,38,.17)";ctx.shadowBlur=12;ctx.shadowOffsetY=6;ctx.strokeStyle="#6f7478";ctx.lineWidth=9;ctx.lineCap="round";ctx.beginPath();ctx.arc(cx,cy,R,Math.PI,Math.PI*2);ctx.stroke();ctx.restore();
+      ctx.save();const metal=ctx.createLinearGradient(cx,cy-R,cx,cy+R);metal.addColorStop(0,"#f1f3f3");metal.addColorStop(.38,"#9da3a6");metal.addColorStop(.62,"#5e6569");metal.addColorStop(1,"#c8cccd");ctx.strokeStyle=metal;ctx.lineWidth=5;ctx.beginPath();ctx.arc(cx,cy,R,Math.PI,Math.PI*2);ctx.stroke();ctx.strokeStyle="rgba(255,255,255,.72)";ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,R-2,Math.PI,Math.PI*2);ctx.stroke();ctx.restore();
+      function rope(x1,y1,x2,y2){ctx.save();ctx.strokeStyle="rgba(56,48,39,.32)";ctx.lineWidth=3;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.strokeStyle="#d4c1a6";ctx.lineWidth=1.5;ctx.setLineDash([2,2]);ctx.stroke();ctx.restore();}
+      rope(cx,cy,Ax,Ay);rope(cx,cy,Bx,By);rope(cx,cy,cx,cy+72);
+      ctx.save();ctx.shadowColor="rgba(44,42,38,.22)";ctx.shadowBlur=8;ctx.shadowOffsetY=5;const box=ctx.createLinearGradient(cx-20,cy+65,cx+24,cy+108);box.addColorStop(0,"#8a9093");box.addColorStop(.45,"#d5d8d7");box.addColorStop(1,"#676e72");ctx.fillStyle=box;roundedRect(cx-20,cy+70,40,40,5);ctx.fill();ctx.restore();
+      ctx.strokeStyle="rgba(49,55,58,.42)";ctx.lineWidth=1;roundedRect(cx-20,cy+70,40,40,5);ctx.stroke();
+      ctx.fillStyle="#34383a";ctx.font='italic 15px "Times New Roman"';ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("G",cx,cy+90);
+      [[Ax,Ay,"A"],[Bx,By,"B"],[cx,cy,"O"]].forEach(([x,y,t])=>{ctx.save();ctx.fillStyle="#f6f5f1";ctx.strokeStyle=t==="B"?"#126aa4":"#4d5356";ctx.lineWidth=t==="B"?2.4:1.8;ctx.shadowColor=t==="B"?"rgba(18,106,164,.32)":"transparent";ctx.shadowBlur=t==="B"?7:0;ctx.beginPath();ctx.arc(x,y,t==="O"?5:5.5,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;ctx.fillStyle="#2c2a26";ctx.font='italic 11px "Times New Roman"';ctx.fillText(t,x+(t==="A"?-10:t==="O"?-10:10),y+(t==="O"?12:-9));ctx.restore();});
+      if(guides){ctx.save();ctx.strokeStyle="rgba(44,42,38,.35)";ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+R+24,cy);ctx.stroke();ctx.restore();drawAngleArc(cx,cy,32,-beta,0,"β");}
+      const den=Math.max(Math.sin(alpha-beta),.18),TA=Math.cos(beta)/den,TB=-Math.cos(alpha)/den,unit=38*forceScale;
+      drawSceneForceSystem(cx,cy,{x:Math.cos(alpha)*TA,y:-Math.sin(alpha)*TA},{x:Math.cos(beta)*TB,y:-Math.sin(beta)*TB},unit,"Tₐ","Tᵦ",1.85);
+      drawLabel(Bx,By-18,"拖动 B 点");
+      ctx.restore();
+    }
+    function drawSpring(x1,y,x2){
+      const lead=5,turns=7,amp=4.5,usable=Math.max(12,x2-x1-lead*2);
+      ctx.save();ctx.strokeStyle="#252525";ctx.lineWidth=1.2;ctx.lineCap="round";ctx.lineJoin="round";
+      ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x1+lead,y);
+      for(let i=0;i<=turns*2;i++){
+        const q=i/(turns*2),x=x1+lead+usable*q;
+        const yy=y+(i===0||i===turns*2?0:(i%2?amp:-amp));
+        ctx.lineTo(x,yy);
+      }
+      ctx.lineTo(x2,y);ctx.stroke();ctx.restore();
+    }
+    function smooth01(value){
+      const x=Math.max(0,Math.min(1,value));return x*x*(3-2*x);
+    }
+    function playTriangleComposition(){
+      const token=++triangleAnimationToken;
+      forceTrianglePhase=0;render();
+      if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+        forceTrianglePhase=1;render();return;
+      }
+      const started=performance.now(),duration=2200;
+      function frame(now){
+        if(token!==triangleAnimationToken||!triangleMode)return;
+        forceTrianglePhase=Math.min(1,(now-started)/duration);render();
+        if(forceTrianglePhase<1)requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+    function drawSceneThree(){
+      const g=sceneThreeGeometry();
+      const {R,phi,cx,cy,Dx,Dy,Px,Py,FT,FN,Ax,Ay,springLeftX}=g;
+      ctx.save();ctx.strokeStyle="#252525";ctx.fillStyle="#252525";ctx.lineCap="round";ctx.lineJoin="round";
+      ctx.lineWidth=1.35;ctx.beginPath();ctx.moveTo(cx-R,cy);ctx.arc(cx,cy,R,Math.PI,Math.PI*2);ctx.stroke();
+      ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(cx-R-32,cy+2);ctx.lineTo(cx+R+54,cy+2);ctx.stroke();
+      ctx.lineWidth=.8;
+      for(let x=cx-R-28;x<cx+R+50;x+=8){ctx.beginPath();ctx.moveTo(x,cy+3);ctx.lineTo(x-5,cy+8);ctx.stroke();}
+
+      ctx.save();ctx.setLineDash([4,4]);ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(Dx,Dy);ctx.moveTo(cx,cy);ctx.lineTo(Px,Py);ctx.stroke();ctx.restore();
+      ctx.lineWidth=1.45;ctx.beginPath();ctx.moveTo(Px,Py);ctx.lineTo(Dx,Dy);ctx.stroke();
+      ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(Dx+6,Dy);ctx.lineTo(springLeftX,Dy);ctx.stroke();
+      drawSpring(springLeftX,Dy,Ax-7);
+      ctx.fillStyle="#252525";ctx.beginPath();ctx.arc(Ax,Ay,3.6,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#fffefa";ctx.strokeStyle="#252525";ctx.lineWidth=1.25;ctx.beginPath();ctx.arc(Dx,Dy,4.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#fffefa";ctx.beginPath();ctx.arc(Px,Py,4.2,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#1f1f1f";ctx.font='italic 15px "Times New Roman"';ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText("O",cx,cy+18);ctx.fillText("D",Dx-12,Dy-9);ctx.fillText("A",Ax+11,Ay-8);ctx.fillText("P",Px-13,Py+6);
+      drawLabel(Ax+22,Ay+22,"向右拖动 A");
+
+      const uxN=Math.cos(phi),uyN=-Math.sin(phi),uxT=(Dx-Px)/g.DP,uyT=(Dy-Py)/g.DP;
+      const unit=42*forceScale;
+      drawSceneForceSystem(Px,Py,{x:uxN*FN,y:uyN*FN},{x:uxT*FT,y:uyT*FT},unit,"Fₙ","Fₜ",1.4,true);
+      ctx.restore();
+    }
+    function drawColorArrow(x1,y1,x2,y2,color,label,lineWidth=4,options={}){
+      const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);if(len<3)return;
+      const ux=dx/len,uy=dy/len,h=10,w=h*Math.tan(Math.PI/12);
+      const shadow=options.shadow!==false,alpha=options.alpha??.98,dashed=options.dashed===true;
+      ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=lineWidth;ctx.lineCap="butt";
+      ctx.shadowColor=shadow?color:"transparent";ctx.shadowBlur=shadow?5:0;ctx.globalAlpha=alpha;if(dashed)ctx.setLineDash([7,6]);
+      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-ux*h,y2-uy*h);ctx.stroke();ctx.setLineDash([]);
+      ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-ux*h-uy*w,y2-uy*h+ux*w);ctx.lineTo(x2-ux*h+uy*w,y2-uy*h-ux*w);ctx.closePath();ctx.fill();
+      ctx.shadowBlur=0;ctx.fillStyle=color;ctx.font='bold italic 14px "Times New Roman"';ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,x2-uy*14,y2+ux*14);ctx.restore();
+    }
+    function drawSceneForceSystem(ox,oy,v1,v2,unit,l1,l2,lineWidth=1.85,showParallelogram=false){
+      const p1={x:ox+v1.x*unit,y:oy+v1.y*unit},p2={x:ox+v2.x*unit,y:oy+v2.y*unit};
+      const sum={x:ox+(v1.x+v2.x)*unit,y:oy+(v1.y+v2.y)*unit};
+      const gHead={x:ox,y:oy+unit},style={shadow:false};
+      if(forceVisible[0])drawColorArrow(ox,oy,gHead.x,gHead.y,"#ff1738","G",lineWidth,style);
+      if(triangleMode){
+        const move1=smooth01(forceTrianglePhase/.34);
+        const tail1={x:ox+(gHead.x-ox)*move1,y:oy+(gHead.y-oy)*move1};
+        if(forceVisible[1])drawColorArrow(tail1.x,tail1.y,tail1.x+v1.x*unit,tail1.y+v1.y*unit,"#00c853",l1,lineWidth,style);
+        const move2=smooth01((forceTrianglePhase-.4)/.34),target2={x:gHead.x+v1.x*unit,y:gHead.y+v1.y*unit};
+        const tail2={x:ox+(target2.x-ox)*move2,y:oy+(target2.y-oy)*move2};
+        if(forceVisible[2])drawColorArrow(tail2.x,tail2.y,tail2.x+v2.x*unit,tail2.y+v2.y*unit,"#00a8ff",l2,lineWidth,style);
+      }else{
+        if(forceVisible[1])drawColorArrow(ox,oy,p1.x,p1.y,"#00c853",l1,lineWidth,style);
+        if(forceVisible[2])drawColorArrow(ox,oy,p2.x,p2.y,"#00a8ff",l2,lineWidth,style);
+        if(showParallelogram&&forceVisible[1]&&forceVisible[2]){
+          ctx.save();ctx.lineWidth=Math.max(.7,lineWidth*.55);ctx.setLineDash([5,4]);
+          ctx.strokeStyle="rgba(0,168,255,.62)";ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(sum.x,sum.y);ctx.stroke();
+          ctx.strokeStyle="rgba(0,200,83,.62)";ctx.beginPath();ctx.moveTo(p2.x,p2.y);ctx.lineTo(sum.x,sum.y);ctx.stroke();ctx.restore();
+          drawColorArrow(ox,oy,sum.x,sum.y,"#8b2cff","F合",Math.max(1.1,lineWidth*.82),style);
+        }
+      }
+    }
+    function forceAnalysisState(){
+      let v1,v2,l1,l2;
+      if(sceneIndex===0){
+        const theta=sceneOneGeometry().theta,n2=1/Math.max(Math.cos(theta),.12),n1=Math.tan(theta);
+        v1={x:n1,y:0};v2={x:-Math.sin(theta)*n2,y:-Math.cos(theta)*n2};l1="F₁";l2="F₂";
+      }else if(sceneIndex===1){
+        const {alpha,beta}=sceneTwoGeometry(),den=Math.max(Math.sin(alpha-beta),.18),TA=Math.cos(beta)/den,TB=-Math.cos(alpha)/den;
+        v1={x:Math.cos(alpha)*TA,y:-Math.sin(alpha)*TA};v2={x:Math.cos(beta)*TB,y:-Math.sin(beta)*TB};l1="Tₐ";l2="Tᵦ";
+      }else{
+        const g=sceneThreeGeometry(),uxN=Math.cos(g.phi),uyN=-Math.sin(g.phi),uxT=(g.Dx-g.Px)/g.DP,uyT=(g.Dy-g.Py)/g.DP;
+        v1={x:uxN*g.FN,y:uyN*g.FN};v2={x:uxT*g.FT,y:uyT*g.FT};l1="Fₙ";l2="Fₜ";
+      }
+      return {sceneIndex,progress,v1,v2,l1,l2};
+    }
+    function captureForceAnalysisHistory(){
+      if(sceneIndex===2)return;
+      const s=forceAnalysisState();
+      const last=forceAnalysisHistory.at(-1);
+      if(last&&last.sceneIndex===s.sceneIndex&&Math.abs(last.progress-s.progress)<.002)return;
+      forceAnalysisHistory.push({sceneIndex:s.sceneIndex,progress:s.progress,v1:{...s.v1},v2:{...s.v2},l1:s.l1,l2:s.l2});
+      lastForceSnapshotProgress=progress;
+    }
+    function scheduleCurrentForceHistory(){
+      clearTimeout(dragHistoryTimer);
+      dragHistoryTimer=setTimeout(()=>{if(!activeObjectDrag&&!pointers.size){captureForceAnalysisHistory();if(triangleMode)forceTrianglePhase=1;render();}},300);
+    }
+    function drawForceAnalysis(){
+      const controlsLeft=cssW-(cssW<=600?248:296);
+      const panelW=Math.min(500,Math.max(320,controlsLeft-24)),panelH=Math.min(600,Math.max(480,cssH-100));
+      const panelX=Math.max(10,controlsLeft-panelW-14),panelY=Math.max(58,(cssH-panelH)/2);
+      const diagramScale=Math.min(1,panelW/500,panelH/540);
+      ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
+      roundedRect(panelX,panelY,panelW,panelH,20);ctx.fillStyle="rgba(255,255,255,.76)";ctx.fill();
+      ctx.strokeStyle="rgba(61,90,128,.16)";ctx.lineWidth=1;ctx.stroke();
+      ctx.fillStyle="#2c2a26";ctx.font='700 15px "Microsoft YaHei"';ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillText("质点受力分析",panelX+16,panelY+22);
+      ctx.fillStyle="#817d76";ctx.font='600 10px "Microsoft YaHei"';ctx.fillText((triangleMode?"三角形法则 · 分力依次平移闭合":"平行四边形法则 · 虚线为全部历史角度"),panelX+16,panelY+40);
+      const current=forceAnalysisState(),{v1,v2,l1,l2}=current;
+      const k=186*diagramScale,ox=panelX+panelW/2,oy=panelY+panelH*.54;
+      const p1={x:ox+v1.x*k,y:oy+v1.y*k},p2={x:ox+v2.x*k,y:oy+v2.y*k};
+      ctx.save();ctx.strokeStyle="rgba(44,42,38,.2)";ctx.lineWidth=.75;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(ox-panelW*.42,oy);ctx.lineTo(ox+panelW*.42,oy);ctx.moveTo(ox,oy-panelH*.43);ctx.lineTo(ox,oy+panelH*.43);ctx.stroke();ctx.restore();
+      const sum={x:ox+(v1.x+v2.x)*k,y:oy+(v1.y+v2.y)*k};
+      const history=forceAnalysisHistory.filter(old=>old.sceneIndex===sceneIndex&&Math.abs(old.progress-progress)>.0001);
+      if(!triangleMode)history.forEach((old,index)=>{
+        const oldP1={x:ox+old.v1.x*k,y:oy+old.v1.y*k},oldP2={x:ox+old.v2.x*k,y:oy+old.v2.y*k};
+        const oldSum={x:ox+(old.v1.x+old.v2.x)*k,y:oy+(old.v1.y+old.v2.y)*k};
+        const alpha=.13+.42*(index+1)/Math.max(1,history.length);
+        if(forceVisible[1])drawColorArrow(ox,oy,oldP1.x,oldP1.y,"#008b3d","",1.05,{shadow:false,alpha,dashed:true});
+        if(forceVisible[2])drawColorArrow(ox,oy,oldP2.x,oldP2.y,"#006f9f","",1.05,{shadow:false,alpha,dashed:true});
+        if(forceVisible[1]&&forceVisible[2]){
+          ctx.save();ctx.globalAlpha=alpha;ctx.lineWidth=.7;ctx.setLineDash([6,5]);
+          ctx.strokeStyle="#006f9f";ctx.beginPath();ctx.moveTo(oldP1.x,oldP1.y);ctx.lineTo(oldSum.x,oldSum.y);ctx.stroke();
+          ctx.strokeStyle="#008b3d";ctx.beginPath();ctx.moveTo(oldP2.x,oldP2.y);ctx.lineTo(oldSum.x,oldSum.y);ctx.stroke();ctx.restore();
+        }
+      });
+      ctx.fillStyle="#32383d";ctx.beginPath();ctx.arc(ox,oy,4,0,Math.PI*2);ctx.fill();
+      if(triangleMode){
+        const gHead={x:ox,y:oy+k},move1=smooth01(forceTrianglePhase/.34);
+        const tail1={x:ox+(gHead.x-ox)*move1,y:oy+(gHead.y-oy)*move1};
+        if(forceVisible[1])drawColorArrow(tail1.x,tail1.y,tail1.x+v1.x*k,tail1.y+v1.y*k,"#00c853",l1,2,{shadow:false});
+        const move2=smooth01((forceTrianglePhase-.4)/.34),target2={x:gHead.x+v1.x*k,y:gHead.y+v1.y*k};
+        const tail2={x:ox+(target2.x-ox)*move2,y:oy+(target2.y-oy)*move2};
+        if(forceVisible[2])drawColorArrow(tail2.x,tail2.y,tail2.x+v2.x*k,tail2.y+v2.y*k,"#00a8ff",l2,2,{shadow:false});
+      }else{
+        if(forceVisible[1])drawColorArrow(ox,oy,p1.x,p1.y,"#00c853",l1,2,{shadow:false});
+        if(forceVisible[2])drawColorArrow(ox,oy,p2.x,p2.y,"#00a8ff",l2,2,{shadow:false});
+        if(forceVisible[1]&&forceVisible[2]){
+          ctx.save();ctx.strokeStyle="rgba(82,91,99,.45)";ctx.lineWidth=.75;ctx.setLineDash([6,5]);
+          ctx.beginPath();ctx.moveTo(p1.x,p1.y);ctx.lineTo(sum.x,sum.y);ctx.lineTo(p2.x,p2.y);ctx.stroke();ctx.restore();
+        }
+        if(forceVisible[1]&&forceVisible[2])drawColorArrow(ox,oy,sum.x,sum.y,"#8b2cff","F合",1.75,{shadow:false});
+      }
+      if(forceVisible[0])drawColorArrow(ox,oy,ox,oy+k,"#ff1738","G",2.25,{shadow:false});
+      ctx.fillStyle="#5c5852";ctx.font='600 11px "Microsoft YaHei"';ctx.textAlign="center";
+      ctx.fillText("同一比例尺 · 重力长度固定",panelX+panelW/2,panelY+panelH-45);
+      const legendY=panelY+panelH-23,legendX=panelX+Math.max(24,panelW/2-112);
+      ctx.fillStyle="#ff1738";ctx.fillRect(legendX,legendY,16,2);ctx.fillStyle="#5c5852";ctx.textAlign="left";ctx.fillText("重力",legendX+22,legendY+1);
+      ctx.fillStyle="#00c853";ctx.fillRect(legendX+72,legendY,16,2);ctx.fillStyle="#00a8ff";ctx.fillRect(legendX+92,legendY,16,2);ctx.fillStyle="#5c5852";ctx.fillText("当前约束力",legendX+114,legendY+1);
+      ctx.restore();
+    }
+    function render(){
+      if(!ctx) return;
+      ctx.setTransform(1,0,0,1,0,0);
+      const bg=ctx.createLinearGradient(0,0,cssW,cssH);bg.addColorStop(0,"#fffefa");bg.addColorStop(.52,"#faf9f6");bg.addColorStop(1,"#f6f5f1");ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
+      const c=cameraState();
+      ctx.setTransform(zoom*dpr,0,0,zoom*dpr,c.tx*dpr,c.ty*dpr);
+      if(sceneIndex===0)drawSceneOne();
+      else if(sceneIndex===1)drawSceneTwo();
+      else drawSceneThree();
+      if(sceneIndex!==2&&forceVisible.some(Boolean))drawForceAnalysis();
+    }
+    function syncPause(){
+      ui.pause.classList.toggle("visible",!playing);
+      ui.pause.setAttribute("aria-live",playing?"off":"polite");
+      ui.play.innerHTML=playing?ICONS.pause:ICONS.play;
+      ui.play.setAttribute("aria-label",playing?"暂停演示":"开始演示");
+      ui.play.title=playing?"暂停演示":"开始演示";
+      updateAmbient();
+    }
+    function updateReadouts(){
+      const angle=sceneIndex===0?52*(1-progress):sceneIndex===1?90*progress:145-50*progress;
+      ui.angleValue.textContent=angle.toFixed(1);ui.progress.style.width=(progress*100).toFixed(1)+"%";
+    }
+    function setPlaying(value,user=true){
+      playing=value;
+      if(user&&playing) startAmbient();
+      syncPause();
+      if(user) playBlip(playing?440:520,playing?600:380,.07,.006);
+    }
+    function resetSimulation(user=true){
+      clearTimeout(dragHistoryTimer);progress=0;direction=1;forceTrianglePhase=0;forceAnalysisHistory=[];lastForceSnapshotProgress=0;playing=false;updateReadouts();syncPause();render();if(user)playBlip(520,300,.09,.007,"triangle");
+    }
+    function tick(now){
+      const dt=Math.min((now-lastTime)/1000,.05);lastTime=now;
+      if(playing&&!document.hidden){
+        if(Math.abs(progress-lastForceSnapshotProgress)>=.1)captureForceAnalysisHistory();
+        progress+=direction*dt*.16;
+        if(progress>=1||progress<=0){
+          progress=Math.max(0,Math.min(1,progress));
+          if(loop){direction*=-1;playBlip(380,460,.055,.003);}
+          else {playing=false;syncPause();showToast("已到达角度端点");}
+        }
+        updateReadouts();render();updateAmbient();
+      }
+      requestAnimationFrame(tick);
+    }
+    function setScene(index,user=true){
+      triangleAnimationToken++;triangleMode=false;forceTrianglePhase=0;
+      document.getElementById("toggle-triangle").setAttribute("aria-checked","false");
+      sceneIndex=index;document.querySelectorAll("[data-scene]").forEach(b=>{const active=Number(b.dataset.scene)===index;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
+      if(index===0){
+        ui.angleLabel.innerHTML='木板倾角 <span class="phys">θ</span>';ui.angleRange.textContent="从 52° 缓慢减小到 0°";
+        document.getElementById("force-label-0").innerHTML='重力 <span class="phys">G</span>';
+        document.getElementById("force-label-1").innerHTML='墙面对球的支持力 <span class="phys">F</span><sub>1</sub>';
+        document.getElementById("force-label-2").innerHTML='木板对球的支持力 <span class="phys">F</span><sub>2</sub>';
+        document.querySelector('[data-force="0"]').setAttribute("aria-label","显示重力");
+        document.querySelector('[data-force="1"]').setAttribute("aria-label","显示墙面支持力");
+        document.querySelector('[data-force="2"]').setAttribute("aria-label","显示木板支持力");
+      } else if(index===1) {
+        ui.angleLabel.innerHTML='悬点角度 <span class="phys">β</span>';ui.angleRange.textContent="从 0° 缓慢增大到 90°";
+        document.getElementById("force-label-0").innerHTML='重物拉力 <span class="phys">G</span>';
+        document.getElementById("force-label-1").innerHTML='绳 OA 的拉力 <span class="phys">T</span><sub>A</sub>';
+        document.getElementById("force-label-2").innerHTML='绳 OB 的拉力 <span class="phys">T</span><sub>B</sub>';
+        document.querySelector('[data-force="0"]').setAttribute("aria-label","显示重物拉力");
+        document.querySelector('[data-force="1"]').setAttribute("aria-label","显示绳 OA 拉力");
+        document.querySelector('[data-force="2"]').setAttribute("aria-label","显示绳 OB 拉力");
+      } else {
+        ui.angleLabel.innerHTML='小球位置角 <span class="phys">φ</span>';ui.angleRange.textContent="从 145° 缓慢减小到 95°";
+        document.getElementById("force-label-0").innerHTML='重力 <span class="phys">G</span>';
+        document.getElementById("force-label-1").innerHTML='半球支持力 <span class="phys">F</span><sub>N</sub>';
+        document.getElementById("force-label-2").innerHTML='绳拉力 <span class="phys">F</span><sub>T</sub>';
+        document.querySelector('[data-force="0"]').setAttribute("aria-label","显示重力");
+        document.querySelector('[data-force="1"]').setAttribute("aria-label","显示半球支持力");
+        document.querySelector('[data-force="2"]').setAttribute("aria-label","显示绳拉力");
+      }
+      resetSimulation(false);
+      if(document.getElementById("problem-overlay").classList.contains("open"))renderProblem("question");
+      if(user)playBlip(420,610,.08,.006);
+    }
+    function paintSlider(s){
+      const p=(Number(s.value)-Number(s.min))/(Number(s.max)-Number(s.min))*100;
+      s.style.background=`linear-gradient(to right,#3d5a80 0%,#4a6fa0 ${p}%,rgba(0,0,0,.08) ${p}%)`;
+    }
+    function toggleSwitch(btn,callback){
+      const next=btn.getAttribute("aria-checked")!=="true";btn.setAttribute("aria-checked",String(next));btn.classList.add("squash");setTimeout(()=>btn.classList.remove("squash"),180);callback(next);playBlip(next?430:590,next?620:390,.075,.006);
+    }
+    function showToast(text){
+      const t=document.getElementById("toast");clearTimeout(toastTimer);t.textContent=text;t.classList.add("show");toastTimer=setTimeout(()=>t.classList.remove("show"),2600);
+    }
+    function resetView(user=true){zoom=DEFAULT_ZOOM;offsetX=0;offsetY=0;render();if(user){playBlip(480,560,.06,.005);showToast("已复位为主体锚点 3.4× 视角");}}
+    function renderProblem(tab="question"){
+      document.getElementById("problem-title").textContent=problems[sceneIndex].title;
+      document.querySelectorAll("[data-problem-tab]").forEach(b=>{const active=b.dataset.problemTab===tab;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});
+      document.getElementById("problem-content").innerHTML=problems[sceneIndex][tab];
+    }
+    const problemModal=document.getElementById("problem-modal"),problemHandle=document.getElementById("problem-drag-handle");
+    let problemDrag=null;
+    function clampProblemModal(){
+      const r=problemModal.getBoundingClientRect(),maxX=Math.max(8,innerWidth-r.width-8),maxY=Math.max(64,innerHeight-r.height-8);
+      const x=Math.max(8,Math.min(parseFloat(problemModal.style.left)||16,maxX));
+      const y=Math.max(64,Math.min(parseFloat(problemModal.style.top)||76,maxY));
+      problemModal.style.left=x+"px";problemModal.style.top=y+"px";
+    }
+    problemHandle.addEventListener("pointerdown",e=>{
+      if(e.button!==0)return;
+      problemHandle.setPointerCapture(e.pointerId);
+      const r=problemModal.getBoundingClientRect();
+      problemDrag={id:e.pointerId,startX:e.clientX,startY:e.clientY,left:r.left,top:r.top};
+      playBlip(400,460,.045,.003);
+      e.preventDefault();
+    });
+    problemHandle.addEventListener("pointermove",e=>{
+      if(!problemDrag||problemDrag.id!==e.pointerId)return;
+      problemModal.style.left=problemDrag.left+(e.clientX-problemDrag.startX)+"px";
+      problemModal.style.top=problemDrag.top+(e.clientY-problemDrag.startY)+"px";
+      clampProblemModal();
+    });
+    function endProblemDrag(e){if(problemDrag&&problemDrag.id===e.pointerId){problemDrag=null;playBlip(460,400,.045,.003);}}
+    ["pointerup","pointercancel","lostpointercapture"].forEach(type=>problemHandle.addEventListener(type,endProblemDrag));
+    function setForceVisibility(values){
+      forceVisible=values.slice(0,3);
+      document.querySelectorAll(".force-toggle").forEach(b=>b.setAttribute("aria-checked",String(!!forceVisible[Number(b.dataset.force)])));
+    }
+    setForceVisibility([false,false,false]);
+    function openProblem(){setForceVisibility([false,false,false]);renderProblem("question");document.getElementById("problem-overlay").classList.add("open");clampProblemModal();render();document.getElementById("problem-close").focus();playBlip(420,650,.09,.006);}
+    function closeProblem(sound=true){const o=document.getElementById("problem-overlay");if(!o.classList.contains("open"))return;o.classList.remove("open");setForceVisibility([true,true,true]);render();if(sound)playBlip(620,380,.08,.005);}
+    function openAbout(){document.getElementById("about-overlay").classList.add("open");document.getElementById("about-close").focus();playBlip(420,650,.09,.006);}
+    function closeAbout(sound=true){const o=document.getElementById("about-overlay");if(!o.classList.contains("open"))return;o.classList.remove("open");if(sound)playBlip(620,380,.08,.005);}
+    async function toggleFullscreen(){
+      if(!document.fullscreenElement){const req=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;if(req)await req.call(document.documentElement).catch(()=>{});}
+      else {const exit=document.exitFullscreen||document.webkitExitFullscreen;if(exit)await exit.call(document).catch(()=>{});}
+    }
+    function syncFullscreen(){
+      const active=!!document.fullscreenElement,btn=document.getElementById("btn-fullscreen");btn.innerHTML=active?ICONS.fullscreenExit:ICONS.fullscreen;btn.setAttribute("aria-label",active?"退出全屏":"进入全屏");btn.title=active?"退出全屏":"进入全屏";
+    }
+    function updateControlPagination(){
+      const tabs=document.getElementById("control-tabs");
+      document.querySelectorAll(".ios-group").forEach(g=>g.hidden=false);tabs.classList.remove("visible");
+      requestAnimationFrame(()=>{if(ui.controls.scrollHeight>ui.controls.clientHeight+8){tabs.classList.add("visible");applyControlPage(tabs.querySelector(".active").dataset.pageTarget);}});
+    }
+    function applyControlPage(page){
+      if(!document.getElementById("control-tabs").classList.contains("visible"))return;
+      document.querySelectorAll(".ios-group").forEach(g=>{g.hidden=!(g.classList.contains("always")||g.dataset.page===page);});
+    }
+    ui.play.addEventListener("click",()=>setPlaying(!playing));
+    document.getElementById("btn-reset").addEventListener("click",()=>resetSimulation());
+    document.getElementById("btn-step").addEventListener("click",()=>{playing=false;captureForceAnalysisHistory();progress=Math.max(0,Math.min(1,progress+direction*.2));if(triangleMode)forceTrianglePhase=1;updateReadouts();syncPause();render();playBlip(480,540,.045,.004);});
+    document.querySelectorAll("[data-scene]").forEach(b=>b.addEventListener("click",()=>setScene(Number(b.dataset.scene))));
+    document.getElementById("force-scale").addEventListener("input",e=>{forceScale=Number(e.target.value);document.getElementById("force-scale-value").textContent=forceScale.toFixed(2);paintSlider(e.target);render();const now=performance.now();if(now-lastSliderSound>45){playBlip(260+forceScale*100,300+forceScale*100,.035,.0025);lastSliderSound=now;}});
+    document.getElementById("force-scale").addEventListener("change",()=>playBlip(500,570,.05,.004));
+    document.querySelectorAll(".force-toggle").forEach(b=>b.addEventListener("click",()=>toggleSwitch(b,v=>{forceVisible[Number(b.dataset.force)]=v;render();})));
+    document.getElementById("toggle-loop").addEventListener("click",e=>toggleSwitch(e.currentTarget,v=>{loop=v;if(v)startAmbient();setPlaying(v,false);}));
+    document.getElementById("toggle-guides").addEventListener("click",e=>toggleSwitch(e.currentTarget,v=>{guides=v;render();}));
+    document.getElementById("toggle-triangle").addEventListener("click",e=>toggleSwitch(e.currentTarget,v=>{
+      triangleMode=v;
+      if(v)playTriangleComposition();
+      else{triangleAnimationToken++;forceTrianglePhase=0;render();}
+      showToast(v?"正在演示三角形法则":"受力图已切换为平行四边形法则");
+    }));
+    document.getElementById("toggle-sound").addEventListener("click",e=>{const b=e.currentTarget,next=b.getAttribute("aria-checked")!=="true";if(next){soundOn=true;b.setAttribute("aria-checked","true");b.classList.add("squash");setTimeout(()=>b.classList.remove("squash"),180);playBlip(430,620,.075,.006);updateAmbient();}else{playBlip(590,390,.075,.006);soundOn=false;b.setAttribute("aria-checked","false");updateAmbient();}});
+    document.getElementById("btn-view-reset").addEventListener("click",()=>resetView());
+    document.getElementById("btn-problem").addEventListener("click",openProblem);
+    document.getElementById("problem-close").addEventListener("click",()=>closeProblem());
+    document.querySelectorAll("[data-problem-tab]").forEach(b=>b.addEventListener("click",()=>{renderProblem(b.dataset.problemTab);playBlip(430,600,.07,.005);}));
+    ["brand","btn-about","btn-about-row"].forEach(id=>document.getElementById(id).addEventListener("click",openAbout));
+    document.getElementById("about-close").addEventListener("click",()=>closeAbout());
+    document.getElementById("btn-fullscreen").addEventListener("click",()=>{playBlip(440,580,.06,.004);toggleFullscreen();});
+    document.addEventListener("fullscreenchange",syncFullscreen);
+    document.querySelectorAll("[data-page-target]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-page-target]").forEach(x=>{const a=x===b;x.classList.toggle("active",a);x.setAttribute("aria-pressed",String(a));});applyControlPage(b.dataset.pageTarget);playBlip(430,600,.07,.005);}));
+    document.getElementById("about-overlay").addEventListener("pointerdown",e=>{if(e.target.id==="about-overlay")closeAbout();});
+    document.addEventListener("keydown",e=>{
+      if(["INPUT","SELECT","TEXTAREA","BUTTON"].includes(document.activeElement.tagName))return;
+      if(e.code==="Space"){e.preventDefault();setPlaying(!playing);}
+      else if(e.code==="ArrowRight"){e.preventDefault();document.getElementById("btn-step").click();}
+      else if(e.code==="KeyR")resetSimulation();
+      else if(e.code==="KeyF")toggleFullscreen();
+      else if(e.code==="Escape"){closeProblem();closeAbout();}
+    });
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeProblem();closeAbout();}});
+
+    function pointSegmentDistance(p,a,b){
+      const dx=b.x-a.x,dy=b.y-a.y,l2=dx*dx+dy*dy;
+      const t=l2?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l2)):0;
+      return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));
+    }
+    function pauseForDirectDrag(){
+      playing=false;loop=false;document.getElementById("toggle-loop").setAttribute("aria-checked","false");syncPause();
+    }
+    canvas.addEventListener("pointerdown",e=>{
+      canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.classList.add("dragging");
+      if(pointers.size===1){
+        const p=screenToWorld(e.clientX,e.clientY);
+        if(sceneIndex===0){
+          const g=sceneOneGeometry();
+          if(pointSegmentDistance(p,{x:g.baseX,y:g.baseY},{x:g.boardEndX,y:g.boardEndY})<15){
+            clearTimeout(dragHistoryTimer);captureForceAnalysisHistory();activeObjectDrag="board";dragStart=null;pauseForDirectDrag();playBlip(360,440,.05,.004);
+          }else dragStart={x:e.clientX,y:e.clientY,ox:offsetX,oy:offsetY};
+        }else if(sceneIndex===1){
+          const g=sceneTwoGeometry();
+          if(Math.hypot(p.x-g.Bx,p.y-g.By)<16){
+            clearTimeout(dragHistoryTimer);captureForceAnalysisHistory();activeObjectDrag="B";dragStart=null;pauseForDirectDrag();playBlip(360,440,.05,.004);
+          }else dragStart={x:e.clientX,y:e.clientY,ox:offsetX,oy:offsetY};
+        }else{
+          const g=sceneThreeGeometry();
+          if(Math.hypot(p.x-g.Ax,p.y-g.Ay)<16){
+            activeObjectDrag="A";dragStart=null;pauseForDirectDrag();playBlip(360,440,.05,.004);
+          }else dragStart={x:e.clientX,y:e.clientY,ox:offsetX,oy:offsetY};
+        }
+      }
+      if(pointers.size===2){
+        activeObjectDrag=null;dragStart=null;
+        const a=[...pointers.values()];
+        pinchStart={dist:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),zoom,cx:(a[0].x+a[1].x)/2,cy:(a[0].y+a[1].y)/2,ox:offsetX,oy:offsetY};
+      }
+    });
+    canvas.addEventListener("pointermove",e=>{
+      if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(pointers.size===1&&activeObjectDrag){
+        const p=screenToWorld(e.clientX,e.clientY);
+        if(activeObjectDrag==="board"){
+          const g=sceneOneGeometry(),theta=Math.max(0,Math.min(52*Math.PI/180,Math.atan2(g.baseY-p.y,p.x-g.baseX)));
+          progress=1-theta/(52*Math.PI/180);
+        }else if(activeObjectDrag==="B"){
+          const g=sceneTwoGeometry(),beta=Math.max(0,Math.min(Math.PI/2,Math.atan2(g.cy-p.y,p.x-g.cx)));
+          progress=beta/(Math.PI/2);
+        }else if(activeObjectDrag==="A"){
+          const g=sceneThreeGeometry();
+          progress=Math.max(0,Math.min(1,(p.x-(g.cx+150))/120));
+        }
+        direction=1;updateReadouts();render();
+      }else if(pointers.size===1&&dragStart){
+        offsetX=dragStart.ox+(e.clientX-dragStart.x);offsetY=dragStart.oy+(e.clientY-dragStart.y);render();
+      }else if(pointers.size===2&&pinchStart){
+        const a=[...pointers.values()],dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),cx=(a[0].x+a[1].x)/2,cy=(a[0].y+a[1].y)/2;
+        zoom=Math.max(.5,Math.min(6,pinchStart.zoom*dist/pinchStart.dist));
+        offsetX=pinchStart.ox+(cx-pinchStart.cx);offsetY=pinchStart.oy+(cy-pinchStart.cy);render();
+      }
+    });
+    function clearPointer(e){
+      const releasedObject=activeObjectDrag;
+      pointers.delete(e.pointerId);
+      if(pointers.size===0){
+        dragStart=null;pinchStart=null;activeObjectDrag=null;canvas.classList.remove("dragging");
+        if(releasedObject){scheduleCurrentForceHistory();playBlip(520,430,.05,.004);showToast(releasedObject==="board"?"木板角度已手动更新":releasedObject==="B"?"悬点 B 的位置已手动更新":"A 点已向右拉动");}
+      }else if(pointers.size===1){
+        activeObjectDrag=null;const p=[...pointers.values()][0];dragStart={x:p.x,y:p.y,ox:offsetX,oy:offsetY};pinchStart=null;
+      }
+    }
+    ["pointerup","pointercancel","lostpointercapture"].forEach(type=>canvas.addEventListener(type,clearPointer));
+    canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.5,Math.min(6,zoom*Math.exp(-e.deltaY*.001)));render();},{passive:false});
+    window.addEventListener("blur",()=>{clearTimeout(dragHistoryTimer);pointers.clear();dragStart=null;pinchStart=null;activeObjectDrag=null;canvas.classList.remove("dragging");updateAmbient();});
+    document.addEventListener("visibilitychange",updateAmbient);
+    window.addEventListener("focus",updateAmbient);
+    document.querySelectorAll(".liquid-glass,#controls,#title-bar").forEach(el=>el.addEventListener("pointermove",e=>{const r=el.getBoundingClientRect();el.style.setProperty("--mx",(e.clientX-r.left)+"px");el.style.setProperty("--my",(e.clientY-r.top)+"px");}));
+    document.querySelectorAll(".anim-enter").forEach(el=>el.addEventListener("animationend",()=>el.classList.remove("anim-enter"),{once:true}));
+    ["pointerdown","wheel"].forEach(type=>ui.controls.addEventListener(type,e=>e.stopPropagation(),{passive:true}));
+    window.addEventListener("resize",()=>{resizeCanvas();clampProblemModal();});
+    paintSlider(document.getElementById("force-scale"));
+    resizeCanvas();setScene(0,false);syncPause();requestAnimationFrame(tick);
+  })();
+  </script>
+</body>
+</html>

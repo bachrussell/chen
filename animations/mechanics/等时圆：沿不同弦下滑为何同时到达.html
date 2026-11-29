@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>等时圆问题｜陈老师物理工坊</title>
+<style>
+:root{
+  --bg:#faf9f6;--ink:#2c2a26;--ink-soft:#5c5852;--ink-faint:#8a867e;
+  --accent:#3d5a80;--accent-2:#4a6fa0;--terracotta:#e07a5f;--sage:#81b29a;--mustard:#f2cc8f;
+  --reset-bg:rgba(224,122,95,.14);--reset-ink:#a65340;--reset-border:rgba(224,122,95,.26);--reset-hover:rgba(224,122,95,.20);
+  --surface-rgb:255,255,255;
+  --glass-bg:linear-gradient(135deg,rgba(255,255,255,.28),rgba(244,248,252,.12));
+  --glass-border:rgba(255,255,255,.45);
+  --glass-shadow:0 20px 50px rgba(61,90,128,.14),0 4px 12px rgba(44,42,38,.06),inset 0 1px 1px rgba(255,255,255,.70),inset 0 -1px 2px rgba(255,255,255,.12);
+  --card-bg:rgba(var(--surface-rgb),.74);--card-border:rgba(255,255,255,.55);
+  --card-shadow:0 4px 20px rgba(61,90,128,.08),inset 0 1px 1px rgba(255,255,255,.70);
+  --segment-active-bg:rgba(61,90,128,.12);--segment-active-border:rgba(61,90,128,.28);
+  --r-panel:22px;--r-card:22px;--ease-spring:cubic-bezier(.34,1.56,.64,1);--ease-out:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#scene{position:fixed;inset:0;width:100%;height:100%;touch-action:none;user-select:none;cursor:grab}
+#scene.dragging{cursor:grabbing}
+.liquid-glass,#controls{position:relative;border:1px solid var(--glass-border);border-radius:var(--r-panel);background:var(--glass-bg);box-shadow:var(--glass-shadow);backdrop-filter:url(#liquidGlassFilter) blur(3px) saturate(200%) brightness(1.04);-webkit-backdrop-filter:blur(24px) saturate(200%) brightness(1.04)}
+.liquid-glass{overflow:hidden}
+.liquid-glass::before,#controls::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(240px circle at var(--mx,50%) var(--my,-60px),rgba(255,255,255,.55),transparent 65%),linear-gradient(115deg,rgba(255,255,255,.50),transparent 25%);mix-blend-mode:overlay;z-index:0}
+.liquid-glass::after,#controls::after{content:"";position:absolute;inset:0;z-index:3;padding:1.2px;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.90) 0%,rgba(255,255,255,.25) 25%,rgba(255,255,255,.06) 60%,rgba(255,255,255,.45) 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
+#title-bar{position:fixed;left:0;top:0;right:0;height:48px;display:flex;align-items:center;padding:0 12px 0 10px;border-bottom:1px solid rgba(61,90,128,.10);background:rgba(250,249,246,.80);backdrop-filter:blur(18px) saturate(155%);-webkit-backdrop-filter:blur(18px) saturate(155%);z-index:30;box-shadow:0 4px 18px rgba(44,42,38,.035)}
+#brand{display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer}
+.logo-badge{width:31px;height:31px;flex:0 0 auto;filter:drop-shadow(0 4px 7px rgba(61,90,128,.22))}
+.logo-pendulum{transform-origin:20px 10px;transform-box:view-box;animation:logoSwing 2.6s ease-in-out infinite alternate}
+@keyframes logoSwing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.brand-copy{line-height:1.05;white-space:nowrap}.brand-copy b{font:700 13px/1.05 "Noto Serif SC","Songti SC","STSong","SimSun",serif}.brand-copy span{display:block;margin-top:2px;color:var(--ink-faint);font-size:9px;letter-spacing:.14em}
+.title-sep{width:1px;height:22px;background:rgba(44,42,38,.13);margin:0 10px}
+#lesson-title{min-width:0;display:flex;align-items:baseline;gap:10px;white-space:nowrap;overflow:hidden}.lesson-cn{font:700 17px/1 "Noto Serif SC","Songti SC","STSong","SimSun",serif;text-overflow:ellipsis;overflow:hidden}.lesson-en{font-size:10px;letter-spacing:.08em;color:var(--ink-faint);text-transform:uppercase}
+#title-actions{margin-left:auto;display:flex;gap:7px;align-items:center}.title-btn{width:32px;height:32px;border:1px solid rgba(61,90,128,.12);border-radius:11px;background:rgba(255,255,255,.55);color:var(--ink-soft);display:grid;place-items:center;box-shadow:inset 0 1px 1px rgba(255,255,255,.8);transition:transform .18s var(--ease-out),background .18s}.title-btn:active{transform:scale(.94)}.title-btn svg{width:17px;height:17px}
+#pause-indicator{position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:24;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid rgba(61,90,128,.24);background:rgba(255,255,255,.78);box-shadow:0 7px 22px rgba(61,90,128,.10);font-size:12px;font-weight:700;letter-spacing:.05em;opacity:0;pointer-events:none;transition:opacity .2s}
+#pause-indicator.visible{opacity:1;animation:pauseBreath 2s ease-in-out infinite}#pause-indicator .dot{width:7px;height:7px;border-radius:50%;background:var(--terracotta);box-shadow:0 0 0 4px rgba(224,122,95,.12)}#pause-indicator small{font-size:8px;color:var(--ink-faint);letter-spacing:.16em}
+@keyframes pauseBreath{0%,100%{box-shadow:0 7px 22px rgba(61,90,128,.08)}50%{box-shadow:0 8px 28px rgba(61,90,128,.18)}}
+#controls{position:fixed;top:60px;right:16px;width:280px;max-height:calc(100vh - 76px);overflow-y:auto;overscroll-behavior:contain;padding:12px;z-index:20;scrollbar-width:thin}
+#controls>*{position:relative;z-index:1}.ios-group+.ios-group{margin-top:18px}.ios-group-title{margin:0 0 6px 5px;color:var(--ink-faint);font-size:11px;font-weight:700;letter-spacing:.08em}.ios-card{position:relative;overflow:hidden;border-radius:var(--r-card);border:1px solid var(--card-border);background:var(--card-bg);box-shadow:var(--card-shadow);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%)}
+#playback-bar{display:grid;gap:8px;padding:8px;border-radius:var(--r-card);border-top:0;box-shadow:0 4px 20px rgba(61,90,128,.08)}#playback-bar>*::before{content:none!important}.playback-primary{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:7px}.playback-main,.playback-reset{min-height:52px;display:grid;place-items:center;padding:8px;border-radius:15px;border:0;transition:transform .15s}.playback-main{color:#fff;background:linear-gradient(135deg,var(--accent-2),var(--accent));box-shadow:inset 0 1px 1px rgba(255,255,255,.28),0 5px 12px rgba(61,90,128,.22)}.playback-reset{color:var(--reset-ink);background:var(--reset-bg);box-shadow:inset 0 0 0 1px var(--reset-border)}.playback-reset:hover{background:var(--reset-hover)}.playback-main:active,.playback-reset:active{transform:scale(.96)}.playback-main svg,.playback-reset svg{width:26px;height:26px}.playback-secondary{display:grid;gap:6px;grid-template-columns:52px minmax(0,1fr)}.playback-secondary button{min-width:0;min-height:40px;padding:6px 5px;border:0;border-radius:12px;background:transparent;color:var(--ink);white-space:nowrap;transition:transform .15s,background .15s}.playback-secondary button:active{transform:scale(.96)}.ctrl-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px}.ctrl-btn svg{width:16px;height:16px}.speed-group{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.speed-group button{min-width:0;padding-inline:2px;font-size:10.5px}.speed-group button[aria-pressed="true"]{color:var(--accent);background:var(--segment-active-bg);box-shadow:inset 0 0 0 1px var(--segment-active-border)}.progress{width:100%;height:5px;overflow:hidden;border-radius:3px;background:rgba(0,0,0,.08)}.progress-fill{width:0%;height:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent));transition:width .05s linear}
+.ios-row{min-height:49px;display:flex;align-items:center;gap:10px;padding:8px 13px;position:relative}.ios-row+.ios-row::before{content:"";position:absolute;left:14px;right:0;top:0;height:.5px;background:rgba(44,42,38,.10)}.ios-label{display:flex;align-items:center;gap:10px;min-width:0;flex:1}.ios-tile{width:29px;height:29px;border-radius:8.5px;color:white;display:grid;place-items:center;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 2px 5px rgba(44,42,38,.10);flex:0 0 auto}.ios-tile svg{width:15px;height:15px}.tile-blue{background:linear-gradient(145deg,#5f84b2,#3d5a80)}.tile-sage{background:linear-gradient(145deg,#9ac6b1,#6f9c87)}.tile-terra{background:linear-gradient(145deg,#ea947c,#c7654c)}.tile-mustard{background:linear-gradient(145deg,#f4d9a4,#d6aa58)}.tile-purple{background:linear-gradient(145deg,#a999c9,#75639e)}.tile-ink{background:linear-gradient(145deg,#5c5852,#2c2a26)}.label-copy{min-width:0}.label-copy b{display:block;font-size:13px;font-weight:650}.label-copy small{display:block;margin-top:2px;font-size:9.5px;color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.value{font:600 12px/1 "Times New Roman",serif;color:var(--accent);font-variant-numeric:tabular-nums;min-width:48px;text-align:right}.slider-wrap{width:96px;display:flex;align-items:center}.ctrl-slider{appearance:none;width:100%;height:6px;border-radius:4px;outline:none;background:rgba(0,0,0,.08)}.ctrl-slider::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:1px solid rgba(0,0,0,.08);box-shadow:0 2px 6px rgba(44,42,38,.22);transition:transform .15s}.ctrl-slider::-webkit-slider-thumb:hover{transform:scale(1.08)}.ctrl-slider::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:1px solid rgba(0,0,0,.08);box-shadow:0 2px 6px rgba(44,42,38,.22)}
+.switch{width:46px;height:28px;border:0;border-radius:999px;padding:2px;background:rgba(120,120,128,.18);position:relative;transition:background .18s}.switch::after{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 7px rgba(0,0,0,.18);transition:transform .18s var(--ease-spring)}.switch[aria-pressed="true"]{background:var(--accent)}.switch[aria-pressed="true"]::after{transform:translateX(18px)}.switch:active::after{width:27px}.switch[aria-pressed="true"]:active::after{transform:translateX(15px)}
+.action-row{cursor:pointer}.action-row:active{background:rgba(61,90,128,.07)}.chevron{margin-left:auto;color:var(--ink-faint)}.chevron svg{width:14px;height:14px}
+#info-panel{position:fixed;left:16px;bottom:16px;width:268px;z-index:18;padding:12px 13px}.info-title{font-size:11px;color:var(--ink-faint);font-weight:700;letter-spacing:.08em;margin-bottom:9px}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.metric{border:1px solid rgba(255,255,255,.55);border-radius:14px;padding:9px 10px;background:rgba(255,255,255,.58);box-shadow:inset 0 1px 1px rgba(255,255,255,.7)}.metric small{display:block;color:var(--ink-faint);font-size:9.5px}.metric strong{display:block;margin-top:3px;font:700 18px/1.1 "Times New Roman",serif;color:var(--ink);font-variant-numeric:tabular-nums}.metric strong em{font-style:italic;font-weight:700}.metric strong span{font-size:11px;font-style:normal;font-weight:500;color:var(--ink-soft)}.equal-note{margin-top:8px;padding:9px 10px;border-radius:14px;background:rgba(61,90,128,.09);border:1px solid rgba(61,90,128,.14);font-size:11px;line-height:1.55;color:var(--ink-soft)}.equal-note b{color:var(--accent)}.formula{font-family:"Times New Roman",serif;font-size:15px;color:var(--ink);white-space:nowrap}
+#teaching-note{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:17;max-width:min(520px,calc(100vw - 620px));min-width:330px;padding:10px 15px;border-radius:16px;border:1px solid rgba(61,90,128,.14);background:rgba(255,255,255,.77);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 30px rgba(44,42,38,.07);text-align:center;color:var(--ink-soft);font-size:12px;line-height:1.55;pointer-events:none}.phys{font-family:"Times New Roman",serif;font-style:italic;color:var(--ink)}
+#toast{position:fixed;top:62px;left:50%;transform:translate(-50%,-10px);z-index:70;padding:8px 14px;border-radius:999px;background:rgba(44,42,38,.88);color:white;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}.toast-show{opacity:1!important;transform:translate(-50%,0)!important}
+#about-overlay{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:20px;background:rgba(24,29,35,.20);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}#about-overlay.open{display:grid}#about-modal{width:min(480px,calc(100vw - 32px));padding:20px;max-height:calc(100vh - 40px);overflow:auto}.about-head{display:flex;align-items:center;gap:13px}.about-logo{width:56px;height:56px}.about-head h2{margin:0;font:700 23px/1.1 "Noto Serif SC","Songti SC","STSong","SimSun",serif}.about-head p{margin:5px 0 0;color:var(--ink-faint);font-size:11px}.about-close{margin-left:auto;align-self:flex-start;width:31px;height:31px;border:0;border-radius:10px;background:rgba(0,0,0,.06);color:var(--ink-soft);display:grid;place-items:center}.about-body{margin-top:18px;color:var(--ink-soft);font-size:13px;line-height:1.75}.version{display:inline-flex;margin-top:12px;padding:4px 8px;border-radius:999px;background:rgba(61,90,128,.10);color:var(--accent);font-size:10px;font-weight:700}.about-section{margin-top:15px;padding-top:13px;border-top:1px solid rgba(44,42,38,.10)}.about-section b{color:var(--ink)}
+.anim-enter{animation:enter .65s var(--ease-out) both}@keyframes enter{from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1;transform:none}}
+@media(max-width:950px){#teaching-note{display:none}.lesson-en{display:none}}
+@media(max-width:700px){#controls{width:240px;right:8px;top:56px;max-height:calc(100vh - 64px);padding:9px}.brand-copy{display:none}.title-sep{margin:0 7px}.lesson-cn{font-size:15px}#info-panel{left:8px;bottom:8px;width:230px;padding:9px}.metric strong{font-size:16px}.equal-note{display:none}}
+@media(max-width:520px){#info-panel{display:none}#controls{width:220px}.ios-row{padding-inline:10px}.slider-wrap{width:75px}.lesson-cn{max-width:150px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.logo-pendulum{transform:none!important}}
+</style>
+</head>
+<body data-ui-tone="light">
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+  <defs>
+    <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a6fa0"/><stop offset="1" stop-color="#3d5a80"/></linearGradient>
+    <linearGradient id="logoSheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(255,255,255,.28)"/><stop offset=".55" stop-color="rgba(255,255,255,0)"/></linearGradient>
+    <filter id="liquidGlassFilter" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".012 .018" numOctaves="2" seed="3" result="noise"/><feGaussianBlur in="noise" stdDeviation="2" result="blurred"/><feDisplacementMap in="SourceGraphic" in2="blurred" scale="35" xChannelSelector="R" yChannelSelector="G"/></filter>
+  </defs>
+</svg>
+<canvas id="scene" aria-label="等时圆交互动画：多个小球从圆的最高点沿不同弦同时下滑"></canvas>
+<header id="title-bar" class="anim-enter">
+  <div id="brand" role="button" tabindex="0" aria-label="打开关于本课件">
+    <svg class="logo-badge" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="12" fill="url(#logoGrad)"/><path d="M8 10C16 5 27 5 34 10" fill="none" stroke="rgba(255,255,255,.26)" stroke-width="1.4"/><g class="logo-pendulum"><path d="M20 10V25" stroke="white" stroke-width="1.8" stroke-linecap="round"/><circle cx="20" cy="28" r="4.2" fill="white"/><circle cx="20" cy="10" r="2" fill="white"/></g><rect x="2.5" y="2.5" width="35" height="17" rx="11" fill="url(#logoSheen)"/></svg>
+    <div class="brand-copy"><b>陈老师</b><span>物理工坊</span></div>
+  </div>
+  <div class="title-sep"></div>
+  <div id="lesson-title"><span class="lesson-cn">等时圆问题</span><span class="lesson-en">Equal-Time Circle</span></div>
+  <div id="title-actions">
+    <button class="title-btn" id="btn-about" aria-label="关于本课件" title="关于本课件"><span data-icon="about"></span></button>
+    <button class="title-btn" id="btn-fullscreen" aria-label="进入全屏" title="进入全屏"><span data-icon="fullscreen"></span></button>
+  </div>
+</header>
+<div id="pause-indicator" class="visible" aria-live="polite"><span class="dot"></span><span>场景暂停</span><small>PAUSED</small></div>
+<aside id="controls" class="anim-enter" aria-label="动画控制面板">
+  <div class="ios-group">
+    <div class="ios-group-title">演示控制</div>
+    <div id="playback-bar" class="ios-card">
+      <div class="playback-primary">
+        <button class="playback-main" id="btn-play-toggle" aria-label="开始演示" title="开始演示"><span data-icon="play"></span></button>
+        <button class="playback-reset" id="btn-reset" aria-label="重置演示" title="重置演示"><span data-icon="reset"></span></button>
+      </div>
+      <div class="playback-secondary">
+        <button class="ctrl-btn" id="btn-step" aria-label="单步前进"><span data-icon="step"></span><span>单步</span></button>
+        <div class="speed-group" role="group" aria-label="播放速度">
+          <button data-rate="0.2" aria-pressed="false">0.2×</button>
+          <button data-rate="0.5" aria-pressed="false">0.5×</button>
+          <button data-rate="1" aria-pressed="true">1.0×</button>
+          <button data-rate="2" aria-pressed="false">2.0×</button>
+        </div>
+      </div>
+      <div class="progress" aria-label="演示进度"><div class="progress-fill"></div></div>
+    </div>
+  </div>
+
+  <div class="ios-group">
+    <div class="ios-group-title">实验参数</div>
+    <div class="ios-card">
+      <div class="ios-row">
+        <div class="ios-label"><span class="ios-tile tile-blue"><span data-icon="radius"></span></span><div class="label-copy"><b>圆半径 <i class="phys">R</i></b><small>改变理论下滑时间</small></div></div>
+        <div class="slider-wrap"><input id="radius-slider" class="ctrl-slider" type="range" min="0.50" max="2.00" step="0.05" value="1.00" aria-label="圆半径"></div><span id="radius-value" class="value">1.00 m</span>
+      </div>
+      <div class="ios-row">
+        <div class="ios-label"><span class="ios-tile tile-terra"><span data-icon="gravity"></span></span><div class="label-copy"><b>重力加速度 <i class="phys">g</i></b><small>沿弦分量随倾角变化</small></div></div>
+        <div class="slider-wrap"><input id="gravity-slider" class="ctrl-slider" type="range" min="1.6" max="15.0" step="0.1" value="9.8" aria-label="重力加速度"></div><span id="gravity-value" class="value">9.8 m/s²</span>
+      </div>
+      <div class="ios-row">
+        <div class="ios-label"><span class="ios-tile tile-purple"><span data-icon="chords"></span></span><div class="label-copy"><b>弦的数量</b><small>同时比较多条不同倾角轨道</small></div></div>
+        <div class="slider-wrap"><input id="count-slider" class="ctrl-slider" type="range" min="2" max="7" step="1" value="5" aria-label="弦的数量"></div><span id="count-value" class="value">5 条</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ios-group">
+    <div class="ios-group-title">显示</div>
+    <div class="ios-card">
+      <div class="ios-row"><div class="ios-label"><span class="ios-tile tile-sage"><span data-icon="acceleration"></span></span><div class="label-copy"><b>加速度矢量</b><small>显示 <i class="phys">a</i> = <i class="phys">g</i> sinθ</small></div></div><button class="switch" id="toggle-acc" aria-label="显示加速度矢量" aria-pressed="true"></button></div>
+      <div class="ios-row"><div class="ios-label"><span class="ios-tile tile-blue"><span data-icon="circle"></span></span><div class="label-copy"><b>同刻位置圆</b><small>同一时刻各球位于同一圆周</small></div></div><button class="switch" id="toggle-position-circle" aria-label="显示同刻位置圆" aria-pressed="true"></button></div>
+      <div class="ios-row"><div class="ios-label"><span class="ios-tile tile-mustard"><span data-icon="marks"></span></span><div class="label-copy"><b>等进度刻度</b><small>25% / 50% / 75% 同时通过</small></div></div><button class="switch" id="toggle-marks" aria-label="显示等进度刻度" aria-pressed="true"></button></div>
+      <div class="ios-row"><div class="ios-label"><span class="ios-tile tile-ink"><span data-icon="geometry"></span></span><div class="label-copy"><b>几何辅助</b><small>圆心、半径、倾角与公式</small></div></div><button class="switch" id="toggle-geometry" aria-label="显示几何辅助" aria-pressed="true"></button></div>
+      <div class="ios-row"><div class="ios-label"><span class="ios-tile tile-purple"><span data-icon="sound"></span></span><div class="label-copy"><b>音效</b><small>控件与同时到达提示音</small></div></div><button class="switch" id="toggle-sound" aria-label="启用音效" aria-pressed="true"></button></div>
+    </div>
+  </div>
+
+  <div class="ios-group">
+    <div class="ios-group-title">操作</div>
+    <div class="ios-card">
+      <div class="ios-row action-row" id="action-random" role="button" tabindex="0"><div class="ios-label"><span class="ios-tile tile-purple"><span data-icon="shuffle"></span></span><div class="label-copy"><b>随机更换弦</b><small>终点仍保持在同一圆周上</small></div></div><span class="chevron" data-icon="chevron"></span></div>
+      <div class="ios-row action-row" id="action-view" role="button" tabindex="0"><div class="ios-label"><span class="ios-tile tile-mustard"><span data-icon="view"></span></span><div class="label-copy"><b>复位视角</b><small>恢复默认平移与缩放</small></div></div><span class="chevron" data-icon="chevron"></span></div>
+      <div class="ios-row action-row" id="action-about" role="button" tabindex="0"><div class="ios-label"><span class="ios-tile tile-ink"><span data-icon="about"></span></span><div class="label-copy"><b>关于本课件</b><small>原理、操作与版本信息</small></div></div><span class="chevron" data-icon="chevron"></span></div>
+    </div>
+  </div>
+</aside>
+
+<section id="info-panel" class="liquid-glass anim-enter" aria-label="实时参数">
+  <div class="info-title">实时对照</div>
+  <div class="metrics">
+    <div class="metric"><small>当前时间</small><strong><em>t</em> = <span id="time-readout">0.000 s</span></strong></div>
+    <div class="metric"><small>理论到达时间</small><strong><em>T</em> = <span id="total-readout">0.639 s</span></strong></div>
+    <div class="metric"><small>共同进度</small><strong><span id="progress-readout">0.0%</span></strong></div>
+    <div class="metric"><small>到达状态</small><strong><span id="status-readout">等待释放</span></strong></div>
+  </div>
+  <div class="equal-note"><b>关键关系：</b>弦长 <span class="formula"><i>s</i>=2<i>R</i>sinθ</span>，加速度 <span class="formula"><i>a</i>=<i>g</i>sinθ</span>，二者含有相同的 sinθ 因子，所以 <span class="formula"><i>T</i>=2√(<i>R</i>/<i>g</i>)</span>。</div>
+</section>
+<div id="teaching-note">拖动圆周上的终点可改变弦方向。观察：弦越长，沿弦加速度也越大；各球的<strong>路程比例始终相同</strong>，最终同时到达。</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="about-overlay" aria-hidden="true">
+  <section id="about-modal" class="liquid-glass" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <div class="about-head">
+      <svg class="about-logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="12" fill="url(#logoGrad)"/><path d="M8 10C16 5 27 5 34 10" fill="none" stroke="rgba(255,255,255,.26)" stroke-width="1.4"/><g class="logo-pendulum"><path d="M20 10V25" stroke="white" stroke-width="1.8" stroke-linecap="round"/><circle cx="20" cy="28" r="4.2" fill="white"/><circle cx="20" cy="10" r="2" fill="white"/></g></svg>
+      <div><h2 id="about-title">等时圆问题</h2><p>Equal-Time Circle · 高中物理交互演示</p></div>
+      <button class="about-close" id="about-close" aria-label="关闭"><span data-icon="close"></span></button>
+    </div>
+    <div class="about-body">
+      <p>小球从竖直圆最高点由静止出发，沿任意一条光滑直弦下滑。每条弦的长度与沿弦重力分量都含有相同的 <span class="formula">sinθ</span> 因子，因此运动时间与弦的方向无关。</p>
+      <div class="about-section"><b>操作</b><br>空格：播放/暂停；右方向键：单步；R：重置；F：全屏。可拖动圆周终点改变弦方向；拖动画布、滚轮或双指可平移缩放。</div>
+      <div class="about-section"><b>模型条件</b><br>圆面竖直、轨道光滑、小球视为质点、各球从最高点同时由静止释放、忽略空气阻力。</div>
+      <span class="version">v1.0.0 · 2026-08-01</span>
+      <div class="about-section"><b>更新日志</b><br>首版：同步多弦运动、同刻位置圆、等进度刻度、可拖动终点、参数调节与课堂演示控制。</div>
+      <div class="about-section">© 陈老师物理工坊</div>
+    </div>
+  </section>
+</div>
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  let dpr=1,cssW=0,cssH=0;
+  let zoom=1,offsetX=0,offsetY=0;
+  let playing=false,simTime=0,rate=1,lastTs=0,arrivalLatched=false,arrivalFlash=0;
+  let Rm=1,g=9.8,chordCount=5;
+  let showAcc=true,showPositionCircle=true,showMarks=true,showGeometry=true,soundOn=true;
+  let endpointAngles=[];
+  let draggingView=false,dragEndpoint=-1,lastPointer={x:0,y:0};
+  const pointers=new Map();
+  let pinchStart=null;
+  const progressFill=document.querySelector('.progress-fill');
+  const pauseIndicator=document.getElementById('pause-indicator');
+  const playButton=document.getElementById('btn-play-toggle');
+  const timeReadout=document.getElementById('time-readout');
+  const totalReadout=document.getElementById('total-readout');
+  const progressReadout=document.getElementById('progress-readout');
+  const statusReadout=document.getElementById('status-readout');
+  const toast=document.getElementById('toast');
+  let toastTimer=null;
+
+  const ICONS={
+    play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z" fill="currentColor"/></svg>',
+    pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="3.8" height="14" rx="1" fill="currentColor"/><rect x="13.2" y="5" width="3.8" height="14" rx="1" fill="currentColor"/></svg>',
+    reset:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V4m0 0h4M4 4l3.2 3.2A8 8 0 1 1 5 15"/></svg>',
+    step:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 6.5v11l8-5.5z" fill="currentColor"/><rect x="15.5" y="6" width="2.5" height="12" rx="1" fill="currentColor"/></svg>',
+    about:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 10.8v5.2M12 7.6h.01"/></svg>',
+    fullscreen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8.5 4.5h-4v4M15.5 4.5h4v4M8.5 19.5h-4v-4M15.5 19.5h4v-4"/></svg>',
+    fullscreenExit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4.5 8.5h4v-4M19.5 8.5h-4v-4M4.5 15.5h4v4M19.5 15.5h-4v4"/></svg>',
+    close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>',
+    radius:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 12l5.7-5.7"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>',
+    gravity:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v14M7.5 13.5L12 18l4.5-4.5"/></svg>',
+    chords:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4l6 5M12 4l7 9M12 4l4 14"/></svg>',
+    acceleration:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16l12-8M12 7l4 1-1 4"/><path d="M5 19h5"/></svg>',
+    circle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" stroke-dasharray="2 2"/></svg>',
+    marks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 18L18 5M8 17l-2-2M12 13l-2-2M16 9l-2-2"/></svg>',
+    geometry:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18h14L12 5z"/><path d="M12 5v13"/></svg>',
+    sound:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14h3l4 3V7L8 10H5zM16 9.5a4 4 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10"/></svg>',
+    shuffle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3c4 0 5 10 9 10h4M17 14l3 3-3 3M4 17h3c1.4 0 2.4-1.1 3.4-2.6M14.2 8.4C15 7.6 15.8 7 17 7h3M17 4l3 3-3 3"/></svg>',
+    view:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/><circle cx="12" cy="12" r="3"/></svg>',
+    chevron:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
+  };
+  function renderIcons(){document.querySelectorAll('[data-icon]').forEach(el=>{const svg=ICONS[el.dataset.icon];if(svg)el.innerHTML=svg;});}
+  renderIcons();
+
+  function totalTime(){return 2*Math.sqrt(Rm/g)}
+  function commonProgress(){return Math.min(1,g*simTime*simTime/(4*Rm))}
+  function resizeCanvas(){dpr=Math.min(window.devicePixelRatio||1,2);cssW=innerWidth;cssH=innerHeight;canvas.width=Math.round(cssW*dpr);canvas.height=Math.round(cssH*dpr);canvas.style.width=cssW+'px';canvas.style.height=cssH+'px';draw();}
+  function sceneLayout(){
+    const panelReserve=cssW>760?320:Math.min(230,cssW*.34);
+    const usableW=Math.max(330,cssW-panelReserve);
+    const r=Math.max(125,Math.min(usableW*.34,(cssH-105)*.39));
+    return {cx:Math.max(r+35,usableW*.48)+offsetX,cy:Math.max(48+r+32,cssH*.53)+offsetY,r:r*zoom};
+  }
+  function resetAngles(){
+    endpointAngles=[];
+    // 端点在圆的下半圆左右对称分布，避免所有弦集中到同一侧。
+    const min=0.18,max=Math.PI-0.18;
+    for(let i=0;i<chordCount;i++) endpointAngles.push(min+(max-min)*(i/(Math.max(1,chordCount-1))));
+  }
+  resetAngles();
+
+  function roundRectPath(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
+  function line(x1,y1,x2,y2,color,width=1,dash=[]){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();}
+  function arrow(x1,y1,x2,y2,color,width=2,head=8){
+    const a=Math.atan2(y2-y1,x2-x1);ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-head*Math.cos(a-Math.PI/6),y2-head*Math.sin(a-Math.PI/6));ctx.lineTo(x2-head*Math.cos(a+Math.PI/6),y2-head*Math.sin(a+Math.PI/6));ctx.closePath();ctx.fill();ctx.restore();
+  }
+  function drawLabel(text,x,y,opt={}){
+    const size=opt.size||13;ctx.save();ctx.font=(opt.italic?'italic ':'')+(opt.weight||600)+' '+size+'px '+(opt.serif?'"Times New Roman",serif':'-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif');ctx.textAlign=opt.align||'center';ctx.textBaseline='middle';const w=ctx.measureText(text).width+(opt.padX||8)*2,h=size+(opt.padY||4)*2;roundRectPath(ctx,x-(opt.align==='left'?0:w/2),y-h/2,w,h,opt.radius||7);ctx.fillStyle=opt.bg||'rgba(255,255,255,.86)';ctx.fill();if(opt.border){ctx.strokeStyle=opt.border;ctx.lineWidth=1;ctx.stroke()}ctx.fillStyle=opt.color||'#2c2a26';ctx.fillText(text,opt.align==='left'?x+(opt.padX||8):x,y);ctx.restore();
+  }
+  function drawMetalBall(x,y,r,index){
+    ctx.save();ctx.shadowColor='rgba(44,42,38,.24)';ctx.shadowBlur=r*.8;ctx.shadowOffsetY=r*.35;const grd=ctx.createRadialGradient(x-r*.35,y-r*.42,r*.12,x,y,r);grd.addColorStop(0,'#ffffff');grd.addColorStop(.18,index%2?'#b8d8f2':'#cfe4f5');grd.addColorStop(.55,index%2?'#5f8eb6':'#6d9fc7');grd.addColorStop(1,'#2f536f');ctx.fillStyle=grd;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.shadowColor='transparent';ctx.strokeStyle='rgba(25,48,65,.72)';ctx.lineWidth=Math.max(1,r*.09);ctx.stroke();ctx.fillStyle='rgba(255,255,255,.86)';ctx.beginPath();ctx.ellipse(x-r*.30,y-r*.37,r*.25,r*.14,-.55,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+  function drawEndpoint(x,y,i){
+    ctx.save();ctx.shadowColor='rgba(61,90,128,.22)';ctx.shadowBlur=8;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill();ctx.shadowColor='transparent';ctx.lineWidth=2.4;ctx.strokeStyle=i===dragEndpoint?'#e07a5f':'#3d5a80';ctx.stroke();ctx.fillStyle=i===dragEndpoint?'#e07a5f':'#3d5a80';ctx.beginPath();ctx.arc(x,y,2.5,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+  function draw(){
+    if(!ctx)return;
+    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.scale(dpr,dpr);
+    const bg=ctx.createLinearGradient(0,0,cssW,cssH);bg.addColorStop(0,'#fffefa');bg.addColorStop(.55,'#faf9f6');bg.addColorStop(1,'#f6f5f1');ctx.fillStyle=bg;ctx.fillRect(0,0,cssW,cssH);
+    const L=sceneLayout(),{cx,cy,r}=L;const A={x:cx,y:cy-r};const p=commonProgress();
+    // subtle ground shadow behind the circle
+    ctx.save();ctx.filter='blur(18px)';ctx.fillStyle='rgba(61,90,128,.055)';ctx.beginPath();ctx.ellipse(cx,cy+r*1.04,r*.86,r*.11,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    // equal-position circle (homothetic image of original circle)
+    if(showPositionCircle && p>0.003){
+      const pcx=A.x+p*(cx-A.x),pcy=A.y+p*(cy-A.y),pr=r*p;
+      ctx.save();ctx.strokeStyle='rgba(129,178,154,.68)';ctx.lineWidth=Math.max(1.5,2.5*zoom);ctx.setLineDash([8*zoom,7*zoom]);ctx.beginPath();ctx.arc(pcx,pcy,pr,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='rgba(129,178,154,.035)';ctx.fill();ctx.restore();
+      if(pr>35) drawLabel('同刻位置圆',pcx-pr*.55,pcy-pr*.55,{size:11,bg:'rgba(247,252,249,.88)',color:'#5f8e78',border:'rgba(129,178,154,.28)'});
+    }
+    // circle ring with metallic track
+    ctx.save();ctx.shadowColor='rgba(44,42,38,.12)';ctx.shadowBlur=10;ctx.shadowOffsetY=4;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.strokeStyle='rgba(38,42,48,.18)';ctx.lineWidth=10*zoom;ctx.stroke();ctx.shadowColor='transparent';const ring=ctx.createLinearGradient(cx-r,cy-r,cx+r,cy+r);ring.addColorStop(0,'#fdfdfd');ring.addColorStop(.35,'#b9bec4');ring.addColorStop(.58,'#f8f9fa');ring.addColorStop(1,'#888f96');ctx.strokeStyle=ring;ctx.lineWidth=6*zoom;ctx.stroke();ctx.strokeStyle='rgba(35,38,42,.72)';ctx.lineWidth=1.25*zoom;ctx.stroke();ctx.restore();
+    // geometry center and radius
+    if(showGeometry){
+      line(cx,cy,A.x,A.y,'rgba(44,42,38,.32)',1.2,[6,6]);
+      ctx.save();ctx.fillStyle='#2c2a26';ctx.beginPath();ctx.arc(cx,cy,4.4,0,Math.PI*2);ctx.fill();ctx.restore();
+      drawLabel('O',cx-14,cy+3,{size:16,serif:true,italic:true,bg:'rgba(255,255,255,.0)',padX:0,padY:0});
+      drawLabel('R',cx-14,cy-r*.50,{size:15,serif:true,italic:true,bg:'rgba(255,255,255,.72)'});
+    }
+    const endpoints=[];
+    const colors=['#3d5a80','#4f739a','#607f9d','#6f8ca5','#7b96ad','#879fb4','#91a8bb'];
+    endpointAngles.forEach((beta,i)=>{
+      const B={x:cx+r*Math.cos(beta),y:cy+r*Math.sin(beta)};endpoints.push(B);
+      const dx=B.x-A.x,dy=B.y-A.y,sPix=Math.hypot(dx,dy),ux=dx/sPix,uy=dy/sPix;
+      // 弦轨道：仅绘制轨道本体与识别色，不使用阴影或深色衬线。
+      ctx.save();ctx.lineCap='round';const cg=ctx.createLinearGradient(A.x,A.y,B.x,B.y);cg.addColorStop(0,'#edf2f5');cg.addColorStop(.45,'#aeb8c0');cg.addColorStop(.62,'#f8fafb');cg.addColorStop(1,'#8f9aa3');ctx.strokeStyle=cg;ctx.lineWidth=3.8*zoom;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();ctx.strokeStyle=colors[i%colors.length];ctx.globalAlpha=.82;ctx.lineWidth=1.15*zoom;ctx.stroke();ctx.restore();
+      // equal progress marks
+      if(showMarks){
+        [0.25,0.5,0.75].forEach((q,qi)=>{const mx=A.x+q*dx,my=A.y+q*dy,nx=-uy,ny=ux;line(mx-nx*5*zoom,my-ny*5*zoom,mx+nx*5*zoom,my+ny*5*zoom,'rgba(44,42,38,.42)',1.2*zoom);if(i===endpointAngles.length-1)drawLabel((qi+1)*25+'%',mx+nx*18,my+ny*18,{size:9,bg:'rgba(255,255,255,.72)',color:'#6b6862'});});
+      }
+      const bx=A.x+p*dx,by=A.y+p*dy;
+      if(showAcc && p<.985){
+        const alpha=Math.atan2(dy,dx);const a=g*Math.sin(alpha);const len=(22+4.3*a)*zoom;const sx=bx+(-uy)*15*zoom,sy=by+(ux)*15*zoom;arrow(sx,sy,sx+ux*len,sy+uy*len,'#81b29a',2.2*zoom,7*zoom);if(i===0)drawLabel('a = g sinθ',sx+ux*len*.58-uy*12,sy+uy*len*.58+ux*12,{size:11,serif:true,italic:true,bg:'rgba(246,251,248,.87)',color:'#567d69'});
+      }
+      drawMetalBall(bx,by,9.5*zoom,i);
+      drawEndpoint(B.x,B.y,i);
+      if(showGeometry){
+        const alpha=Math.atan2(dy,dx);if(i===Math.floor(endpointAngles.length/2)){
+          const arcR=32*zoom;ctx.save();ctx.strokeStyle='rgba(44,42,38,.55)';ctx.lineWidth=1.5*zoom;ctx.beginPath();ctx.arc(A.x,A.y,arcR,0,alpha,false);ctx.stroke();ctx.restore();drawLabel('θ',A.x+Math.cos(alpha*.52)*arcR*1.35,A.y+Math.sin(alpha*.52)*arcR*1.35,{size:15,serif:true,italic:true,bg:'rgba(255,255,255,.72)'});
+        }
+      }
+    });
+    // top point A
+    ctx.save();ctx.fillStyle='#202328';ctx.beginPath();ctx.arc(A.x,A.y,6.5*zoom,0,Math.PI*2);ctx.fill();ctx.restore();drawLabel('A',A.x,A.y-21*zoom,{size:18,serif:true,italic:true,bg:'rgba(255,255,255,.76)'});
+    // gravity arrow
+    const gx=cx-r*.92,gy=cy-r*.50;arrow(gx,gy,gx,gy+72*zoom,'#e07a5f',2.8*zoom,10*zoom);drawLabel('g',gx+18*zoom,gy+34*zoom,{size:18,serif:true,italic:true,bg:'rgba(255,255,255,.74)',color:'#a65340'});
+    // shared progress relation
+    if(showGeometry){
+      const fx=cx-r*.96,fy=cy+r*.72;drawLabel('共同进度  u = gt² / 4R',fx,fy,{size:13,serif:true,bg:'rgba(255,255,255,.88)',border:'rgba(61,90,128,.15)',color:'#334f6d',align:'left',padX:10,padY:6});
+    }
+    if(arrivalFlash>0){
+      ctx.save();ctx.globalAlpha=arrivalFlash;ctx.strokeStyle='#81b29a';ctx.lineWidth=6;ctx.beginPath();ctx.arc(cx,cy,r+13,0,Math.PI*2);ctx.stroke();ctx.restore();
+    }
+  }
+
+  function updateUI(){
+    const T=totalTime(),p=commonProgress();
+    timeReadout.textContent=simTime.toFixed(3)+' s';totalReadout.textContent=T.toFixed(3)+' s';progressReadout.textContent=(p*100).toFixed(1)+'%';
+    statusReadout.textContent=p>=1?'同时到达':(playing?'下滑中':'等待释放');
+    progressFill.style.width=(p*100)+'%';
+    pauseIndicator.classList.toggle('visible',!playing);
+    playButton.setAttribute('aria-label',playing?'暂停演示':'开始演示');playButton.setAttribute('title',playing?'暂停演示':'开始演示');playButton.querySelector('[data-icon]').innerHTML=playing?ICONS.pause:ICONS.play;
+  }
+  function setPlaying(v,user=true){
+    if(v && simTime>=totalTime()-1e-6){simTime=0;arrivalLatched=false;}
+    playing=v;lastTs=performance.now();updateUI();
+    if(user) playBlip(v?420:520,v?620:360,.075,.012,'sine');
+  }
+  function resetSimulation(user=true){playing=false;simTime=0;arrivalLatched=false;arrivalFlash=0;updateUI();draw();if(user)playBlip(480,260,.08,.012,'triangle');}
+  function stepSimulation(){playing=false;const T=totalTime();simTime=Math.min(T,simTime+T/60);if(simTime>=T)arrive();updateUI();draw();playBlip(500,560,.045,.007,'sine');}
+  function arrive(){simTime=totalTime();playing=false;arrivalFlash=1;if(!arrivalLatched){arrivalLatched=true;showToast('所有小球同时到达圆周');playArrival();}updateUI();}
+  function loop(ts){
+    const dt=Math.min(.05,(ts-lastTs)/1000||0);lastTs=ts;
+    if(playing){simTime+=dt*rate;if(simTime>=totalTime())arrive();}
+    if(arrivalFlash>0)arrivalFlash=Math.max(0,arrivalFlash-dt*1.7);
+    updateUI();draw();requestAnimationFrame(loop);
+  }
+
+  function paintSlider(s){const p=(Number(s.value)-Number(s.min))/(Number(s.max)-Number(s.min))*100;s.style.background=`linear-gradient(to right,#3d5a80 0%,#4a6fa0 ${p}%,rgba(0,0,0,.08) ${p}%)`;}
+  document.querySelectorAll('.ctrl-slider').forEach(s=>{paintSlider(s);s.addEventListener('input',()=>{paintSlider(s);playSlider(s);});});
+  const rSlider=document.getElementById('radius-slider'),gSlider=document.getElementById('gravity-slider'),cSlider=document.getElementById('count-slider');
+  rSlider.addEventListener('input',()=>{Rm=Number(rSlider.value);document.getElementById('radius-value').textContent=Rm.toFixed(2)+' m';resetSimulation(false)});
+  gSlider.addEventListener('input',()=>{g=Number(gSlider.value);document.getElementById('gravity-value').textContent=g.toFixed(1)+' m/s²';resetSimulation(false)});
+  cSlider.addEventListener('input',()=>{chordCount=Number(cSlider.value);document.getElementById('count-value').textContent=chordCount+' 条';resetAngles();resetSimulation(false)});
+  document.getElementById('btn-play-toggle').addEventListener('click',()=>setPlaying(!playing));
+  document.getElementById('btn-reset').addEventListener('click',()=>resetSimulation());
+  document.getElementById('btn-step').addEventListener('click',stepSimulation);
+  document.querySelectorAll('.speed-group button').forEach(b=>b.addEventListener('click',()=>{rate=Number(b.dataset.rate);document.querySelectorAll('.speed-group button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));playBlip(440,580+rate*80,.07,.009,'sine')}));
+  function bindSwitch(id,getter,setter){const el=document.getElementById(id);el.addEventListener('click',()=>{const nv=!getter();setter(nv);el.setAttribute('aria-pressed',String(nv));playBlip(nv?420:560,nv?650:360,.07,.009,'sine');draw();});}
+  bindSwitch('toggle-acc',()=>showAcc,v=>showAcc=v);bindSwitch('toggle-position-circle',()=>showPositionCircle,v=>showPositionCircle=v);bindSwitch('toggle-marks',()=>showMarks,v=>showMarks=v);bindSwitch('toggle-geometry',()=>showGeometry,v=>showGeometry=v);bindSwitch('toggle-sound',()=>soundOn,v=>soundOn=v);
+
+  function randomizeAngles(){
+    // 左右两侧分别生成端点，保证随机后也不会全部集中在同一侧。
+    const margin=.18,mid=Math.PI/2,gap=.10;
+    const rightCount=Math.ceil(chordCount/2),leftCount=chordCount-rightCount;
+    const right=Array.from({length:rightCount},()=>margin+Math.random()*(mid-gap-margin));
+    const left=Array.from({length:leftCount},()=>mid+gap+Math.random()*(Math.PI-margin-mid-gap));
+    endpointAngles=[...right,...left].sort((a,b)=>a-b);
+    resetSimulation(false);playBlip(360,720,.12,.012,'triangle');showToast('已随机更换弦方向（左右分布）');
+  }
+  function resetView(){zoom=1;offsetX=0;offsetY=0;draw();playBlip(500,390,.07,.008,'sine');showToast('视角已复位');}
+  function actionKey(el,fn){el.addEventListener('click',fn);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}})}
+  actionKey(document.getElementById('action-random'),randomizeAngles);actionKey(document.getElementById('action-view'),resetView);
+
+  function screenToScene(x,y){return {x,y}}
+  function nearestEndpoint(x,y){const L=sceneLayout(),{cx,cy,r}=L;let best=-1,bd=18;endpointAngles.forEach((a,i)=>{const ex=cx+r*Math.cos(a),ey=cy+r*Math.sin(a),d=Math.hypot(x-ex,y-ey);if(d<bd){bd=d;best=i;}});return best;}
+  canvas.addEventListener('pointerdown',e=>{
+    canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===1){dragEndpoint=nearestEndpoint(e.clientX,e.clientY);draggingView=dragEndpoint<0;lastPointer={x:e.clientX,y:e.clientY};canvas.classList.toggle('dragging',draggingView);if(dragEndpoint>=0){playing=false;updateUI();}}
+    if(pointers.size===2){const pts=[...pointers.values()];pinchStart={dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),zoom,mid:{x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2},offsetX,offsetY};}
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pointers.size===2 && pinchStart){const pts=[...pointers.values()],dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),mid={x:(pts[0].x+pts[1].x)/2,y:(pts[0].y+pts[1].y)/2};zoom=Math.max(.25,Math.min(6,pinchStart.zoom*dist/pinchStart.dist));offsetX=pinchStart.offsetX+(mid.x-pinchStart.mid.x);offsetY=pinchStart.offsetY+(mid.y-pinchStart.mid.y);draw();return;}
+    if(dragEndpoint>=0){const L=sceneLayout();let a=Math.atan2(e.clientY-L.cy,e.clientX-L.cx);const min=-1.30,max=2.80;a=Math.max(min,Math.min(max,a));endpointAngles[dragEndpoint]=a;endpointAngles.sort((x,y)=>x-y);dragEndpoint=endpointAngles.indexOf(a);resetSimulation(false);draw();return;}
+    if(draggingView){offsetX+=e.clientX-lastPointer.x;offsetY+=e.clientY-lastPointer.y;lastPointer={x:e.clientX,y:e.clientY};draw();}
+  });
+  function clearPointer(e){pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;if(pointers.size===0){draggingView=false;dragEndpoint=-1;canvas.classList.remove('dragging');}}
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>canvas.addEventListener(ev,clearPointer));
+  window.addEventListener('blur',()=>{pointers.clear();draggingView=false;dragEndpoint=-1;pinchStart=null;canvas.classList.remove('dragging');if(playing)setPlaying(false,false);});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();const old=zoom;const factor=Math.exp(-e.deltaY*.0012);zoom=Math.max(.25,Math.min(6,zoom*factor));const k=zoom/old;offsetX=e.clientX-(e.clientX-offsetX)*k;offsetY=e.clientY-(e.clientY-offsetY)*k;draw();},{passive:false});
+
+  let audioCtx=null,audioMaster=null,lastSliderSound=0;const AUDIO_GAIN_MULTIPLIER=10;
+  function initAudioMaster(){audioMaster=audioCtx.createGain();const limiter=audioCtx.createDynamicsCompressor();audioMaster.gain.value=AUDIO_GAIN_MULTIPLIER;limiter.threshold.value=-1;limiter.knee.value=0;limiter.ratio.value=20;limiter.attack.value=.002;limiter.release.value=.12;audioMaster.connect(limiter);limiter.connect(audioCtx.destination);}
+  function ensureAudio(){if(!soundOn)return false;if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();initAudioMaster();}if(audioCtx.state==='suspended')audioCtx.resume();return true;}
+  function playBlip(startHz,endHz,duration=.06,volume=.02,type='sine'){if(!ensureAudio())return;const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type=type;osc.frequency.setValueAtTime(startHz,now);osc.frequency.exponentialRampToValueAtTime(Math.max(1,endHz),now+duration);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.connect(gain).connect(audioMaster);osc.start(now);osc.stop(now+duration+.01);}
+  function playArrival(){if(!ensureAudio())return;[523.25,659.25,783.99].forEach((f,i)=>setTimeout(()=>playBlip(f,f*1.02,.16,.012,'sine'),i*90));}
+  function playSlider(s){const now=performance.now();if(now-lastSliderSound<45)return;lastSliderSound=now;const p=(Number(s.value)-Number(s.min))/(Number(s.max)-Number(s.min));playBlip(300+p*420,320+p*450,.035,.004,'sine');}
+  function showToast(msg){toast.textContent=msg;toast.classList.add('toast-show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('toast-show'),2600);}
+
+  const aboutOverlay=document.getElementById('about-overlay');
+  function openAbout(){aboutOverlay.classList.add('open');aboutOverlay.setAttribute('aria-hidden','false');document.getElementById('about-close').focus();playBlip(420,680,.1,.01,'sine');}
+  function closeAbout(){if(!aboutOverlay.classList.contains('open'))return;aboutOverlay.classList.remove('open');aboutOverlay.setAttribute('aria-hidden','true');playBlip(620,360,.08,.008,'sine');}
+  ['btn-about','action-about'].forEach(id=>actionKey(document.getElementById(id),openAbout));actionKey(document.getElementById('brand'),openAbout);document.getElementById('about-close').addEventListener('click',closeAbout);aboutOverlay.addEventListener('click',e=>{if(e.target===aboutOverlay)closeAbout();});
+  async function toggleFullscreen(){try{if(!document.fullscreenElement){const req=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;if(req)await req.call(document.documentElement);}else{const ex=document.exitFullscreen||document.webkitExitFullscreen;if(ex)await ex.call(document);}}catch(_){}}
+  document.getElementById('btn-fullscreen').addEventListener('click',toggleFullscreen);
+  document.addEventListener('fullscreenchange',()=>{const b=document.getElementById('btn-fullscreen'),span=b.querySelector('[data-icon]');span.innerHTML=document.fullscreenElement?ICONS.fullscreenExit:ICONS.fullscreen;b.setAttribute('aria-label',document.fullscreenElement?'退出全屏':'进入全屏');b.title=document.fullscreenElement?'退出全屏':'进入全屏';});
+  document.addEventListener('keydown',e=>{
+    const tag=document.activeElement?.tagName;if(['INPUT','SELECT','TEXTAREA'].includes(tag))return;
+    if(e.code==='Space'){e.preventDefault();setPlaying(!playing)}else if(e.code==='ArrowRight'){e.preventDefault();stepSimulation()}else if(e.key==='r'||e.key==='R'){resetSimulation()}else if(e.key==='f'||e.key==='F'){toggleFullscreen()}else if(e.key==='Escape'){closeAbout()}
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden && playing)setPlaying(false,false)});
+  document.querySelectorAll('.liquid-glass,#controls').forEach(el=>el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px');}));
+  document.querySelectorAll('.anim-enter').forEach((el,i)=>{el.style.animationDelay=(i*60)+'ms';el.addEventListener('animationend',()=>el.classList.remove('anim-enter'),{once:true});});
+  document.querySelectorAll('#controls button,#controls input,#about-modal button,#title-bar button').forEach(el=>['pointerdown','wheel'].forEach(ev=>el.addEventListener(ev,e=>e.stopPropagation())));
+  window.addEventListener('resize',resizeCanvas);
+  resizeCanvas();updateUI();requestAnimationFrame(ts=>{lastTs=ts;requestAnimationFrame(loop)});
+})();
+</script>
+</body>
+</html>

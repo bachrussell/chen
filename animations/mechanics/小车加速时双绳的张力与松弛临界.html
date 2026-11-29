@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小车加速与双绳张力变化</title>
+<style>
+:root{
+  --bg:#faf9f6; --ink:#2c2a26; --ink-soft:#5c5852; --ink-faint:#8a867e;
+  --accent:#3d5a80; --accent-2:#4a6fa0;
+  --terracotta:#e07a5f; --sage:#81b29a; --mustard:#f2cc8f;
+  --reset-bg:rgba(224,122,95,.14); --reset-ink:#a65340;
+  --reset-border:rgba(224,122,95,.26); --reset-hover:rgba(224,122,95,.20);
+  --surface-rgb:255,255,255;
+  --glass-bg:linear-gradient(135deg,rgba(255,255,255,.28),rgba(244,248,252,.12));
+  --glass-border:rgba(255,255,255,.45);
+  --glass-shadow:0 20px 50px rgba(61,90,128,.14),0 4px 12px rgba(44,42,38,.06),inset 0 1px 1px rgba(255,255,255,.70),inset 0 -1px 2px rgba(255,255,255,.12);
+  --card-bg:rgba(var(--surface-rgb),.74);
+  --card-border:rgba(255,255,255,.55);
+  --card-shadow:0 4px 20px rgba(61,90,128,.08),inset 0 1px 1px rgba(255,255,255,.70);
+  --segment-active-bg:rgba(61,90,128,.12);
+  --segment-active-border:rgba(61,90,128,.28);
+  --r-panel:22px; --r-card:22px;
+  --ease-spring:cubic-bezier(.34,1.56,.64,1); --ease-out:cubic-bezier(.22,1,.36,1);
+}
+body[data-ui-tone="light"]{
+  --surface-rgb:255,255,255;
+  --ink:#2c2a26; --ink-soft:#5c5852; --ink-faint:#8a867e;
+  --glass-bg:linear-gradient(135deg,rgba(255,255,255,.28),rgba(244,248,252,.12));
+  --glass-border:rgba(255,255,255,.45);
+  --card-bg:rgba(var(--surface-rgb),.74);
+  --card-border:rgba(255,255,255,.55);
+  --segment-active-bg:rgba(61,90,128,.12);
+  --segment-active-border:rgba(61,90,128,.28);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif}
+button,input{font:inherit}
+button{touch-action:manipulation}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#app{position:relative;width:100%;height:100%;overflow:hidden;background:#fff}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;cursor:grab}
+#scene.dragging{cursor:grabbing}
+
+.liquid-glass,#controls,#title-bar{
+  position:relative;border:1px solid var(--glass-border);background:var(--glass-bg);box-shadow:var(--glass-shadow);
+  backdrop-filter:url(#liquidGlassFilter) blur(3px) saturate(200%) brightness(1.04);
+  -webkit-backdrop-filter:blur(24px) saturate(200%) brightness(1.04)
+}
+.liquid-glass{overflow:hidden}
+.liquid-glass::before,#controls::before,#title-bar::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(240px circle at var(--mx,50%) var(--my,-60px),rgba(255,255,255,.55),transparent 65%),linear-gradient(115deg,rgba(255,255,255,.50),transparent 25%);mix-blend-mode:overlay
+}
+.liquid-glass::after,#controls::after,#title-bar::after{
+  content:"";position:absolute;inset:0;z-index:3;padding:1.2px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.90) 0%,rgba(255,255,255,.25) 25%,rgba(255,255,255,.06) 60%,rgba(255,255,255,.45) 100%);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude
+}
+
+#title-bar{
+  position:absolute;z-index:20;left:12px;right:12px;top:8px;height:48px;border-radius:18px;
+  display:flex;align-items:center;padding:6px 8px 6px 10px;overflow:hidden
+}
+#brand{display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer;z-index:4}
+.logo-badge{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;box-shadow:0 5px 14px rgba(61,90,128,.24);overflow:hidden;flex:0 0 auto}
+.logo-badge svg{width:30px;height:30px;display:block}
+.logo-pendulum{transform-origin:20px 10px;transform-box:view-box;animation:pendulum 2.6s ease-in-out infinite alternate}
+@keyframes pendulum{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.brand-copy{display:grid;line-height:1.04;white-space:nowrap}
+.brand-copy strong{font:700 13px/1.05 "Noto Serif SC","Songti SC","STSong","SimSun",serif}
+.brand-copy span{font-size:9px;color:var(--ink-faint);letter-spacing:.08em;margin-top:2px}
+.title-divider{height:25px;width:1px;background:rgba(44,42,38,.14);margin:0 11px;flex:0 0 auto}
+.lesson-title{min-width:0;display:flex;align-items:baseline;gap:9px;white-space:nowrap;overflow:hidden}
+.lesson-title h1{margin:0;font:700 17px/1 "Noto Serif SC","Songti SC","STSong","SimSun",serif;overflow:hidden;text-overflow:ellipsis}
+.lesson-title small{font:500 10px/1.2 "Times New Roman",serif;color:var(--ink-faint);letter-spacing:.06em}
+#title-actions{margin-left:auto;display:flex;gap:7px;z-index:4}
+.title-action{width:34px;height:34px;border:0;border-radius:11px;background:rgba(255,255,255,.48);color:var(--ink-soft);display:grid;place-items:center;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.62);transition:transform .16s var(--ease-out),background .16s}
+.title-action:hover{background:rgba(255,255,255,.72)}
+.title-action:active{transform:scale(.96)}
+.title-action svg{width:17px;height:17px}
+
+#pause-indicator{
+  position:absolute;z-index:18;top:68px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;
+  border:1px solid rgba(61,90,128,.24);border-radius:999px;background:rgba(255,255,255,.88);padding:7px 12px;
+  color:var(--accent);font-size:12px;font-weight:700;box-shadow:0 8px 24px rgba(61,90,128,.12);opacity:0;pointer-events:none;transition:opacity .18s
+}
+#pause-indicator.visible{opacity:1;animation:pauseBreath 2s ease-in-out infinite}
+#pause-indicator svg{width:14px;height:14px}
+#pause-indicator .en{font:700 9px/1 "Times New Roman",serif;letter-spacing:.12em;color:var(--ink-faint)}
+@keyframes pauseBreath{0%,100%{box-shadow:0 8px 24px rgba(61,90,128,.10)}50%{box-shadow:0 8px 28px rgba(61,90,128,.23)}}
+
+#controls{
+  position:absolute;z-index:16;top:68px;right:16px;width:280px;max-height:calc(100vh - 84px);overflow-y:auto;
+  padding:12px;border-radius:var(--r-panel);scrollbar-width:thin
+}
+#controls>*{position:relative;z-index:4}
+.ios-group+.ios-group{margin-top:18px}
+.ios-group-title{font-size:11px;color:var(--ink-faint);font-weight:700;letter-spacing:.04em;margin:0 0 7px 8px}
+.ios-card{position:relative;border:1px solid var(--card-border);border-radius:var(--r-card);background:var(--card-bg);box-shadow:var(--card-shadow);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);overflow:hidden}
+.ios-row{min-height:48px;display:flex;align-items:center;gap:10px;padding:9px 14px;position:relative}
+.ios-row+.ios-row::before{content:"";position:absolute;left:55px;right:0;top:0;height:.5px;background:rgba(44,42,38,.12)}
+.ios-label{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.ios-tile{width:29px;height:29px;border-radius:8.5px;display:grid;place-items:center;color:#fff;flex:0 0 auto;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 3px 8px rgba(44,42,38,.10)}
+.ios-tile svg{width:15px;height:15px}.tile-blue{background:linear-gradient(135deg,#6687ad,#3d5a80)}.tile-sage{background:linear-gradient(135deg,#a6c9b8,#6e9f87)}.tile-terra{background:linear-gradient(135deg,#ed9b82,#c95f45)}.tile-mustard{background:linear-gradient(135deg,#f5dcae,#d3aa5e)}.tile-ink{background:linear-gradient(135deg,#5d6269,#2f3338)}
+.label-copy{min-width:0}.label-copy strong{display:block;font-size:13px;font-weight:650}.label-copy small{display:block;margin-top:2px;font-size:10px;color:var(--ink-faint)}
+.value{margin-left:auto;font-variant-numeric:tabular-nums;font:700 12px/1 "Times New Roman",serif;color:var(--accent);white-space:nowrap}
+.phys-symbol{font-family:"Times New Roman",serif;font-style:italic}.unit,.roman{font-family:"Times New Roman",serif;font-style:normal}
+
+#playback-bar{display:grid;gap:8px;padding:8px;border-radius:var(--r-card);border-top:0;box-shadow:0 4px 20px rgba(61,90,128,.08)}
+#playback-bar>*::before{content:none!important}
+.playback-primary{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:7px}
+.playback-main,.playback-reset{min-height:52px;display:grid;place-items:center;padding:8px;border:0;border-radius:15px;cursor:pointer;transition:transform .15s var(--ease-out)}
+.playback-main{color:#fff;background:linear-gradient(135deg,var(--accent-2),var(--accent));box-shadow:inset 0 1px 1px rgba(255,255,255,.28),0 5px 12px rgba(61,90,128,.22)}
+.playback-reset{color:var(--reset-ink);background:var(--reset-bg);box-shadow:inset 0 0 0 1px var(--reset-border)}
+.playback-reset:hover{background:var(--reset-hover)}
+.playback-main:active,.playback-reset:active{transform:scale(.96)}
+.playback-main svg,.playback-reset svg{width:26px;height:26px}
+.progress{width:100%;height:5px;overflow:hidden;border-radius:3px;background:rgba(0,0,0,.08)}.progress-fill{width:0;height:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent))}
+
+.segment{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:5px;border-radius:14px;background:rgba(61,90,128,.06);box-shadow:inset 0 0 0 1px rgba(61,90,128,.08)}
+.segment button{min-width:0;min-height:34px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ink-soft);font-size:11px;font-weight:700;cursor:pointer;padding:4px 3px}
+.segment button.active{color:var(--accent);background:rgba(255,255,255,.86);border-color:rgba(61,90,128,.16);box-shadow:0 3px 8px rgba(61,90,128,.10),inset 0 1px 1px rgba(255,255,255,.85)}
+.segment button:active{transform:scale(.96)}
+.slider-wrap{width:100%;padding:1px 0 4px}
+.ctrl-slider{width:100%;height:6px;border-radius:3px;appearance:none;-webkit-appearance:none;outline:0;background:rgba(0,0,0,.08);cursor:pointer}
+.ctrl-slider::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:1px solid rgba(61,90,128,.15);box-shadow:0 3px 8px rgba(61,90,128,.22);transition:transform .15s}
+.ctrl-slider::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:1px solid rgba(61,90,128,.15);box-shadow:0 3px 8px rgba(61,90,128,.22)}
+.ctrl-slider:hover::-webkit-slider-thumb{transform:scale(1.08)}
+.ctrl-slider:disabled{opacity:.45;cursor:not-allowed}
+.action-row{min-height:48px;display:flex;align-items:center;gap:10px;padding:9px 14px;cursor:pointer;user-select:none}
+.action-row:hover{background:rgba(61,90,128,.06)}.action-row:active{background:rgba(61,90,128,.10)}
+.action-row .chevron{margin-left:auto;color:var(--ink-faint)}
+.action-row .chevron svg{width:14px;height:14px}
+.switch{position:relative;width:46px;height:28px;border:0;border-radius:999px;background:rgba(120,120,128,.18);padding:0;cursor:pointer;flex:0 0 auto;transition:background .18s}
+.switch .knob{position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 7px rgba(0,0,0,.22);transition:transform .18s var(--ease-out),width .18s}
+.switch.on{background:var(--accent)}.switch.on .knob{transform:translateX(18px)}.switch.squash .knob{width:27px}
+.readout-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px}
+.readout{min-height:58px;border-radius:15px;padding:9px 10px;background:rgba(255,255,255,.58);box-shadow:inset 0 0 0 1px rgba(61,90,128,.07)}
+.readout small{display:block;color:var(--ink-faint);font-size:10px}.readout strong{display:block;margin-top:4px;font:700 15px/1.1 "Times New Roman",serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.state-badge{margin:8px;padding:9px 10px;border-radius:14px;background:rgba(129,178,154,.14);color:#4b7662;font-size:11px;font-weight:700;line-height:1.45;text-align:center;box-shadow:inset 0 0 0 1px rgba(129,178,154,.20)}
+.state-badge.critical{background:rgba(242,204,143,.22);color:#8a672c;box-shadow:inset 0 0 0 1px rgba(211,170,94,.24)}
+.state-badge.slack{background:rgba(224,122,95,.14);color:#a65340;box-shadow:inset 0 0 0 1px rgba(224,122,95,.22)}
+
+#about-overlay{position:absolute;inset:0;z-index:100;display:none;place-items:center;background:rgba(30,36,45,.20);padding:20px}
+#about-overlay.open{display:grid}
+#about-modal{width:min(440px,calc(100vw - 32px));max-height:min(660px,calc(100vh - 40px));border-radius:24px;padding:22px;overflow:auto}
+#about-modal>*{position:relative;z-index:5}
+.about-head{display:flex;align-items:center;gap:13px}.about-logo{width:56px;height:56px;border-radius:18px;overflow:hidden;box-shadow:0 10px 24px rgba(61,90,128,.22)}.about-logo svg{width:100%;height:100%}
+.about-title h2{margin:0;font:700 20px/1.25 "Noto Serif SC","Songti SC","STSong","SimSun",serif}.about-title p{margin:4px 0 0;font-size:11px;color:var(--ink-faint)}
+.about-close{margin-left:auto;width:34px;height:34px;border:0;border-radius:11px;background:rgba(61,90,128,.08);display:grid;place-items:center;color:var(--ink-soft);cursor:pointer}.about-close svg{width:14px;height:14px}
+.about-section{margin-top:17px;padding-top:15px;border-top:1px solid rgba(44,42,38,.10);font-size:13px;line-height:1.75;color:var(--ink-soft)}
+.version{display:inline-flex;margin-top:10px;padding:5px 9px;border-radius:999px;background:rgba(61,90,128,.10);color:var(--accent);font:700 11px/1 "Times New Roman",serif}
+#toast{position:absolute;z-index:120;top:70px;left:50%;transform:translate(-50%,-10px);opacity:0;pointer-events:none;min-width:180px;max-width:min(520px,calc(100vw - 40px));padding:9px 13px;border-radius:999px;text-align:center;font-size:12px;color:var(--ink);transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+.anim-enter{animation:enter .65s var(--ease-out) both}.anim-delay{animation-delay:.06s}@keyframes enter{from{opacity:0;transform:translateY(-8px) scale(.985)}to{opacity:1;transform:none}}
+@media(max-width:700px){.lesson-title small{display:none}}
+@media(max-width:600px){
+  #controls{width:240px;right:10px;top:64px;max-height:calc(100vh - 74px);padding:10px}
+  #title-bar{left:8px;right:8px;top:6px}.brand-copy{display:none}.title-divider{margin:0 7px}.lesson-title h1{font-size:14px}
+  .readout-grid{grid-template-columns:1fr}.readout{min-height:52px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.logo-pendulum,.anim-enter,#pause-indicator.visible{animation:none!important}button,.switch,.knob{transition:none!important}}
+</style>
+</head>
+<body data-ui-tone="light">
+<!--
+主体材质与光照设计稿：
+1. 背景：#faf9f6 附近高明度奶白；远景参照物采用固定种子布局，低饱和、低对比、连续平移。
+2. 主体材质：车身为无渐变的哑光工业蓝灰金属板，白色车内舱壁，橡胶轮胎、拉丝铝轮毂、尼龙绳与金属球。
+3. 主光：右上方大面积柔和主光；环境光为高明度冷暖中性反弹光。
+4. 阴影：车体接触阴影、轮胎落地阴影、球体与绳结局部遮蔽。
+5. 透视：单视角二维剖视，车辆正向为画面右侧；外部远景分层视差向左运动。
+6. 教学覆盖层：保留竖直参考虚线、真实力 T_A、T_B、mg，以及按需显示的 T_B 正交分量与黑色合力。
+-->
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+  <defs>
+    <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a6fa0"/><stop offset="1" stop-color="#3d5a80"/></linearGradient>
+    <linearGradient id="logoSheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(255,255,255,.28)"/><stop offset=".55" stop-color="rgba(255,255,255,0)"/></linearGradient>
+    <filter id="liquidGlassFilter" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".012 .018" numOctaves="2" seed="3" result="noise"/><feGaussianBlur in="noise" stdDeviation="2" result="blurred"/><feDisplacementMap in="SourceGraphic" in2="blurred" scale="35" xChannelSelector="R" yChannelSelector="G"/></filter>
+  </defs>
+</svg>
+<div id="app">
+  <canvas id="scene" aria-label="小车加速与双绳张力变化物理动画"></canvas>
+
+  <header id="title-bar" class="anim-enter">
+    <div id="brand" role="button" tabindex="0" aria-label="关于本课件" title="关于本课件">
+      <div class="logo-badge">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="12" fill="url(#logoGrad)"/>
+          <ellipse cx="20" cy="23" rx="12" ry="5.5" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="1.2"/>
+          <g class="logo-pendulum"><path d="M20 10 L20 25" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="27" r="4.2" fill="#fff"/></g>
+          <path d="M5 4 Q20 0 35 5 L35 14 Q20 9 5 14Z" fill="url(#logoSheen)"/>
+        </svg>
+      </div>
+      <div class="brand-copy"><strong>陈老师</strong><span>物理工坊</span></div>
+    </div>
+    <div class="title-divider"></div>
+    <div class="lesson-title"><h1>小车加速与双绳张力变化</h1><small>ACCELERATING CART · TWO-STRING SYSTEM</small></div>
+    <div id="title-actions">
+      <button id="btn-about" class="title-action" aria-label="关于本课件" title="关于本课件"><span data-icon="about"></span></button>
+      <button id="btn-fullscreen" class="title-action" aria-label="进入全屏" title="进入全屏"><span data-icon="fullscreen"></span></button>
+    </div>
+  </header>
+
+  <div id="pause-indicator" aria-live="polite"><span data-icon="pause"></span><span>场景暂停</span><span class="en">PAUSED</span></div>
+
+  <aside id="controls" class="anim-enter anim-delay" aria-label="动画控制面板">
+    <div class="ios-group" data-page="params">
+      <div class="ios-group-title">演示控制</div>
+      <div id="playback-bar" class="ios-card">
+        <div class="playback-primary">
+          <button class="playback-main" id="btn-play-toggle" aria-label="开始演示" title="开始演示"><span data-icon="play"></span></button>
+          <button class="playback-reset" id="btn-reset" aria-label="重置演示" title="重置演示"><span data-icon="reset"></span></button>
+        </div>
+        <div class="progress" aria-label="加速度进度"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="ios-group" data-page="params">
+      <div class="ios-group-title">加速度控制</div>
+      <div class="ios-card">
+        <div class="ios-row">
+          <div class="ios-label"><span class="ios-tile tile-sage" data-icon="acceleration"></span><div class="label-copy"><strong><span class="phys-symbol">a</span></strong><small>车辆加速度</small></div></div>
+          <div class="value"><span id="acc-value">0.0</span> <span class="unit">m/s²</span></div>
+        </div>
+        <div style="padding:0 14px 12px"><div class="slider-wrap"><input id="acc-slider" class="ctrl-slider" type="range" min="0" max="20" step="0.1" value="0" aria-label="车辆加速度"></div></div>
+        <div class="ios-row">
+          <div class="ios-label"><span class="ios-tile tile-mustard" data-icon="ramp"></span><div class="label-copy"><strong>自动增大速度</strong><small>单位：m/s³</small></div></div>
+        </div>
+        <div style="padding:0 10px 10px"><div class="segment" id="ramp-segment" role="group" aria-label="加速度增大速度">
+          <button class="active" data-rate="0.25" aria-pressed="true">慢</button>
+          <button data-rate="0.65" aria-pressed="false">中</button>
+          <button data-rate="1.40" aria-pressed="false">快</button>
+          <button data-rate="2.80" aria-pressed="false">很快</button>
+        </div></div>
+        <div id="auto-action" class="action-row" role="button" tabindex="0" aria-label="开始自动增大加速度">
+          <span class="ios-tile tile-sage" data-icon="auto"></span>
+          <div class="label-copy"><strong id="auto-action-title">开始自动增大</strong><small id="auto-action-sub">再次点击切换回手动调节</small></div>
+          <span class="chevron" data-icon="chevron"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ios-group" data-page="display">
+      <div class="ios-group-title">显示</div>
+      <div class="ios-card">
+        <div class="ios-row">
+          <div class="ios-label"><span class="ios-tile tile-terra" data-icon="force"></span><div class="label-copy"><strong>显示真实力</strong><small>仅显示 <span class="phys-symbol">T</span><sub>A</sub>、<span class="phys-symbol">T</span><sub>B</sub>、<span class="phys-symbol">mg</span></small></div></div>
+          <button id="switch-forces" class="switch" role="switch" aria-checked="false" aria-label="显示真实力"><span class="knob"></span></button>
+        </div>
+        <div class="ios-row">
+          <div class="ios-label"><span class="ios-tile tile-terra" data-icon="components"></span><div class="label-copy"><strong><span class="phys-symbol">T</span><sub>B</sub> 正交分解</strong><small>显示水平、竖直分量</small></div></div>
+          <button id="switch-components" class="switch" role="switch" aria-checked="false" aria-label="显示TB正交分解"><span class="knob"></span></button>
+        </div>
+        <div class="ios-row">
+          <div class="ios-label"><span class="ios-tile tile-ink" data-icon="resultant"></span><div class="label-copy"><strong>显示合力</strong><small>黑色粗箭头表示 <span class="phys-symbol">F</span><sub>合</sub></small></div></div>
+          <button id="switch-resultant" class="switch" role="switch" aria-checked="false" aria-label="显示合力"><span class="knob"></span></button>
+        </div>
+        <div class="ios-row">
+          <div class="ios-label"><span class="ios-tile tile-blue" data-icon="sound"></span><div class="label-copy"><strong>发动机声音</strong><small>音量随加速度平滑增强</small></div></div>
+          <button id="switch-sound" class="switch on" role="switch" aria-checked="true" aria-label="关闭发动机声音"><span class="knob"></span></button>
+        </div>
+        <div id="reset-view" class="action-row" role="button" tabindex="0">
+          <span class="ios-tile tile-mustard" data-icon="view"></span><div class="label-copy"><strong>复位视角</strong><small>恢复平移与缩放</small></div><span class="chevron" data-icon="chevron"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ios-group" data-page="params">
+      <div class="ios-group-title">实时参数</div>
+      <div class="ios-card">
+        <div class="readout-grid">
+          <div class="readout"><small>车速 <span class="phys-symbol">v</span></small><strong><span id="speed-value">6.0</span> <span class="unit">m/s</span></strong></div>
+          <div class="readout"><small>临界加速度</small><strong><span id="critical-value">5.2</span> <span class="unit">m/s²</span></strong></div>
+          <div class="readout"><small>左绳张力 <span class="phys-symbol">T</span><sub>A</sub></small><strong><span id="ta-value">5.2</span> <span class="unit">N</span></strong></div>
+          <div class="readout"><small>右绳张力 <span class="phys-symbol">T</span><sub>B</sub></small><strong><span id="tb-value">11.1</span> <span class="unit">N</span></strong></div>
+          <div class="readout"><small>角度 <span class="phys-symbol">θ</span></small><strong><span id="theta-value">28.0</span><span class="unit">°</span></strong></div>
+          <div class="readout"><small>小球质量 <span class="phys-symbol">m</span></small><strong>1.0 <span class="unit">kg</span></strong></div>
+        </div>
+        <div id="state-badge" class="state-badge">双绳均绷紧：左绳张力随加速度增大而减小</div>
+      </div>
+    </div>
+
+    <div class="ios-group" data-page="actions">
+      <div class="ios-group-title">操作</div>
+      <div class="ios-card">
+        <div id="about-row" class="action-row" role="button" tabindex="0"><span class="ios-tile tile-ink" data-icon="about"></span><div class="label-copy"><strong>关于本课件</strong><small>模型说明与版本信息</small></div><span class="chevron" data-icon="chevron"></span></div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="about-overlay" aria-hidden="true">
+    <section id="about-modal" class="liquid-glass" role="dialog" aria-modal="true" aria-labelledby="about-title">
+      <div class="about-head">
+        <div class="about-logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="url(#logoGrad)"/><ellipse cx="20" cy="23" rx="12" ry="5.5" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="1.2"/><g class="logo-pendulum"><path d="M20 10 L20 25" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="27" r="4.2" fill="#fff"/></g><path d="M5 4 Q20 0 35 5 L35 14 Q20 9 5 14Z" fill="url(#logoSheen)"/></svg></div>
+        <div class="about-title"><h2 id="about-title">小车加速与双绳张力变化</h2><p>陈老师物理工坊 · 课堂交互动画</p><span class="version">v1.2.0 · 2026-08-01</span></div>
+        <button id="about-close" class="about-close" aria-label="关闭关于面板" title="关闭"><span data-icon="close"></span></button>
+      </div>
+      <div class="about-section">
+        <strong>模型说明</strong><br>
+        小车向右运动，画面采用车厢参考视角。背景参照物向左移动，小车位置保持不变。动画以准静态方式展示加速度缓慢增大时的平衡状态变化。受力图只显示真实力，不显示非惯性力。
+      </div>
+      <div class="about-section">
+        <strong>临界过程</strong><br>
+        加速度小于临界值时，两绳均绷紧，右绳方向保持不变，左绳张力逐渐减小；达到临界值时左绳张力为零；继续增大加速度后，左绳松弛，右绳方向随加速度改变。
+      </div>
+      <div class="about-section"><strong>更新日志</strong><br>2026-08-01　升级真实车辆造型与稳定背景；加入 T_B 正交分解、合力和写实发动机声音；优化绳索松弛过渡并精简控制项。</div>
+    </section>
+  </div>
+  <div id="toast" class="liquid-glass" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const ICONS = {
+    play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.6v12.8c0 .75.82 1.2 1.45.8l9.18-6.4a.95.95 0 0 0 0-1.6L9.45 4.8A.95.95 0 0 0 8 5.6Z"/></svg>',
+    pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5.5h3.7v13H7zm6.3 0H17v13h-3.7z"/></svg>',
+    reset:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.1 8.1A7 7 0 1 1 5 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3.8 4.8v5.5h5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    about:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.5v5.5M12 7.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    fullscreen:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 4.5h-4v4m11-4h4v4m0 7v4h-4m-7 0h-4v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    close:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11m0-11-11 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    acceleration:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m12 11 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 8h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    ramp:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M5 16l4-4 3 2 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h3v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    auto:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 0 1 12-4.8M19 12a7 7 0 0 1-12 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M17 4.8v4h-4M7 19.2v-4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    force:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 17 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M13 7h4v4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+    components:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18 18 5M5 18h13M18 18V5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m15 5 3 0 0 3M15 18h3v-3M5 15v3h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+    resultant:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h6M4 17h6M8 4l4 3-4 3M8 14l4 3-4 3M12 12h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m16 9 3 3-3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    sound:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14h3l4 3V7l-4 3H5zM15.5 9.5a4 4 0 0 1 0 5M18 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    view:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9V4.5H9m6 0h4.5V9m0 6v4.5H15m-6 0H4.5V15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    chevron:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+  document.querySelectorAll('[data-icon]').forEach(el => { const svg=ICONS[el.dataset.icon]; if(svg) el.innerHTML=svg; });
+
+  const canvas=document.getElementById('scene');
+  const ctx=canvas.getContext('2d');
+  let dpr=1,cssW=0,cssH=0;
+  const FORCE_SCALE=18;
+  const ENGINE_GAIN_MULTIPLIER=7;
+
+  const $=id=>document.getElementById(id);
+  const el={
+    play:$('btn-play-toggle'),reset:$('btn-reset'),fullscreen:$('btn-fullscreen'),about:$('btn-about'),brand:$('brand'),aboutRow:$('about-row'),aboutOverlay:$('about-overlay'),aboutClose:$('about-close'),pauseIndicator:$('pause-indicator'),
+    accSlider:$('acc-slider'),accValue:$('acc-value'),speedValue:$('speed-value'),criticalValue:$('critical-value'),taValue:$('ta-value'),tbValue:$('tb-value'),thetaValue:$('theta-value'),stateBadge:$('state-badge'),progress:$('progress-fill'),
+    rampSegment:$('ramp-segment'),autoAction:$('auto-action'),autoActionTitle:$('auto-action-title'),autoActionSub:$('auto-action-sub'),forces:$('switch-forces'),components:$('switch-components'),resultant:$('switch-resultant'),sound:$('switch-sound'),resetView:$('reset-view'),toast:$('toast'),controls:$('controls'),titleBar:$('title-bar')
+  };
+
+  const state={
+    g:9.8,m:1,theta0:28*Math.PI/180,L:152,v0:6,v:6,a:0,maxA:20,criticalA:0,
+    playing:true,mode:'manual',autoRunning:false,rampRate:.25,showForces:false,showComponents:false,showResultant:false,soundEnabled:true,
+    bgScroll:0,wheelRot:0,phase:'both',criticalLatched:false,maxLatched:false,slackVisual:0,
+    displayTheta:28*Math.PI/180,view:{zoom:1,offsetX:0,offsetY:0},lastTime:performance.now()
+  };
+  state.criticalA=state.g*Math.tan(state.theta0);
+
+  function resizeCanvas(){
+    dpr=Math.min(window.devicePixelRatio||1,2);cssW=window.innerWidth;cssH=window.innerHeight;
+    canvas.width=Math.round(cssW*dpr);canvas.height=Math.round(cssH*dpr);canvas.style.width=cssW+'px';canvas.style.height=cssH+'px';
+  }
+  window.addEventListener('resize',resizeCanvas);resizeCanvas();
+
+  function paintSlider(s){
+    const p=(Number(s.value)-Number(s.min))/(Number(s.max)-Number(s.min))*100;
+    s.style.background=`linear-gradient(to right,#3d5a80 0%,#4a6fa0 ${p}%,rgba(0,0,0,.08) ${p}%)`;
+  }
+  paintSlider(el.accSlider);
+
+  const AUDIO_GAIN_MULTIPLIER=10;
+  let audioCtx=null,audioMaster=null,engine=null;
+  function initAudioMaster(){
+    audioMaster=audioCtx.createGain();const limiter=audioCtx.createDynamicsCompressor();audioMaster.gain.value=AUDIO_GAIN_MULTIPLIER;
+    limiter.threshold.value=-1;limiter.knee.value=0;limiter.ratio.value=20;limiter.attack.value=.002;limiter.release.value=.12;
+    audioMaster.connect(limiter);limiter.connect(audioCtx.destination);
+  }
+  function ensureAudio(){
+    if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();initAudioMaster();}
+    if(audioCtx.state==='suspended') audioCtx.resume();
+  }
+  function playBlip(startHz,endHz,duration=.06,volume=.012,type='sine'){
+    if(!state.soundEnabled)return;
+    try{ensureAudio();const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type=type;osc.frequency.setValueAtTime(startHz,now);osc.frequency.exponentialRampToValueAtTime(endHz,now+duration);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(volume,now+.008);gain.gain.exponentialRampToValueAtTime(.0001,now+duration);osc.connect(gain).connect(audioMaster);osc.start(now);osc.stop(now+duration+.01);}catch(_){ }
+  }
+  function playCritical(){playBlip(520,760,.12,.012,'sine');setTimeout(()=>playBlip(760,920,.10,.010,'sine'),90)}
+
+  function createEngine(){
+    if(engine||!audioCtx)return;
+    const mix=audioCtx.createGain(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
+    filter.type='lowpass';filter.Q.value=.65;gain.gain.value=.0001;
+    const low=audioCtx.createOscillator(),harmonic=audioCtx.createOscillator();
+    low.type='sawtooth';harmonic.type='triangle';low.frequency.value=38;harmonic.frequency.value=76;
+    const lowGain=audioCtx.createGain(),harmonicGain=audioCtx.createGain();lowGain.gain.value=.72;harmonicGain.gain.value=.22;
+    low.connect(lowGain).connect(mix);harmonic.connect(harmonicGain).connect(mix);
+    const length=Math.max(1,Math.floor(audioCtx.sampleRate*.45)),buffer=audioCtx.createBuffer(1,length,audioCtx.sampleRate),data=buffer.getChannelData(0);
+    let previous=0;for(let i=0;i<length;i++){const white=Math.random()*2-1;previous=.94*previous+.06*white;data[i]=previous*.42;}
+    const noise=audioCtx.createBufferSource(),noiseGain=audioCtx.createGain();noise.buffer=buffer;noise.loop=true;noiseGain.gain.value=.12;noise.connect(noiseGain).connect(mix);
+    mix.connect(filter).connect(gain).connect(audioMaster);low.start();harmonic.start();noise.start();engine={low,harmonic,noise,filter,gain};
+  }
+  function updateEngine(){
+    if(!audioCtx||!engine)return;
+    const now=audioCtx.currentTime,load=Math.max(0,Math.min(1,state.a/state.maxA));
+    const audible=state.soundEnabled&&state.playing&&!document.hidden&&document.hasFocus();
+    engine.low.frequency.setTargetAtTime(38+load*30,now,.12);engine.harmonic.frequency.setTargetAtTime(76+load*60,now,.12);
+    engine.filter.frequency.setTargetAtTime(260+load*720,now,.16);
+    engine.gain.gain.setTargetAtTime(audible?(.0014+load*.0068)*ENGINE_GAIN_MULTIPLIER:.0001,now,audible?.12:.06);
+  }
+  function activateDefaultAudio(event){
+    if(event?.target?.closest?.('#switch-sound')||!state.soundEnabled)return;
+    try{ensureAudio();createEngine();updateEngine();document.removeEventListener('pointerdown',activateDefaultAudio,true);document.removeEventListener('keydown',activateDefaultAudio,true)}catch(_){ }
+  }
+  document.addEventListener('pointerdown',activateDefaultAudio,true);document.addEventListener('keydown',activateDefaultAudio,true);
+
+  let toastTimer=0;
+  function showToast(text){clearTimeout(toastTimer);el.toast.textContent=text;el.toast.classList.add('show');toastTimer=setTimeout(()=>el.toast.classList.remove('show'),2600)}
+
+  function setPaused(paused){
+    state.playing=!paused;
+    el.pauseIndicator.classList.toggle('visible',paused);
+    el.play.innerHTML=paused?ICONS.play:ICONS.pause;
+    el.play.setAttribute('aria-label',paused?'开始演示':'暂停演示');el.play.title=paused?'开始演示':'暂停演示';
+    updateEngine();
+  }
+
+  function setRamp(rate,button,user=true){
+    state.rampRate=rate;el.rampSegment.querySelectorAll('button').forEach(b=>{const active=b===button;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+    if(user) playBlip(420+rate*80,520+rate*90,.055,.008,'triangle');
+  }
+
+  function toggleAuto(){
+    if(state.mode==='manual'){
+      state.mode='auto';state.autoRunning=true;el.accSlider.disabled=true;setPaused(false);
+      el.autoActionTitle.textContent='切换为手动调节';el.autoActionSub.textContent='保留当前加速度并停止自动增大';el.autoAction.setAttribute('aria-label','切换为手动调节');
+      showToast('加速度开始自动增大');playBlip(430,720,.10,.012);
+    }else{
+      state.mode='manual';state.autoRunning=false;el.accSlider.disabled=false;
+      el.autoActionTitle.textContent='开始自动增大';el.autoActionSub.textContent='再次点击切换回手动调节';el.autoAction.setAttribute('aria-label','开始自动增大加速度');
+      showToast('已切换为手动调节');playBlip(720,430,.10,.012);
+    }
+  }
+
+  function resetSimulation(){
+    state.v=state.v0;state.a=0;state.bgScroll=0;state.wheelRot=0;state.mode='manual';state.autoRunning=false;state.criticalLatched=false;state.maxLatched=false;state.displayTheta=state.theta0;state.slackVisual=0;
+    el.accSlider.value='0';el.accSlider.disabled=false;paintSlider(el.accSlider);el.autoActionTitle.textContent='开始自动增大';el.autoActionSub.textContent='再次点击切换回手动调节';setPaused(false);updateUI(computePhysics());showToast('已恢复匀速运动');playBlip(620,360,.11,.011,'triangle');
+  }
+
+  function computePhysics(){
+    const eps=.015;let phase,theta,Ta,Tb;
+    if(state.a<state.criticalA-eps){phase='both';theta=state.theta0;Tb=state.m*state.g/Math.cos(state.theta0);Ta=state.m*(state.criticalA-state.a);}
+    else if(Math.abs(state.a-state.criticalA)<=eps){phase='critical';theta=state.theta0;Tb=state.m*state.g/Math.cos(state.theta0);Ta=0;}
+    else{phase='slack';theta=Math.atan(state.a/state.g);Tb=state.m*Math.hypot(state.g,state.a);Ta=0;}
+    return{phase,theta,Ta,Tb};
+  }
+
+  function advance(dt){
+    if(state.mode==='manual') state.a=Number(el.accSlider.value);
+    else if(state.autoRunning){
+      state.a=Math.min(state.maxA,state.a+state.rampRate*dt);el.accSlider.value=state.a.toFixed(1);paintSlider(el.accSlider);
+      if(state.a>=state.maxA&&!state.maxLatched){state.maxLatched=true;state.autoRunning=false;state.mode='manual';el.accSlider.disabled=false;el.autoActionTitle.textContent='开始自动增大';el.autoActionSub.textContent='再次点击切换回手动调节';el.autoAction.setAttribute('aria-label','开始自动增大加速度');showToast('已达到最大加速度并切换为手动');playBlip(820,420,.15,.012);}
+    }
+    state.v+=state.a*dt;
+    state.bgScroll+=state.v*34*dt;
+    state.wheelRot+=(state.v/2.1)*dt;
+    if(state.a>=state.criticalA&&!state.criticalLatched){state.criticalLatched=true;showToast('达到临界状态：左绳张力减为零');playCritical();}
+    if(state.a<state.criticalA-.08) state.criticalLatched=false;
+  }
+
+  function updateVisualTransitions(dt){
+    const p=computePhysics(),targetSlack=p.phase==='slack'?1:0;
+    state.displayTheta+=(p.theta-state.displayTheta)*(1-Math.exp(-dt*4.2));
+    state.slackVisual+=(targetSlack-state.slackVisual)*(1-Math.exp(-dt*3.4));
+    if(Math.abs(targetSlack-state.slackVisual)<.001)state.slackVisual=targetSlack;
+  }
+
+  function updateUI(p){
+    el.accValue.textContent=state.a.toFixed(1);el.speedValue.textContent=state.v.toFixed(1);el.criticalValue.textContent=state.criticalA.toFixed(2);el.taValue.textContent=p.Ta.toFixed(2);el.tbValue.textContent=p.Tb.toFixed(2);el.thetaValue.textContent=(p.theta*180/Math.PI).toFixed(1);el.progress.style.width=(state.a/state.maxA*100).toFixed(1)+'%';
+    state.phase=p.phase;
+    if(p.phase==='both'){el.stateBadge.className='state-badge';el.stateBadge.textContent='双绳均绷紧：左绳张力随加速度增大而减小';}
+    else if(p.phase==='critical'){el.stateBadge.className='state-badge critical';el.stateBadge.textContent='临界状态：左绳张力恰好为零';}
+    else{el.stateBadge.className='state-badge slack';el.stateBadge.textContent='左绳松弛：右绳单独约束小球，角度继续增大';}
+  }
+
+  function computeLayout(){
+    const sceneRight=cssW-(cssW>760?316:0);
+    const usableW=Math.max(520,sceneRight-36);
+    const carW=Math.min(740,usableW*.86);
+    const carH=carW*0.44;
+    const roadY=Math.min(cssH*.79,cssH-58);
+    const x=Math.max(28,(sceneRight-carW)/2+8);
+    const y=roadY-carH-30;
+    const car={x,y,w:carW,h:carH,roadY};
+    const B={x:x+carW*.66,y:y+carH*.18};
+    const L=carW*.205;
+    const O0={x:B.x-L*Math.sin(state.theta0),y:B.y+L*Math.cos(state.theta0)};
+    const A={x:x+carW*.12,y:O0.y};
+    const theta=state.displayTheta;
+    const O={x:B.x-L*Math.sin(theta),y:B.y+L*Math.cos(theta)};
+    return{car,A,B,O,O0,L};
+  }
+
+  function render(){
+    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.setTransform(state.view.zoom*dpr,0,0,state.view.zoom*dpr,state.view.offsetX*dpr,state.view.offsetY*dpr);
+    drawScene(computeLayout(),computePhysics());
+  }
+
+  function drawScene(layout,p){
+    const w=cssW/state.view.zoom,h=cssH/state.view.zoom;
+    drawEnvironment(w,h,layout.car.roadY);
+    drawVehicle(layout,p);
+    drawReferenceArrow(layout.car);
+  }
+
+  function drawEnvironment(w,h,roadY){
+    ctx.fillStyle='#ffffff';ctx.fillRect(-1000,-1000,w+2000,h+2000);
+    const horizon=roadY-118,cell=250,scroll=state.bgScroll*.36,first=Math.floor((scroll-500)/cell),last=Math.ceil((scroll+w+500)/cell);
+    ctx.save();ctx.globalAlpha=.34;
+    for(let index=first;index<=last;index++){
+      const base=index*cell-scroll,seed=Math.abs((index*1103515245+12345)|0);
+      drawBuilding(base+22,horizon,76+(seed%4)*13,82+((seed>>>3)%4)*16);
+      drawTree(base+153,horizon+5,.68+((seed>>>6)%4)*.055);
+      if((seed>>>9)%2===0)drawTree(base+205,horizon+5,.61);
+    }
+    ctx.restore();
+    ctx.fillStyle='#ffffff';ctx.fillRect(-1000,roadY-8,w+2000,h-roadY+1000);
+    ctx.fillStyle='#d8dde1';ctx.fillRect(-1000,roadY-9,w+2000,2);
+    ctx.strokeStyle='rgba(116,126,134,.22)';ctx.lineWidth=4;ctx.setLineDash([58,48]);ctx.lineDashOffset=state.bgScroll%106;ctx.beginPath();ctx.moveTo(-1000,roadY+55);ctx.lineTo(w+1000,roadY+55);ctx.stroke();ctx.setLineDash([]);
+  }
+
+  function drawBuilding(x,horizon,w,h){
+    const y=horizon-h;ctx.fillStyle='#dce2e6';roundRect(x,y,w,h,5,true,false);
+    ctx.fillStyle='#f8fafb';for(let xx=x+10;xx<x+w-6;xx+=18){for(let yy=y+12;yy<y+h-10;yy+=22)ctx.fillRect(xx,yy,7,10)}
+  }
+  function drawTree(x,ground,s){
+    ctx.save();ctx.translate(x,ground);ctx.scale(s,s);ctx.fillStyle='#9da6a1';ctx.fillRect(-4,-28,8,28);ctx.fillStyle='#bdc9c0';
+    ctx.beginPath();ctx.arc(-2,-48,19,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(13,-43,14,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(-14,-39,13,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+
+  function drawVehicle({car,A,B,O,L},p){
+    const wheelR=car.w*.075,wheelY=car.roadY-2;
+    ctx.save();ctx.shadowColor='rgba(44,42,38,.18)';ctx.shadowBlur=22;ctx.fillStyle='rgba(44,42,38,.13)';ctx.beginPath();ctx.ellipse(car.x+car.w*.52,car.roadY+12,car.w*.42,17,0,0,Math.PI*2);ctx.fill();ctx.restore();
+
+    drawWheels(car,wheelY,wheelR);
+
+    // 平底厢式实验车：大圆角钣金轮廓、独立驾驶室、真实风挡与前脸
+    const noseX=car.x+car.w,bottomY=car.y+car.h,cabX=car.x+car.w*.735;
+    ctx.fillStyle='#7e929d';ctx.strokeStyle='#45545c';ctx.lineWidth=2.4;ctx.beginPath();
+    ctx.moveTo(car.x+15,car.y);ctx.lineTo(cabX+car.w*.025,car.y);
+    ctx.quadraticCurveTo(cabX+car.w*.075,car.y+1,cabX+car.w*.105,car.y+car.h*.12);
+    ctx.lineTo(noseX-18,car.y+car.h*.28);ctx.quadraticCurveTo(noseX,car.y+car.h*.32,noseX,car.y+car.h*.45);
+    ctx.lineTo(noseX,car.y+car.h*.84);ctx.quadraticCurveTo(noseX,bottomY,noseX-16,bottomY);
+    ctx.lineTo(car.x+15,bottomY);ctx.quadraticCurveTo(car.x,bottomY,car.x,bottomY-15);ctx.lineTo(car.x,car.y+15);ctx.quadraticCurveTo(car.x,car.y,car.x+15,car.y);ctx.closePath();ctx.fill();ctx.stroke();
+    // 风挡和侧窗使用深色真实玻璃，不使用车身渐变
+    ctx.fillStyle='#263b46';ctx.strokeStyle='#51636c';ctx.lineWidth=1.5;ctx.beginPath();
+    ctx.moveTo(cabX+car.w*.055,car.y+car.h*.055);ctx.lineTo(cabX+car.w*.092,car.y+car.h*.145);ctx.lineTo(noseX-23,car.y+car.h*.285);ctx.lineTo(cabX+car.w*.055,car.y+car.h*.285);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#304955';ctx.beginPath();ctx.roundRect(cabX+car.w*.018,car.y+car.h*.315,car.w*.105,car.h*.235,5);ctx.fill();
+    // 车门、把手、前格栅和保险杠
+    ctx.strokeStyle='rgba(38,53,61,.58)';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(cabX+car.w*.005,car.y+car.h*.30,car.w*.145,car.h*.58,7);ctx.stroke();
+    ctx.fillStyle='#3b4850';ctx.beginPath();ctx.roundRect(cabX+car.w*.105,car.y+car.h*.59,car.w*.032,4,2);ctx.fill();
+    ctx.fillStyle='#354249';ctx.beginPath();ctx.roundRect(noseX-13,car.y+car.h*.54,13,car.h*.19,3);ctx.fill();
+    ctx.strokeStyle='rgba(205,215,220,.58)';ctx.lineWidth=1;for(let gy=car.y+car.h*.565;gy<car.y+car.h*.71;gy+=7){ctx.beginPath();ctx.moveTo(noseX-11,gy);ctx.lineTo(noseX-2,gy);ctx.stroke();}
+    ctx.fillStyle='#f2dfaa';ctx.strokeStyle='#72684b';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(noseX-8,car.y+car.h*.43,8,18,3);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#37434a';ctx.beginPath();ctx.roundRect(noseX-10,bottomY-19,15,10,3);ctx.fill();
+    // 平直车底加强梁
+    ctx.fillStyle='#455159';ctx.fillRect(car.x+10,bottomY-8,car.w-18,8);
+
+    // 车厢内部纯白
+    const ix=car.x+car.w*.055,iy=car.y+car.h*.085,iw=car.w*.675,ih=car.h*.70;
+    ctx.save();ctx.shadowColor='rgba(70,85,96,.18)';ctx.shadowBlur=10;ctx.fillStyle='#ffffff';ctx.strokeStyle='rgba(65,78,88,.65)';ctx.lineWidth=2;roundRect(ix,iy,iw,ih,8,true,true);ctx.restore();
+    ctx.fillStyle='rgba(255,255,255,.96)';ctx.fillRect(ix+3,iy+3,iw-6,ih-6);
+    ctx.strokeStyle='rgba(61,90,128,.10)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ix+10,iy+ih*.68);ctx.lineTo(ix+iw-10,iy+ih*.68);ctx.stroke();
+    drawDriver(car,cabX);
+
+    // 绳锚点
+    drawAnchor(A.x,A.y);drawAnchor(B.x,B.y);
+    ctx.fillStyle='#2c2a26';ctx.font='italic 25px "Times New Roman"';ctx.fillText('A',A.x-24,A.y-10);ctx.fillText('B',B.x-2,B.y-18);
+
+    // 绳子
+    ctx.lineCap='round';
+    ctx.strokeStyle='#2f3338';ctx.lineWidth=2.6+Math.min(3,p.Tb*.12);ctx.beginPath();ctx.moveTo(B.x,B.y);ctx.lineTo(O.x,O.y);ctx.stroke();
+    const slack=state.slackVisual,slackEase=slack*slack*(3-2*slack),sag=44*slackEase;
+    const ropeShade=Math.round(47+(119-47)*slackEase);ctx.globalAlpha=1-slackEase*.28;ctx.strokeStyle=`rgb(${ropeShade},${ropeShade+4},${ropeShade+7})`;ctx.lineWidth=2.4+Math.min(3,p.Ta*.2)*(1-slackEase);ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.bezierCurveTo(A.x+(O.x-A.x)*.30,A.y+sag,A.x+(O.x-A.x)*.72,O.y+sag*.72,O.x,O.y);ctx.stroke();ctx.globalAlpha=1;
+
+    // 球体
+    const r=car.w*.026;const ball=ctx.createRadialGradient(O.x-r*.45,O.y-r*.52,r*.1,O.x,O.y,r);ball.addColorStop(0,'#fff');ball.addColorStop(.22,'#dbe1e5');ball.addColorStop(.62,'#929ca4');ball.addColorStop(1,'#4e565c');ctx.fillStyle=ball;ctx.beginPath();ctx.arc(O.x,O.y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(43,51,56,.75)';ctx.lineWidth=1.3;ctx.stroke();
+    ctx.fillStyle='#2c2a26';ctx.font='italic 24px "Times New Roman"';ctx.fillText('O',O.x-r-13,O.y-r-6);
+    drawVerticalGuide(B);
+
+    // 所有力共用 FORCE_SCALE，分量与合力直接由同一组矢量求得
+    const forceTheta=state.displayTheta,tbX=p.Tb*Math.sin(forceTheta),tbY=p.Tb*Math.cos(forceTheta),weight=state.m*state.g;
+    if(state.showForces){
+      drawForceArrow(O.x,O.y,O.x,O.y+weight*FORCE_SCALE,'mg');
+      drawForceArrow(O.x,O.y,O.x+tbX*FORCE_SCALE,O.y-tbY*FORCE_SCALE,'T',{subscript:'B'});
+      if(p.Ta>.002)drawForceArrow(O.x,O.y,O.x-p.Ta*FORCE_SCALE,O.y,'T',{subscript:'A'});
+      if(state.showComponents){
+        const componentTipX=O.x+tbX*FORCE_SCALE,componentTipY=O.y-tbY*FORCE_SCALE;
+        ctx.save();ctx.strokeStyle='rgba(230,0,18,.55)';ctx.lineWidth=1.6;ctx.setLineDash([6,5]);ctx.lineDashOffset=0;ctx.beginPath();ctx.moveTo(componentTipX,O.y);ctx.lineTo(componentTipX,componentTipY);ctx.lineTo(O.x,componentTipY);ctx.stroke();ctx.restore();
+        drawForceArrow(O.x,O.y,O.x+tbX*FORCE_SCALE,O.y,'T',{width:2.5,head:11,subscript:'Bx'});
+        drawForceArrow(O.x,O.y,O.x,O.y-tbY*FORCE_SCALE,'T',{width:2.5,head:11,subscript:'By'});
+      }
+      if(state.showResultant){
+        const sumFx=tbX-p.Ta,sumFy=weight-tbY,sumLength=Math.hypot(sumFx,sumFy);
+        if(sumLength>.002)drawForceArrow(O.x,O.y,O.x+sumFx*FORCE_SCALE,O.y+sumFy*FORCE_SCALE,'F',{color:'#111111',width:5.4,head:17,labelOffset:25,subscript:'合'});
+        else drawZeroResultant(O.x,O.y);
+      }
+    }
+
+    // 金属高光
+    ctx.save();ctx.strokeStyle='rgba(255,255,255,.68)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(car.x+16,car.y+8);ctx.lineTo(car.x+car.w-45,car.y+8);ctx.stroke();ctx.restore();
+  }
+
+  function drawDriver(car,cabX){
+    const load=Math.max(0,Math.min(1,state.a/state.maxA)),headX=cabX+car.w*.070,headY=car.y+car.h*.405,hipX=cabX+car.w*.072,hipY=car.y+car.h*.570;
+    const kneeX=cabX+car.w*(.094-load*.004),kneeY=car.y+car.h*(.640+load*.010),pedalX=cabX+car.w*.145,pedalY=car.y+car.h*(.730+load*.050);
+    ctx.save();
+    // 驾驶员严格裁剪在驾驶室圆角矩形内，任何肢体都不会越过车体边界
+    ctx.beginPath();ctx.roundRect(cabX-car.w*.005,car.y+car.h*.275,car.w*.205,car.h*.615,10);ctx.clip();
+    // 座椅与方向盘
+    ctx.fillStyle='#3f4a50';ctx.beginPath();ctx.roundRect(cabX+car.w*.025,car.y+car.h*.57,car.w*.065,car.h*.25,8);ctx.fill();
+    ctx.strokeStyle='#303a40';ctx.lineWidth=3;ctx.beginPath();ctx.arc(cabX+car.w*.125,car.y+car.h*.48,car.w*.028,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(cabX+car.w*.112,car.y+car.h*.50);ctx.lineTo(cabX+car.w*.096,car.y+car.h*.60);ctx.stroke();
+    // 油门踏板随加速度向下转动
+    ctx.strokeStyle='#242b2f';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cabX+car.w*.136,car.y+car.h*.690);ctx.lineTo(pedalX,pedalY);ctx.stroke();ctx.fillStyle='#22292d';ctx.beginPath();ctx.roundRect(pedalX-3,pedalY-5,12,6,2);ctx.fill();
+    // 躯干、头部与手臂
+    ctx.strokeStyle='#314b63';ctx.lineWidth=15;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(headX-2,headY+20);ctx.lineTo(hipX,hipY);ctx.stroke();
+    ctx.fillStyle='#d6ad8b';ctx.beginPath();ctx.arc(headX,headY,car.w*.018,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#39434a';ctx.beginPath();ctx.arc(headX-2,headY-4,car.w*.018,Math.PI,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#d6ad8b';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(headX+2,headY+27);ctx.lineTo(cabX+car.w*.115,car.y+car.h*.49);ctx.stroke();
+    // 大腿、小腿与脚掌形成连续踩踏动作
+    ctx.strokeStyle='#263746';ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(hipX,hipY);ctx.lineTo(kneeX,kneeY);ctx.lineTo(pedalX-2,pedalY-2);ctx.stroke();
+    ctx.strokeStyle='#252b2f';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(pedalX-8,pedalY-3);ctx.lineTo(pedalX+7,pedalY+1);ctx.stroke();ctx.restore();
+  }
+
+  function drawWheels(car,y,r){
+    [car.x+car.w*.19,car.x+car.w*.77].forEach(x=>{
+      ctx.save();ctx.translate(x,y);ctx.fillStyle='#2f3439';ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();const rg=ctx.createRadialGradient(-r*.28,-r*.3,2,0,0,r*.62);rg.addColorStop(0,'#eef3f6');rg.addColorStop(.45,'#aeb8c1');rg.addColorStop(1,'#626b73');ctx.fillStyle=rg;ctx.beginPath();ctx.arc(0,0,r*.60,0,Math.PI*2);ctx.fill();ctx.rotate(state.wheelRot);ctx.strokeStyle='rgba(255,255,255,.70)';ctx.lineWidth=2.3;for(let i=0;i<8;i++){ctx.rotate(Math.PI/4);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(r*.52,0);ctx.stroke()}ctx.restore();
+    });
+  }
+
+  function drawAnchor(x,y){const g=ctx.createRadialGradient(x-2,y-2,1,x,y,7);g.addColorStop(0,'#fff');g.addColorStop(.45,'#b9c1c7');g.addColorStop(1,'#555d63');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fill()}
+  function drawVerticalGuide(B){ctx.save();ctx.strokeStyle='rgba(44,42,38,.42)';ctx.lineWidth=1.4;ctx.setLineDash([5,5]);ctx.lineDashOffset=0;ctx.beginPath();ctx.moveTo(B.x,B.y);ctx.lineTo(B.x,B.y+78);ctx.stroke();ctx.restore()}
+
+  function drawForceArrow(x1,y1,x2,y2,label,options={}){
+    const color=options.color||'#e60012',dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);if(len<.01)return;const ux=dx/len,uy=dy/len,head=Math.min(options.head||14,len),half=Math.max(2.6,head*Math.tan(Math.PI/12)),baseX=x2-ux*head,baseY=y2-uy*head;
+    ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=options.width||3.5;ctx.lineCap='butt';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(baseX,baseY);ctx.stroke();ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(baseX-uy*half,baseY+ux*half);ctx.lineTo(baseX+uy*half,baseY-ux*half);ctx.closePath();ctx.fill();
+    const labelX=(x1+x2)/2+6,labelY=(y1+y2)/2+(options.labelOffset??-7);ctx.font='italic 19px "Times New Roman"';ctx.lineJoin='round';ctx.strokeStyle='rgba(255,255,255,.94)';ctx.lineWidth=4;ctx.strokeText(label,labelX,labelY);ctx.fillStyle=color;ctx.fillText(label,labelX,labelY);
+    if(options.subscript){const mainWidth=ctx.measureText(label).width,isLatin=/^[A-Za-z]+$/.test(options.subscript);ctx.font=isLatin?'italic 12px "Times New Roman"':'normal 12px "Microsoft YaHei","PingFang SC",sans-serif';ctx.strokeStyle='rgba(255,255,255,.94)';ctx.lineWidth=3;ctx.strokeText(options.subscript,labelX+mainWidth+1,labelY+5);ctx.fillStyle=color;ctx.fillText(options.subscript,labelX+mainWidth+1,labelY+5)}ctx.restore();
+  }
+  function drawZeroResultant(x,y){ctx.save();ctx.strokeStyle='#111';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(x+25,y+21,4,0,Math.PI*2);ctx.stroke();ctx.font='italic 18px "Times New Roman"';ctx.fillStyle='#111';ctx.fillText('F',x+34,y+25);const fw=ctx.measureText('F').width;ctx.font='normal 11px "Microsoft YaHei","PingFang SC",sans-serif';ctx.fillText('合',x+35+fw,y+30);ctx.font='normal 12px "Microsoft YaHei","PingFang SC",sans-serif';ctx.fillText('= 0',x+49+fw,y+25);ctx.restore()}
+  function drawReferenceArrow(car){
+    if(state.a<.002)return;const y=car.y-26,x=car.x+car.w*.08;drawForceArrow(x,y,x+state.a*5.5,y,'a',{color:'#4d9a75',width:3.2,head:12,labelOffset:-8});
+  }
+
+  function roundRect(x,y,w,h,r,fill,stroke){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();if(fill)ctx.fill();if(stroke)ctx.stroke()}
+
+  el.play.addEventListener('click',()=>{setPaused(state.playing);playBlip(state.playing?720:520,state.playing?520:720,.07,.010)});
+  el.reset.addEventListener('click',resetSimulation);
+  el.accSlider.addEventListener('input',()=>{if(state.mode!=='manual')return;state.a=Number(el.accSlider.value);paintSlider(el.accSlider);updateUI(computePhysics());const now=performance.now();if(!el.accSlider._lastSound||now-el.accSlider._lastSound>42){el.accSlider._lastSound=now;playBlip(300+state.a*20,340+state.a*22,.035,.006)}});
+  el.rampSegment.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>setRamp(Number(b.dataset.rate),b)));
+  el.autoAction.addEventListener('click',toggleAuto);el.autoAction.addEventListener('keydown',e=>{if(e.key==='Enter')toggleAuto()});
+
+  function toggleSwitch(btn,key){state[key]=!state[key];btn.classList.toggle('on',state[key]);btn.setAttribute('aria-checked',String(state[key]));btn.classList.add('squash');setTimeout(()=>btn.classList.remove('squash'),180);playBlip(state[key]?430:620,state[key]?650:430,.07,.008)}
+  el.forces.addEventListener('click',()=>toggleSwitch(el.forces,'showForces'));
+  el.components.addEventListener('click',()=>toggleSwitch(el.components,'showComponents'));
+  el.resultant.addEventListener('click',()=>toggleSwitch(el.resultant,'showResultant'));
+  el.sound.addEventListener('click',()=>{
+    state.soundEnabled=!state.soundEnabled;el.sound.classList.toggle('on',state.soundEnabled);el.sound.setAttribute('aria-checked',String(state.soundEnabled));el.sound.setAttribute('aria-label',state.soundEnabled?'关闭发动机声音':'开启发动机声音');el.sound.classList.add('squash');setTimeout(()=>el.sound.classList.remove('squash'),180);
+    if(state.soundEnabled){try{ensureAudio();createEngine();updateEngine();playBlip(180,220,.08,.004,'sine');showToast('发动机声音已开启');}catch(_){state.soundEnabled=false;el.sound.classList.remove('on');el.sound.setAttribute('aria-checked','false');showToast('当前浏览器无法启用声音');}}
+    else{updateEngine();showToast('发动机声音已关闭');}
+  });
+  function resetView(){state.view={zoom:1,offsetX:0,offsetY:0};showToast('视角已复位');playBlip(520,600,.05,.008)}
+  el.resetView.addEventListener('click',resetView);el.resetView.addEventListener('keydown',e=>{if(e.key==='Enter')resetView()});
+
+  async function toggleFullscreen(){try{if(!document.fullscreenElement){const req=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;if(req)await req.call(document.documentElement)}else{const exit=document.exitFullscreen||document.webkitExitFullscreen;if(exit)await exit.call(document)}}catch(_){}}
+  el.fullscreen.addEventListener('click',()=>{toggleFullscreen();playBlip(480,690,.08,.009)});
+  document.addEventListener('fullscreenchange',()=>{const is=!!document.fullscreenElement;el.fullscreen.setAttribute('aria-label',is?'退出全屏':'进入全屏');el.fullscreen.title=is?'退出全屏':'进入全屏';});
+
+  function openAbout(){el.aboutOverlay.classList.add('open');el.aboutOverlay.setAttribute('aria-hidden','false');el.aboutClose.focus();playBlip(430,680,.10,.009)}
+  function closeAbout(){if(!el.aboutOverlay.classList.contains('open'))return;el.aboutOverlay.classList.remove('open');el.aboutOverlay.setAttribute('aria-hidden','true');playBlip(680,430,.09,.008)}
+  [el.about,el.brand,el.aboutRow].forEach(x=>{x.addEventListener('click',openAbout);x.addEventListener('keydown',e=>{if(e.key==='Enter')openAbout()})});el.aboutClose.addEventListener('click',closeAbout);el.aboutOverlay.addEventListener('click',e=>{if(e.target===el.aboutOverlay)closeAbout()});
+
+  document.addEventListener('keydown',e=>{
+    const tag=document.activeElement?.tagName;if(['INPUT','TEXTAREA','SELECT'].includes(tag))return;
+    if(e.code==='Space'){e.preventDefault();el.play.click()}else if(e.key.toLowerCase()==='r'){el.reset.click()}else if(e.key.toLowerCase()==='f'){toggleFullscreen()}else if(e.key==='Escape'){closeAbout()}
+  });
+
+  // 场景平移与缩放
+  const pointers=new Map();let dragStart=null,pinchStart=null;
+  canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.classList.add('dragging');if(pointers.size===1)dragStart={x:e.clientX,y:e.clientY,ox:state.view.offsetX,oy:state.view.offsetY};if(pointers.size===2){const a=[...pointers.values()];pinchStart={dist:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),zoom:state.view.zoom,cx:(a[0].x+a[1].x)/2,cy:(a[0].y+a[1].y)/2,ox:state.view.offsetX,oy:state.view.offsetY};}});
+  canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1&&dragStart){state.view.offsetX=dragStart.ox+(e.clientX-dragStart.x)/state.view.zoom;state.view.offsetY=dragStart.oy+(e.clientY-dragStart.y)/state.view.zoom;}else if(pointers.size===2&&pinchStart){const a=[...pointers.values()],dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),cx=(a[0].x+a[1].x)/2,cy=(a[0].y+a[1].y)/2,newZoom=Math.max(.25,Math.min(6,pinchStart.zoom*dist/pinchStart.dist));state.view.offsetX=pinchStart.ox+(cx-pinchStart.cx)/newZoom;state.view.offsetY=pinchStart.oy+(cy-pinchStart.cy)/newZoom;state.view.zoom=newZoom;}});
+  function endPointer(e){pointers.delete(e.pointerId);if(pointers.size===0){dragStart=null;pinchStart=null;canvas.classList.remove('dragging')}else if(pointers.size===1){const q=[...pointers.values()][0];dragStart={x:q.x,y:q.y,ox:state.view.offsetX,oy:state.view.offsetY};pinchStart=null}}
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>canvas.addEventListener(n,endPointer));window.addEventListener('blur',()=>{pointers.clear();dragStart=null;pinchStart=null;canvas.classList.remove('dragging');updateEngine()});window.addEventListener('focus',updateEngine);
+  canvas.addEventListener('wheel',e=>{e.preventDefault();const old=state.view.zoom,factor=Math.exp(-e.deltaY*.0012),next=Math.max(.25,Math.min(6,old*factor));const wx=e.clientX/old-state.view.offsetX,wy=e.clientY/old-state.view.offsetY;state.view.zoom=next;state.view.offsetX=e.clientX/next-wx;state.view.offsetY=e.clientY/next-wy;},{passive:false});
+
+  [el.controls,el.titleBar,el.aboutOverlay].forEach(node=>['pointerdown','wheel'].forEach(evt=>node.addEventListener(evt,e=>e.stopPropagation())));
+  document.querySelectorAll('.liquid-glass,#controls,#title-bar').forEach(node=>node.addEventListener('pointermove',e=>{const r=node.getBoundingClientRect();node.style.setProperty('--mx',(e.clientX-r.left)+'px');node.style.setProperty('--my',(e.clientY-r.top)+'px')}));
+  document.querySelectorAll('.anim-enter').forEach(n=>n.addEventListener('animationend',()=>n.classList.remove('anim-enter','anim-delay'),{once:true}));
+
+  document.addEventListener('visibilitychange',updateEngine);
+
+  function frame(now){const dt=Math.min(.033,(now-state.lastTime)/1000);state.lastTime=now;if(state.playing)advance(dt);updateVisualTransitions(dt);updateEngine();const p=computePhysics();updateUI(p);render();requestAnimationFrame(frame)}
+  updateUI(computePhysics());setPaused(false);requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

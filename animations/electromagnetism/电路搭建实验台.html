@@ -1,0 +1,3472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>高中物理 · 电路搭建实验台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet"></noscript>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: #f8f5f0;
+    color: #2c2a26;
+    user-select: none;
+    display: flex; flex-direction: column;
+  }
+
+  /* ===== Apple Liquid Glass 液态玻璃风 ===== */
+  .liquid-glass {
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: url(#liquidGlassFilter) blur(2px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.35);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12), inset 0 1px 1px rgba(255,255,255,0.5), inset 0 -1px 1px rgba(255,255,255,0.1);
+    border-radius: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .liquid-glass::before {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%, rgba(255,255,255,0.15) 100%);
+    mix-blend-mode: overlay;
+  }
+
+  /* ===== 加载遮罩 ===== */
+  #loading-overlay { position: fixed; inset: 0; z-index: 9999; background: #f8f5f0; display: flex; align-items: center; justify-content: center; transition: opacity 0.5s; }
+  #loading-overlay.hidden { opacity: 0; pointer-events: none; }
+  .loader-box { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .loader-box span { font-family: "Noto Serif SC", serif; font-size: 14px; color: #5c5852; letter-spacing: 2px; }
+  .loader-bar { width: 220px; height: 4px; background: rgba(44,42,38,0.15); border-radius: 2px; overflow: hidden; }
+  .loader-fill { height: 100%; width: 0%; background: #3d5a80; border-radius: 2px; transition: width 0.3s; }
+
+  /* ===== 顶栏：液态玻璃 ===== */
+  #topbar {
+    height: 48px; flex: 0 0 48px;
+    background: rgba(255,255,255,0.25);
+    color: #2c2a26; display: flex; align-items: center; padding: 0 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.35);
+    z-index: 10; border-radius: 0; border-top: 0; border-left: 0; border-right: 0;
+    backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.5) inset, 0 4px 16px rgba(0,0,0,0.06);
+  }
+  #brand {
+    margin-right: 18px; display: flex; flex-direction: column; justify-content: center;
+    line-height: 1.15; padding: 2px 12px 2px 10px;
+    border-left: 3px solid #3d5a80; border-radius: 2px;
+  }
+  #brand .art {
+    font-family: "Noto Serif SC", "STXingkai","华文行楷","STKaiti","KaiTi","楷体","Microsoft YaHei",serif;
+    font-size: 20px; font-weight: 700; letter-spacing: 2px;
+    color: #2c2a26;
+  }
+  #brand .sub { font-size: 11px; color: #5c5852; letter-spacing: 1px; margin-top: 1px; }
+  .tb-spacer { flex: 1; }
+  .tb-btn {
+    background: rgba(255,255,255,0.2); color: #2c2a26;
+    border: 1px solid rgba(255,255,255,0.4); border-radius: 12px;
+    padding: 6px 12px; margin-left: 8px; cursor: pointer; font-size: 12px;
+    font-weight: 600; font-family: inherit;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06), inset 0 1px 1px rgba(255,255,255,0.5);
+    transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+    position: relative; overflow: hidden;
+  }
+  .tb-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0.3) 0%, transparent 50%); pointer-events: none; }
+  .tb-btn:hover { background: rgba(255,255,255,0.35); box-shadow: 0 4px 16px rgba(0,0,0,0.12), inset 0 1px 1px rgba(255,255,255,0.6); }
+  .tb-btn:active { transform: translateY(1px); box-shadow: 0 1px 4px rgba(0,0,0,0.08), inset 0 1px 1px rgba(255,255,255,0.4); }
+  .tb-btn.accent { background: rgba(61,90,128,0.7); color: #fffef9; border-color: rgba(255,255,255,0.5); box-shadow: 0 4px 16px rgba(61,90,128,0.4), inset 0 1px 1px rgba(255,255,255,0.4); }
+  .tb-btn.accent:hover { background: rgba(42,64,96,0.8); }
+  select.tb-btn { padding: 5px 8px; }
+  .tb-btn.icon { padding: 6px 9px; font-size: 16px; min-width: 36px; }
+  .tb-sep { width: 1px; height: 26px; background: rgba(44,42,38,0.15); margin: 0 6px; flex: 0 0 1px; }
+  #exampleSelect.example-sel {
+    font-weight: 700; font-size: 13px; padding: 6px 10px;
+    background: rgba(255,255,255,0.25);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.4); border-radius: 10px;
+    color: #2c2a26; box-shadow: inset 0 1px 1px rgba(255,255,255,0.3);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  #exampleSelect.example-sel:hover { border-color: rgba(61,90,128,0.5); background: rgba(255,255,255,0.35); }
+  #exampleSelect.example-sel:focus { outline: none; border-color: #3d5a80; box-shadow: 0 0 0 3px rgba(61,90,128,0.15), inset 0 1px 1px rgba(255,255,255,0.4); }
+  .tb-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  #main { flex: 1; display: flex; min-height: 0; }
+
+  /* ===== 右侧元件库 ===== */
+  #palette {
+    width: 218px; flex: 0 0 218px;
+    background: rgba(255,255,255,0.25);
+    border-left: 1px solid rgba(255,255,255,0.35);
+    overflow-y: auto; padding: 10px 8px;
+  }
+  #palette::-webkit-scrollbar { width: 4px; }
+  #palette::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.4); border-radius: 2px; }
+  .pal-title {
+    font-size: 12px; color: #2c2a26; margin: 12px 4px 6px;
+    letter-spacing: 1px; font-weight: 700;
+    position: relative; z-index: 1;
+  }
+  .pal-title:first-child { margin-top: 2px; }
+  .pal-title.cat {
+    color: #3d5a80; font-size: 12px;
+    padding-left: 8px; border-left: 3px solid #3d5a80;
+    margin-top: 14px;
+  }
+  .pal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    position: relative; z-index: 1;
+  }
+  .pal-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.4); border-radius: 12px;
+    padding: 9px 4px;
+    cursor: pointer; font-size: 12px; color: #2c2a26; font-family: inherit;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06), inset 0 1px 1px rgba(255,255,255,0.5);
+    transition: background 0.15s, box-shadow 0.15s, transform 0.15s;
+    position: relative; overflow: hidden;
+  }
+  .pal-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0.3) 0%, transparent 50%); pointer-events: none; }
+  .pal-btn:hover { background: rgba(255,255,255,0.35); box-shadow: 0 4px 12px rgba(0,0,0,0.1), inset 0 1px 1px rgba(255,255,255,0.6); transform: translateY(-1px); }
+  .pal-btn.active {
+    background: rgba(61,90,128,0.7); color: #fffef9;
+    border-color: rgba(255,255,255,0.5);
+    box-shadow: 0 4px 16px rgba(61,90,128,0.4), inset 0 1px 1px rgba(255,255,255,0.4);
+  }
+  .pal-btn canvas { width: 76px; height: 44px; position: relative; z-index: 1; }
+  .pal-btn span { font-size: 12px; line-height: 1.2; text-align: center; position: relative; z-index: 1; }
+
+  /* ===== 中间画布 ===== */
+  #stage { flex: 1; position: relative; min-width: 0; overflow: hidden; }
+  #board {
+    display: block; width: 100%; height: 100%;
+    background: #f0f0f5;
+    touch-action: none; cursor: crosshair;
+  }
+  #zoomControls {
+    position: absolute; right: 12px; bottom: 24px;
+    display: flex; flex-direction: column; gap: 6px; z-index: 10;
+    pointer-events: none;
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: url(#liquidGlassFilter) blur(2px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.35);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12), inset 0 1px 1px rgba(255,255,255,0.5);
+    border-radius: 24px; padding: 6px;
+  }
+  #zoomControls button {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4);
+    cursor: pointer; font-size: 20px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: auto; color: #2c2a26; font-family: inherit;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06), inset 0 1px 1px rgba(255,255,255,0.5);
+    transition: background 0.15s, box-shadow 0.15s, transform 0.15s;
+  }
+  #zoomControls button:hover { background: rgba(255,255,255,0.35); color: #3d5a80; box-shadow: 0 4px 12px rgba(0,0,0,0.1), inset 0 1px 1px rgba(255,255,255,0.6); }
+  #zoomControls button:active { transform: scale(0.9); }
+
+  /* ===== 左侧属性面板（抽屉，默认收起） ===== */
+  #side {
+    width: 0; flex: 0 0 0;
+    background: rgba(255,255,255,0.25);
+    border-right: none;
+    overflow-y: auto; padding: 0;
+    transition: width .25s ease, flex-basis .25s ease, padding .25s ease, border-right .25s ease;
+  }
+  #side::-webkit-scrollbar { width: 4px; }
+  #side::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.4); border-radius: 2px; }
+  #side.open { width: 290px; flex-basis: 290px; padding: 12px; border-right: 1px solid rgba(255,255,255,0.35); }
+  #sideToggle {
+    position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+    width: 20px; height: 72px; background: rgba(61,90,128,0.7); color: #fffef9;
+    border: 1px solid rgba(255,255,255,0.4); border-left: none; border-radius: 0 10px 10px 0; cursor: pointer; z-index: 12;
+    font-size: 15px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 2px 0 10px rgba(0,0,0,.18); transition: background .15s;
+    font-family: inherit;
+  }
+  #sideToggle:hover { background: rgba(42,64,96,0.8); }
+  #side .card:first-child h3 { display: flex; justify-content: space-between; align-items: center; }
+  #side .card:first-child h3 .cls { font-size: 11px; color: #5c5852; font-weight: 600; cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+  #side .card:first-child h3 .cls:hover { background: rgba(255,255,255,0.35); color: #2c2a26; }
+
+  /* ===== 画布常驻浮层（投屏可见性） ===== */
+  #statusFloat {
+    position: absolute; top: 12px; right: 12px; z-index: 11;
+    min-width: 170px; padding: 10px 18px; border-radius: 18px;
+    font-weight: 700; text-align: center;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12), inset 0 1px 1px rgba(255,255,255,0.5);
+    border: 1px solid rgba(255,255,255,0.35); transition: all .2s; color: #fff;
+    backdrop-filter: blur(8px) saturate(180%); -webkit-backdrop-filter: blur(8px) saturate(180%);
+    pointer-events: none;
+  }
+  #statusFloat .big { font-size: 22px; line-height: 1.15; letter-spacing: 1px; }
+  #statusFloat .sub { font-size: 12px; font-weight: 600; margin-top: 4px; opacity: .9; }
+  #statusFloat.ok { background: rgba(42,157,63,0.85); border-color: rgba(31,122,47,0.6); }
+  #statusFloat.bad { background: rgba(214,40,40,0.85); border-color: rgba(160,26,26,0.6); }
+  #statusFloat.warn { background: rgba(232,146,12,0.85); border-color: rgba(176,109,8,0.6); }
+  #statusFloat.idle { background: rgba(138,148,166,0.85); border-color: rgba(106,114,128,0.6); }
+
+  #readingsFloat {
+    position: absolute; top: 12px; left: 32px; z-index: 11;
+    display: none; flex-direction: column; gap: 7px; pointer-events: none;
+  }
+  #readingsFloat.show { display: flex; }
+  #readingsFloat .rd { background: rgba(20,26,36,.9); color:#fff; padding: 8px 16px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,.22); }
+  #readingsFloat .rd .n { font-size: 12px; opacity: .82; }
+  #readingsFloat .rd .v { font-size: 26px; font-weight: 700; color: #ffcc44; font-variant-numeric: tabular-nums; line-height: 1.1; }
+
+  #zoomLabel {
+    position: absolute; right: 12px; bottom: 8px; z-index: 10;
+    background: rgba(255,255,255,0.25); border: 1px solid rgba(255,255,255,0.4); border-radius: 8px;
+    font-size: 11px; color: #2c2a26; padding: 2px 8px; pointer-events: none;
+    font-variant-numeric: tabular-nums;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .card {
+    background: rgba(255,255,255,0.35); border: 1px solid rgba(255,255,255,0.4); border-radius: 14px;
+    padding: 12px 13px; margin-bottom: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06), inset 0 1px 1px rgba(255,255,255,0.4);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    position: relative; z-index: 1;
+  }
+  .card h3 {
+    margin: 0 0 8px; font-size: 12px; color: #2c2a26;
+    border-bottom: 1px solid rgba(44,42,38,0.12); padding-bottom: 6px;
+    letter-spacing: 1px; font-weight: 700;
+  }
+  .field { display: flex; align-items: center; margin: 7px 0; font-size: 13px; }
+  .field label { width: 78px; color: #5c5852; font-weight: 600; }
+  .field input[type=number] {
+    flex: 1; padding: 5px 7px;
+    border: 1px solid rgba(255,255,255,0.4); border-radius: 10px;
+    font-size: 13px; background: rgba(255,255,255,0.25); min-width: 0;
+    color: #2c2a26; font-family: inherit;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.3);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field input[type=number]:focus { outline: none; border-color: #3d5a80; box-shadow: 0 0 0 3px rgba(61,90,128,0.15), inset 0 1px 1px rgba(255,255,255,0.4); }
+  .field input[type=range] { flex: 1; }
+  .field .unit { margin-left: 6px; color: #5c5852; font-size: 12px; width: 26px; }
+  .pill-btn {
+    background: rgba(61,90,128,0.7); color: #fffef9;
+    border: 1px solid rgba(255,255,255,0.5); border-radius: 12px;
+    padding: 7px 10px; cursor: pointer; font-size: 13px;
+    width: 100%; margin-top: 6px; font-weight: 600;
+    font-family: inherit;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 4px 16px rgba(61,90,128,0.4), inset 0 1px 1px rgba(255,255,255,0.4);
+    transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+    position: relative; overflow: hidden;
+  }
+  .pill-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0.3) 0%, transparent 50%); pointer-events: none; }
+  .pill-btn:hover { background: rgba(42,64,96,0.8); box-shadow: 0 6px 20px rgba(61,90,128,0.5), inset 0 1px 1px rgba(255,255,255,0.5); }
+  .pill-btn:active { transform: translateY(1px); }
+  .pill-btn.gray { background: rgba(255,255,255,0.2); color: #2c2a26; border-color: rgba(255,255,255,0.4); box-shadow: 0 2px 8px rgba(0,0,0,0.06), inset 0 1px 1px rgba(255,255,255,0.5); }
+  .pill-btn.gray:hover { background: rgba(255,255,255,0.35); }
+  .readout {
+    font-size: 13px; padding: 5px 0;
+    border-bottom: 1px dashed rgba(44,42,38,0.12);
+    display:flex; justify-content:space-between;
+  }
+  .readout:last-child { border-bottom: none; }
+  .readout .name { color: #5c5852; }
+  .readout .val { font-weight: 700; color: #3d5a80; font-variant-numeric: tabular-nums; }
+  .status {
+    font-size: 13px; padding: 8px 10px; border-radius: 10px;
+    text-align:center; font-weight:700;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid;
+  }
+  .status.ok { background: rgba(227,246,227,0.7); color: #2a7a2a; border-color: rgba(182,226,182,0.7); }
+  .status.warn { background: rgba(253,233,210,0.7); color: #b35d10; border-color: rgba(244,201,138,0.7); }
+  .status.bad { background: rgba(251,224,224,0.7); color: #b23030; border-color: rgba(240,168,168,0.7); }
+  .status.idle { background: rgba(238,241,246,0.7); color: #5c5852; border-color: rgba(204,204,204,0.7); }
+  .hint { font-size: 11px; color: #5c5852; line-height: 1.5; }
+  .empty { color: #8a94a6; font-size: 12px; text-align:center; padding: 6px 0; }
+
+  #saveRow { display:flex; gap:6px; margin-bottom:6px; }
+  #saveRow input { flex:1; padding:5px 7px; border:1px solid rgba(255,255,255,0.4); border-radius:10px; font-size:12px; min-width:0; font-family:inherit; background: rgba(255,255,255,0.25); color: #2c2a26; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  #saveRow input:focus { outline: none; border-color: #3d5a80; box-shadow: 0 0 0 3px rgba(61,90,128,0.15); }
+  .mini-btn {
+    background: rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.4); border-radius: 10px; padding:4px 8px; cursor:pointer; font-size:12px; font-family:inherit;
+    color: #2c2a26; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06), inset 0 1px 1px rgba(255,255,255,0.5);
+    transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+  }
+  .mini-btn:hover { background: rgba(255,255,255,0.35); box-shadow: 0 4px 12px rgba(0,0,0,0.1), inset 0 1px 1px rgba(255,255,255,0.6); }
+  .mini-btn:active { transform: translateY(1px); }
+  .save-item { display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px dashed rgba(44,42,38,0.12); font-size:12px; }
+  .save-item button { background: rgba(61,90,128,0.7); color:#fffef9; border:1px solid rgba(255,255,255,0.5); border-radius:8px; padding:3px 8px; cursor:pointer; font-size:11px; margin-left:4px; }
+  .save-item button.del { background: rgba(178,48,48,0.8); }
+
+  /* ===== 滑块统一样式 ===== */
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    height: 6px; background: rgba(44,42,38,0.12); border-radius: 3px;
+    outline: none; cursor: pointer;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px;
+    border-radius: 50%; background: linear-gradient(145deg, #ffffff, #e8e8e8);
+    cursor: pointer; border: 1px solid rgba(255,255,255,0.6);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25), inset 0 1px 1px rgba(255,255,255,0.8);
+    transition: transform 0.1s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.1); }
+  input[type=range]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: linear-gradient(145deg, #ffffff, #e8e8e8); cursor: pointer; border: 1px solid rgba(255,255,255,0.6);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25), inset 0 1px 1px rgba(255,255,255,0.8);
+  }
+
+  /* ===== 探针读数浮窗 ===== */
+  #probeDisplay {
+    position: absolute; display: none;
+    background: rgba(20,26,36,.88); color: #fff;
+    padding: 8px 14px; border-radius: 8px;
+    font-size: 13px; line-height: 1.6;
+    pointer-events: none; z-index: 20;
+    white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(0,0,0,.3);
+  }
+  #probeDisplay.show { display: block; }
+  #probeDisplay .val { color: #ffcc44; font-weight: 700; }
+
+  /* ===== Toast ===== */
+  #saveModal {
+    position: fixed; inset: 0; background: rgba(20,26,36,.55);
+    display: none; align-items: center; justify-content: center; z-index: 65;
+  }
+  #saveModal.show { display: flex; }
+  #saveModal .box {
+    background: rgba(255,255,255,0.25);
+    backdrop-filter: url(#liquidGlassFilter) blur(2px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.35); border-radius: 18px; padding:22px 26px; max-width:400px; width:90vw;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12), inset 0 1px 1px rgba(255,255,255,0.5);
+    position: relative; overflow: hidden;
+  }
+  #saveModal .box::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%, rgba(255,255,255,0.15) 100%); mix-blend-mode: overlay; }
+  #saveModal .box h2 { color: #2c2a26; margin-top: 0; position: relative; z-index: 1; }
+  #saveModal .box p, #saveModal .box input { position: relative; z-index: 1; }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%);
+    background: rgba(255,255,255,0.25);
+    backdrop-filter: url(#liquidGlassFilter) blur(2px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.35); color: #2c2a26; padding: 10px 18px; border-radius: 18px;
+    font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 50;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12), inset 0 1px 1px rgba(255,255,255,0.5);
+  }
+  #toast.show { opacity: 1; }
+
+  /* ===== 帮助弹窗 ===== */
+  #modal {
+    position: fixed; inset: 0; background: rgba(20,26,36,.55);
+    display: none; align-items: center; justify-content: center; z-index: 60;
+  }
+  #modal.show { display: flex; }
+  #modal .box {
+    background: rgba(255,255,255,0.25);
+    backdrop-filter: url(#liquidGlassFilter) blur(2px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.35); border-radius: 18px;
+    padding: 22px 26px; max-width: 520px;
+    max-height: 80vh; overflow-y: auto;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12), inset 0 1px 1px rgba(255,255,255,0.5);
+    line-height: 1.7; font-size: 14px;
+    position: relative;
+  }
+  #modal .box::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%, rgba(255,255,255,0.15) 100%); mix-blend-mode: overlay; }
+  #modal .box > * { position: relative; z-index: 1; }
+  #modal h2 { margin-top: 0; color: #2c2a26; }
+  #modal b { color: #3d5a80; }
+  #modal .close { margin-top: 14px; }
+
+  @media (max-width: 900px) {
+    #palette { width: 178px; flex-basis: 178px; }
+    #side.open { width: 240px; flex-basis: 240px; }
+  }
+
+  /* ===== 高对比度模式（投屏推荐） ===== */
+  body.dark { background: #1a1f2b; color: #e8eef7; }
+  body.dark #topbar { background: rgba(30,36,48,.96); color: #eee; border-bottom-color: #4a5568; }
+  body.dark #brand .art { color: #fff; }
+  body.dark #brand .sub { color: #aab4c4; }
+  body.dark .tb-btn { background: #2a3140; color: #e8eef7; border-color: #4a5568; }
+  body.dark .tb-btn:hover { background: #3a4356; border-color: #6a7a92; }
+  body.dark .tb-btn.accent { background: #2a8fd6; border-color: #1a6fa6; }
+  body.dark .tb-btn.accent:hover { background: #1a6fa6; }
+  body.dark #palette { background: rgba(30,36,48,.97); border-left-color: #4a5568; }
+  body.dark .pal-btn { background: #2a3140; color: #e8eef7; border-color: #4a5568; }
+  body.dark .pal-btn:hover { background: #3a4356; border-color: #2a8fd6; }
+  body.dark .pal-btn.active { background: #2a8fd6; color: #fff; border-color: #1a6fa6; }
+  body.dark .pal-title { color: #aab4c4; }
+  body.dark .pal-title.cat { color: #5fb0ff; border-left-color: #5fb0ff; }
+  body.dark #side { background: rgba(30,36,48,.97); }
+  body.dark #side.open { border-right-color: #4a5568; }
+  body.dark .card { background: #2a3140; border-color: #4a5568; box-shadow: 0 2px 12px rgba(0,0,0,.3); }
+  body.dark .card h3 { color: #e8eef7; border-bottom-color: #4a5568; }
+  body.dark .field label { color: #aab4c4; }
+  body.dark .field input[type=number], body.dark #side input[type=text] { background: #1a1f2b; color: #fff; border-color: #4a5568; }
+  body.dark .empty { color: #7a8494; }
+  body.dark .readout .name { color: #aab4c4; }
+  body.dark .readout .val { color: #5fb0ff; }
+  body.dark .pill-btn.gray { background: #2a3140; color: #e8eef7; border-color: #4a5568; }
+  body.dark .pill-btn.gray:hover { background: #3a4356; }
+  body.dark #board { background: #232a38; }
+  body.dark #sideToggle { background: #2a8fd6; }
+  body.dark #sideToggle:hover { background: #1a6fa6; }
+  body.dark #zoomLabel { background: rgba(30,36,48,.92); color: #e8eef7; border-color: #4a5568; }
+  body.dark #zoomControls button { background: rgba(30,36,48,.92); color: #e8eef7; border-color: #4a5568; }
+  body.dark #toast { background: rgba(20,26,36,.95); color: #fff; }
+  body.dark #modal .box, body.dark #saveModal .box { background: #2a3140; color: #e8eef7; border-color: #4a5568; }
+  body.dark #modal h2 { color: #fff; }
+  body.dark #modal b { color: #5fb0ff; }
+  body.dark #readingsFloat .rd { background: rgba(10,14,22,.92); }
+  body.dark .hint { color: #aab4c4; }
+  body.dark input[type=range] { background: #4a5568; }
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+  <filter id="liquidGlassFilter" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="3" result="noise"/>
+    <feGaussianBlur in="noise" stdDeviation="2" result="blurred"/>
+    <feDisplacementMap in="SourceGraphic" in2="blurred" scale="35" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+<div id="loading-overlay">
+    <div class="loader-box">
+        <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
+        <span>加载中…</span>
+    </div>
+</div>
+<div id="topbar" class="liquid-glass">
+  <div id="brand">
+    <div class="art">电路搭建实验台</div>
+    <div class="sub">宜兴一中&nbsp;陈老师 · 高中物理直流电路</div>
+  </div>
+  <select class="tb-btn accent example-sel" id="exampleSelect">
+    <option value="">📚 示例电路…</option>
+    <option value="series">串联电路</option>
+    <option value="parallel">并联电路</option>
+    <option value="va_internal">伏安法测内阻（内接法）</option>
+    <option value="va_external">伏安法测内阻（外接法）</option>
+    <option value="rheostat_limit">限流电路</option>
+    <option value="rheostat_divider">分压电路</option>
+    <option value="transmission">远距离输电</option>
+    <option value="ac_basic">交流电路</option>
+    <option value="transformer_up">变压器升压</option>
+  </select>
+  <span class="tb-spacer"></span>
+  <button class="tb-btn icon" id="btnUndo" title="撤销 (Ctrl+Z)">↶</button>
+  <button class="tb-btn icon" id="btnRedo" title="重做 (Ctrl+Y)">↷</button>
+  <span class="tb-sep"></span>
+  <button class="tb-btn" id="btnSave">保存</button>
+  <button class="tb-btn" id="btnLoad">读取</button>
+  <button class="tb-btn" id="btnExportPNG" title="导出电路图为 PNG 图片">🖼 导图</button>
+  <span class="tb-sep"></span>
+  <button class="tb-btn accent" id="btnPause">⏸ 暂停</button>
+  <button class="tb-btn" id="btnReset" title="复位仿真：开关断开、电容/电感清零，保留电路结构">⟳ 重置</button>
+  <button class="tb-btn" id="btnClear">清空</button>
+  <span class="tb-sep"></span>
+  <button class="tb-btn icon" id="btnContrast" title="切换高对比度模式（投屏推荐）">🌓</button>
+  <button class="tb-btn icon" id="btnFullscreen" title="全屏 (F11)">⛶</button>
+  <button class="tb-btn" id="btnHelp">帮助</button>
+</div>
+<div id="main">
+  <div id="side" class="liquid-glass">
+    <div class="card">
+      <h3>元件属性<span class="cls" id="sideClose" title="收起">收起 ✕</span></h3>
+      <div id="props"><div class="empty">未选中元件</div></div>
+    </div>
+  </div>
+  <div id="stage">
+    <button id="sideToggle" title="展开属性面板">►</button>
+    <canvas id="board"></canvas>
+    <div id="statusFloat" class="liquid-glass idle"><div class="big">未通电</div><div class="sub">电路中没有电源</div></div>
+    <div id="readingsFloat"></div>
+    <div id="zoomControls" class="liquid-glass">
+      <button id="zoomIn" title="放大">+</button>
+      <button id="zoomOut" title="缩小">−</button>
+    </div>
+    <div id="zoomLabel">100%</div>
+  </div>
+  <div id="palette" class="liquid-glass">
+    <div class="pal-title">操作工具</div>
+    <div class="pal-grid">
+      <div class="pal-btn active" data-tool="select"><canvas></canvas><span>选择</span></div>
+      <div class="pal-btn" data-tool="probe"><canvas></canvas><span>探针</span></div>
+    </div>
+    <div class="pal-title cat">电源</div>
+    <div class="pal-grid">
+      <div class="pal-btn" data-tool="battery"><canvas></canvas><span>电池</span></div>
+      <div class="pal-btn" data-tool="acsource"><canvas></canvas><span>交流电源</span></div>
+    </div>
+    <div class="pal-title cat">导体与控制</div>
+    <div class="pal-grid">
+      <div class="pal-btn" data-tool="wire"><canvas></canvas><span>导线</span></div>
+      <div class="pal-btn" data-tool="switch"><canvas></canvas><span>开关</span></div>
+      <div class="pal-btn" data-tool="rheostat"><canvas></canvas><span>变阻器</span></div>
+    </div>
+    <div class="pal-title cat">负载</div>
+    <div class="pal-grid">
+      <div class="pal-btn" data-tool="resistor"><canvas></canvas><span>电阻</span></div>
+      <div class="pal-btn" data-tool="bulb"><canvas></canvas><span>灯泡</span></div>
+      <div class="pal-btn" data-tool="motor"><canvas></canvas><span>电动机</span></div>
+      <div class="pal-btn" data-tool="inductor"><canvas></canvas><span>电感</span></div>
+      <div class="pal-btn" data-tool="capacitor"><canvas></canvas><span>电容</span></div>
+    </div>
+    <div class="pal-title cat">测量</div>
+    <div class="pal-grid">
+      <div class="pal-btn" data-tool="ammeter"><canvas></canvas><span>电流表</span></div>
+      <div class="pal-btn" data-tool="voltmeter"><canvas></canvas><span>电压表</span></div>
+    </div>
+    <div class="pal-title cat">半导体与其他</div>
+    <div class="pal-grid">
+      <div class="pal-btn" data-tool="diode"><canvas></canvas><span>二极管</span></div>
+      <div class="pal-btn" data-tool="transformer"><canvas></canvas><span>变压器</span></div>
+    </div>
+  </div>
+</div>
+<div id="toast" class="liquid-glass"></div>
+<div id="probeDisplay"></div>
+<div id="saveModal"><div class="box liquid-glass">
+  <h2>保存电路</h2>
+  <p style="margin:8px 0 4px;font-size:13px;">文件名：</p>
+  <input type="text" id="saveFileName" style="width:100%;padding:7px 10px;border:1px solid rgba(255,255,255,0.4);border-radius:10px;font-size:14px;font-family:inherit;box-sizing:border-box;background:rgba(255,255,255,0.25);color:#2c2a26;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:inset 0 1px 1px rgba(255,255,255,0.3);">
+  <div style="display:flex;gap:8px;margin-top:12px;">
+    <button class="pill-btn gray" id="saveCancel" style="flex:1">取消</button>
+    <button class="pill-btn" id="saveConfirm" style="flex:2">保存</button>
+  </div>
+</div></div>
+<div id="modal"><div class="box liquid-glass"><h2>使用帮助</h2>
+  <div id="helpContent"></div>
+  <button class="pill-btn close">知道了</button></div></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ===================== 常量与状态 ===================== */
+const G = 19;
+const OFFSET = G;
+const R_WIRE = 1e-6;
+const I_SHORT = 60;
+const PARTICLE_BASE_SPEED = 140;
+const PARTICLE_MIN_SPEED = 45;
+const PARTICLE_SPACING = 14;
+const EPS_I = 1e-9;
+const EPS_V = 1e-12;
+const HIT_RADIUS = 9;
+const GAUSS_THRESH = 1e-14;
+const DIODE_ITER_MAX = 20;
+const L_DECAY = 0.82;
+const SIM_STEP = 0.0005;
+const TYPES = ["select","wire","battery","resistor","bulb","switch","rheostat",
+             "capacitor","inductor","diode","motor","ammeter","voltmeter","acsource","transformer","probe"];
+
+/* 统一风格配色（与 physics-animation-ui-style skill 一致） */
+var COLOR = {
+  wire: "#222222",          // 导线/引线：黑
+  wireHi: "rgba(255,255,255,0.35)",  // 导线高光
+  terminal: "#222222",      // 端子点边框
+  terminalFill: "#ffffff",  // 端子点填充
+  metal: "#9aa3ad",         // 金属杆
+  metalDark: "#6a727c",     // 金属深色
+  resistor: "#cdb87f",      // 电阻主体
+  resistorDark: "#7a6a45",  // 电阻边框
+  label: "#333333",         // 标签文字
+  labelMuted: "#555555",    // 次要文字
+  valueText: "#0055cc",     // 数值文字（强调蓝）
+  particle: "rgba(220,30,30,0.9)",   // 电流粒子：红色
+  particleCore: "#ff6060",   // 粒子核心
+  junction: "#222222",      // 连接点
+  grid: "#cccccc"           // 网格点
+};
+
+var board = document.getElementById("board");
+var ctx = board.getContext("2d");
+function pushCtx(cx) { var o=ctx; ctx=cx; return o; }
+function popCtx(cx) { ctx=cx; }
+var dpr = 1, cssW = 0, cssH = 0;
+
+var components = [];
+var nextId = 1;
+var selected = null;
+var tool = "select";
+var placing = null;
+var moving = null;
+var knobDrag = null;
+var panning = null;
+var pointerDownPos = null;
+var movedDuringPress = false;
+var lastTs = 0;
+var nodeVoltages = {};
+var terminalVoltage = {};
+var particleT = 0;
+var undoStack = [], redoStack = [], _inUndo = false;
+const MAX_UNDO = 50;
+var viewOffsetX = 0, viewOffsetY = 0;
+var viewScale = 2, MIN_SCALE = 0.4, MAX_SCALE = 8, ZOOM_FACTOR = 1.2;
+var _activePointers = {}, _pinchData = null;
+var running = true;
+var paused = false;
+var inductorCurrents = {};
+var capacitorVoltages = {};
+var _simTime = 0;
+var _lastTickTs = 0;
+var _probePoints = [];
+
+/* ===================== 工具函数 ===================== */
+function g2p(gx, gy){ return { x: gx*G + OFFSET, y: gy*G + OFFSET }; }
+function p2g(x, y){ return { gx: Math.round((x-OFFSET)/G), gy: Math.round((y-OFFSET)/G) }; }
+function zoomAt(cx, cy, newScale){
+  newScale = clamp(newScale, MIN_SCALE, MAX_SCALE);
+  var wx = (cx - viewOffsetX) / viewScale;
+  var wy = (cy - viewOffsetY) / viewScale;
+  viewOffsetX = cx - wx * newScale;
+  viewOffsetY = cy - wy * newScale;
+  viewScale = newScale;
+  draw();
+  updateZoomLabel();
+}
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function dist(ax,ay,bx,by){ var dx=ax-bx, dy=ay-by; return Math.sqrt(dx*dx+dy*dy); }
+function distToSeg(px,py,ax,ay,bx,by){
+  var dx=bx-ax, dy=by-ay; var l2=dx*dx+dy*dy;
+  if(l2===0) return dist(px,py,ax,ay);
+  var t=((px-ax)*dx+(py-ay)*dy)/l2; t=clamp(t,0,1);
+  return dist(px,py,ax+dx*t,ay+dy*t);
+}
+function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._t); t._t=setTimeout(function(){ t.classList.remove("show"); },1800); }
+
+function snapshotState(){ return JSON.stringify({ comps: serialize(), nextId: nextId }); }
+function pushHistory(){
+  if(_inUndo) return;
+  var s = snapshotState();
+  if(undoStack.length && undoStack[undoStack.length-1] === s) return;
+  undoStack.push(s);
+  if(undoStack.length > MAX_UNDO) undoStack.shift();
+  redoStack = [];
+  updateUndoRedoBtns();
+}
+function restoreSnapshot(s){
+  _inUndo = true;
+  try{
+    var d = JSON.parse(s);
+    loadFrom(d.comps, Math.max(1,d.nextId-d.comps.length));
+  }catch(e){}
+  _inUndo = false;
+}
+function undo(){
+  if(!undoStack.length){ toast("没有可撤销的操作"); return; }
+  var cur = snapshotState();
+  redoStack.push(cur);
+  restoreSnapshot(undoStack.pop());
+  toast("撤销");
+  updateUndoRedoBtns();
+}
+function redo(){
+  if(!redoStack.length){ toast("没有可重做的操作"); return; }
+  var cur = snapshotState();
+  undoStack.push(cur);
+  restoreSnapshot(redoStack.pop());
+  toast("重做");
+  updateUndoRedoBtns();
+}
+
+function fmtSI(v, unit){
+  if(v===0 || !isFinite(v)) return "0 " + unit;
+  var a=Math.abs(v);
+  var pre="", f=1;
+  if(a>=1e6){pre="M";f=1e6;} else if(a>=1e3){pre="k";f=1e3;}
+  else if(a>=1){pre="";f=1;} else if(a>=1e-3){pre="m";f=1e-3;}
+  else if(a>=1e-6){pre="µ";f=1e-6;} else if(a>=1e-9){pre="n";f=1e-9;} else {pre="p";f=1e-12;}
+  var val=v/f;
+  var s = (a>=100? val.toFixed(0) : a>=10? val.toFixed(1) : a>=1? val.toFixed(2) : val.toFixed(3));
+  return s + " " + pre + unit;
+}
+function fmtA(v){ return fmtSI(v,"A"); }
+function fmtV(v){ return fmtSI(v,"V"); }
+function fmtR(v){ return fmtSI(v,"Ω"); }
+function fmtC(v){ return fmtSI(v,"F"); }
+function fmtL(v){ return fmtSI(v,"H"); }
+
+/* ===================== 元件工厂 ===================== */
+function createComponent(type, a, b){
+  var c = { id: nextId++, type: type, a: {gx:a.gx,gy:a.gy}, b: {gx:b.gx,gy:b.gy},
+            angle: 0, current:0, voltage:0, power:0, label:"" };
+  switch(type){
+    case "battery": c.V=6; c.r=0.5; break;
+    case "resistor": c.R=10; break;
+    case "bulb": c.R=10; c.ratedW=3; c.bright=0; break;
+    case "switch": c.closed=false; break;
+    case "wire": break;
+    case "capacitor": c.C=100e-6; c.charge=0; break;
+    case "inductor": c.L=10e-3; break;
+    case "diode": c.on=false; break;
+    case "motor": c.R=5; c.spin=0; break;
+    case "ammeter": break;
+    case "voltmeter": break;
+    case "rheostat": c.Rmax=50; c.position=0.5; c.R=25; c.c=null; c.d=null; break;
+    case "acsource": c.V0=6; c.f=50; c.phase=0; break;
+    case "transformer": c.n=2; c.gridH=1; c.c=null; c.d=null; c.currentSec=0; break;
+  }
+  return c;
+}
+function isHorizontal(c){ return c.a.gy===c.b.gy; }
+function compLength(c){ return isHorizontal(c)? Math.abs(c.b.gx-c.a.gx)*G : Math.abs(c.b.gy-c.a.gy)*G; }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function keyOf(t){ return t.gx+","+t.gy; }
+function cloneTerm(t){ return {gx:t.gx, gy:t.gy}; }
+function rheostatSliderGrid(c){
+  // 滑片在电阻丝上的实际位置（网格坐标）
+  return { gx: lerp(c.a.gx, c.b.gx, c.position), gy: lerp(c.a.gy, c.b.gy, c.position) };
+}
+function rheostatUpdateTerminals(c){
+  // C/D 位于 A/B 的局部法线方向；绘制、命中与求解共用同一组端子。
+  var h=c.type==="transformer" ? (c.gridH||1) : 2;
+  var dx=c.b.gx-c.a.gx, dy=c.b.gy-c.a.gy;
+  var len=Math.hypot(dx,dy)||1;
+  var ox=Math.round(h*dy/len), oy=Math.round(-h*dx/len);
+  c.c={gx:c.a.gx+ox, gy:c.a.gy+oy};
+  c.d={gx:c.b.gx+ox, gy:c.b.gy+oy};
+}
+
+function secondaryOffset(c){
+  if(!c.c) rheostatUpdateTerminals(c);
+  var p=g2p(c.c.gx,c.c.gy);
+  return toLocal(c,p.x,p.y);
+}
+
+/* ===================== 画布尺寸 ===================== */
+function resize(){
+  var stage = document.getElementById("stage");
+  cssW = stage.clientWidth; cssH = stage.clientHeight;
+  dpr = window.devicePixelRatio || 1;
+  board.width = Math.floor(cssW*dpr);
+  board.height = Math.floor(cssH*dpr);
+  board.style.width = cssW+"px";
+  board.style.height = cssH+"px";
+  draw();
+}
+window.addEventListener("resize", resize);
+
+/* ===================== 绘制：本地坐标系 ===================== */
+var frameAng = 0;
+function withFrame(c, fn){
+  var pa=g2p(c.a.gx,c.a.gy), pb=g2p(c.b.gx,c.b.gy);
+  var L=compLength(c);
+  var ang=Math.atan2(pb.y-pa.y, pb.x-pa.x);
+  frameAng = ang;
+  ctx.save();
+  ctx.translate(pa.x, pa.y);
+  ctx.rotate(ang);
+  fn(L, c);
+  ctx.restore();
+  frameAng = 0;
+}
+function hText(x, y, str){
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(-frameAng);
+  ctx.textAlign = "center";
+  ctx.fillText(str, 0, 0);
+  ctx.restore();
+}
+
+function lead(x0,x1){
+  // 引线：黑色，与统一风格一致
+  ctx.strokeStyle=COLOR.wire; ctx.lineWidth=2.8; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(x0,0); ctx.lineTo(x1,0); ctx.stroke();
+  ctx.strokeStyle=COLOR.wireHi; ctx.lineWidth=0.9;
+  ctx.beginPath(); ctx.moveTo(x0,-0.9); ctx.lineTo(x1,-0.9); ctx.stroke();
+}
+function terminalDot(x){
+  ctx.fillStyle=COLOR.terminalFill; ctx.strokeStyle=COLOR.terminal; ctx.lineWidth=1.4;
+  ctx.beginPath(); ctx.arc(x,0,4,0,Math.PI*2); ctx.fill(); ctx.stroke();
+}
+function drawTerminalAt(x,y){
+  ctx.fillStyle=COLOR.terminalFill; ctx.strokeStyle=COLOR.terminal; ctx.lineWidth=1.4;
+  ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill(); ctx.stroke();
+}
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r); ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h); ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r); ctx.closePath();
+}
+function metalVGrad(x,y,h){
+  var g=ctx.createLinearGradient(x,y,x,y+h);
+  g.addColorStop(0,"#f4f6f8"); g.addColorStop(.5,"#b9c2cc"); g.addColorStop(1,"#7d8794");
+  return g;
+}
+function setShadow(on){
+  if(on){ ctx.shadowColor="rgba(0,0,0,.2)"; ctx.shadowBlur=2.5; ctx.shadowOffsetX=0.6; ctx.shadowOffsetY=1.4; }
+  else { ctx.shadowColor="transparent"; ctx.shadowBlur=0; ctx.shadowOffsetX=0; ctx.shadowOffsetY=0; }
+}
+
+/* ---- 各元件绘制（本地坐标：a=(0,0), b=(L,0)） ---- */
+function drawWire(L,c){
+  ctx.strokeStyle=COLOR.wire; ctx.lineWidth=3.2; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(L,0); ctx.stroke();
+  ctx.strokeStyle=COLOR.wireHi; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(0,-1); ctx.lineTo(L,-1); ctx.stroke();
+}
+var BAND_COLORS=["#2b2b2b","#7a3f1d","#c62828","#e07b1a","#f1c40f","#27ae60",
+                 "#2980d9","#8e44ad","#7f8c8d","#ecf0f1"];
+function bands(R){
+  if(R<1) return null;
+  var sig=R, m=0;
+  while(sig>=100){sig/=10;m++;} while(sig<10){sig*=10;m--;}
+  var d1=Math.floor(sig/10), d2=Math.floor(sig)%10;
+  return [BAND_COLORS[d1],BAND_COLORS[d2],BAND_COLORS[Math.min(m,9)],"#d4af37"];
+}
+function drawResistor(L,c){
+  // 电阻体宽度：优先 36，但在短段（如 2 格）下按 L*0.78 自适应，保证引线可见且主体不压缩
+  var bw=Math.min(42, Math.max(28, L*0.78)), bs=L/2-bw/2, be=L/2+bw/2;
+  var h=11;
+  lead(0,bs); lead(be,L);
+  var g=ctx.createLinearGradient(0,-h,0,h);
+  g.addColorStop(0,"#e8d9a8"); g.addColorStop(.5,"#cdb87f"); g.addColorStop(1,"#9c8755");
+  setShadow(true);
+  ctx.fillStyle=g; ctx.strokeStyle=COLOR.resistorDark; ctx.lineWidth=1.2;
+  roundRect(bs,-h,bw,2*h,h); ctx.fill(); ctx.stroke();
+  setShadow(false);
+  ctx.fillStyle="rgba(255,255,255,.28)"; roundRect(bs+2,-h+2,bw-4,3.5,h*0.5); ctx.fill();
+  var b=bands(c.R);
+  if(b){
+    var n=b.length, seg=bw/(n+1);
+    for(var i=0;i<n;i++){
+      ctx.fillStyle=b[i];
+      ctx.fillRect(bs+seg*(i+1)-1.6, -h+1, 3.2, 2*h-2);
+    }
+  }
+  ctx.fillStyle=COLOR.labelMuted; ctx.font="10.5px sans-serif";
+  hText(L/2, -h-6, fmtR(c.R));
+  terminalDot(0); terminalDot(L);
+}
+function drawBulb(L,c){
+  var cx=L/2, r=Math.min(L*0.4,22);
+  // 符号内连接线（随 L 伸缩，非固定引线）
+  lead(0,cx-r); lead(cx+r,L);
+  var br=c.bright||0;
+  if(br>0.02){
+    var gg=ctx.createRadialGradient(cx,0,2,cx,0,r+20);
+    gg.addColorStop(0,"rgba(255,246,192,"+(0.95*br)+")");
+    gg.addColorStop(.4,"rgba(255,207,74,"+(0.6*br)+")");
+    gg.addColorStop(1,"rgba(255,122,0,0)");
+    ctx.fillStyle=gg; ctx.beginPath(); ctx.arc(cx,0,r+20,0,Math.PI*2); ctx.fill();
+  }
+  var glass=ctx.createRadialGradient(cx-4,-4,1,cx,0,r);
+  glass.addColorStop(0,"rgba(255,255,255,"+(0.9-0.35*br)+")");
+  glass.addColorStop(.55,"rgba(207,227,234,"+(0.55-0.2*br)+")");
+  glass.addColorStop(1,"rgba(159,184,194,"+(0.4+0.4*br)+")");
+  setShadow(true);
+  ctx.fillStyle=glass; ctx.strokeStyle="rgba(80,90,100,.85)"; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.arc(cx,0,r,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  setShadow(false);
+  terminalDot(0); terminalDot(L);
+}
+function drawBattery(L,c){
+  // 图标固定尺寸居中，引线自适应拉伸（同灯泡风格）
+  var bw=Math.min(42, L*0.5), bs=L/2-bw/2, be=L/2+bw/2;
+  lead(0,bs); lead(be,L);
+  var h=15;
+  var g=ctx.createLinearGradient(0,-h,0,h);
+  g.addColorStop(0,"#3a3a3a"); g.addColorStop(.5,"#222"); g.addColorStop(1,"#111");
+  setShadow(true);
+  ctx.fillStyle=g; ctx.strokeStyle="#000"; ctx.lineWidth=1.3;
+  roundRect(bs,-h,bw,2*h,6); ctx.fill(); ctx.stroke();
+  setShadow(false);
+  var posX=bs+bw*0.28, negX=bs+bw*0.72;
+  ctx.fillStyle=metalVGrad(negX-3,-10,20);
+  ctx.strokeStyle="#3a3a3a"; ctx.lineWidth=1;
+  roundRect(negX-3,-10,6,20,2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle="#f4e9c1"; ctx.strokeStyle="#b9a96a"; ctx.lineWidth=1;
+  roundRect(bs+8,-9,bw-16,18,3); ctx.fill(); ctx.stroke();
+  ctx.fillStyle="#c00"; ctx.font="bold 13px sans-serif";
+  hText(posX, -h-3, "+");
+  ctx.fillStyle="#222"; ctx.font="bold 14px sans-serif";
+  hText(negX, -h-2, "−");
+  ctx.fillStyle=COLOR.valueText; ctx.font="bold 11px sans-serif";
+  hText(L/2, 4, c.V+"V");
+  if(c.r){ ctx.fillStyle=COLOR.labelMuted; ctx.font="9.5px sans-serif"; hText(L/2, h+13, "r="+fmtR(c.r)); }
+  terminalDot(0); terminalDot(L);
+}
+function drawSwitch(L,c){
+  var bs=L*0.20, be=L*0.80;
+  lead(0,bs); lead(be,L);
+  setShadow(true);
+  var wg=ctx.createLinearGradient(0,-3,0,12);
+  wg.addColorStop(0,"#9c6b3f"); wg.addColorStop(1,"#5e3c20");
+  ctx.fillStyle=wg; ctx.strokeStyle="#4a2f18"; ctx.lineWidth=1;
+  roundRect(bs-6,-3,be-bs+12,14,3); ctx.fill(); ctx.stroke();
+  setShadow(false);
+  ctx.fillStyle=metalVGrad(bs-3.5,-3.5,7);
+  ctx.strokeStyle="#555"; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.arc(bs,0,3.5,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(be,0,3.5,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle=COLOR.metal; ctx.lineWidth=3.6; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(bs,0);
+  if(c.closed){ ctx.lineTo(be,0); }
+  else { ctx.lineTo(be-6,-18); }
+  ctx.stroke();
+  ctx.fillStyle=COLOR.metalDark; ctx.strokeStyle="#3a3a3a"; ctx.lineWidth=0.8;
+  if(c.closed){ ctx.beginPath(); ctx.arc(be,0,3.2,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
+  else { ctx.beginPath(); ctx.arc(be-6,-18,3.2,0,Math.PI*2); ctx.fill(); ctx.stroke(); }
+  ctx.fillStyle=c.closed?"#2a7a2a":"#b23030"; ctx.font="10.5px sans-serif";
+  hText(L/2, -22, c.closed?"闭合":"断开");
+  terminalDot(0); terminalDot(L);
+}
+function drawCapacitor(L,c){
+  var cx=L/2, g=Math.min(5, L*0.08), ph=Math.min(16, L*0.28);
+  lead(0,cx-g); lead(cx+g,L);
+  setShadow(true);
+  ctx.fillStyle=metalVGrad(cx-g-2,-ph,2*ph);
+  ctx.strokeStyle="#555"; ctx.lineWidth=1;
+  roundRect(cx-g-2,-ph,4,2*ph,1); ctx.fill(); ctx.stroke();
+  roundRect(cx+g-2,-ph,4,2*ph,1); ctx.fill(); ctx.stroke();
+  setShadow(false);
+
+  // 根据物理电压极性显示正负号（对准极板中心）
+  // voltage = Va - Vb, 端子 a 在左(0), 端子 b 在右(L)
+  // voltage > 0 → 左板正, 右板负;  voltage < 0 → 左板负, 右板正
+  // |voltage| ≤ EPS_V → 不带电, 不显示任何正负号
+  var v = c.voltage || 0;
+  if(Math.abs(v) > EPS_V){
+    var leftPos = v > 0;
+    ctx.fillStyle="#b23030"; ctx.font="bold 13px sans-serif";
+    hText(cx-g, -ph-4, leftPos ? "+" : "−");
+    ctx.fillStyle="#222"; ctx.font="bold 13px sans-serif";
+    hText(cx+g, -ph-4, leftPos ? "−" : "+");
+  }
+
+  // 只显示两端电压绝对值
+  ctx.fillStyle=COLOR.valueText; ctx.font="bold 10px sans-serif";
+  hText(cx, ph+14, fmtV(Math.abs(v)));
+
+  terminalDot(0); terminalDot(L);
+}
+function drawInductor(L,c){
+  var pad=Math.min(6, L*0.06);
+  var bw=L-2*pad, bs=pad, be=L-pad, n=Math.max(3, Math.round(bw/6)), seg=bw/n;
+  lead(0,bs); lead(be,L);
+  ctx.strokeStyle=COLOR.wire; ctx.lineWidth=2.8; ctx.lineCap="round";
+  for(var i=0;i<n;i++){
+    var x0=bs+i*seg;
+    ctx.beginPath();
+    ctx.arc(x0+seg/2,0,seg/2,Math.PI,0,false);
+    ctx.stroke();
+  }
+  ctx.strokeStyle="rgba(255,255,255,.35)"; ctx.lineWidth=1;
+  for(i=0;i<n;i++){
+    var x0=bs+i*seg;
+    ctx.beginPath();
+    ctx.arc(x0+seg/2,-0.6,seg/2-0.6,Math.PI,0,false);
+    ctx.stroke();
+  }
+  ctx.fillStyle=COLOR.labelMuted; ctx.font="10.5px sans-serif";
+  hText(L/2, -seg/2-7, fmtL(c.L));
+  terminalDot(0); terminalDot(L);
+}
+function drawDiode(L,c){
+  // 图标固定尺寸居中，引线自适应拉伸（同灯泡风格）
+  var bw=Math.min(26, L*0.4), bs=L/2-bw/2, be=L/2+bw/2, h=12;
+  lead(0,bs); lead(be,L);
+  var g=ctx.createLinearGradient(0,-h,0,h);
+  g.addColorStop(0,"#5a5f66"); g.addColorStop(1,"#2c3036");
+  setShadow(true);
+  ctx.fillStyle=g; ctx.strokeStyle="#1a1d22"; ctx.lineWidth=1.2;
+  ctx.beginPath(); ctx.moveTo(bs,-h); ctx.lineTo(be,0); ctx.lineTo(bs,h); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  setShadow(false);
+  ctx.fillStyle="#15171b";
+  roundRect(be-2,-h,4,2*h,1); ctx.fill();
+  ctx.fillStyle=COLOR.labelMuted; ctx.font="10.5px sans-serif";
+  hText(L/2, -h-5, "二极管");
+  terminalDot(0); terminalDot(L);
+}
+function drawMotor(L,c){
+  var cx=L/2, r=Math.min(L*0.4,20);
+  lead(0,cx-r); lead(cx+r,L);
+  var g=ctx.createLinearGradient(cx,-r,cx,r);
+  g.addColorStop(0,"#6a6f78"); g.addColorStop(.5,"#3a3f48"); g.addColorStop(1,"#22262d");
+  setShadow(true);
+  ctx.fillStyle=g; ctx.strokeStyle="#22262d"; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.arc(cx,0,r,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  setShadow(false);
+  ctx.strokeStyle=metalVGrad(cx-r,0,2*r); ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(cx,0,r-1,0,Math.PI*2); ctx.stroke();
+  ctx.save(); ctx.translate(cx,0); ctx.rotate(c.angle||0);
+  for(var k=0;k<4;k++){
+    ctx.save(); ctx.rotate(k*Math.PI/2);
+    ctx.beginPath();
+    ctx.moveTo(0,0); ctx.lineTo(3,-r*0.78);
+    ctx.arc(r*0.55,-r*0.62, r*0.42, Math.PI*1.05, -0.15, false);
+    ctx.closePath();
+    ctx.fillStyle="rgba(120,170,220,0.72)"; ctx.fill();
+    ctx.strokeStyle="rgba(80,120,180,.9)"; ctx.lineWidth=0.8; ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+  ctx.fillStyle="#222"; ctx.beginPath(); ctx.arc(cx,0,4,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#cfe0f0"; ctx.font="bold 11px sans-serif";
+  hText(cx, 3.5, "M");
+  ctx.fillStyle=COLOR.labelMuted; ctx.font="10px sans-serif";
+  hText(cx, r+13, "电动机");
+  terminalDot(0); terminalDot(L);
+}
+function drawMeter(L,c,isA){
+  var cx=L/2, r=Math.min(L*0.4,21);
+  lead(0,cx-r); lead(cx+r,L);
+  var face=ctx.createRadialGradient(cx-4,-6,2,cx,-2,r);
+  face.addColorStop(0,"#fbf6e6"); face.addColorStop(1,"#d8cba2");
+  setShadow(true);
+  ctx.fillStyle=face; ctx.strokeStyle="#444"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(cx,-2,r,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  setShadow(false);
+  ctx.strokeStyle=metalVGrad(cx-r,0,2*r); ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(cx,-2,r-1,0,Math.PI*2); ctx.stroke();
+  var val=Math.abs(isA?c.current:c.voltage);
+  var full=c._full||1;
+  var ang=clamp(val/full,0,1)*50*(Math.PI/180);
+  ctx.strokeStyle="#999"; ctx.lineWidth=1;
+  for(var k=-2;k<=2;k++){
+    var ta=k*25*(Math.PI/180);
+    ctx.beginPath();
+    ctx.moveTo(cx+14*Math.sin(ta), -2-14*Math.cos(ta));
+    ctx.lineTo(cx+18*Math.sin(ta), -2-18*Math.cos(ta)); ctx.stroke();
+  }
+  ctx.strokeStyle="#c00"; ctx.lineWidth=1.8; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(cx,-2);
+  ctx.lineTo(cx+18*Math.sin(ang), -2-18*Math.cos(ang)); ctx.stroke();
+  ctx.fillStyle="#222"; ctx.beginPath(); ctx.arc(cx,-2,2.4,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle=isA?"#0a7a3a":"#0a4a9a"; ctx.font="bold 13px sans-serif";
+  hText(cx, -2+r*0.32, isA?"A":"V");
+  ctx.fillStyle="#222"; ctx.font="bold 9.5px sans-serif";
+  hText(cx, r+12, isA?fmtA(val):fmtV(val));
+  terminalDot(0); terminalDot(L);
+}
+function drawAmmeter(L,c){ drawMeter(L,c,true); }
+function drawVoltmeter(L,c){ drawMeter(L,c,false); }
+/* ---- 并联电压表：偏移支路绘制（嵌入时不断切导线） ---- */
+function drawVoltmeterParallel(L,c){
+  var off = G * 1.5;
+  var cx = L/2, r = Math.min(L*0.16, 15);
+  var cy = -off;
+  // 垂直引线：主线两端上引到支路
+  ctx.strokeStyle = COLOR.wire; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(L,0); ctx.lineTo(L,cy); ctx.stroke();
+  // 支路导线（中间断开放表盘）
+  ctx.beginPath(); ctx.moveTo(0,cy); ctx.lineTo(cx-r,cy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx+r,cy); ctx.lineTo(L,cy); ctx.stroke();
+  ctx.strokeStyle=COLOR.wireHi; ctx.lineWidth=0.9;
+  ctx.beginPath(); ctx.moveTo(0,cy-0.9); ctx.lineTo(cx-r,cy-0.9); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx+r,cy-0.9); ctx.lineTo(L,cy-0.9); ctx.stroke();
+  // 表盘
+  var face=ctx.createRadialGradient(cx-4,cy-6,2,cx,cy-2,r);
+  face.addColorStop(0,"#fbf6e6"); face.addColorStop(1,"#d8cba2");
+  setShadow(true);
+  ctx.fillStyle=face; ctx.strokeStyle="#444"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(cx,cy-2,r,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  setShadow(false);
+  ctx.strokeStyle=metalVGrad(cx-r,cy,2*r); ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(cx,cy-2,r-1,0,Math.PI*2); ctx.stroke();
+  var val=Math.abs(c.voltage);
+  var full=c._full||1;
+  var ang=clamp(val/full,0,1)*50*(Math.PI/180);
+  ctx.strokeStyle="#999"; ctx.lineWidth=1;
+  for(var k=-2;k<=2;k++){
+    var ta=k*25*(Math.PI/180);
+    ctx.beginPath();
+    ctx.moveTo(cx+14*Math.sin(ta), cy-2-14*Math.cos(ta));
+    ctx.lineTo(cx+18*Math.sin(ta), cy-2-18*Math.cos(ta)); ctx.stroke();
+  }
+  ctx.strokeStyle="#c00"; ctx.lineWidth=1.8; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(cx,cy-2);
+  ctx.lineTo(cx+18*Math.sin(ang), cy-2-18*Math.cos(ang)); ctx.stroke();
+  ctx.fillStyle="#222"; ctx.beginPath(); ctx.arc(cx,cy-2,2.4,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#0a4a9a"; ctx.font="bold 12px sans-serif";
+  hText(cx, cy-2+r*0.32, "V");
+  ctx.fillStyle="#222"; ctx.font="bold 9px sans-serif";
+  hText(cx, cy+r+10, fmtV(val));
+  terminalDot(0); terminalDot(L);
+}
+
+/* ---- 交流电源 ---- */
+function drawACSource(L,c){
+  var cx=L/2, r=Math.min(L*0.4,22);
+  lead(0,cx-r-4); lead(cx+r+4,L);
+  var face=ctx.createRadialGradient(cx-4,-6,2,cx,-2,r);
+  face.addColorStop(0,"#f0f4fa"); face.addColorStop(1,"#b8c8da");
+  setShadow(true);
+  ctx.fillStyle=face; ctx.strokeStyle="#333"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(cx,0,r,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  setShadow(false);
+  ctx.strokeStyle="#c00"; ctx.lineWidth=2.5; ctx.lineCap="round";
+  var sw=r*0.7, amp=r*0.45;
+  ctx.beginPath();
+  ctx.moveTo(cx-sw,0);
+  ctx.quadraticCurveTo(cx-sw+sw*0.3,-amp, cx-sw+sw*0.5,0);
+  ctx.quadraticCurveTo(cx-sw+sw*0.7,amp, cx,0);
+  ctx.quadraticCurveTo(cx+sw*0.3,-amp, cx+sw*0.5,0);
+  ctx.quadraticCurveTo(cx+sw*0.7,amp, cx+sw,0);
+  ctx.stroke();
+  ctx.fillStyle=COLOR.valueText; ctx.font="bold 10px sans-serif";
+  hText(cx, r+10, c.V0+"V");
+  ctx.fillStyle=COLOR.labelMuted; ctx.font="9.5px sans-serif";
+  hText(cx, -r-8, c.f+"Hz");
+  terminalDot(0); terminalDot(L);
+}
+
+/* ---- 变压器（螺线管线圈 + 铁芯） ---- */
+function drawHorizontalSolenoid(x0, y, x1, n, bulgesUp){
+  var seg=(x1-x0)/n, r=seg/2;
+  ctx.strokeStyle=COLOR.wire; ctx.lineWidth=2.8; ctx.lineCap="round";
+  ctx.beginPath();
+  ctx.moveTo(x0, y);
+  for(var i=0;i<n;i++){
+    var cx=x0+i*seg+r;
+    ctx.arc(cx, y, r, Math.PI, 0, bulgesUp);
+  }
+  ctx.stroke();
+  ctx.strokeStyle=COLOR.wireHi; ctx.lineWidth=0.9;
+  ctx.beginPath();
+  ctx.moveTo(x0, y-1);
+  for(var i=0;i<n;i++){
+    var cx=x0+i*seg+r;
+    ctx.arc(cx, y-1, r-0.6, Math.PI, 0, bulgesUp);
+  }
+  ctx.stroke();
+}
+function drawTransformer(L,c){
+  var offset=secondaryOffset(c), os=-offset.y;
+  var pad=Math.min(G*0.35, 10);
+  var coilL=L-2*pad;
+  var n=Math.max(3, Math.round(coilL/5));
+  var coreX=L/2;
+  function wl(x1,y1,x2,y2){
+    ctx.strokeStyle=COLOR.wire; ctx.lineWidth=2.8; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    ctx.strokeStyle=COLOR.wireHi; ctx.lineWidth=0.9;
+    ctx.beginPath(); ctx.moveTo(x1,y1-0.9); ctx.lineTo(x2,y2-0.9); ctx.stroke();
+  }
+  // Primary lead wires
+  wl(0,0,pad,0); wl(L-pad,0,L,0);
+  // Secondary lead wires
+  wl(offset.x,-os,offset.x+pad,-os); wl(offset.x+L-pad,-os,offset.x+L,-os);
+  // Primary solenoid (arcs toward core = downward in local frame)
+  drawHorizontalSolenoid(pad, 0, L-pad, n, false);
+  // Iron core: single vertical line between coils
+  ctx.strokeStyle="#555"; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.moveTo(coreX,0); ctx.lineTo(coreX,-os); ctx.stroke();
+  // Secondary solenoid (arcs toward core = upward in local frame)
+  drawHorizontalSolenoid(offset.x+pad, -os, offset.x+L-pad, n, true);
+  // Terminal dots
+  terminalDot(0); terminalDot(L);
+  drawTerminalAt(offset.x,-os); drawTerminalAt(offset.x+L,-os);
+  // Labels
+  ctx.fillStyle=COLOR.labelMuted; ctx.font="10px sans-serif";
+  hText(0,-9,"A"); hText(L,-9,"B");
+  hText(offset.x,-os-9,"C"); hText(offset.x+L,-os-9,"D");
+  ctx.fillStyle=COLOR.valueText; ctx.font="bold 10px sans-serif";
+  hText(coreX,-os/2-6,"n="+c.n);
+}
+
+/* ---- 滑动变阻器 ---- */
+function drawRheostat(L,c){
+  var bs=L*0.14, be=L*0.86;   // 电阻丝范围（留出端子空间）
+  var rh=5;                    // 电阻丝半高
+  // 根据 C 端实际网格位置计算金属杆 Y（兼容 1 格/2 格偏移）
+  var rodY = secondaryOffset(c).y;
+
+  // 引线：A 端到电阻丝左端，电阻丝右端到 B 端
+  lead(0,bs); lead(be,L);
+
+  // 电阻丝（带斜线纹理）
+  var g=ctx.createLinearGradient(0,-rh,0,rh);
+  g.addColorStop(0,"#d9b06a"); g.addColorStop(1,"#8a6433");
+  setShadow(true);
+  ctx.fillStyle=g; ctx.strokeStyle="#5a4220"; ctx.lineWidth=1.1;
+  roundRect(bs,-rh,be-bs,2*rh,3); ctx.fill(); ctx.stroke();
+  setShadow(false);
+  ctx.strokeStyle="#4a3520"; ctx.lineWidth=1.2;
+  for(var i=bs+3;i<=be-3;i+=5){
+    ctx.beginPath(); ctx.moveTo(i,-rh+1); ctx.lineTo(i+2,rh-1); ctx.stroke();
+  }
+
+  // 金属杆（从 C 到 D，水平横跨整个元件）—— 工字上横
+  ctx.strokeStyle=COLOR.metal; ctx.lineWidth=3.2; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(0, rodY); ctx.lineTo(L, rodY); ctx.stroke();
+  ctx.strokeStyle="rgba(255,255,255,0.35)"; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(0, rodY-1); ctx.lineTo(L, rodY-1); ctx.stroke();
+
+  // 滑片（垂直连接金属杆和电阻丝）
+  var wx=bs+c.position*(be-bs);
+  ctx.strokeStyle=COLOR.metalDark; ctx.lineWidth=2.8; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(wx, rodY); ctx.lineTo(wx, 0); ctx.stroke();
+  // 滑片与电阻丝的接触点
+  ctx.fillStyle="#444";
+  ctx.beginPath(); ctx.arc(wx, 0, 2.8, 0, Math.PI*2); ctx.fill();
+  // 滑片手柄（金属杆上的小圆球）
+  ctx.fillStyle=metalVGrad(wx-5, rodY-5, 10);
+  ctx.strokeStyle="#333"; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.arc(wx, rodY, 4.8, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle="rgba(255,255,255,.55)";
+  ctx.beginPath(); ctx.arc(wx-1.6, rodY-1.6, 1.6, 0, Math.PI*2); ctx.fill();
+
+  // C 和 D 端子（金属杆两端，与网格点对齐）
+  drawTerminalAt(0, rodY);   // C 在金属杆左端
+  drawTerminalAt(L, rodY);   // D 在金属杆右端
+
+  // 四个触点字母对齐：A/B 在下方，C/D 在上方
+  ctx.fillStyle=COLOR.labelMuted; ctx.font="bold 10px sans-serif";
+  hText(0, rodY-10, "C"); hText(L, rodY-10, "D");
+  hText(0, rh+13, "A"); hText(L, rh+13, "B");
+
+  // 阻值标签
+  ctx.fillStyle=COLOR.valueText; ctx.font="bold 10.5px sans-serif";
+  hText(L/2, rh+14, fmtR(c.R));
+
+  terminalDot(0); terminalDot(L);  // A、B 端子
+}
+
+/* ---- 电流粒子（修复方向：由电流符号决定，与画法无关） ---- */
+function drawParticles(L,c){
+  if(!c._pOff) return;
+  var segments = Object.keys(c._pOff);
+  if(segments.length===0) return;
+  segments.forEach(function(segName){
+    var off = c._pOff[segName];
+    if(!off) return;
+    var v = particleSpeed(off.I);
+    var localPhase = (particleT - off.entryT) * v;
+    var phase = ((localPhase % PARTICLE_SPACING) + PARTICLE_SPACING) % PARTICLE_SPACING;
+    var count = Math.ceil(off.len / PARTICLE_SPACING) + 1;
+
+    // 关键修复：电流方向由 I 的符号决定
+    // I > 0：粒子从 from 端向 to 端移动（正向）
+    // I < 0：粒子从 to 端向 from 端移动（反向）
+    // from/to 已在 computeParticleOffsets 中按电流方向设定，与元件画法无关
+    var reversed = off.I < 0;
+
+    // 段在元件本地坐标系中的起始位置
+    var segStart;
+    if(c.type==="rheostat"){
+      segStart = (segName==="ac") ? 0 : L*c.position;
+    } else {
+      segStart = 0;
+    }
+
+    for(var m=-1; m<=count; m++){
+      var localX = phase + m*PARTICLE_SPACING;
+      if(localX < 0 || localX > off.len) continue;
+      // 正向：粒子从 segStart 向 segStart+off.len 移动
+      // 反向：粒子从 segStart+off.len 向 segStart 移动
+      var drawX = reversed ? (segStart + off.len - localX) : (segStart + localX);
+      if(drawX < 0 || drawX > L) continue;
+      ctx.fillStyle=COLOR.particle;
+      var particleY=0;
+      if(c.type==="transformer" && segName==="sec"){
+        var sec=secondaryOffset(c); drawX+=sec.x; particleY=sec.y;
+      }
+      ctx.beginPath(); ctx.arc(drawX,particleY,2.4,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle=COLOR.particleCore;
+      ctx.beginPath(); ctx.arc(drawX,particleY,1.2,0,Math.PI*2); ctx.fill();
+    }
+  });
+}
+
+/* ===================== 主绘制 ===================== */
+function drawGrid(){
+  ctx.save();
+  ctx.fillStyle=COLOR.grid;
+  var lx = (-viewOffsetX) / viewScale;
+  var rx = (cssW - viewOffsetX) / viewScale;
+  var ty = (-viewOffsetY) / viewScale;
+  var by = (cssH - viewOffsetY) / viewScale;
+  var startGx = Math.floor((lx - OFFSET) / G - 1);
+  var endGx = Math.ceil((rx - OFFSET) / G + 1);
+  var startGy = Math.floor((ty - OFFSET) / G - 1);
+  var endGy = Math.ceil((by - OFFSET) / G + 1);
+  var step = Math.max(1, Math.round(1 / viewScale));
+  var r = Math.max(0.5, 0.65 * Math.sqrt(viewScale));
+  for(var i=startGx; i<endGx; i+=step) for(var j=startGy; j<endGy; j+=step){
+    var p=g2p(i,j);
+    ctx.beginPath(); ctx.arc(p.x,p.y,r,0,Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+}
+function junctionDots(){
+  var map={};
+  components.forEach(function(c){
+    var terms=[c.a,c.b];
+    if(c.type==="rheostat" && c.c && c.d){ terms.push(c.c); terms.push(c.d); }
+    terms.forEach(function(t){
+      var k=t.gx+","+t.gy; map[k]=(map[k]||0)+1;
+    });
+  });
+  ctx.save();
+  ctx.fillStyle=COLOR.junction;
+  for(var k in map) if(map[k]>=3){
+    var s=k.split(","); var p=g2p(+s[0],+s[1]);
+    ctx.beginPath(); ctx.arc(p.x,p.y,3.5,0,Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawComponent(c){
+  withFrame(c, function(L){
+    var t={};
+    switch(c.type){
+      case "wire": drawWire(L,c); break;
+      case "resistor": drawResistor(L,c); break;
+      case "bulb": drawBulb(L,c); break;
+      case "battery": drawBattery(L,c); break;
+      case "switch": drawSwitch(L,c); break;
+      case "capacitor": drawCapacitor(L,c); break;
+      case "inductor": drawInductor(L,c); break;
+      case "diode": drawDiode(L,c); break;
+      case "motor": drawMotor(L,c); break;
+      case "ammeter": drawAmmeter(L,c); break;
+      case "voltmeter": if(c.isParallel) drawVoltmeterParallel(L,c); else drawVoltmeter(L,c); break;
+      case "rheostat": drawRheostat(L,c); break;
+      case "acsource": drawACSource(L,c); break;
+      case "transformer": drawTransformer(L,c); break;
+    }
+    drawParticles(L,c);
+    if(c.label){
+      ctx.fillStyle=COLOR.label; ctx.font="bold 13px sans-serif";
+      hText(L/2, 24, c.label);
+    }
+  });
+}
+function drawSelection(c){
+  var pts=[g2p(c.a.gx,c.a.gy), g2p(c.b.gx,c.b.gy)];
+  if((c.type==="rheostat"||c.type==="transformer") && c.c && c.d){
+    pts.push(g2p(c.c.gx,c.c.gy)); pts.push(g2p(c.d.gx,c.d.gy));
+  }
+  if(c.type==="voltmeter" && c.isParallel){
+    var pa=g2p(c.a.gx,c.a.gy), pb=g2p(c.b.gx,c.b.gy);
+    var ang=Math.atan2(pb.y-pa.y, pb.x-pa.x);
+    var off=G*1.5;
+    pts.push({x:pa.x+off*Math.sin(ang), y:pa.y-off*Math.cos(ang)});
+    pts.push({x:pb.x+off*Math.sin(ang), y:pb.y-off*Math.cos(ang)});
+  }
+  ctx.save();
+  ctx.strokeStyle="#3d5a80"; ctx.lineWidth=2; ctx.setLineDash([6,4]);
+  var pad=10;
+  var xs=pts.map(function(p){return p.x;}), ys=pts.map(function(p){return p.y;});
+  var x0=Math.min.apply(null,xs)-pad, x1=Math.max.apply(null,xs)+pad;
+  var y0=Math.min.apply(null,ys)-pad, y1=Math.max.apply(null,ys)+pad;
+  roundRect(x0,y0,x1-x0,y1-y0,8); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+function drawPreview(){
+  if(!placing) return;
+  var s=placing.start, e=placing.end;
+  if(s.gx===e.gx && s.gy===e.gy) return;
+  // 导线斜拖时实时显示 L 型两段（先水平后垂直），而非斜线
+  if(tool==="wire" && s.gx!==e.gx && s.gy!==e.gy){
+    var corner={gx:e.gx, gy:s.gy};
+    drawGhost("wire", s, corner);
+    drawGhost("wire", corner, e);
+  } else {
+    drawGhost(tool, s, e);
+  }
+}
+function drawGhost(type,a,b){
+  var fake;
+  if(type==="transformer"){
+    var dy=b.gy-a.gy;
+    var h=Math.max(2, Math.abs(dy));
+    var dir=dy>=0?1:-1;
+    fake=createComponent(type, a, {gx:a.gx, gy:a.gy+dir*h});
+  } else {
+    fake=createComponent(type,a,b);
+  }
+  if(fake.type==="rheostat"||fake.type==="transformer") rheostatUpdateTerminals(fake);
+  ctx.save(); ctx.globalAlpha=0.55;
+  withFrame(fake, function(L){
+    switch(type){
+      case "wire": drawWire(L,fake); break;
+      case "resistor": drawResistor(L,fake); break;
+      case "bulb": drawBulb(L,fake); break;
+      case "battery": drawBattery(L,fake); break;
+      case "switch": drawSwitch(L,fake); break;
+      case "capacitor": drawCapacitor(L,fake); break;
+      case "inductor": drawInductor(L,fake); break;
+      case "diode": drawDiode(L,fake); break;
+      case "motor": drawMotor(L,fake); break;
+      case "ammeter": drawAmmeter(L,fake); break;
+      case "voltmeter": drawVoltmeter(L,fake); break;
+      case "rheostat": drawRheostat(L,fake); break;
+      case "acsource": drawACSource(L,fake); break;
+      case "transformer": drawTransformer(L,fake); break;
+    }
+  });
+  ctx.restore();
+}
+function drawProbeMarkers(){
+  _probePoints.forEach(function(p, i){
+    var g=g2p(p.gx, p.gy);
+    ctx.save();
+    ctx.strokeStyle=i===0?"#c00":"#08c"; ctx.fillStyle=ctx.strokeStyle;
+    ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(g.x,g.y,6,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle="#fff";
+    ctx.beginPath(); ctx.arc(g.x,g.y,3,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  });
+}
+function drawPaletteDrag(){
+  if(!paletteDrag || !paletteDrag.dragging) return;
+  var pd = paletteDrag;
+  if(pd.target){
+    var c = pd.target;
+    ctx.save();
+    ctx.strokeStyle="#00aa44"; ctx.lineWidth=2.5; ctx.setLineDash([6,4]);
+    var pts=[g2p(c.a.gx,c.a.gy), g2p(c.b.gx,c.b.gy)];
+    if((c.type==="rheostat"||c.type==="transformer") && c.c && c.d){
+      pts.push(g2p(c.c.gx,c.c.gy)); pts.push(g2p(c.d.gx,c.d.gy));
+    }
+    var xs=pts.map(function(p){return p.x;}), ys=pts.map(function(p){return p.y;});
+    var pad=10;
+    var x0=Math.min.apply(null,xs)-pad, x1=Math.max.apply(null,xs)+pad;
+    var y0=Math.min.apply(null,ys)-pad, y1=Math.max.apply(null,ys)+pad;
+    roundRect(x0,y0,x1-x0,y1-y0,8); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+    // 在目标段上画半透明预览
+    var fake;
+    if(pd.type === "voltmeter"){
+      fake = createComponent(pd.type, c.a, c.b);
+      fake.isParallel = true;
+    } else {
+      var ep = embedPoints(c, pd.x, pd.y);
+      fake = createComponent(pd.type, ep.a, ep.b);
+    }
+    if(fake.type==="rheostat"||fake.type==="transformer") rheostatUpdateTerminals(fake);
+    ctx.save(); ctx.globalAlpha=0.5;
+    drawComponent(fake);
+    ctx.restore();
+  } else {
+    var g=p2g(pd.x, pd.y);
+    var fake = createComponent(pd.type, {gx:g.gx-1,gy:g.gy}, {gx:g.gx+1,gy:g.gy});
+    if(fake.type==="rheostat"||fake.type==="transformer") rheostatUpdateTerminals(fake);
+    ctx.save(); ctx.globalAlpha=0.55;
+    drawComponent(fake);
+    ctx.restore();
+  }
+}
+function draw(){
+  if(!cssW) return;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, board.width, board.height);
+  ctx.restore();
+  ctx.setTransform(dpr * viewScale, 0, 0, dpr * viewScale, viewOffsetX * dpr, viewOffsetY * dpr);
+  drawGrid();
+  components.forEach(drawComponent);
+  junctionDots();
+  if(selected) drawSelection(selected);
+  drawPreview();
+  drawProbeMarkers();
+  drawPaletteDrag();
+  drawSnapHighlight();
+}
+
+function drawSnapHighlight(){
+  if(!_snapPt) return;
+  ctx.save();
+  ctx.strokeStyle="#2a9d3f"; ctx.lineWidth=2.5;
+  ctx.fillStyle="rgba(42,157,63,0.25)";
+  ctx.beginPath(); ctx.arc(_snapPt.x, _snapPt.y, 9, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+/* ===================== 动画循环 ===================== */
+var _lastDt = 0.016;
+function tick(ts){
+  lastTs = _lastTickTs ? clamp(ts-_lastTickTs,0,50) : 16;
+  _lastTickTs = ts;
+  var dt = lastTs/1000;
+  _lastDt = dt;
+  if(running && !paused){
+    var steps = Math.ceil(dt / SIM_STEP);
+    var h = dt / steps;
+    for(var s=0;s<steps;s++){
+      _simTime += h;
+      solveTransient(h);
+    }
+    particleT += dt;
+    components.forEach(function(c){
+      if(c.type==="motor" && Math.abs(c.current)>EPS_I){
+        c.angle = (c.angle||0) + Math.sign(c.current)*(2+30*Math.abs(c.current))*dt;
+      }
+    });
+    updateReadings();
+  }
+  draw();
+  requestAnimationFrame(tick);
+}
+
+/* ===================== 命中测试 ===================== */
+function componentAt(x,y){
+  for(var i=components.length-1;i>=0;i--){
+    var c=components[i];
+    if(c.type==="rheostat"||c.type==="transformer"){
+      var pa=g2p(c.a.gx,c.a.gy), pb=g2p(c.b.gx,c.b.gy);
+      // 主电阻丝段
+      if(distToSeg(x,y,pa.x,pa.y,pb.x,pb.y) < HIT_RADIUS) return c;
+      if(c.c && c.d){
+        var pc=g2p(c.c.gx,c.c.gy), pd=g2p(c.d.gx,c.d.gy);
+        if(distToSeg(x,y,pc.x,pc.y,pd.x,pd.y) < HIT_RADIUS) return c;
+      }
+      continue;
+    }
+    if(c.type==="voltmeter" && c.isParallel){
+      var pa=g2p(c.a.gx,c.a.gy), pb=g2p(c.b.gx,c.b.gy);
+      var ang=Math.atan2(pb.y-pa.y, pb.x-pa.x);
+      var off=G*1.5;
+      var ox=off*Math.sin(ang), oy=-off*Math.cos(ang);
+      var ba={x:pa.x+ox, y:pa.y+oy}, bb={x:pb.x+ox, y:pb.y+oy};
+      if(distToSeg(x,y,ba.x,ba.y,bb.x,bb.y) < HIT_RADIUS) return c;
+      if(distToSeg(x,y,pa.x,pa.y,ba.x,ba.y) < HIT_RADIUS) return c;
+      if(distToSeg(x,y,pb.x,pb.y,bb.x,bb.y) < HIT_RADIUS) return c;
+      if(distToSeg(x,y,pa.x,pa.y,pb.x,pb.y) < HIT_RADIUS) return c;
+      continue;
+    }
+    var segs = [{p1:c.a, p2:c.b}];
+    for(var j=0;j<segs.length;j++){
+      var pa2=g2p(segs[j].p1.gx,segs[j].p1.gy), pb2=g2p(segs[j].p2.gx,segs[j].p2.gy);
+      if(distToSeg(x,y,pa2.x,pa2.y,pb2.x,pb2.y) < HIT_RADIUS) return c;
+    }
+  }
+  return null;
+}
+function toLocal(c, x, y){
+  var pa=g2p(c.a.gx,c.a.gy), pb=g2p(c.b.gx,c.b.gy);
+  var ang=Math.atan2(pb.y-pa.y, pb.x-pa.x);
+  var dx=x-pa.x, dy=y-pa.y;
+  return { x: dx*Math.cos(ang)+dy*Math.sin(ang),
+           y: -dx*Math.sin(ang)+dy*Math.cos(ang),
+           L: compLength(c) };
+}
+function rheostatKnobAt(x,y){
+  for(var i=components.length-1;i>=0;i--){
+    var c=components[i];
+    if(c.type!=="rheostat") continue;
+    var loc=toLocal(c,x,y), L=loc.L;
+    var bs=L*0.14, be=L*0.86;
+    var wx=bs+c.position*(be-bs);
+    var rodY=secondaryOffset(c).y;
+    // 命中滑片手柄（在金属杆上的滑片位置）
+    if(Math.abs(loc.x-wx)<16 && loc.y>=Math.min(rodY,0)-10 && loc.y<=Math.max(rodY,0)+5) return c;
+    // 命中金属杆上的任意位置（允许在金属杆上拖动滑片）
+    if(loc.x>=0 && loc.x<=L && Math.abs(loc.y-rodY)<10) return c;
+  }
+  return null;
+}
+
+/* ===================== 指针交互 ===================== */
+function setTool(t){
+  tool=t;
+  var btns=document.querySelectorAll(".pal-btn");
+  for(var i=0;i<btns.length;i++) btns[i].classList.toggle("active", btns[i].getAttribute("data-tool")===t);
+  board.style.cursor = t==="select"||t==="probe"?"default":"crosshair";
+  if(t!=="probe") clearProbe();
+  moving=null; knobDrag=null; panning=null; placing=null; _snapPt=null;
+  _activePointers={}; _pinchData=null;
+}
+var PALETTE_TYPES = ["battery","resistor","bulb","switch","rheostat","capacitor","inductor","diode","motor","ammeter","voltmeter","acsource","transformer"];
+var paletteDrag = null;  // {type, startX, startY, pointerId, dragging, x, y, target}
+var _paletteSuppressClick = false, _paletteSuppressTimer = null;
+
+document.querySelectorAll(".pal-btn").forEach(function(b){
+  var type = b.getAttribute("data-tool");
+  b.addEventListener("click", function(e){
+    if(_paletteSuppressClick){ _paletteSuppressClick=false; clearTimeout(_paletteSuppressTimer); return; }
+    setTool(type);
+  });
+  if(PALETTE_TYPES.indexOf(type) < 0) return;  // select/probe 不支持拖拽嵌入
+  b.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    paletteDrag = { type: type, startX: e.clientX, startY: e.clientY, pointerId: e.pointerId, dragging: false, x: 0, y: 0, target: null };
+  });
+});
+window.addEventListener("pointermove", function(e){
+  if(!paletteDrag || e.pointerId !== paletteDrag.pointerId) return;
+  var dx = e.clientX - paletteDrag.startX, dy = e.clientY - paletteDrag.startY;
+  if(!paletteDrag.dragging){
+    if(dx*dx + dy*dy < 36) return;  // 6px 阈值
+    paletteDrag.dragging = true;
+    _paletteSuppressClick = true;
+    clearTimeout(_paletteSuppressTimer);
+  }
+  // 转画布坐标
+  var r = board.getBoundingClientRect();
+  if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom){ draw(); return; }
+  var px = (e.clientX - r.left - viewOffsetX) / viewScale;
+  var py = (e.clientY - r.top - viewOffsetY) / viewScale;
+  paletteDrag.x = px; paletteDrag.y = py;
+  var isPar = (paletteDrag.type === "voltmeter");
+  paletteDrag.target = embedTargetAt(px, py, isPar, null);
+  draw();
+});
+window.addEventListener("pointerup", function(e){
+  if(!paletteDrag || e.pointerId !== paletteDrag.pointerId) return;
+  var pd = paletteDrag; paletteDrag = null;
+  if(!pd.dragging){ return; }  // 纯点击，交给 click 处理
+  // 拖拽完成：抑制随之而来的 click；若浏览器未发 click，300ms 后自动清掉
+  _paletteSuppressClick = true;
+  clearTimeout(_paletteSuppressTimer);
+  _paletteSuppressTimer = setTimeout(function(){ _paletteSuppressClick = false; }, 300);
+  // 用松开位置重新计算目标，更准确
+  var r = board.getBoundingClientRect();
+  if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom){ draw(); return; }
+  var px = (e.clientX - r.left - viewOffsetX) / viewScale;
+  var py = (e.clientY - r.top - viewOffsetY) / viewScale;
+  var isPar = (pd.type === "voltmeter");
+  var target = embedTargetAt(px, py, isPar, null);
+  if(target){
+    if(isPar){ embedParallel(pd.type, target); }
+    else { embedIntoWire(pd.type, target, px, py); }
+  } else {
+    placeDefaultAt(pd.type, px, py);
+  }
+});
+window.addEventListener("pointercancel", function(e){
+  if(paletteDrag && e.pointerId === paletteDrag.pointerId){
+    paletteDrag = null;
+    _paletteSuppressClick = false;
+    if(_paletteSuppressTimer){ clearTimeout(_paletteSuppressTimer); _paletteSuppressTimer = null; }
+    draw();
+  }
+});
+
+function evtPos(e){
+  var r=board.getBoundingClientRect();
+  return { x: (e.clientX - r.left - viewOffsetX) / viewScale, y: (e.clientY - r.top - viewOffsetY) / viewScale };
+}
+
+function onDown(e){
+  e.preventDefault();
+  board.setPointerCapture && board.setPointerCapture(e.pointerId);
+  _activePointers[e.pointerId] = { x: e.clientX, y: e.clientY, _t: Date.now() };
+  var ids = Object.keys(_activePointers);
+  if(ids.length === 2){
+    var p1 = _activePointers[ids[0]], p2 = _activePointers[ids[1]];
+    var dx = p1.x - p2.x, dy = p1.y - p2.y;
+    var r = board.getBoundingClientRect();
+    _pinchData = {
+      dist: Math.max(1,Math.sqrt(dx*dx + dy*dy)),
+      scale: viewScale,
+      cx: (p1.x + p2.x) / 2 - r.left,
+      cy: (p1.y + p2.y) / 2 - r.top
+    };
+    panning = null; moving = null; knobDrag = null; placing = null;
+    return;
+  }
+  var p=evtPos(e); movedDuringPress=false; pointerDownPos=p;
+  if(tool==="select"){
+    var kn=rheostatKnobAt(p.x,p.y);
+    if(kn){ selected=kn; knobDrag={comp:kn}; updateProps(); draw(); pushHistory(); return; }
+    var c=componentAt(p.x,p.y);
+    if(c){
+      selected=c; updateProps();
+      moving={ comp:c, startGrid:p2g(p.x,p.y), origA:{gx:c.a.gx,gy:c.a.gy}, origB:{gx:c.b.gx,gy:c.b.gy} };
+    } else {
+      var r = board.getBoundingClientRect();
+      panning = { startX: e.clientX - r.left, startY: e.clientY - r.top, offX: viewOffsetX, offY: viewOffsetY };
+    }
+  } else if(tool==="probe"){
+    var c=componentAt(p.x,p.y);
+    if(c){
+      probeMeasure(c, p.x, p.y);
+    } else {
+      var g=p2g(p.x,p.y);
+      probeAt(g.gx, g.gy, p.x, p.y);
+    }
+  } else {
+    placing={ start:p2g(p.x,p.y), end:p2g(p.x,p.y) };
+  }
+  draw();
+}
+function onMove(e){
+  if(e.pointerId in _activePointers){
+    _activePointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(_activePointers);
+    if(ids.length === 2 && _pinchData){
+      var p1 = _activePointers[ids[0]], p2 = _activePointers[ids[1]];
+      var dx = p1.x - p2.x, dy = p1.y - p2.y;
+      var ptrDist = Math.sqrt(dx*dx + dy*dy);
+      var newScale = clamp(_pinchData.scale * (ptrDist / _pinchData.dist), MIN_SCALE, MAX_SCALE);
+      zoomAt(_pinchData.cx, _pinchData.cy, newScale);
+      return;
+    }
+  }
+  if(panning){
+    var r = board.getBoundingClientRect();
+    var sx = e.clientX - r.left;
+    var sy = e.clientY - r.top;
+    if(Math.hypot(sx-panning.startX,sy-panning.startY)>4) movedDuringPress=true;
+    viewOffsetX = panning.offX + (sx - panning.startX);
+    viewOffsetY = panning.offY + (sy - panning.startY);
+    draw();
+    return;
+  }
+  var p=evtPos(e);
+  if(pointerDownPos && dist(p.x,p.y,pointerDownPos.x,pointerDownPos.y) > 4) movedDuringPress=true;
+  if(knobDrag){
+    var c=knobDrag.comp, loc=toLocal(c,p.x,p.y), L=loc.L;
+    var bs=L*0.14, be=L*0.86;
+    var pos=clamp((loc.x-bs)/(be-bs),0,1);
+    c.position=pos; c.R=c.position*c.Rmax;
+    solve(); updateReadings(); updateProps(); draw();
+    return;
+  }
+  if(moving){
+    var g=p2g(p.x,p.y);
+    var dx=g.gx-moving.startGrid.gx, dy=g.gy-moving.startGrid.gy;
+    if(dx||dy){
+      if(!moving.historySaved){ pushHistory(); moving.historySaved=true; }
+      moving.comp.a.gx+=dx; moving.comp.a.gy+=dy;
+      moving.comp.b.gx+=dx; moving.comp.b.gy+=dy;
+      if((moving.comp.type==="rheostat"||moving.comp.type==="transformer") && moving.comp.c && moving.comp.d){
+        moving.comp.c.gx+=dx; moving.comp.c.gy+=dy;
+        moving.comp.d.gx+=dx; moving.comp.d.gy+=dy;
+      }
+      moving.startGrid=g;
+      solve(); updateReadings(); updateProps(); draw();
+    }
+  } else if(placing){
+    var snap=findSnapPoint(p.x,p.y);
+    if(snap){ placing.end={gx:snap.gx,gy:snap.gy}; _snapPt=snap; }
+    else { placing.end=p2g(p.x,p.y); _snapPt=null; }
+    draw();
+  }
+}
+function onUp(e){
+  delete _activePointers[e.pointerId];
+  if(Object.keys(_activePointers).length < 2) _pinchData = null;
+  pointerDownPos=null;
+  var p=evtPos(e);
+  if(panning){
+    if(!movedDuringPress){ selected=null; updateProps(); }
+    panning=null; moving=null; knobDrag=null;
+    return;
+  }
+  if(knobDrag){ knobDrag=null; return; }
+  if(moving){
+    var _switchToggled = (!movedDuringPress && moving.comp.type==="switch");
+    if(_switchToggled){
+      pushHistory();
+      moving.comp.closed=!moving.comp.closed;
+      toast(moving.comp.closed?"开关闭合":"开关断开");
+      moving=null;
+      // 切换开关时用暂态求解，保留电感电流状态
+      solveTransient(0.001); updateReadings(); updateProps(); draw();
+      return;
+    }
+    // 拖到导线/元件上 → 嵌入
+    if(movedDuringPress && moving.comp.type !== "wire"){
+      var _isPar = (moving.comp.type === "voltmeter");
+      var _target = embedTargetAt(p.x, p.y, _isPar, moving.comp);
+      if(_target){
+        var _comp = moving.comp;
+        var _oa = moving.origA, _ob = moving.origB;
+        moving = null;
+        // 元件从原位置移走后，若原两端各有其他元件连接，补导线接上
+        if(_comp.type!=="transformer") bridgeWireAt(_oa, _ob, _comp);
+        embedMovedToWire(_comp, _target, p.x, p.y);
+        return;
+      }
+    }
+    // 否则普通移动（onMove 已改 a/b）
+    snapToWire(moving.comp);
+    moving=null;
+    solve(); updateReadings(); updateProps(); draw();
+  } else if(placing){
+    var s=placing.start, en=placing.end;
+    _snapPt=null;
+    if(!(s.gx===en.gx && s.gy===en.gy)){
+      placeSpan(tool, s, en);
+    }
+    placing=null;
+    draw();
+  }
+}
+function cancelPointer(e){
+  delete _activePointers[e.pointerId];
+  _pinchData=null;
+  placing=null; moving=null; knobDrag=null; panning=null;
+  pointerDownPos=null; _snapPt=null;
+  draw();
+}
+/* ========== 探针工具 ========== */
+function showProbeDisplay(html, px, py){
+  var pd=document.getElementById("probeDisplay");
+  pd.innerHTML=html;
+  var sx = px * viewScale + viewOffsetX;
+  var sy = py * viewScale + viewOffsetY;
+  pd.style.left=Math.min(sx+12, cssW-200)+"px";
+  pd.style.top=Math.max(sy-40, 10)+"px";
+  pd.style.display="block";
+}
+function probeMeasure(c, px, py){
+  var Va=terminalVoltage[keyOf(c.a)]||0, Vb=terminalVoltage[keyOf(c.b)]||0;
+  var name={wire:"导线",battery:"电池",resistor:"电阻",bulb:"灯泡",switch:"开关",
+    rheostat:"变阻器",capacitor:"电容",inductor:"电感",diode:"二极管",
+    motor:"电动机",ammeter:"电流表",voltmeter:"电压表",acsource:"交流电源",transformer:"变压器"}[c.type]||c.type;
+  showProbeDisplay(
+    '<b>'+name+'</b><br>电压: <span class="val">'+fmtV(Va-Vb)+'</span><br>电流: <span class="val">'+fmtA(c.current)+'</span>',
+    px||0, py||0);
+  _probePoints=[];
+}
+function probeAt(gx, gy, px, py){
+  _probePoints.push({gx:gx, gy:gy});
+  if(_probePoints.length>=2){
+    var a=_probePoints[0], b=_probePoints[1];
+    var Va=terminalVoltage[a.gx+","+a.gy]||0, Vb=terminalVoltage[b.gx+","+b.gy]||0;
+    showProbeDisplay(
+      'V('+a.gx+','+a.gy+') = <span class="val">'+fmtV(Va)+'</span><br>'+
+      'V('+b.gx+','+b.gy+') = <span class="val">'+fmtV(Vb)+'</span><br>'+
+      'ΔV = <span class="val">'+fmtV(Vb-Va)+'</span>', px, py);
+    _probePoints=[];
+  } else {
+    showProbeDisplay(
+      '探针 A: ('+gx+','+gy+')<br>电位: <span class="val">'+fmtV(terminalVoltage[gx+","+gy]||0)+'</span>', px, py);
+  }
+}
+function clearProbe(){
+  _probePoints=[];
+  document.getElementById("probeDisplay").style.display="none";
+}
+
+function snapToWire(comp){
+  // 拖拽到导线时不切断导线，方便元件拖入拖出
+}
+
+/* ========== 拖放嵌入核心 ========== */
+// 找鼠标下的导线段（仅 type==="wire"）
+function wireAt(x, y){
+  for(var i=components.length-1;i>=0;i--){
+    var c=components[i];
+    if(c.type!=="wire") continue;
+    var pa=g2p(c.a.gx,c.a.gy), pb=g2p(c.b.gx,c.b.gy);
+    if(distToSeg(x,y,pa.x,pa.y,pb.x,pb.y) < HIT_RADIUS) return c;
+  }
+  return null;
+}
+// 找嵌入目标：电压表(isParallel)可并到任意元件，串联元件只嵌入导线
+function embedTargetAt(x, y, isParallel, excludeComp){
+  for(var i=components.length-1;i>=0;i--){
+    var c=components[i];
+    if(c === excludeComp) continue;
+    if(!isParallel && c.type !== "wire") continue;
+    var pa=g2p(c.a.gx,c.a.gy), pb=g2p(c.b.gx,c.b.gy);
+    if(distToSeg(x,y,pa.x,pa.y,pb.x,pb.y) < HIT_RADIUS) return c;
+    if((c.type==="rheostat"||c.type==="transformer") && c.c && c.d){
+      var pc=g2p(c.c.gx,c.c.gy), pd=g2p(c.d.gx,c.d.gy);
+      if(distToSeg(x,y,pc.x,pc.y,pd.x,pd.y) < HIT_RADIUS) return c;
+    }
+  }
+  return null;
+}
+// 计算元件嵌入导线时的两端网格点：固定 2 格长，中心对准落点投影，沿导线方向
+// 导线必为水平或垂直（placeSpan 已保证），故按轴向处理
+function embedPoints(wire, sx, sy){
+  var a = wire.a, b = wire.b;
+  var horiz = (a.gy === b.gy);
+  var lo, hi, fixed, center, p1, p2;
+  var g = p2g(sx, sy);
+  if(horiz){
+    lo = Math.min(a.gx, b.gx); hi = Math.max(a.gx, b.gx); fixed = a.gy;
+    center = clamp(g.gx, lo, hi);
+    if(hi - lo >= 2){
+      if(center - 1 < lo) center = lo + 1;
+      if(center + 1 > hi) center = hi - 1;
+      p1 = {gx: center-1, gy: fixed}; p2 = {gx: center+1, gy: fixed};
+    } else { p1 = {gx: lo, gy: fixed}; p2 = {gx: hi, gy: fixed}; }
+  } else {
+    lo = Math.min(a.gy, b.gy); hi = Math.max(a.gy, b.gy); fixed = a.gx;
+    center = clamp(g.gy, lo, hi);
+    if(hi - lo >= 2){
+      if(center - 1 < lo) center = lo + 1;
+      if(center + 1 > hi) center = hi - 1;
+      p1 = {gx: fixed, gy: center-1}; p2 = {gx: fixed, gy: center+1};
+    } else { p1 = {gx: fixed, gy: lo}; p2 = {gx: fixed, gy: hi}; }
+  }
+  // 按导线 a→b 方向定向元件两端，保留电池等极性方向
+  var aFirst = horiz ? (a.gx <= b.gx) : (a.gy <= b.gy);
+  var elemA = aFirst ? p1 : p2, elemB = aFirst ? p2 : p1;
+  return {a: elemA, b: elemB, p1: p1, p2: p2, lo: lo, hi: hi, fixed: fixed, horiz: horiz};
+}
+// 按 embedPoints 结果补回导线剩余段（元件两侧）
+function addRemainWires(ep){
+  if(ep.horiz){
+    if(ep.p1.gx > ep.lo) components.push(createComponent("wire", {gx:ep.lo,gy:ep.fixed}, ep.p1));
+    if(ep.p2.gx < ep.hi) components.push(createComponent("wire", ep.p2, {gx:ep.hi,gy:ep.fixed}));
+  } else {
+    if(ep.p1.gy > ep.lo) components.push(createComponent("wire", {gx:ep.fixed,gy:ep.lo}, ep.p1));
+    if(ep.p2.gy < ep.hi) components.push(createComponent("wire", ep.p2, {gx:ep.fixed,gy:ep.hi}));
+  }
+}
+// 方式A：新建串联元件嵌入导线（只占 2 格，导线剩余段保留，可同导线多元件）
+function embedIntoWire(type, wire, sx, sy){
+  pushHistory();
+  var ep = embedPoints(wire, sx, sy);
+  var c = createComponent(type, ep.a, ep.b);
+  if(c.type==="rheostat"||c.type==="transformer") rheostatUpdateTerminals(c);
+  var i = components.indexOf(wire);
+  if(i>=0) components.splice(i,1);
+  addRemainWires(ep);
+  components.push(c);
+  solve(); updateReadings();
+  selected = c; setTool("select");
+  updateProps(); draw();
+  toast("已嵌入导线");
+  return c;
+}
+// 在空白处放置默认水平 2 格元件（中心对准落点）
+function placeDefaultAt(type, sx, sy){
+  pushHistory();
+  var g = p2g(sx, sy);
+  var c = createComponent(type, {gx:g.gx-1, gy:g.gy}, {gx:g.gx+1, gy:g.gy});
+  if(c.type==="rheostat"||c.type==="transformer") rheostatUpdateTerminals(c);
+  components.push(c);
+  solve(); updateReadings();
+  selected = c; setTool("select");
+  updateProps(); draw();
+  toast("已放置元件");
+  return c;
+}
+// 电压表并联嵌入（保留目标，a/b=target.a/b，标记 parallel）
+function embedParallel(type, target){
+  pushHistory();
+  var c = createComponent(type, target.a, target.b);
+  c.isParallel = true;
+  components.push(c);
+  solve(); updateReadings();
+  selected = c; setTool("select");
+  updateProps(); draw();
+  toast("电压表已并联接入");
+  return c;
+}
+// 方式B：把已存在的元件拖到目标上嵌入
+function embedMovedToWire(comp, target, sx, sy){
+  // pointerdown/move 已记录拖动前状态，嵌入与拖动应只占一次撤销。
+  if(comp.type === "voltmeter"){
+    comp.a = cloneTerm(target.a); comp.b = cloneTerm(target.b);
+    comp.isParallel = true;
+  } else if(target.type === "wire"){
+    var ep = embedPoints(target, sx, sy);
+    comp.a = cloneTerm(ep.a); comp.b = cloneTerm(ep.b);
+    if(comp.type==="rheostat"||comp.type==="transformer") rheostatUpdateTerminals(comp);
+    var j = components.indexOf(target);
+    if(j>=0) components.splice(j,1);
+    addRemainWires(ep);
+  } else {
+    comp.a = cloneTerm(target.a); comp.b = cloneTerm(target.b);
+  }
+  solve(); updateReadings();
+  selected = comp;
+  updateProps(); draw();
+  toast("已嵌入导线");
+}
+function placeSpan(type, s, e){
+  if(s.gx===e.gx && s.gy===e.gy) return;
+  pushHistory();
+  var lastComp=null;
+  if(type==="wire"){
+    if(s.gx===e.gx || s.gy===e.gy){
+      lastComp=addComp(type,s,e);
+    } else {
+      var c1={gx:e.gx,gy:s.gy};
+      addComp("wire",s,c1); lastComp=addComp("wire",c1,e);
+    }
+  } else {
+    var a, b;
+    if(Math.abs(e.gx-s.gx)>=Math.abs(e.gy-s.gy)){
+      a=s; b={gx:e.gx, gy:s.gy};
+    } else { a=s; b={gx:s.gx, gy:e.gy}; }
+    if(a.gx===b.gx && a.gy===b.gy) b={gx:s.gx+ (e.gx>=s.gx?1:-1), gy:s.gy};
+    lastComp=addComp(type,a,b);
+  }
+  if(lastComp && type!=="wire") snapToWire(lastComp);
+  solve(); updateReadings();
+  if(lastComp){
+    selected=lastComp;
+    // 放置完元件自动切回选择工具，方便立即拖拽调整位置（导线除外，便于连续布线）
+    if(type!=="wire") setTool("select");
+    updateProps(); draw();
+  }
+}
+function addComp(type,a,b){
+  var c=createComponent(type,a,b);
+  if(c){
+    if(c.type==="rheostat"||c.type==="transformer") rheostatUpdateTerminals(c);
+    components.push(c);
+  }
+  return c;
+}
+
+board.addEventListener("pointerdown", onDown);
+board.addEventListener("pointermove", onMove);
+board.addEventListener("pointerup", onUp);
+board.addEventListener("pointercancel", cancelPointer);
+board.addEventListener("lostpointercapture", cancelPointer);
+board.addEventListener("pointerleave", function(e){
+  if(board.hasPointerCapture && board.hasPointerCapture(e.pointerId)) return;
+  delete _activePointers[e.pointerId];
+  if(Object.keys(_activePointers).length < 2) _pinchData = null;
+});
+board.addEventListener("wheel", function(e){
+  e.preventDefault();
+  var r = board.getBoundingClientRect();
+  var cx = e.clientX - r.left;
+  var cy = e.clientY - r.top;
+  var dir = -Math.sign(e.deltaY);
+  var newScale = viewScale * Math.pow(ZOOM_FACTOR, dir);
+  zoomAt(cx, cy, newScale);
+}, { passive: false });
+
+document.addEventListener("keydown", function(e){
+  if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT"||e.target.tagName==="TEXTAREA") return;
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="z"){
+    e.preventDefault(); if(e.shiftKey) redo(); else undo(); return;
+  }
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="y"){
+    e.preventDefault(); redo(); return;
+  }
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="c"){
+    if(selected){ e.preventDefault(); copySelected(); } return;
+  }
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="v"){
+    e.preventDefault(); pasteComponent(); return;
+  }
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="s"){
+    e.preventDefault(); saveCircuitFile(); return;
+  }
+  if(e.key==="F11"){ e.preventDefault(); toggleFullscreen(); return; }
+  if(e.key.toLowerCase()==="r" && !e.ctrlKey && !e.metaKey && !e.altKey){
+    if(selected){ e.preventDefault(); rotateSelected(); } return;
+  }
+  if(e.key==="Delete"||e.key==="Backspace"){ if(selected){ deleteSelected(); } }
+  else if(e.key===" "){ if(selected && selected.type==="switch"){ pushHistory(); selected.closed=!selected.closed; solveTransient(0.001); updateReadings(); updateProps(); e.preventDefault(); } }
+  else if(e.key==="Escape"){ clearProbe(); setTool("select"); selected=null; updateProps(); draw(); closeSide(); }
+});
+
+/* ===================== 抽屉/顶栏新功能 ===================== */
+var _sideOpen=false;
+function openSide(){
+  if(_sideOpen) return;
+  _sideOpen=true;
+  document.getElementById("side").classList.add("open");
+  var t=document.getElementById("sideToggle"); if(t){ t.textContent="◄"; t.title="收起属性面板"; }
+}
+function closeSide(){
+  if(!_sideOpen) return;
+  _sideOpen=false;
+  document.getElementById("side").classList.remove("open");
+  var t=document.getElementById("sideToggle"); if(t){ t.textContent="►"; t.title="展开属性面板"; }
+}
+function toggleSide(){
+  if(document.getElementById("side").classList.contains("open")) closeSide();
+  else openSide();
+}
+document.getElementById("sideToggle").addEventListener("click", toggleSide);
+document.getElementById("sideClose").addEventListener("click", closeSide);
+
+/* 撤销/重做按钮状态 */
+function updateUndoRedoBtns(){
+  var b1=document.getElementById("btnUndo"), b2=document.getElementById("btnRedo");
+  if(b1) b1.disabled = !undoStack.length;
+  if(b2) b2.disabled = !redoStack.length;
+}
+document.getElementById("btnUndo").addEventListener("click", undo);
+document.getElementById("btnRedo").addEventListener("click", redo);
+
+/* 全屏 */
+function toggleFullscreen(){
+  if(!document.fullscreenElement){
+    if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    else if(document.documentElement.webkitRequestFullscreen) document.documentElement.webkitRequestFullscreen();
+  } else {
+    if(document.exitFullscreen) document.exitFullscreen();
+    else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+  }
+}
+document.getElementById("btnFullscreen").addEventListener("click", toggleFullscreen);
+
+/* 重置仿真：保留电路结构，开关断开、储能元件清零 */
+function resetSim(){
+  if(!components.length){ toast("画布为空"); return; }
+  pushHistory();
+  components.forEach(function(c){ if(c.type==="switch") c.closed=false; });
+  inductorCurrents={}; capacitorVoltages={};
+  _simTime=0; particleT=0;
+  components.forEach(function(c){ c.current=0; c.voltage=0; c.bright=0; c.charge=0; c.on=false; c.spin=0; });
+  solve(); updateReadings(); updateProps(); draw();
+  toast("已重置（开关断开、储能元件清零）");
+}
+document.getElementById("btnReset").addEventListener("click", resetSim);
+
+/* 导出 PNG */
+function exportPNG(){
+  var tmp=document.createElement("canvas");
+  tmp.width=board.width; tmp.height=board.height;
+  var tc=tmp.getContext("2d");
+  tc.fillStyle = document.body.classList.contains("dark") ? "#232a38" : "#f0f0f5";
+  tc.fillRect(0,0,tmp.width,tmp.height);
+  tc.drawImage(board,0,0);
+  var a=document.createElement("a");
+  a.href=tmp.toDataURL("image/png");
+  a.download="电路图_"+new Date().toISOString().slice(0,10)+".png";
+  document.body.appendChild(a); a.click(); a.remove();
+  toast("已导出 PNG 图片");
+}
+document.getElementById("btnExportPNG").addEventListener("click", exportPNG);
+
+/* 高对比度模式 */
+var _lightColors = null;
+function toggleContrast(){
+  document.body.classList.toggle("dark");
+  var dark=document.body.classList.contains("dark");
+  if(dark){
+    if(!_lightColors) _lightColors = {};
+    for(var k in COLOR) _lightColors[k]=COLOR[k];
+    COLOR.wire="#e8eef7"; COLOR.terminal="#e8eef7"; COLOR.terminalFill="#1a1f2b";
+    COLOR.label="#e8eef7"; COLOR.labelMuted="#aab4c4"; COLOR.valueText="#5fb0ff";
+    COLOR.junction="#e8eef7"; COLOR.grid="#3a4356";
+    COLOR.particle="rgba(255,180,40,0.95)"; COLOR.particleCore="#ffd866";
+  } else if(_lightColors){
+    for(var k2 in _lightColors) COLOR[k2]=_lightColors[k2];
+  }
+  // 重绘元件库图标
+  document.querySelectorAll(".pal-btn").forEach(renderIcon);
+  draw();
+  toast(dark?"已切换高对比度模式（投屏推荐）":"已恢复常规模式");
+}
+document.getElementById("btnContrast").addEventListener("click", toggleContrast);
+
+/* 复制/粘贴/旋转 */
+var _clipboard=null;
+function copySelected(){
+  if(!selected){ toast("未选中元件"); return; }
+  var c=selected, o={type:c.type, a:{gx:c.a.gx,gy:c.a.gy}, b:{gx:c.b.gx,gy:c.b.gy}};
+  ["V","r","R","ratedW","closed","C","L","Rmax","position","V0","f","phase","n","gridH","label","isParallel"].forEach(function(k){
+    if(c[k]!=null) o[k]=c[k];
+  });
+  if(c.c && c.d){ o.c=cloneTerm(c.c); o.d=cloneTerm(c.d); }
+  _clipboard=o;
+  toast("已复制 "+({battery:"电池",resistor:"电阻",bulb:"灯泡",switch:"开关",wire:"导线",capacitor:"电容",inductor:"电感",diode:"二极管",motor:"电动机",ammeter:"电流表",voltmeter:"电压表",rheostat:"变阻器",acsource:"交流电源",transformer:"变压器"}[c.type]||"元件"));
+}
+function pasteComponent(){
+  if(!_clipboard){ toast("剪贴板为空，先选中元件按 Ctrl+C 复制"); return; }
+  pushHistory();
+  var off=2;
+  var a={gx:_clipboard.a.gx+off, gy:_clipboard.a.gy+off};
+  var b={gx:_clipboard.b.gx+off, gy:_clipboard.b.gy+off};
+  var c=createComponent(_clipboard.type, a, b);
+  ["V","r","R","ratedW","closed","C","L","Rmax","position","V0","f","phase","n","gridH","label","isParallel"].forEach(function(k){
+    if(_clipboard[k]!=null) c[k]=_clipboard[k];
+  });
+  if(_clipboard.c && _clipboard.d){
+    c.c={gx:_clipboard.c.gx+off,gy:_clipboard.c.gy+off};
+    c.d={gx:_clipboard.d.gx+off,gy:_clipboard.d.gy+off};
+  } else if(c.type==="rheostat"||c.type==="transformer") rheostatUpdateTerminals(c);
+  components.push(c);
+  selected=c;
+  solve(); updateReadings(); updateProps(); draw();
+  toast("已粘贴");
+}
+function rotateSelected(){
+  if(!selected){ toast("未选中元件"); return; }
+  var c=selected;
+  // 绕几何中心 90° 旋转（顺时针）
+  var cx=(c.a.gx+c.b.gx)/2, cy=(c.a.gy+c.b.gy)/2;
+  function rot(t){ var dx=t.gx-cx, dy=t.gy-cy; return {gx:Math.round(cx-dy), gy:Math.round(cy+dx)}; }
+  pushHistory();
+  var na=rot(c.a), nb=rot(c.b);
+  if(na.gx===nb.gx && na.gy===nb.gy){ toast("元件过短无法旋转"); return; }
+  c.a=na; c.b=nb;
+  if(c.c && c.d){ c.c=rot(c.c); c.d=rot(c.d); }
+  solve(); updateReadings(); updateProps(); draw();
+  toast("已旋转 90°");
+}
+
+/* 连接点吸附高亮 */
+var _snapPt=null;
+function findSnapPoint(px,py){
+  var best=null, bestD=16/viewScale;
+  function consider(gx,gy){
+    var p=g2p(gx,gy); var d=dist(px,py,p.x,p.y);
+    if(d<bestD){ bestD=d; best={gx:gx,gy:gy,x:p.x,y:p.y}; }
+  }
+  components.forEach(function(c){
+    consider(c.a.gx,c.a.gy); consider(c.b.gx,c.b.gy);
+    if((c.type==="rheostat"||c.type==="transformer") && c.c && c.d){ consider(c.c.gx,c.c.gy); consider(c.d.gx,c.d.gy); }
+  });
+  return best;
+}
+
+/* 缩放比例显示（以 viewScale=2 为 100% 基准） */
+function updateZoomLabel(){
+  var zl=document.getElementById("zoomLabel");
+  if(zl) zl.textContent=Math.round(viewScale*50)+"%";
+}
+
+/* ===================== 属性面板 ===================== */
+function el(tag, cls, html){
+  var d=document.createElement(tag); if(cls) d.className=cls; if(html!=null) d.innerHTML=html; return d;
+}
+function numField(label, val, unit, on){
+  var f=el("div","field");
+  f.appendChild(el("label",null,label));
+  var inp=el("input"); inp.type="number"; inp.step="any"; inp.value=val;
+  inp.addEventListener("focus", function(){ pushHistory(); });
+  var positive=["电阻","额定功率","电容","电感","最大电阻","频率","匝数比 n"].indexOf(label)>=0;
+  var nonnegative=label==="内阻" || label==="振幅";
+  if(positive || nonnegative) inp.min=positive ? "0.000000001" : "0";
+  inp.addEventListener("input", function(){
+    var v=Number(inp.value);
+    var valid=inp.value.trim()!=="" && Number.isFinite(v) && (!positive || v>0) && (!nonnegative || v>=0);
+    inp.setCustomValidity(valid ? "" : "请输入有效范围内的有限数值");
+    if(valid) on(v);
+  });
+  f.appendChild(inp);
+  if(unit) f.appendChild(el("span","unit",unit));
+  return f;
+}
+var _propReadings=null;
+function refreshPropReadings(){
+  if(!selected || !_propReadings) return;
+  var c=selected, rows=[];
+  function row(name,value){ rows.push('<div class="readout"><span class="name">'+name+'</span><span class="val">'+value+'</span></div>'); }
+  if(c.type==="voltmeter") row("电压读数",fmtV(Math.abs(c.voltage)));
+  else if(c.type==="ammeter") row("电流读数",fmtA(Math.abs(c.current)));
+  else if(c.type==="capacitor") row("电压/电荷",fmtV(Math.abs(c.voltage))+" / "+fmtSI(c.charge,"C"));
+  else if(c.type==="battery"){
+    row("端电压/电流",fmtV(c.terminalV==null?c.V:c.terminalV)+" / "+fmtA(Math.abs(c.current)));
+    row("内阻压降",fmtV(c.innerDrop||0));
+  } else if(c.type==="rheostat"){
+    row("AC 段电流",fmtA(c.current)); row("CB 段电流",fmtA(c.currentCB||0));
+    row("AC/CB 电压",fmtV(c.voltageAC||0)+" / "+fmtV(c.voltageCB||0));
+  } else if(c.type==="transformer"){
+    row("初级电流",fmtA(c.current)); row("次级电流",fmtA(c.currentSec||0));
+    row("初级/次级电压",fmtV(c.voltage)+" / "+fmtV(c.voltageSec||0));
+  } else row("电流",fmtA(c.current));
+  _propReadings.innerHTML=rows.join("");
+}
+function updateProps(){
+  var box=document.getElementById("props"); box.innerHTML="";
+  _propReadings=null;
+  if(!selected){ box.appendChild(el("div","empty","未选中元件")); return; }
+  openSide();
+  var c=selected;
+  var name={wire:"导线",battery:"电池",resistor:"电阻",bulb:"小灯泡",switch:"开关",
+    rheostat:"滑动变阻器",capacitor:"电容器",inductor:"电感线圈",diode:"二极管",
+    motor:"电动机",ammeter:"电流表",voltmeter:"电压表",acsource:"交流电源",transformer:"变压器"}[c.type];
+  box.appendChild(el("div","readout",null)).innerHTML='<span class="name">类型</span><span class="val">'+name+'</span>';
+  var info=el("div");
+  _propReadings=info.appendChild(el("div")); refreshPropReadings();
+  switch(c.type){
+    case "battery":
+      info.appendChild(numField("电动势", c.V, "V", function(v){ c.V=v; solve(); updateReadings(); draw(); }));
+      info.appendChild(numField("内阻", c.r, "Ω", function(v){ c.r=Math.max(v,0); solve(); updateReadings(); draw(); }));
+      addFlip(info,c,"翻转极性");
+      break;
+    case "resistor":
+      info.appendChild(numField("电阻", c.R, "Ω", function(v){ c.R=v; solve(); updateReadings(); draw(); }));
+      break;
+    case "bulb":
+      info.appendChild(numField("电阻", c.R, "Ω", function(v){ c.R=v; solve(); updateReadings(); draw(); }));
+      info.appendChild(numField("额定功率", c.ratedW, "W", function(v){ c.ratedW=v; solve(); updateReadings(); draw(); }));
+      break;
+    case "motor":
+      info.appendChild(numField("电阻", c.R, "Ω", function(v){ c.R=v; solve(); updateReadings(); draw(); }));
+      break;
+    case "capacitor":
+      info.appendChild(numField("电容", c.C*1e6, "µF", function(v){ c.C=v*1e-6; solve(); updateReadings(); draw(); }));
+      addFlip(info,c,"翻转极性");
+      break;
+    case "inductor":
+      info.appendChild(numField("电感", c.L*1e3, "mH", function(v){ c.L=v*1e-3; solve(); updateReadings(); draw(); }));
+      break;
+    case "switch":
+      var b=el("button","pill-btn", c.closed?"断开开关":"闭合开关");
+      b.addEventListener("click", function(){ pushHistory(); c.closed=!c.closed; solveTransient(0.001); updateReadings(); updateProps(); });
+      info.appendChild(b);
+      break;
+    case "rheostat":
+      info.appendChild(numField("最大电阻", c.Rmax, "Ω", function(v){ c.Rmax=v; c.R=c.position*c.Rmax; solve(); updateReadings(); draw(); }));
+      var fr=el("div","field"); fr.appendChild(el("label",null,"滑片"));
+      var rs=el("input"); rs.type="range"; rs.min=0; rs.max=1; rs.step=0.01; rs.value=c.position;
+      var sp=el("span","unit",fmtR(c.R));
+      rs.addEventListener("focus", function(){ pushHistory(); });
+      rs.addEventListener("input", function(){ c.position=parseFloat(rs.value); c.R=c.position*c.Rmax; sp.textContent=fmtR(c.R); solve(); updateReadings(); draw(); });
+      fr.appendChild(rs); fr.appendChild(sp); info.appendChild(fr);
+      break;
+    case "diode":
+      addFlip(info,c,"翻转极性");
+      info.appendChild(el("div","hint","理想二极管：正向导通、反向截止。"));
+      break;
+    case "acsource":
+      info.appendChild(numField("振幅", c.V0, "V", function(v){ c.V0=v; solve(); updateReadings(); draw(); }));
+      info.appendChild(numField("频率", c.f, "Hz", function(v){ c.f=Math.max(v,0.1); solve(); updateReadings(); draw(); }));
+      info.appendChild(numField("初相", c.phase*180/Math.PI, "°", function(v){ c.phase=v*Math.PI/180; solve(); updateReadings(); draw(); }));
+      addFlip(info,c,"翻转极性");
+      break;
+    case "transformer":
+      info.appendChild(numField("匝数比 n", c.n, "", function(v){ c.n=Math.max(v,0.01); solve(); updateReadings(); draw(); }));
+      addFlip(info,c,"翻转极性");
+      break;
+    case "ammeter": case "voltmeter":
+      addFlip(info,c,"翻转接线");
+      info.appendChild(el("div","hint","内阻理想化（电流表≈0，电压表≈∞）。"));
+      break;
+  }
+  // 自定义标签
+  var lf=el("div","field"); lf.appendChild(el("label",null,"标签"));
+  var linp=el("input"); linp.type="text"; linp.value=c.label||""; linp.placeholder="如 R₁、L₁";
+  linp.style.cssText="flex:1;padding:5px 7px;border:1px solid rgba(255,255,255,0.4);border-radius:10px;font-size:13px;min-width:0;font-family:inherit;background:rgba(255,255,255,0.25);color:#2c2a26;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:inset 0 1px 1px rgba(255,255,255,0.3);";
+  linp.addEventListener("focus", function(){ pushHistory(); });
+  linp.addEventListener("input", function(){ c.label=linp.value; draw(); });
+  lf.appendChild(linp); info.appendChild(lf);
+  // 旋转/复制快捷操作
+  var opRow=el("div"); opRow.style.cssText="display:flex;gap:6px;margin-top:6px;";
+  var rotBtn=el("button","pill-btn gray","↻ 旋转"); rotBtn.style.flex="1";
+  rotBtn.addEventListener("click", rotateSelected);
+  var copyBtn=el("button","pill-btn gray","⎘ 复制"); copyBtn.style.flex="1";
+  copyBtn.addEventListener("click", copySelected);
+  opRow.appendChild(rotBtn); opRow.appendChild(copyBtn); info.appendChild(opRow);
+  var del=el("button","pill-btn gray","删除元件");
+  del.addEventListener("click", deleteSelected);
+  info.appendChild(del);
+  box.appendChild(info);
+}
+function addFlip(parent,c,label){
+  var b=el("button","pill-btn",label);
+  b.addEventListener("click", function(){
+    pushHistory();
+    if(c.type==="rheostat" && c.c){
+      var sg = rheostatSliderGrid(c);
+      var t=c.a; c.a=c.b; c.b=t;
+      var dx = c.b.gx - c.a.gx, dy = c.b.gy - c.a.gy;
+      if(Math.abs(dx) > Math.abs(dy)) c.position = clamp((sg.gx - c.a.gx)/dx,0,1);
+      else c.position = clamp((sg.gy - c.a.gy)/dy,0,1);
+      rheostatUpdateTerminals(c);
+    } else if(c.type==="transformer" && c.c && c.d){
+      // 翻转时同时交换 A↔B 和 C↔D（保持初级/次级关系）
+      var t=c.a; c.a=c.b; c.b=t;
+      t=c.c; c.c=c.d; c.d=t;
+    } else {
+      var t=c.a; c.a=c.b; c.b=t;
+    }
+    solve(); updateReadings(); draw();
+  });
+  parent.appendChild(b);
+}
+function deleteSelected(){
+  if(!selected) return;
+  pushHistory();
+  // 记录原位置，删除后若两端各有其他元件连接则补导线接上（避免断路）
+  var origA={gx:selected.a.gx, gy:selected.a.gy}, origB={gx:selected.b.gx, gy:selected.b.gy};
+  var orig=selected;
+  var needBridge = (orig.type!=="wire" && orig.type!=="transformer");
+  if(selected.type==="inductor") delete inductorCurrents[selected.id];
+  if(selected.type==="transformer"){ delete inductorCurrents[selected.id+"_pri"]; delete inductorCurrents[selected.id+"_sec"]; }
+  if(selected.type==="capacitor") delete capacitorVoltages[selected.id];
+  var i=components.indexOf(selected); if(i>=0) components.splice(i,1);
+  selected=null; updateProps();
+  if(needBridge) bridgeWireAt(origA, origB, orig);
+  solve(); updateReadings(); draw();
+}
+
+/* 拖走/删除元件后，若原 a/b 两端各有其他元件端点，补一根导线接上 */
+function countTermsAt(gx, gy, exclude){
+  var n=0;
+  components.forEach(function(x){
+    if(x===exclude) return;
+    var terms=[x.a, x.b];
+    if(x.type==="rheostat"||x.type==="transformer"){ if(x.c) terms.push(x.c); if(x.d) terms.push(x.d); }
+    terms.forEach(function(t){ if(t.gx===gx && t.gy===gy) n++; });
+  });
+  return n;
+}
+function bridgeWireAt(origA, origB, excludeComp){
+  if(origA.gx===origB.gx && origA.gy===origB.gy) return;
+  var na = countTermsAt(origA.gx, origA.gy, excludeComp);
+  var nb = countTermsAt(origB.gx, origB.gy, excludeComp);
+  if(na>0 && nb>0){
+    addComp("wire", {gx:origA.gx,gy:origA.gy}, {gx:origB.gx,gy:origB.gy});
+  }
+}
+
+/* ===================== 读数与状态 ===================== */
+function updateReadings(){
+  refreshPropReadings();
+  // 电表读数浮层（大字号，投屏可见）
+  var rf=document.getElementById("readingsFloat"); rf.innerHTML="";
+  var list=[];
+  components.forEach(function(c){
+    if(c.type==="ammeter") list.push({n:(c.label?"电流表·"+c.label:"电流表"), v:fmtA(Math.abs(c.current))});
+    if(c.type==="voltmeter") list.push({n:(c.label?"电压表·"+c.label:"电压表"), v:fmtV(Math.abs(c.voltage))});
+  });
+  if(!list.length){ rf.classList.remove("show"); }
+  else {
+    rf.classList.add("show");
+    list.forEach(function(r){
+      var d=el("div","rd"), name=el("div","n"), value=el("div","v");
+      name.textContent=r.n; value.textContent=r.v;
+      d.appendChild(name); d.appendChild(value); rf.appendChild(d);
+    });
+  }
+
+  // 状态浮层（大色块，投屏后排可见）
+  var st=document.getElementById("statusFloat");
+  var maxI=0, hasSource=false, shortCircuit=false, shortWire=null, openSwitch=null;
+  components.forEach(function(c){
+    if(c.type==="battery"||c.type==="acsource") hasSource=true;
+    if(Math.abs(c.current)>maxI) maxI=Math.abs(c.current);
+    if(Math.abs(c.current)>I_SHORT){
+      shortCircuit=true;
+      if(c.type==="wire" && !shortWire) shortWire=c;
+    }
+    if(c.type==="switch" && !c.closed && openSwitch===null) openSwitch=c;
+  });
+  var big, sub, cls;
+  if(_solverFailed){
+    cls="bad"; big="电路无法求解"; sub="检查理想电源是否冲突或被短接";
+  } else if(shortCircuit || _sourceShorted){
+    cls="bad"; big="⚠ 短路";
+    sub = shortWire ? "导线直接短接电源，电流过大" : "电流过大，检查电源两极是否被导线直连";
+  } else if(!hasSource){
+    cls="idle"; big="未通电"; sub="电路中没有电源";
+  } else if(maxI<EPS_I){
+    cls="warn"; big="断路";
+    sub = openSwitch ? "有开关未闭合或电路不通" : "电路不通，检查开关与连线";
+  } else {
+    cls="ok"; big="通路正常";
+    var tot=0; components.forEach(function(c){ if(c.type==="battery"||c.type==="acsource") tot+=Math.abs(c.current); });
+    sub="干路电流 "+fmtA(tot);
+  }
+  st.className=cls;
+  st.innerHTML='<div class="big">'+big+'</div><div class="sub">'+sub+'</div>';
+}
+
+/* ===================== 物理求解 (MNA) ===================== */
+var _solveDt = 0;
+var _solveMode = "dc";
+var _sourceShorted=false, _solverFailed=false;
+function solve(){
+  // 编辑只预览当前状态，不能把电容充满或把电感电流跳到稳态。
+  var savedL=Object.assign({},inductorCurrents), savedC=Object.assign({},capacitorVoltages);
+  try{ solveTransient(SIM_STEP); }
+  finally{ inductorCurrents=savedL; capacitorVoltages=savedC; }
+  components.forEach(function(c){
+    if(c.type==="capacitor"){ c.voltage=savedC[c.id]||0; c.charge=c.C*Math.abs(c.voltage); }
+    if(c.type==="inductor") c.current=savedL[c.id]||0;
+  });
+}
+function solveTransient(dt){
+  _solveDt = dt; _solveMode = "transient";
+  solveCore();
+}
+function solveCore(){
+  nodeVoltages={}; terminalVoltage={};
+  _sourceShorted=false; _solverFailed=false;
+  components.forEach(function(c){ c.current=0; c.voltage=0; c.power=0; c.bright=0; c.charge=0; c.on=false; });
+  if(!components.length){ return; }
+
+  // 预先合并 rheostat 的 C 和 D（金属杆短接，电气等价）
+  var rheostatEquiv = {};
+  function equivalent(k){
+    if(!(k in rheostatEquiv)) rheostatEquiv[k]=k;
+    var root=k;
+    while(rheostatEquiv[root]!==root) root=rheostatEquiv[root];
+    while(rheostatEquiv[k]!==k){ var next=rheostatEquiv[k]; rheostatEquiv[k]=root; k=next; }
+    return root;
+  }
+  components.forEach(function(c){
+    if(c.type==="rheostat"){
+      if(!c.c || !c.d) rheostatUpdateTerminals(c);
+      rheostatEquiv[equivalent(keyOf(c.d))]=equivalent(keyOf(c.c));
+    }
+  });
+
+  var nodeMap={}, nodeCnt=0;
+  function nid(t){
+    var k=t.gx+","+t.gy;
+    k=equivalent(k);
+    if(!(k in nodeMap)){ nodeMap[k]=nodeCnt++; }
+    return nodeMap[k];
+  }
+  var brs=[];
+    components.forEach(function(c){
+    if(c.type==="rheostat"){
+      if(!c.c || !c.d) rheostatUpdateTerminals(c);
+      // 用滑片实际位置作为 ac 和 cb 的分界节点
+      // 注意：c.c 是金属杆一端（与 A 对应），不是滑片位置
+      // 滑片位置在电阻丝上，是一个隐式节点，用 c.c 的节点代表（因为 C 通过金属杆=滑片）
+      var na=nid(c.a), nb=nid(c.b), nc=nid(c.c);
+      var R_ac = c.position*c.Rmax, R_cb = (1-c.position)*c.Rmax;
+      brs.push({ comp:c, na:na, nb:nc, kind:"r", R:Math.max(R_ac,1e-9), segment:"ac" });
+      brs.push({ comp:c, na:nc, nb:nb, kind:"r", R:Math.max(R_cb,1e-9), segment:"cb" });
+      return;
+    }
+    var na=nid(c.a), nb=nid(c.b);
+    var br={ comp:c, na:na, nb:nb };
+    switch(c.type){
+      case "wire": br.kind="r"; br.R=R_WIRE; break;
+      case "switch": br.kind= c.closed?"r":"open"; br.R=R_WIRE; break;
+      case "resistor": case "bulb": case "motor": br.kind="r"; br.R=Math.max(c.R,1e-9); break;
+      case "battery":
+        if(c.r > EPS_V){ br.kind="r"; br.R=c.r; br.nortonI=c.V/c.r; }
+        else { br.kind="v"; br.V=c.V; }
+        break;
+      case "ammeter": br.kind="v"; br.V=0; break;
+      case "acsource":
+        if(_solveMode === "transient"){
+          br.kind="v"; br.V = c.V0 * Math.sin(2*Math.PI*c.f*_simTime + c.phase);
+        } else {
+          br.kind="v"; br.V = c.V0;
+        }
+        break;
+      case "inductor":
+        if(_solveMode === "transient"){
+          br.kind="r";
+          br.R = Math.max(c.L / _solveDt, 1e-6);
+          br.nortonI = -(inductorCurrents[c.id] || 0);
+          br.isInductor = true;
+        } else {
+          br.kind="v"; br.V=0;
+        }
+        break;
+      case "capacitor":
+        if(_solveMode === "transient" && _solveDt > 0){
+          var C = Math.max(c.C, 1e-15);
+          var Vc_prev = capacitorVoltages[c.id] || 0;
+          br.kind="r";
+          br.R = Math.max(_solveDt / C, 1e-6);
+          br.nortonI = Vc_prev / br.R;
+          br.isCapacitor = true;
+        } else {
+          br.kind="open"; br.cap=true;
+        }
+        break;
+      case "voltmeter": br.kind="open"; break;
+      case "diode": br.kind="open"; br.diode=true; break;
+      case "transformer":
+        if(!c.c || !c.d) rheostatUpdateTerminals(c);
+        var na2=nid(c.c), nb2=nid(c.d);
+        var L1 = 10, L2 = c.n*c.n * 10, M = 0.999 * Math.sqrt(L1*L2);
+        if(_solveMode === "transient"){
+          brs.push({
+            kind:"mutual", comp:c,
+            na_pri:na, nb_pri:nb, na_sec:na2, nb_sec:nb2,
+            L1:L1, L2:L2, M:M,
+            I1_prev: inductorCurrents[c.id+"_pri"] || 0,
+            I2_prev: inductorCurrents[c.id+"_sec"] || 0
+          });
+        } else {
+          brs.push({ kind:"r", comp:c, na:na, nb:nb, R:R_WIRE, isTransformerDC:true });
+          brs.push({ kind:"r", comp:c, na:na2, nb:nb2, R:R_WIRE, isTransformerDC:true });
+        }
+        return;
+    }
+    brs.push(br);
+  });
+
+  for(var iter=0; iter<DIODE_ITER_MAX; iter++){
+    var changed=false;
+    solveOnce(nodeCnt, brs);
+    brs.forEach(function(br){
+      if(br.diode){
+        var c=br.comp;
+        var Vab = (br.na in br._V? br._V[br.na]:0) - (br.nb in br._V? br._V[br.nb]:0);
+        if(br.kind==="open"){
+          if(Vab>EPS_V){ br.kind="r"; br.R=R_WIRE; c.on=true; changed=true; }
+        } else {
+          if((br._I||0)< -EPS_V){ br.kind="open"; c.on=false; changed=true; }
+        }
+      }
+    });
+    if(!changed) break;
+  }
+  // 末次二极管状态改变后，必须用最终拓扑再求解一次。
+  if(changed) solveOnce(nodeCnt,brs);
+  _solverFailed=brs._singular;
+  // 有内阻的电池短接后电流可能小于 60 A，仍应按接线识别短路。
+  var shortParent=Array.from({length:nodeCnt},function(_,i){return i;});
+  function shortRoot(n){ while(shortParent[n]!==n){shortParent[n]=shortParent[shortParent[n]]; n=shortParent[n];} return n; }
+  brs.forEach(function(br){
+    if(br.comp.type==="wire" || (br.comp.type==="switch" && br.comp.closed) || br.comp.type==="ammeter" || (br.diode && br.kind!=="open")){
+      shortParent[shortRoot(br.na)]=shortRoot(br.nb);
+    }
+  });
+  brs.forEach(function(br){
+    if((br.comp.type==="battery" || br.comp.type==="acsource") && shortRoot(br.na)===shortRoot(br.nb)) _sourceShorted=true;
+  });
+  nodeVoltages=brs.length ? brs[0]._V : {};
+  components.forEach(function(c){
+    [c.a,c.b,c.c,c.d].forEach(function(t){
+      if(t) terminalVoltage[keyOf(t)]=nodeVoltages[nodeMap[equivalent(keyOf(t))]]||0;
+    });
+  });
+  applyResults(brs);
+}
+function solveOnce(N, brs){
+  brs._singular=false;
+  brs.forEach(function(br){ br._I=0; if(br.kind==="mutual"){ br._I_pri=0; br._I_sec=0; } });
+  var parent=[];
+  for(var i=0;i<N;i++) parent[i]=i;
+  function find(x){ while(parent[x]!==x){ parent[x]=parent[parent[x]]; x=parent[x]; } return x; }
+  function uni(a,b){ a=find(a); b=find(b); if(a!==b) parent[a]=b; }
+  // 磁耦合连接方程组，但不会把两侧的电位参考点电气连通。
+  var electrical=Array.from({length:N},function(_,i){return i;});
+  function efind(x){ while(electrical[x]!==x){ electrical[x]=electrical[electrical[x]]; x=electrical[x]; } return x; }
+  function euni(a,b){ electrical[efind(a)]=efind(b); }
+  brs.forEach(function(br){
+    if(br.kind==="mutual"){
+      uni(br.na_pri, br.nb_pri); uni(br.na_sec, br.nb_sec);
+      euni(br.na_pri,br.nb_pri); euni(br.na_sec,br.nb_sec);
+      uni(br.na_pri, br.na_sec);
+    } else if(br.kind!=="open"){
+      uni(br.na, br.nb);
+      euni(br.na,br.nb);
+    }
+  });
+  var comp={};
+  for(i=0;i<N;i++){ var r=find(i); (comp[r]=comp[r]||[]).push(i); }
+  var V={};
+  for(var root in comp){
+    var nodes=comp[root];
+    var set={}; nodes.forEach(function(n){ set[n]=true; });
+    var compBrs=brs.filter(function(br){
+      if(br.kind==="mutual") return set[br.na_pri]||set[br.nb_pri]||set[br.na_sec]||set[br.nb_sec];
+      return br.kind!=="open" && (set[br.na]||set[br.nb]);
+    });
+    var hasVsrc=compBrs.some(function(br){ return br.kind==="v"; });
+    var hasInj=compBrs.some(function(br){ return br.nortonI; });
+    var hasMutual=compBrs.some(function(br){ return br.kind==="mutual"; });
+    if(!hasVsrc && !hasInj && !hasMutual){
+      nodes.forEach(function(n){ V[n]=0; });
+      compBrs.forEach(function(br){ br._I=0; });
+      continue;
+    }
+    var deg={}; nodes.forEach(function(n){ deg[n]=0; });
+    compBrs.forEach(function(br){
+      if(br.kind==="mutual"){
+        deg[br.na_pri]++; deg[br.nb_pri]++; deg[br.na_sec]++; deg[br.nb_sec]++;
+      } else {
+        deg[br.na]++; deg[br.nb]++;
+      }
+    });
+    var grounds={};
+    nodes.forEach(function(n){
+      var root=efind(n), previous=grounds[root];
+      if(previous===undefined || deg[n]>deg[previous]) grounds[root]=n;
+    });
+    function isGround(n){ return grounds[efind(n)]===n; }
+    var local={}, li=0;
+    nodes.forEach(function(n){ if(!isGround(n)){ local[n]=li++; } });
+    var vs=compBrs.filter(function(br){ return br.kind==="v"; });
+    var size=li+vs.length;
+    var A=[]; for(var r=0;r<size;r++){ A[r]=[]; for(var c2=0;c2<size;c2++) A[r][c2]=0; }
+    var z=[]; for(r=0;r<size;r++) z[r]=0;
+    compBrs.forEach(function(br){
+      if(br.kind==="mutual"){
+        var dt = _solveDt;
+        if(dt <= 0) return;
+        var det = br.L1 * br.L2 - br.M * br.M;
+        if(det < 1e-20) return;
+        var G11 = br.L2 * dt / det, G12 = -br.M * dt / det, G22 = br.L1 * dt / det;
+        var pa=local[br.na_pri], pb=local[br.nb_pri], sa=local[br.na_sec], sb=local[br.nb_sec];
+        if(pa!==undefined){ A[pa][pa] += G11; z[pa] -= br.I1_prev; }
+        if(pb!==undefined){ A[pb][pb] += G11; z[pb] += br.I1_prev; }
+        if(pa!==undefined && pb!==undefined){ A[pa][pb] -= G11; A[pb][pa] -= G11; }
+        if(sa!==undefined){ A[sa][sa] += G22; z[sa] -= br.I2_prev; }
+        if(sb!==undefined){ A[sb][sb] += G22; z[sb] += br.I2_prev; }
+        if(sa!==undefined && sb!==undefined){ A[sa][sb] -= G22; A[sb][sa] -= G22; }
+        if(pa!==undefined && sa!==undefined){ A[pa][sa] += G12; A[sa][pa] += G12; }
+        if(pa!==undefined && sb!==undefined){ A[pa][sb] -= G12; A[sb][pa] -= G12; }
+        if(pb!==undefined && sa!==undefined){ A[pb][sa] -= G12; A[sa][pb] -= G12; }
+        if(pb!==undefined && sb!==undefined){ A[pb][sb] += G12; A[sb][pb] += G12; }
+      } else if(br.kind==="r"){
+        var Gv=1/br.R, la=local[br.na], lb=local[br.nb];
+        if(la!==undefined) A[la][la]+=Gv;
+        if(lb!==undefined) A[lb][lb]+=Gv;
+        if(la!==undefined && lb!==undefined){ A[la][lb]-=Gv; A[lb][la]-=Gv; }
+        if(br.nortonI){
+          var In=br.nortonI;
+          if(la!==undefined) z[la]+=In;
+          if(lb!==undefined) z[lb]-=In;
+        }
+      }
+    });
+    vs.forEach(function(br, k){
+      var vi=li+k, la=local[br.na], lb=local[br.nb];
+      if(la!==undefined){ A[la][vi]+=1; A[vi][la]+=1; }
+      if(lb!==undefined){ A[lb][vi]-=1; A[vi][lb]-=1; }
+      z[vi]=br.V;
+    });
+    var x;
+    try{ x=gauss(A,z,size); } catch(err){ x=null; }
+    if(x){
+      nodes.forEach(function(n){ if(isGround(n)) V[n]=0; else V[n]=x[local[n]]; });
+      compBrs.forEach(function(br){
+        if(br.kind==="mutual"){
+          var dt = _solveDt;
+          if(dt > 0){
+            var det = br.L1 * br.L2 - br.M * br.M;
+            if(det >= 1e-20){
+              var G11 = br.L2 * dt / det, G12 = -br.M * dt / det, G22 = br.L1 * dt / det;
+              var Vpa = V[br.na_pri]||0, Vpb = V[br.nb_pri]||0, Vsa = V[br.na_sec]||0, Vsb = V[br.nb_sec]||0;
+              br._I_pri = (Vpa-Vpb)*G11 + (Vsa-Vsb)*G12 + br.I1_prev;
+              br._I_sec = (Vpa-Vpb)*G12 + (Vsa-Vsb)*G22 + br.I2_prev;
+            }
+          }
+        } else if(br.kind==="r"){
+          var Va=V[br.na], Vb=V[br.nb];
+          br._I=(Va-Vb)/br.R - (br.nortonI||0);
+        }
+      });
+      vs.forEach(function(br,k){ br._I=x[li+k]; });
+    } else {
+      nodes.forEach(function(n){ V[n]=0; });
+      compBrs.forEach(function(br){ br._I=0; });
+      brs._singular=true;
+    }
+  }
+  brs.forEach(function(br){ br._V=V; });
+}
+function gauss(A,z,n){
+  for(var i=0;i<n;i++){
+    var piv=i, mx=Math.abs(A[i][i]);
+    for(var r=i+1;r<n;r++){ var v=Math.abs(A[r][i]); if(v>mx){ mx=v; piv=r; } }
+    if(mx < GAUSS_THRESH) throw "singular";
+    if(piv!==i){ var t=A[i]; A[i]=A[piv]; A[piv]=t; var tz=z[i]; z[i]=z[piv]; z[piv]=tz; }
+    for(var r2=i+1;r2<n;r2++){
+      var f=A[r2][i]/A[i][i];
+      if(f!==0){ for(var c3=i;c3<n;c3++) A[r2][c3]-=f*A[i][c3]; z[r2]-=f*z[i]; }
+    }
+  }
+  var x=[]; for(i=n-1;i>=0;i--){
+    var s=z[i]; for(var c4=i+1;c4<n;c4++) s-=A[i][c4]*x[c4];
+    x[i]=s/A[i][i];
+  }
+  return x;
+}
+function particleSpeed(I){ return clamp(PARTICLE_BASE_SPEED*Math.abs(I), PARTICLE_MIN_SPEED, 600); }
+
+function computeParticleOffsets(brs){
+  var adj = {};
+  var nodeVoltage = {};
+  var segmentInfo = [];
+  function addSeg(from, to, len, comp, segName, I){
+    if(Math.abs(I) < EPS_I) return;
+    // entry/exit 按电流方向确定：I>0 从 from 到 to，I<0 从 to 到 from
+    var entry = I > 0 ? from : to;
+    var exit = I > 0 ? to : from;
+    var v = particleSpeed(I);
+    var tau = len / v;
+    adj[entry] = adj[entry] || [];
+    adj[entry].push({to: exit, tau: tau, len: len, comp: comp, seg: segName, I: I});
+    segmentInfo.push({comp: comp, seg: segName || "main", from: entry, to: exit, len: len, I: I});
+  }
+  brs.forEach(function(br){
+    var aKey = keyOf(br.comp.a), bKey = keyOf(br.comp.b);
+    nodeVoltage[aKey] = terminalVoltage[aKey] || 0;
+    nodeVoltage[bKey] = terminalVoltage[bKey] || 0;
+    var L = compLength(br.comp);
+    if(br.kind==="mutual"){
+      var cKey = keyOf(br.comp.c), dKey = keyOf(br.comp.d);
+      nodeVoltage[cKey] = terminalVoltage[cKey] || 0;
+      nodeVoltage[dKey] = terminalVoltage[dKey] || 0;
+      addSeg(aKey, bKey, L, br.comp, "pri", br._I_pri||0);
+      addSeg(cKey, dKey, L, br.comp, "sec", br._I_sec||0);
+    } else if(br.comp.type === "rheostat" && br.comp.c){
+      var cKey = keyOf(br.comp.c);
+      nodeVoltage[cKey] = terminalVoltage[cKey] || 0;
+      var L_ac = L * br.comp.position;
+      var L_cb = L * (1 - br.comp.position);
+      if(br.segment === "ac") addSeg(aKey, cKey, L_ac, br.comp, "ac", br._I||0);
+      else if(br.segment === "cb") addSeg(cKey, bKey, L_cb, br.comp, "cb", br._I||0);
+    } else {
+      addSeg(aKey, bKey, L, br.comp, null, br._I||0);
+    }
+  });
+
+  var entryTime = {};
+  var seen = {};
+  Object.keys(adj).forEach(function(k){
+    if(seen[k]) return;
+    var compNodes = [];
+    var stack = [k];
+    seen[k] = true;
+    while(stack.length){
+      var u = stack.pop();
+      compNodes.push(u);
+      (adj[u] || []).forEach(function(e){
+        if(!seen[e.to]){ seen[e.to] = true; stack.push(e.to); }
+      });
+    }
+    var root = compNodes[0], maxV = nodeVoltage[root] || 0;
+    compNodes.forEach(function(nk){
+      var v = nodeVoltage[nk] || 0;
+      if(v > maxV){ maxV = v; root = nk; }
+    });
+    entryTime[root] = 0;
+    var q = [root];
+    while(q.length){
+      var u = q.shift();
+      (adj[u] || []).forEach(function(e){
+        var nt = (entryTime[u] || 0) + e.tau;
+        if(!(e.to in entryTime)){ entryTime[e.to] = nt; q.push(e.to); }
+      });
+    }
+  });
+
+  components.forEach(function(c){ c._pOff = null; });
+  segmentInfo.forEach(function(seg){
+    var c = seg.comp;
+    if(!c._pOff) c._pOff = {};
+    c._pOff[seg.seg] = { entryT: entryTime[seg.from] || 0, len: seg.len, I: seg.I };
+  });
+}
+
+function applyResults(brs){
+  var compBrs={};
+  brs.forEach(function(br){ (compBrs[br.comp.id]=compBrs[br.comp.id]||[]).push(br); });
+  components.forEach(function(c){
+    c.current=0; c.voltage=0; c.power=0; c.bright=0; c.charge=0; c.on=false;
+    var list=compBrs[c.id]||[];
+    var Va=terminalVoltage[keyOf(c.a)]||0, Vb=terminalVoltage[keyOf(c.b)]||0;
+
+    if(c.type==="rheostat"){
+      var ac={}, cb={};
+      list.forEach(function(b){ if(b.segment==="ac") ac=b; if(b.segment==="cb") cb=b; });
+      var Vc=terminalVoltage[keyOf(c.c)]||0;
+      c.current = ac._I||0;
+      c.currentCB = cb._I||0;
+      c.voltage = Va - Vb;
+      c.voltageAC = Va - Vc;
+      c.voltageCB = Vc - Vb;
+      c.R = c.position * c.Rmax;
+      return;
+    }
+    if(c.type==="transformer"){
+      var mut=null;
+      list.forEach(function(b){ if(b.kind==="mutual") mut=b; });
+      if(mut){
+        var Vcp=terminalVoltage[keyOf(c.c)]||0, Vdp=terminalVoltage[keyOf(c.d)]||0;
+        c.current = mut._I_pri||0;
+        c.currentSec = mut._I_sec||0;
+        c.voltage = Va - Vb;
+        c.voltageSec = Vcp - Vdp;
+        if(_solveMode==="transient"){
+          if(Math.abs(mut._I_pri)>1e4) mut._I_pri=Math.sign(mut._I_pri)*1e4;
+          if(Math.abs(mut._I_sec)>1e4) mut._I_sec=Math.sign(mut._I_sec)*1e4;
+          inductorCurrents[c.id+"_pri"] = mut._I_pri;
+          inductorCurrents[c.id+"_sec"] = mut._I_sec;
+        }
+      } else {
+        var tlist=list.filter(function(b){ return b.isTransformerDC; });
+        if(tlist.length>=2){
+          c.current = tlist[0]._I||0;
+          c.currentSec = tlist[1]._I||0;
+          c.voltage = 0; c.voltageSec = 0;
+        }
+      }
+      return;
+    }
+
+    if(!list.length) return;
+    var br=list[0];
+    c.current = br._I||0;
+    if(br.kind==="open"){
+      c.voltage = Va - Vb;
+      if(c.type==="capacitor"){ c.charge = c.C*Math.abs(c.voltage); }
+    } else if(br.kind==="r"){
+      c.voltage = Va - Vb;
+      if(c.type==="battery"){
+        c.terminalV = c.voltage;
+        c.innerDrop = c.V-c.voltage;
+      }
+      if(c.type==="bulb"){ c.power = c.current*c.current*c.R; c.bright=clamp(c.power/(c.ratedW||1),0,1); }
+      if(c.type==="inductor" && br.isInductor){
+        var I_new = br._I;
+        if(Math.abs(I_new) > 1e4) I_new = Math.sign(I_new) * 1e4;
+        inductorCurrents[c.id] = I_new;
+        c.current = I_new;
+      }
+      if(c.type==="capacitor" && br.isCapacitor){
+        capacitorVoltages[c.id] = c.voltage;
+        c.charge = c.C * Math.abs(c.voltage);
+      }
+    } else if(br.kind==="v"){
+      c.voltage = (Va-Vb);
+      if(c.type==="battery"){ c.terminalV=c.voltage; c.innerDrop=c.V-c.voltage; }
+      if(c.type==="inductor"){
+        c.current = br._I || 0;
+        if(_solveMode === "dc"){
+          inductorCurrents[c.id] = c.current;
+        }
+      }
+    }
+    if(c.type==="capacitor" && br.kind==="open" && _solveMode === "dc"){
+      c.charge = c.C * Math.abs(c.voltage);
+      capacitorVoltages[c.id] = c.voltage;
+    }
+    if(c.type==="diode") c.on=br.kind!=="open";
+  });
+
+  if(_solveMode === "transient"){
+    components.forEach(function(c){
+      if(c.type !== "inductor") return;
+      if(!hasInductorLoop(c, brs)){
+        var I_prev = inductorCurrents[c.id] || 0;
+        inductorCurrents[c.id] = I_prev * L_DECAY;
+        c.current = inductorCurrents[c.id];
+      }
+    });
+  }
+
+  var maxI=0, vMax=0;
+  components.forEach(function(c){
+    if(Math.abs(c.current)>maxI) maxI=Math.abs(c.current);
+    if(c.type==="voltmeter" && Math.abs(c.voltage)>vMax) vMax=Math.abs(c.voltage);
+  });
+  components.forEach(function(c){
+    if(c.type==="ammeter") c._full=Math.max(maxI,0.001);
+    else if(c.type==="voltmeter") c._full=Math.max(vMax,0.001);
+  });
+  if(brs._singular){ toast("电路无法求解：含纯电压源回路或短路"); }
+  computeParticleOffsets(brs);
+}
+
+/* 检查电感是否有闭合回路（不经过自身支路能否从一端到另一端） */
+function hasInductorLoop(inductor, brs){
+  // 构建不包含该电感支路的导通图
+  var adj = {};
+  function addNode(n){
+    if(!(n in adj)) adj[n] = [];
+  }
+  function addEdge(a, b){
+    addNode(a); addNode(b);
+    adj[a].push(b); adj[b].push(a);
+  }
+  // 合并 rheostat C/D
+  var rheostatEquiv = {};
+  components.forEach(function(c){
+    if(c.type==="rheostat" && c.c && c.d){
+      rheostatEquiv[c.d.gx+","+c.d.gy] = c.c.gx+","+c.c.gy;
+    }
+  });
+  function equivKey(t){
+    var k = t.gx+","+t.gy;
+    return rheostatEquiv[k] || k;
+  }
+  brs.forEach(function(br){
+    if(br.comp === inductor) return;  // 跳过电感自身
+    if(br.kind === "open") return;     // 跳过断开支路
+    if(br.kind==="mutual"){
+      addEdge(br.na_pri,br.nb_pri); addEdge(br.na_sec,br.nb_sec);
+    } else addEdge(br.na, br.nb);
+  });
+  // BFS 检查电感两端是否连通
+  var na, nb;
+  var brs_ind = brs.filter(function(br){ return br.comp === inductor; });
+  if(!brs_ind.length) return false;
+  na = brs_ind[0].na; nb = brs_ind[0].nb;
+  if(na === nb) return true;
+  var visited = {};
+  var queue = [na];
+  visited[na] = true;
+  while(queue.length){
+    var u = queue.shift();
+    if(u === nb) return true;
+    (adj[u] || []).forEach(function(v){
+      if(!visited[v]){ visited[v] = true; queue.push(v); }
+    });
+  }
+  return false;
+}
+
+/* ===================== 序列化 / 保存 / 读取（文件系统） ===================== */
+function serialize(){
+  return components.map(function(c){
+    var o={ t:c.type, a:[c.a.gx,c.a.gy], b:[c.b.gx,c.b.gy] };
+    if(c.V!=null) o.V=c.V; if(c.r!=null) o.r=c.r; if(c.R!=null) o.R=c.R; if(c.ratedW!=null) o.W=c.ratedW;
+    if(c.closed) o.cl=1; if(c.C!=null) o.C=c.C; if(c.L!=null) o.L=c.L;
+    if(c.Rmax!=null) o.Rm=c.Rmax; if(c.position!=null) o.p=c.position;
+    if(c.V0!=null) o.V0=c.V0; if(c.f!=null) o.f=c.f; if(c.phase!=null) o.ph=c.phase;
+    if(c.n!=null) o.n=c.n;
+    if(c.c && c.d && (c.type==="rheostat"||c.type==="transformer")){ o.c=[c.c.gx,c.c.gy]; o.d=[c.d.gx,c.d.gy]; }
+    if(c.gridH!=null && c.type==="transformer") o.h=c.gridH;
+    if(c.isParallel) o.ip=1;
+    if(c.label) o.lb=c.label;
+    return o;
+  });
+}
+function validateCircuit(arr){
+  if(!Array.isArray(arr)) throw new Error("电路元件必须是数组");
+  function point(p){ return Array.isArray(p) && p.length===2 && p.every(Number.isSafeInteger); }
+  arr.forEach(function(o){
+    if(!o || typeof o!=="object" || TYPES.indexOf(o.t)<0 || o.t==="select" || o.t==="probe" || !point(o.a) || !point(o.b)) throw new Error("元件类型或端点无效");
+    if(o.a[0]===o.b[0] && o.a[1]===o.b[1]) throw new Error("元件长度不能为零");
+    if((o.c!=null || o.d!=null) && (!point(o.c) || !point(o.d))) throw new Error("附加端点无效");
+    ["V","r","R","W","C","L","Rm","p","V0","f","ph","n","h"].forEach(function(k){
+      if(o[k]!=null && (typeof o[k]!=="number" || !Number.isFinite(o[k]))) throw new Error("元件参数必须是有限数值");
+    });
+    ["R","W","C","L","Rm","f","n","h"].forEach(function(k){
+      if(o[k]!=null && o[k]<=0 && !(k==="R" && o.t==="rheostat" && o[k]===0)) throw new Error("元件参数必须大于零");
+    });
+    if(o.r<0 || o.V0<0 || o.p<0 || o.p>1 || (o.lb!=null && typeof o.lb!=="string")) throw new Error("元件参数超出范围");
+  });
+  return arr;
+}
+function loadFrom(arr, startId){
+  validateCircuit(arr);
+  components=[]; nextId = (startId!=null? startId : 1); selected=null;
+  inductorCurrents = {}; capacitorVoltages = {};
+  _simTime=0; clearProbe(); setTool("select");
+  arr.forEach(function(o){
+    var c=createComponent(o.t, {gx:o.a[0],gy:o.a[1]}, {gx:o.b[0],gy:o.b[1]});
+    if(o.V!=null) c.V=o.V; if(o.r!=null) c.r=o.r; if(o.R!=null) c.R=o.R; if(o.W!=null) c.ratedW=o.W;
+    if(o.cl) c.closed=true; if(o.C!=null) c.C=o.C; if(o.L!=null) c.L=o.L;
+    if(o.Rm!=null) c.Rmax=o.Rm; if(o.p!=null) c.position=o.p;
+    if(o.V0!=null) c.V0=o.V0; if(o.f!=null) c.f=o.f; if(o.ph!=null) c.phase=o.ph;
+    if(o.n!=null) c.n=o.n;
+    if(o.h!=null) c.gridH=o.h;
+    if(o.ip) c.isParallel=true;
+    if(o.lb!=null) c.label=o.lb;
+    if(o.c && o.d){
+      c.c={gx:o.c[0],gy:o.c[1]}; c.d={gx:o.d[0],gy:o.d[1]};
+    } else if(c.type==="rheostat"||c.type==="transformer"){
+      rheostatUpdateTerminals(c);
+    }
+    components.push(c);
+  });
+  solve(); updateReadings(); updateProps(); draw();
+}
+var _fileHandle = null;
+function fsSupported(){ return typeof window.showSaveFilePicker === "function" && typeof window.showOpenFilePicker === "function"; }
+
+var _saveResolve = null;
+function showSaveDialog(){
+  var defName = _fileHandle ? _fileHandle.name.replace(/\.json$/,"") : ("我的电路"+(new Date().getMonth()+1)+""+new Date().getDate());
+  document.getElementById("saveFileName").value = defName;
+  document.getElementById("saveModal").classList.add("show");
+  var inp = document.getElementById("saveFileName");
+  inp.focus(); inp.select();
+  return new Promise(function(resolve){
+    _saveResolve = resolve;
+  });
+}
+document.getElementById("saveConfirm").addEventListener("click", function(){
+  var name = document.getElementById("saveFileName").value.trim().replace(/\.json$/i,"");
+  if(!name){ toast("文件名不能为空"); return; }
+  document.getElementById("saveModal").classList.remove("show");
+  if(_saveResolve) _saveResolve(name+".json");
+});
+document.getElementById("saveCancel").addEventListener("click", function(){
+  document.getElementById("saveModal").classList.remove("show");
+  if(_saveResolve) _saveResolve(null);
+});
+document.getElementById("saveModal").addEventListener("click", function(e){
+  if(e.target.id==="saveModal"){ document.getElementById("saveModal").classList.remove("show"); if(_saveResolve) _saveResolve(null); }
+});
+
+async function saveCircuitFile(){
+  var data = JSON.stringify({ app:"circuit-lab", v:1, comps: serialize() }, null, 2);
+  var fname = await showSaveDialog();
+  if(!fname) return;
+  if(fsSupported()){
+    try{
+      var handle = _fileHandle;
+      if(!handle){
+        handle = await window.showSaveFilePicker({
+          suggestedName: fname,
+          types: [{ description:"电路文件", accept:{"application/json":[".json"]} }]
+        });
+      } else {
+        var f = await handle.getFile();
+        if(f.name !== fname){ handle = await window.showSaveFilePicker({ suggestedName: fname, types:[{description:"电路文件",accept:{"application/json":[".json"]}}] }); }
+      }
+      var w = await handle.createWritable();
+      await w.write(data); await w.close();
+      _fileHandle = handle;
+      toast("已保存：" + handle.name);
+    }catch(err){
+      if(err && err.name==="AbortError") return;
+      toast("保存失败，已改用下载方式");
+      downloadCircuit(fname, data);
+    }
+  } else {
+    downloadCircuit(fname, data);
+    toast("当前浏览器不支持直接保存，已下载 " + fname + "（请移动到程序目录）");
+  }
+}
+function downloadCircuit(fname, data){
+  var blob = new Blob([data], {type:"application/json"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = fname;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+}
+async function loadCircuitFile(){
+  if(fsSupported()){
+    try{
+      var handles = await window.showOpenFilePicker({
+        types: [{ description:"电路文件", accept:{"application/json":[".json"]} }],
+        multiple: false
+      });
+      if(!handles || !handles.length) return;
+      var handle = handles[0];
+      var f = await handle.getFile();
+      var text = await f.text();
+      if(loadFromData(text, f.name)) _fileHandle = handle;
+    }catch(err){
+      if(err && err.name==="AbortError") return;
+      toast("读取失败，请手动选择文件");
+      loadCircuitUpload();
+    }
+  } else {
+    loadCircuitUpload();
+  }
+}
+function loadCircuitUpload(){
+  var inp = document.createElement("input");
+  inp.type="file"; inp.accept=".json,application/json";
+  inp.addEventListener("change", function(){
+    var f = inp.files && inp.files[0]; if(!f) return;
+    var fr = new FileReader();
+    fr.onload = function(){ loadFromData(fr.result, f.name); };
+    fr.readAsText(f);
+  });
+  inp.click();
+}
+function loadFromData(text, fname){
+  try{
+    var d = JSON.parse(text);
+    var arr = validateCircuit(d && d.comps!=null ? d.comps : d);
+    pushHistory();
+    loadFrom(arr);
+    _fileHandle=null;
+    toast("已载入：" + (fname||"电路文件"));
+    return true;
+  }catch(err){
+    toast("文件格式错误，无法读取");
+    return false;
+  }
+}
+document.getElementById("btnSave").addEventListener("click", saveCircuitFile);
+document.getElementById("btnLoad").addEventListener("click", loadCircuitFile);
+document.getElementById("btnClear").addEventListener("click", function(){
+  if(components.length && !confirm("确定清空画布上的所有元件吗？")) return;
+  pushHistory();
+  components=[]; selected=null; _fileHandle=null; inductorCurrents={}; capacitorVoltages={};
+  _simTime=0; clearProbe(); setTool("select");
+  viewOffsetX=0; viewOffsetY=0; viewScale=2; updateZoomLabel();
+  solve(); updateReadings(); updateProps(); draw();
+});
+
+/* ===================== 示例电路 ===================== */
+var EXAMPLES = {
+  // 串联电路：电池-开关-电阻-灯泡
+  series: [
+    {t:"battery", a:[3,4], b:[7,4], V:6, r:0.5},
+    {t:"switch", a:[7,4], b:[10,4]},
+    {t:"ammeter", a:[10,4], b:[13,4]},
+    {t:"resistor", a:[13,4], b:[17,4], R:10},
+    {t:"bulb", a:[17,4], b:[20,4], R:8, W:3},
+    {t:"wire", a:[20,4], b:[20,8]},
+    {t:"wire", a:[20,8], b:[3,8]},
+    {t:"wire", a:[3,8], b:[3,4]},
+  ],
+  // 并联电路：电池-开关，两支路并联（电阻+灯泡）
+  parallel: [
+    {t:"battery", a:[3,5], b:[6,5], V:6, r:0.5},
+    {t:"switch", a:[6,5], b:[9,5]},
+    {t:"ammeter", a:[9,5], b:[12,5]},
+    {t:"wire", a:[12,5], b:[15,5]},
+    {t:"wire", a:[15,5], b:[15,3]},
+    {t:"resistor", a:[15,3], b:[20,3], R:10},
+    {t:"wire", a:[15,5], b:[15,7]},
+    {t:"bulb", a:[15,7], b:[20,7], R:8, W:3},
+    {t:"wire", a:[20,3], b:[20,7]},
+    {t:"wire", a:[20,7], b:[20,9]},
+    {t:"wire", a:[20,9], b:[3,9]},
+    {t:"wire", a:[3,9], b:[3,5]},
+  ],
+  // 伏安法测内阻（内接法）：电流表在电阻内侧，电压表测电流表+电阻
+  va_internal: [
+    {t:"battery", a:[3,6], b:[6,6], V:3, r:0.5},
+    {t:"switch", a:[6,6], b:[9,6]},
+    {t:"wire", a:[9,6], b:[12,6]},
+    {t:"ammeter", a:[12,6], b:[15,6]},
+    {t:"resistor", a:[15,6], b:[18,6], R:5},
+    {t:"wire", a:[18,6], b:[21,6]},
+    {t:"wire", a:[21,6], b:[21,10]},
+    {t:"wire", a:[21,10], b:[3,10]},
+    {t:"wire", a:[3,10], b:[3,6]},
+    // 电压表并在 电流表+电阻 两端 (12,6)-(18,6)
+    {t:"voltmeter", a:[12,6], b:[12,2]},
+    {t:"wire", a:[12,2], b:[18,2]},
+    {t:"wire", a:[18,2], b:[18,6]},
+  ],
+  // 伏安法测内阻（外接法）：电压表直接并在电阻两端，电流表在干路
+  va_external: [
+    {t:"battery", a:[3,6], b:[6,6], V:3, r:0.5},
+    {t:"switch", a:[6,6], b:[9,6]},
+    {t:"ammeter", a:[9,6], b:[12,6]},
+    {t:"wire", a:[12,6], b:[15,6]},
+    {t:"resistor", a:[15,6], b:[18,6], R:5},
+    {t:"wire", a:[18,6], b:[21,6]},
+    {t:"wire", a:[21,6], b:[21,10]},
+    {t:"wire", a:[21,10], b:[3,10]},
+    {t:"wire", a:[3,10], b:[3,6]},
+    // 电压表并在电阻两端 (15,6)-(18,6)
+    {t:"voltmeter", a:[15,6], b:[15,2]},
+    {t:"wire", a:[15,2], b:[18,2]},
+    {t:"wire", a:[18,2], b:[18,6]},
+  ],
+  // 限流电路：电池-开关-滑动变阻器(限流式)-灯泡
+  rheostat_limit: [
+    {t:"battery", a:[3,5], b:[6,5], V:6, r:0.5},
+    {t:"switch", a:[6,5], b:[9,5]},
+    {t:"rheostat", a:[9,5], b:[15,5], Rm:50, p:0.5},
+    {t:"bulb", a:[15,5], b:[19,5], R:8, W:3},
+    {t:"wire", a:[19,5], b:[19,9]},
+    {t:"wire", a:[19,9], b:[3,9]},
+    {t:"wire", a:[3,9], b:[3,5]},
+    // 滑动变阻器 C 端接入电路（与 A 短接形成限流）
+    {t:"wire", a:[9,3], b:[9,5]},
+  ],
+  // 交流电源 + 灯泡
+  ac_basic: [
+    {t:"acsource", a:[3,5], b:[7,5], V0:6, f:50},
+    {t:"switch", a:[7,5], b:[10,5]},
+    {t:"bulb", a:[10,5], b:[15,5], R:8, W:3},
+    {t:"wire", a:[15,5], b:[15,8]},
+    {t:"wire", a:[15,8], b:[3,8]},
+    {t:"wire", a:[3,8], b:[3,5]},
+  ],
+  // 交流电源 + 变压器升压 + 灯泡
+  transformer_up: [
+    {t:"acsource", a:[2,5], b:[5,5], V0:3, f:50},
+    {t:"switch", a:[5,5], b:[8,5]},
+    {t:"transformer", a:[8,5], b:[13,5], n:3},
+    {t:"wire", a:[13,5], b:[13,8]},
+    {t:"wire", a:[13,8], b:[2,8]},
+    {t:"wire", a:[2,8], b:[2,5]},
+    {t:"wire", a:[8,4], b:[8,2]},
+    {t:"bulb", a:[8,2], b:[13,2], R:20, W:3},
+    {t:"wire", a:[13,2], b:[13,4]},
+    {t:"voltmeter", a:[8,2], b:[13,2], ip:1},
+  ],
+  // 分压电路：滑动变阻器分压式接灯泡
+  rheostat_divider: [
+    {t:"battery", a:[3,5], b:[6,5], V:6, r:0.5},
+    {t:"switch", a:[6,5], b:[9,5]},
+    {t:"wire", a:[9,5], b:[14,5]},
+    // 滑动变阻器 A-B 接电源，C 接灯泡
+    {t:"rheostat", a:[14,5], b:[20,5], Rm:50, p:0.4},
+    {t:"wire", a:[20,5], b:[20,9]},
+    {t:"wire", a:[20,9], b:[8,9]},
+    {t:"wire", a:[8,9], b:[3,9]},
+    {t:"wire", a:[3,9], b:[3,5]},
+    // 灯泡接在 C 和 B 端之间（分压输出）
+    {t:"wire", a:[14,3], b:[11,3]},
+    {t:"wire", a:[11,3], b:[11,4]},
+    {t:"bulb", a:[11,4], b:[8,4], R:8, W:3},
+    {t:"wire", a:[8,4], b:[8,9]},
+  ],
+  // 远距离输电：交流→升压→输电线→降压→灯泡
+  transmission: [
+    // 发电端（低压侧）：AC 电源 → T1 原线圈
+    {t:"acsource", a:[2,5], b:[5,5], V0:220, f:50},
+    {t:"wire", a:[5,5], b:[7,5]},
+    {t:"transformer", a:[7,5], b:[10,5], n:20},
+    // 返回：T1 原线圈 → 回到 AC 电源负极
+    {t:"wire", a:[10,5], b:[10,7]},
+    {t:"wire", a:[10,7], b:[2,7]},
+    {t:"wire", a:[2,7], b:[2,5]},
+    // 高压输电线（HV 回路）：T1 副线圈 → 线电阻 → T2 原线圈
+    {t:"wire", a:[10,4], b:[13,4]},
+    {t:"resistor", a:[13,4], b:[17,4], R:10},
+    {t:"wire", a:[17,4], b:[19,3]},
+    {t:"transformer", a:[19,3], b:[22,3], n:0.05},
+    // HV 返回：T2 原线圈 → T1 副线圈
+    {t:"wire", a:[22,3], b:[22,1]},
+    {t:"wire", a:[22,1], b:[7,1]},
+    {t:"wire", a:[7,1], b:[7,4]},
+    // 用户端（低压侧）：T2 副线圈 → 灯泡
+    {t:"wire", a:[22,2], b:[25,2]},
+    {t:"bulb", a:[25,2], b:[28,2], R:200, W:40},
+    // 灯泡返回 → T2 副线圈
+    {t:"wire", a:[28,2], b:[28,0]},
+    {t:"wire", a:[28,0], b:[19,0]},
+    {t:"wire", a:[19,0], b:[19,2]},
+  ],
+};
+function loadExample(key){
+  var data = EXAMPLES[key];
+  if(!data) return;
+  pushHistory();
+  components=[]; selected=null; _fileHandle=null; inductorCurrents={}; capacitorVoltages={};
+  clearProbe(); setTool("select");
+  _simTime=0; viewOffsetX=0; viewOffsetY=0; viewScale=2; updateZoomLabel();
+  data.forEach(function(o){
+    var c=createComponent(o.t, {gx:o.a[0],gy:o.a[1]}, {gx:o.b[0],gy:o.b[1]});
+    if(o.V!=null) c.V=o.V; if(o.r!=null) c.r=o.r; if(o.R!=null) c.R=o.R; if(o.W!=null) c.ratedW=o.W;
+    if(o.cl) c.closed=true; if(o.C!=null) c.C=o.C; if(o.L!=null) c.L=o.L;
+    if(o.Rm!=null) c.Rmax=o.Rm; if(o.p!=null) c.position=o.p;
+    if(o.V0!=null) c.V0=o.V0; if(o.f!=null) c.f=o.f; if(o.ph!=null) c.phase=o.ph;
+    if(o.n!=null) c.n=o.n;
+    if(o.ip) c.isParallel=true;
+    if(o.Rm!=null) c.R = (o.p==null?0.5:o.p)*o.Rm;
+    if(c.type==="rheostat"||c.type==="transformer") rheostatUpdateTerminals(c);
+    components.push(c);
+  });
+  var hasAC=data.some(function(o){return o.t==="acsource";});
+  if(hasAC){ _simTime=SIM_STEP; solveTransient(SIM_STEP); } else { solve(); }
+  updateReadings(); updateProps(); draw();
+  toast("已载入示例：" + document.getElementById("exampleSelect").selectedOptions[0].text);
+}
+document.getElementById("exampleSelect").addEventListener("change", function(){
+  var key = this.value;
+  if(key) loadExample(key);
+  this.value = "";  // 重置下拉菜单
+});
+
+/* 暂停按钮 */
+document.getElementById("btnPause").addEventListener("click", function(){
+  paused = !paused;
+  this.textContent = paused ? "▶ 继续" : "⏸ 暂停";
+  this.classList.toggle("accent", !paused);
+  toast(paused ? "已暂停" : "已继续");
+});
+
+/* ===================== 帮助 ===================== */
+document.getElementById("helpContent").innerHTML =
+  "<p><b>1. 搭骨架 + 嵌入元件（推荐）：</b>先用「导线」搭出闭合回路骨架，再从右侧元件库把元件<b>拖到导线上</b>松开，元件即自动嵌入导线，只占据导线上 2 格长的一段，导线剩余部分自动保留——所以<b>同一根导线上可串联多个元件</b>。元件主体自适应拉伸填满它所占的 2 格段长。把元件拖到<b>空白处</b>松开则直接在该处放置一个水平 2 格的元件。也可先点选元件工具按住拖动画出两端放置，之后用「选择/移动」工具把已放置元件<b>拖到导线上</b>重新嵌入。三种放置方式可混用。</p>"+
+  "<p><b>2. 连接：</b>把不同元件的端点放到<b>同一个网格点</b>就自动连通（会出现实心连接点）。导线可斜着拖，会自动拐直角弯。</p>"+
+  "<p><b>3. 选择/移动：</b>点「选择/移动」工具，点元件选中（左侧显示属性），按住可拖动；按 Delete 删除。</p>"+
+  "<p><b>4. 开关：</b>用选择工具<b>单击开关</b>即可闭合/断开（也可选中后按空格）。</p>"+
+  "<p><b>5. 改参数：</b>选中元件后在左侧属性面板修改电阻、电动势、内阻、电容、滑片位置等，电路立即重新计算。</p>"+
+  "<p><b>6. 滑动变阻器：</b>4 端结构——A、B 为电阻丝两端，C、D 为金属杆两端（C 与 A 端对应、D 与 B 端对应，金属杆通过滑片连到电阻丝）。选中后可直接在画布上<b>拖动金属滑片</b>改变阻值，也可在属性面板拉动滑条。</p>"+
+  "<p><b>7. 看物理：</b>开关闭合后，<b>橙色电流粒子</b>按正电荷流向（电源正极→外电路→负极）流动，<b>方向由实际电流决定</b>（与元件放置时的拖动方向无关），速度反映电流大小；灯泡按实际功率发光，电动机转动，电表显示读数。电池含内阻时端电压=电动势−内阻压降。</p>"+
+  "<p><b>8. 交流电源：</b>「交流电源」元件输出正弦波电压 V(t)=V₀·sin(2πft)。开关闭合后电路自动进入暂态仿真，灯泡会随交流电闪烁，电感/电容呈现动态特性。</p>"+
+  "<p><b>9. 变压器：</b>「变压器」为 4 端元件（初级 P：A-B，次级 S：C-D），匝数比 n = N₂/N₁。仅交流电路中工作，次级电压 = n × 初级电压，电流反比。选中后可修改匝数比。</p>"+
+  "<p><b>10. 万用表探针：</b>选「探针」工具后，<b>点击元件</b>显示其电压和电流；<b>点击空白格点</b>设置探针 A，再点另一格点显示两点间电位差。Esc 或切换工具清除探针。</p>"+
+  "<p><b>11. 保存/读取（文件）：</b>顶栏「保存」输入文件名保存为 .json（若浏览器支持直接写盘则保存到所选目录，否则自动下载 .json 文件）；「读取」选择本地 .json 文件载入。建议把下载的 .json 放到程序所在目录统一管理。</p>"+
+  "<p><b>12. 撤销/重做：</b>顶栏 ↶ / ↷ 按钮，或快捷键 Ctrl+Z（撤销）/ Ctrl+Y 或 Ctrl+Shift+Z（重做）。误操作可随时回退。</p>"+
+  "<p><b>13. 复制/粘贴/旋转：</b>选中元件后 Ctrl+C 复制、Ctrl+V 粘贴（粘贴的元件偏移 2 格）；按 R 键或在属性面板点「旋转」可绕中心 90° 旋转，方便改变元件水平/垂直方向。极性元件旋转后可用「翻转极性」修正方向。</p>"+
+  "<p><b>14. 自定义标签：</b>选中元件后在属性面板「标签」框输入文字（如 R₁、L₁、V），会显示在元件下方，投影讲解更直观。</p>"+
+  "<p><b>15. 重置 vs 清空：</b>「重置」只复位仿真状态（开关全部断开、电容电荷/电感电流清零），<b>保留电路结构</b>，适合演示前回到干净起点；「清空」则删除所有元件重来。</p>"+
+  "<p><b>16. 投屏可见性：</b>画布右上角常驻<b>大色块状态指示</b>（绿=通路 / 红=短路 / 橙=断路 / 灰=未通电），左上角常驻<b>大字号电表读数</b>，后排学生一目了然。顶栏「🌓」一键切换<b>高对比度模式</b>（深色背景+亮色元件），「⛶」一键全屏。</p>"+
+  "<p><b>17. 导出图片：</b>顶栏「导图」把当前电路图导出为 PNG 图片，方便插入课件或试卷。</p>"+
+  "<p><b>18. 连线吸附：</b>用元件工具拖动连线时，靠近已有元件端点会自动吸附并高亮（绿色圆圈），避免「看着连上实际没连」。</p>"+
+  "<p><b>快捷键汇总：</b>Ctrl+Z 撤销 / Ctrl+Y 或 Ctrl+Shift+Z 重做 / Ctrl+C 复制 / Ctrl+V 粘贴 / Ctrl+S 保存 / R 旋转 / Delete 删除 / 空格 切换开关 / Esc 取消选中并收起面板 / F11 全屏。滚轮缩放、拖拽空白处平移。</p>"+
+  "<p style='color:#5c5852;font-size:12px;'>说明：本程序采用暂态仿真（后向欧拉法）求解电路。交流电源、电容充放电、电感自感和变压器均参与时间步进积分。电容器在 DC 下为断路。二极管为理想模型。变压器用耦合电感模型（k=0.999）。电池采用戴维南模型（电动势串联内阻）。</p>";
+document.getElementById("btnHelp").addEventListener("click", function(){ document.getElementById("modal").classList.add("show"); });
+document.querySelector("#modal .close").addEventListener("click", function(){ document.getElementById("modal").classList.remove("show"); });
+document.getElementById("modal").addEventListener("click", function(e){ if(e.target.id==="modal") document.getElementById("modal").classList.remove("show"); });
+
+/* ===================== 元件库图标 ===================== */
+function renderIcon(btn){
+  var cv=btn.querySelector("canvas"); if(!cv) return;
+  cv.width=76*dpr; cv.height=44*dpr; cv.style.width="76px"; cv.style.height="44px";
+  var cx=cv.getContext("2d"); cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,76,44);
+  var type=btn.getAttribute("data-tool");
+  if(type==="select"){
+    cx.strokeStyle="#222"; cx.lineWidth=2; cx.lineCap="round";
+    cx.beginPath(); cx.moveTo(20,12); cx.lineTo(46,26); cx.lineTo(34,21); cx.moveTo(46,26); cx.lineTo(40,32); cx.stroke();
+    return;
+  }
+  if(type==="probe"){
+    cx.strokeStyle="#c00"; cx.lineWidth=2; cx.lineCap="round";
+    cx.beginPath(); cx.arc(26,22,8,0,Math.PI*2); cx.stroke();
+    cx.beginPath(); cx.moveTo(32,22); cx.lineTo(60,15); cx.lineTo(54,29); cx.closePath(); cx.fillStyle="#c00"; cx.fill();
+    return;
+  }
+  var fake=createComponent(type, {gx:0,gy:0},{gx:2,gy:0});
+  if(fake.type==="rheostat"||fake.type==="transformer") rheostatUpdateTerminals(fake);
+  var saved = pushCtx(cx);
+  try{
+    cx.save(); cx.translate(6,24);
+    var L=64;
+    frameAng = 0;
+    switch(type){
+      case "wire": drawWire(L,fake); break;
+      case "resistor": drawResistor(L,fake); break;
+      case "bulb": drawBulb(L,fake); break;
+      case "battery": drawBattery(L,fake); break;
+      case "switch": drawSwitch(L,fake); break;
+      case "capacitor": drawCapacitor(L,fake); break;
+      case "inductor": drawInductor(L,fake); break;
+      case "diode": drawDiode(L,fake); break;
+      case "motor": drawMotor(L,fake); break;
+      case "ammeter": drawAmmeter(L,fake); break;
+      case "voltmeter": drawVoltmeter(L,fake); break;
+      case "rheostat": drawRheostat(L,fake); break;
+      case "acsource": drawACSource(L,fake); break;
+      case "transformer": drawTransformer(L,fake); break;
+    }
+    cx.restore();
+  }finally{
+    popCtx(saved);
+  }
+}
+
+/* ===================== 初始化 ===================== */
+function hideLoading(){
+  var overlay = document.getElementById("loading-overlay");
+  if(overlay) overlay.classList.add("hidden");
+}
+function init(){
+  resize();
+  document.querySelectorAll(".pal-btn").forEach(renderIcon);
+  document.getElementById("zoomIn").addEventListener("click", function(){
+    zoomAt(cssW/2, cssH/2, viewScale * ZOOM_FACTOR);
+  });
+  document.getElementById("zoomOut").addEventListener("click", function(){
+    zoomAt(cssW/2, cssH/2, viewScale / ZOOM_FACTOR);
+  });
+  solve(); updateReadings(); updateProps(); draw();
+  updateUndoRedoBtns();
+  updateZoomLabel();
+  requestAnimationFrame(tick);
+  requestAnimationFrame(hideLoading);
+}
+init();
+
+})();
+</script>
+</body>
+</html>

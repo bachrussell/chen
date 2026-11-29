@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>斜面—圆弧—弹簧联动物理动画</title>
+<style>
+  :root{
+    --ink:#111;
+    --paper:#f7f7f5;
+    --a:#f28e2b;
+    --b:#4e79a7;
+    --c:#59a14f;
+    --spring:#8f63b8;
+    --rope:#d04a3a;
+  }
+  *{box-sizing:border-box}
+  html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#111}
+  body{display:grid;place-items:center;font-family:"Noto Sans SC","Microsoft YaHei",sans-serif}
+  #stage{
+    position:relative;
+    width:min(100vw,177.7778vh);
+    height:min(56.25vw,100vh);
+    background:var(--paper);
+    overflow:hidden;
+    user-select:none;
+    touch-action:manipulation;
+  }
+  svg{display:block;width:100%;height:100%}
+  .fixed{stroke:var(--ink);fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .label{
+    font-family:"Times New Roman","STIX Two Text",serif;
+    font-style:italic;
+    fill:#111;
+    font-size:58px;
+  }
+  .deg{font-family:"Times New Roman","STIX Two Text",serif;font-style:normal;fill:#111;font-size:46px}
+  .body-letter{
+    font-family:"Times New Roman","STIX Two Text",serif;
+    font-style:italic;
+    font-weight:700;
+    fill:white;
+    font-size:34px;
+    text-anchor:middle;
+    dominant-baseline:middle;
+    pointer-events:none;
+  }
+  #controls{
+    position:absolute;
+    right:18px;
+    top:50%;
+    transform:translateY(-50%);
+    width:92px;
+    padding:14px 12px;
+    border:1px solid rgba(0,0,0,.12);
+    border-radius:22px;
+    background:rgba(255,255,255,.86);
+    box-shadow:0 8px 30px rgba(0,0,0,.12);
+    backdrop-filter:blur(14px);
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    align-items:center;
+  }
+  .ctrl{
+    width:64px;height:64px;border:0;border-radius:18px;
+    background:#fff;color:#171717;
+    font-size:30px;line-height:1;
+    box-shadow:0 3px 12px rgba(0,0,0,.09);
+    cursor:pointer;
+    display:grid;place-items:center;
+  }
+  .ctrl:active{transform:scale(.97)}
+  #state{
+    writing-mode:vertical-rl;
+    text-orientation:mixed;
+    color:#555;
+    font-size:15px;
+    letter-spacing:1px;
+    min-height:88px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  #hint{
+    position:absolute;
+    left:24px;
+    top:20px;
+    padding:8px 12px;
+    border-radius:12px;
+    background:rgba(255,255,255,.74);
+    color:#555;
+    font-size:15px;
+    opacity:.82;
+  }
+  #pauseBanner{
+    position:absolute;
+    left:50%;
+    top:22px;
+    transform:translateX(-50%);
+    padding:10px 28px;
+    border-radius:18px;
+    background:rgba(255,255,255,.92);
+    color:#111;
+    font-size:42px;
+    font-weight:700;
+    letter-spacing:6px;
+    box-shadow:0 8px 28px rgba(0,0,0,.12);
+    display:none;
+    pointer-events:none;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+<svg id="scene" viewBox="0 0 1600 900" aria-label="斜面、圆弧、弹簧、轻绳联动动画">
+  <!-- 固定结构：保持黑色 -->
+  <line class="fixed" x1="92" y1="786" x2="622" y2="480" stroke-width="5"/>
+  <line class="fixed" x1="92" y1="786" x2="372" y2="786" stroke-width="5"/>
+  <g id="groundHatch" class="fixed" stroke-width="3"></g>
+
+  <!-- 挡板 P：与 C 贴合，方向与 C 左侧面一致 -->
+  <line id="stopper" class="fixed" stroke-width="6"/>
+
+  <!-- 斜面延长线 / 半径 -->
+  <line class="fixed" x1="622" y1="480" x2="1254" y2="115"
+        stroke-width="4" stroke-dasharray="17 15"/>
+  <line class="fixed" x1="934" y1="300" x2="934" y2="660"
+        stroke-width="4" stroke-dasharray="15 14"/>
+
+  <!-- 半圆弧轨道 -->
+  <path id="arcTrack" class="fixed" stroke-width="5"/>
+
+  <!-- 角度标记 -->
+  <path id="angle30" class="fixed" stroke-width="4"/>
+  <path id="angle60" class="fixed" stroke-width="4"/>
+
+  <!-- 固定文字标记 -->
+  <text id="labelP" class="label">P</text>
+  <text x="585" y="455" class="label">M</text>
+  <text x="980" y="316" class="label">O</text>
+  <text x="900" y="745" class="label">N</text>
+  <text x="788" y="372" class="label">R</text>
+  <text x="226" y="790" class="deg">30°</text>
+  <text x="829" y="437" class="deg">60°</text>
+
+  <!-- 运动/强调对象 -->
+  <path id="spring" fill="none" stroke="var(--spring)" stroke-width="7"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="rope" fill="none" stroke="var(--rope)" stroke-width="5"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- C：固定在斜面上 -->
+  <g id="blockC">
+    <rect x="-34" y="-24" width="68" height="48" rx="4"
+          fill="var(--c)" stroke="#111" stroke-width="4"/>
+    <text x="0" y="2" class="body-letter">C</text>
+  </g>
+
+  <!-- B：沿斜面上升 -->
+  <g id="blockB">
+    <rect x="-34" y="-24" width="68" height="48" rx="4"
+          fill="var(--b)" stroke="#111" stroke-width="4"/>
+    <text x="0" y="2" class="body-letter">B</text>
+  </g>
+
+  <!-- 定滑轮 -->
+  <circle cx="622" cy="480" r="19" fill="#fff" stroke="#111" stroke-width="5"/>
+  <circle cx="622" cy="480" r="5" fill="#111"/>
+
+  <!-- A：沿圆弧运动 -->
+  <g id="ballA">
+    <circle r="21" fill="var(--a)" stroke="#111" stroke-width="4"/>
+    <text x="0" y="2" class="body-letter">A</text>
+  </g>
+</svg>
+
+<div id="controls" aria-label="动画控制">
+  <button class="ctrl" id="playBtn" title="播放/暂停" aria-label="播放/暂停">▶</button>
+  <button class="ctrl" id="resetBtn" title="重置" aria-label="重置">↺</button>
+  <button class="ctrl" id="fullBtn" title="全屏" aria-label="全屏">⛶</button>
+  <div id="state">M → N</div>
+</div>
+<div id="hint">A 到达 N 时自动暂停</div>
+<div id="pauseBanner">暂停</div>
+</div>
+
+<script>
+(() => {
+  const svgNS = "http://www.w3.org/2000/svg";
+  const R = 360;
+  const pulleyR = 19;
+  const O = {x:934, y:300};
+  const M = {x:622, y:480};
+  const N = {x:934, y:660};
+
+  // 斜面：30°，从 P 沿斜面向上到 M
+  const P = {x:92, y:786};
+  const ux = Math.cos(Math.PI/6);
+  const uy = -Math.sin(Math.PI/6);
+  const nx = -uy, ny = ux;         // 指向斜面“下方”的法向量
+  const upNx = -nx, upNy = -ny;    // 指向斜面“上方”的法向量
+  const slopeLength = Math.hypot(M.x-P.x, M.y-P.y);
+
+  const blockHalfLen = 34;
+  const blockLift = 24;            // 让物块坐在斜面上，而不是串在斜面里
+  const C_s = 74;
+  const B0_s = 305;                // 初始时弹簧拉得较长
+
+  const ballA = document.getElementById("ballA");
+  const blockB = document.getElementById("blockB");
+  const blockC = document.getElementById("blockC");
+  const spring = document.getElementById("spring");
+  const rope = document.getElementById("rope");
+  const arcTrack = document.getElementById("arcTrack");
+  const stopper = document.getElementById("stopper");
+  const labelP = document.getElementById("labelP");
+  const playBtn = document.getElementById("playBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const fullBtn = document.getElementById("fullBtn");
+  const state = document.getElementById("state");
+  const pauseBanner = document.getElementById("pauseBanner");
+
+  function ptOnSlope(s, offset=0){
+    return {x:P.x + ux*s + upNx*offset, y:P.y + uy*s + upNy*offset};
+  }
+
+  function polar(center, r, deg){
+    const a = deg*Math.PI/180;
+    return {x:center.x + r*Math.cos(a), y:center.y + r*Math.sin(a)};
+  }
+
+  function makeArcPath(startDeg, endDeg, steps=100){
+    const pts = [];
+    for(let i=0;i<=steps;i++){
+      const d = startDeg + (endDeg-startDeg)*i/steps;
+      pts.push(polar(O,R,d));
+    }
+    return pts.map((p,i)=>(i?"L":"M")+p.x.toFixed(2)+" "+p.y.toFixed(2)).join(" ");
+  }
+
+  // M 位于 150°，半圆轨道从 150° 经 N(90°) 延伸到 -30°
+  arcTrack.setAttribute("d", makeArcPath(150,-30,140));
+
+  function arcMark(cx,cy,r,startDeg,endDeg){
+    const steps=24, pts=[];
+    for(let i=0;i<=steps;i++){
+      const d=startDeg+(endDeg-startDeg)*i/steps;
+      const a=d*Math.PI/180;
+      pts.push({x:cx+r*Math.cos(a), y:cy+r*Math.sin(a)});
+    }
+    return pts.map((p,i)=>(i?"L":"M")+p.x.toFixed(2)+" "+p.y.toFixed(2)).join(" ");
+  }
+  document.getElementById("angle30").setAttribute("d", arcMark(P.x,P.y,95,-30,0));
+  document.getElementById("angle60").setAttribute("d", arcMark(O.x,O.y,78,90,150));
+
+  // 地面剖线
+  const hatch = document.getElementById("groundHatch");
+  for(let x=110;x<=350;x+=26){
+    const l=document.createElementNS(svgNS,"line");
+    l.setAttribute("x1",x); l.setAttribute("y1",786);
+    l.setAttribute("x2",x-22); l.setAttribute("y2",807);
+    hatch.appendChild(l);
+  }
+
+  // 挡板 P 与 C 的左侧面贴合
+  const stopperCenter = ptOnSlope(C_s - blockHalfLen - 4, blockLift);
+  stopper.setAttribute("x1", (stopperCenter.x - nx*40).toFixed(2));
+  stopper.setAttribute("y1", (stopperCenter.y - ny*40).toFixed(2));
+  stopper.setAttribute("x2", (stopperCenter.x + nx*32).toFixed(2));
+  stopper.setAttribute("y2", (stopperCenter.y + ny*32).toFixed(2));
+  labelP.setAttribute("x", 6);
+  labelP.setAttribute("y", 742);
+
+  function setBlockTransform(el, s){
+    const p = ptOnSlope(s, blockLift);
+    el.setAttribute("transform",`translate(${p.x} ${p.y}) rotate(-30)`);
+  }
+  setBlockTransform(blockC, C_s);
+
+  function springPath(s1,s2,coils=14,amp=10){
+    const start = ptOnSlope(s1, blockLift);
+    const end = ptOnSlope(s2, blockLift);
+    const total = s2-s1;
+    const lead = Math.min(18,total*0.08);
+    const pts = [start];
+    if(total > 2*lead){
+      pts.push(ptOnSlope(s1+lead, blockLift));
+      const zigLen = total-2*lead;
+      const segs = coils*2;
+      for(let i=1;i<segs;i++){
+        const s = s1+lead+zigLen*i/segs;
+        const base = ptOnSlope(s, blockLift);
+        const off = (i%2===0 ? -amp : amp);
+        pts.push({x:base.x + upNx*off, y:base.y + upNy*off});
+      }
+      pts.push(ptOnSlope(s2-lead, blockLift));
+    }
+    pts.push(end);
+    return pts.map((p,i)=>(i?"L":"M")+p.x.toFixed(2)+" "+p.y.toFixed(2)).join(" ");
+  }
+
+  function norm(v){
+    const len = Math.hypot(v.x,v.y) || 1;
+    return {x:v.x/len, y:v.y/len};
+  }
+
+  function ropePath(bAnchor, A){
+    const d1 = norm({x:bAnchor.x - M.x, y:bAnchor.y - M.y});
+    const d2 = norm({x:A.x - M.x, y:A.y - M.y});
+    const t1 = {x:M.x + d1.x*pulleyR, y:M.y + d1.y*pulleyR};
+    const t2 = {x:M.x + d2.x*pulleyR, y:M.y + d2.y*pulleyR};
+    const a1 = Math.atan2(t1.y-M.y, t1.x-M.x);
+    const a2 = Math.atan2(t2.y-M.y, t2.x-M.x);
+    let delta = a2 - a1;
+    while(delta <= -Math.PI) delta += Math.PI*2;
+    while(delta > Math.PI) delta -= Math.PI*2;
+    const steps = 12;
+    const pts = [bAnchor, t1];
+    for(let i=1;i<steps;i++){
+      const a = a1 + delta*i/steps;
+      pts.push({x:M.x + Math.cos(a)*pulleyR, y:M.y + Math.sin(a)*pulleyR});
+    }
+    pts.push(t2, A);
+    return pts.map((p,i)=>(i?"L":"M")+p.x.toFixed(2)+" "+p.y.toFixed(2)).join(" ");
+  }
+
+  let q = 0;              // 0→1 的时间参数
+  let playing = false;
+  let raf = null;
+  let last = 0;
+  const duration = 6500;
+
+  function updatePauseBanner(){
+    pauseBanner.style.display = (!playing && q > 0) ? "block" : "none";
+  }
+
+  function render(){
+    // 从静止释放：用平滑的“由慢到快”时间映射；约束关系严格按几何更新
+    const p = 1 - Math.cos(q*Math.PI/2);
+    const phi = 60*p; // ∠MOA 从 0° 增到 60°
+    const aDeg = 150 - phi;
+    const A = polar(O,R,aDeg);
+
+    ballA.setAttribute("transform",`translate(${A.x} ${A.y})`);
+
+    // 不可伸长轻绳：B 上移量 = |MA| = 2R sin(phi/2)
+    const chord = 2*R*Math.sin((phi*Math.PI/180)/2);
+    const B_s = Math.min(B0_s + chord, slopeLength - 62);
+    setBlockTransform(blockB, B_s);
+
+    // 弹簧始终连接 B、C，C 不动
+    const springStart = C_s + blockHalfLen + 8;
+    const springEnd = B_s - blockHalfLen - 8;
+    spring.setAttribute("d", springPath(springStart,springEnd));
+
+    // 轻绳：B → 定滑轮（绕过滑轮）→ A
+    const bRope = ptOnSlope(B_s + blockHalfLen, blockLift);
+    rope.setAttribute("d", ropePath(bRope, A));
+
+    if(q >= 0.999999){
+      q = 1;
+      playing = false;
+      playBtn.textContent = "▶";
+      state.textContent = "到达 N · 已暂停";
+      updatePauseBanner();
+      if(raf){ cancelAnimationFrame(raf); raf=null; }
+    }else{
+      state.textContent = playing ? "运动中" : (q>0 ? "已暂停" : "M → N");
+      updatePauseBanner();
+    }
+  }
+
+  function tick(ts){
+    if(!playing) return;
+    if(!last) last = ts;
+    const dt = ts-last; last=ts;
+    q += dt/duration;
+    if(q>1) q=1;
+    render();
+    if(playing) raf=requestAnimationFrame(tick);
+  }
+
+  function playPause(){
+    if(q>=1){
+      q=0;
+      render();
+    }
+    playing = !playing;
+    playBtn.textContent = playing ? "Ⅱ" : "▶";
+    last = 0;
+    if(playing){
+      state.textContent="运动中";
+      updatePauseBanner();
+      raf=requestAnimationFrame(tick);
+    }else{
+      state.textContent = q>0 ? "已暂停" : "M → N";
+      updatePauseBanner();
+      if(raf){ cancelAnimationFrame(raf); raf=null; }
+    }
+  }
+
+  function reset(){
+    playing=false;
+    if(raf){ cancelAnimationFrame(raf); raf=null; }
+    q=0; last=0;
+    playBtn.textContent="▶";
+    state.textContent="M → N";
+    updatePauseBanner();
+    render();
+  }
+
+  playBtn.addEventListener("click", playPause);
+  resetBtn.addEventListener("click", reset);
+  fullBtn.addEventListener("click", async ()=>{
+    const stage=document.getElementById("stage");
+    if(!document.fullscreenElement){
+      try{ await stage.requestFullscreen(); }catch(e){}
+    }else{
+      try{ await document.exitFullscreen(); }catch(e){}
+    }
+  });
+
+  window.addEventListener("keydown",(e)=>{
+    if(e.code==="Space"){ e.preventDefault(); playPause(); }
+    if(e.key.toLowerCase()==="r") reset();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

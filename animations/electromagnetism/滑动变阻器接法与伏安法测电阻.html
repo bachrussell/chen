@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fcfcfa">
+<title>电路实验台 · 滑动变阻器与伏安法</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #fcfcfa;
+  --panel: #ffffff;
+  --ink: #242724;
+  --muted: #747474;
+  --object: #2f3930;
+  --accent: #b96445;
+  --accent-text: #974c32;
+  --aux: #909383;
+  --line: #d6d6d3;
+  --panel-line: #cbd3c3;
+  --grid: #e3e3df;
+  --axis: #adada8;
+  --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --math: "Times New Roman", Times, serif;
+  --mono: Consolas, "SFMono-Regular", monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--object); outline-offset: 3px; }
+[hidden] { display: none !important; }
+h1, h2, p { margin: 0; }
+output { font-variant-numeric: tabular-nums; }
+
+.app {
+  --page-inset: 28px;
+  --graph-weight: 1.12fr;
+  --column-gap: 20px;
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 0 var(--page-inset) 128px;
+}
+.lab-shell { max-width: 2240px; margin-inline: auto; }
+.page-header { min-height: 92px; display: flex; align-items: center; }
+.page-header h1 { font-size: 31px; font-weight: 600; letter-spacing: 1px; }
+.tabs { display: flex; gap: 24px; }
+.tabs button {
+  min-height: 44px; padding: 0 0 2px; border: 0; border-bottom: 2px solid transparent;
+  background: transparent; color: var(--muted); font-size: 14px;
+}
+.tabs button[aria-selected="true"] { border-color: var(--object); color: var(--object); font-weight: 600; }
+.tabs button:hover { color: var(--ink); }
+.workspace {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--graph-weight)) 248px;
+  gap: 22px var(--column-gap); padding-top: 18px; align-items: start;
+}
+.view { min-width: 0; }
+.view h2 { font-size: 14px; font-weight: 500; }
+.visual-area {
+  height: clamp(260px, 40vh, 480px);
+  display: flex; align-items: center; justify-content: center;
+}
+.visual-area > svg { display: block; width: 100%; height: 100%; }
+.note { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.math { font-family: var(--math); }
+.math i, .math-var { font-family: var(--math); font-style: italic; }
+.math sub { font-size: .72em; }
+.controls {
+  grid-column: 3; grid-row: 1; align-self: center; min-width: 0; padding: 17px;
+  border: 1px solid var(--panel-line); border-radius: 2px; background: var(--panel);
+}
+.controls-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.controls-heading h2 { font-size: 15px; font-weight: 600; }
+.controls button {
+  min-height: 44px; border: 1px solid var(--panel-line); border-radius: 2px;
+  color: var(--object); background: var(--panel);
+}
+.controls button:hover { border-color: var(--object); background: #f1f3ef; }
+.controls .fullscreen { min-width: 44px; padding: 0 8px; font-size: 12px; }
+.control-fields { display: grid; gap: 15px; }
+.control-group + .control-group, .control-context { border-top: 1px solid var(--line); padding-top: 15px; }
+.control-label, .control-context { font-size: 13px; }
+.control-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.control-label output { font: 12px var(--mono); color: var(--object); white-space: nowrap; }
+.switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.switch button { padding: 5px; font-size: 13px; }
+.switch button[aria-pressed="true"] { background: var(--object); color: white; border-color: var(--object); }
+.endpoints { display: flex; justify-content: space-between; }
+.control-context { color: var(--muted); line-height: 1.75; }
+.control-context .math { font-size: 15px; }
+
+input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  display: block; width: 100%; height: 44px; min-height: 44px;
+  margin: 3px 0 2px; padding: 0; border: 0;
+  background: transparent; cursor: pointer; touch-action: pan-y;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 12px; background: #e1e7df; border: 1px solid #d1d9ce; border-radius: 6px;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 38px; height: 30px; margin-top: -10px;
+  background: #c1cdbb; border: 1px solid #9eaf96; border-radius: 7px; box-shadow: none;
+}
+input[type="range"]::-moz-range-track {
+  height: 12px; background: #e1e7df; border: 1px solid #d1d9ce; border-radius: 6px;
+}
+input[type="range"]::-moz-range-progress { height: 12px; background: #e1e7df; border-radius: 6px; }
+input[type="range"]::-moz-range-thumb {
+  width: 38px; height: 30px;
+  background: #c1cdbb; border: 1px solid #9eaf96; border-radius: 7px; box-shadow: none;
+}
+
+#chen-seal {
+  position: absolute; display: block; left: 16px; bottom: 16px;
+  width: 88px; height: 96px; transform: none; opacity: 0.94;
+}
+#chen-seal > svg { display: block; width: 100%; height: 100%; }
+
+.rl-svg text { fill: var(--ink); font-size: 23px; }
+.rl-svg .rl-small { font-size: 22px; }
+.rl-svg .rl-wire, .rl-svg .rl-flow, .rl-svg .rl-arrow {
+  fill: none; stroke-linecap: round; stroke-linejoin: round;
+}
+.rl-svg .rl-wire { stroke: var(--axis); stroke-width: 2.5; }
+.rl-svg .rl-flow { stroke: var(--object); }
+.rl-svg .rl-arrow { stroke: var(--paper); stroke-width: 1.5; }
+.rl-svg .rl-load-text { fill: var(--accent-text); }
+.rl-hit { touch-action: none; cursor: ew-resize; }
+.rl-pulse {
+  fill: none; stroke: var(--paper); stroke-opacity: .7; stroke-width: 1.3;
+  stroke-dasharray: 2 26; stroke-linecap: round; animation: rl-flow .95s linear infinite; pointer-events: none;
+}
+@keyframes rl-flow { to { stroke-dashoffset: -28; } }
+@media (prefers-reduced-motion: reduce) { .rl-pulse { display: none; } }
+.chart text { fill: var(--muted); font-family: var(--math); font-size: 16px; }
+.chart .voltage { fill: var(--accent-text); font-variant-numeric: tabular-nums; }
+.chart .axis-title { fill: var(--ink); font-size: 18px; }
+.chart :is(path, line, circle) { vector-effect: non-scaling-stroke; }
+.chart .grid-line { stroke: var(--grid); }
+.chart .axis { stroke: var(--axis); fill: none; }
+.chart .guide { stroke: var(--accent); stroke-opacity: .65; stroke-dasharray: 3 4; fill: none; }
+.chart .curve { stroke: var(--aux); stroke-width: 1.6; fill: none; }
+.chart .curve[data-active="true"] { stroke: var(--accent); stroke-width: 2.2; }
+.chart .divider-curve { stroke-dasharray: 6 4; }
+.chart .point { fill: var(--accent); stroke: var(--paper); stroke-width: 1.4; }
+.chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px 16px; }
+.chart-legend span { display: flex; align-items: center; gap: 6px; }
+.chart-legend i { width: 21px; border-top: 2px solid var(--aux); }
+.chart-legend [data-mode="divider"] i { border-top-style: dashed; }
+.chart-legend [data-active="true"] { color: var(--accent-text); }
+.chart-legend [data-active="true"] i { border-color: var(--accent); }
+
+#meterlab .view { grid-column: 1 / 3; }
+#meterlab .visual-area { height: clamp(260px, 47vh, 500px); }
+#meterlab .ml-circuit { max-width: 820px; }
+.controls .equivalence {
+  width: 100%; padding: 8px 12px; font-size: 14px;
+  background: var(--object); color: var(--panel); border-color: var(--object);
+}
+.controls .equivalence:hover { background: #434f43; }
+.ml-circuit text { fill: var(--ink); font-family: var(--math); font-size: 21px; text-anchor: middle; dominant-baseline: middle; }
+.ml-circuit .ml-small { font-size: 19px; }
+.ml-circuit .ml-load-label { fill: var(--accent-text); }
+.ml-circuit .ml-wire { fill: none; stroke: var(--object); stroke-linejoin: round; stroke-linecap: round; }
+.ml-circuit .ml-meter { fill: var(--paper); stroke: var(--object); stroke-width: 2.4; }
+.ml-circuit .ml-merging { fill: #f7ebe6; stroke: var(--accent); }
+.ml-circuit .ml-resistor { fill: #f7ebe6; stroke: var(--accent); stroke-width: 2.4; }
+.ml-circuit .ml-terminal { fill: var(--paper); stroke: var(--accent-text); stroke-width: 2.4; }
+
+@media (min-width: 901px) and (max-width: 1250px) {
+  .app { --page-inset: 20px; --graph-weight: 1.05fr; --column-gap: 13px; }
+  .workspace { grid-template-columns: minmax(0, 1fr) minmax(0, var(--graph-weight)) 228px; }
+}
+@media (max-width: 900px) {
+  .app { --page-inset: 20px; --column-gap: 16px; }
+  .workspace { grid-template-columns: minmax(0, 1fr) minmax(0, var(--graph-weight)); }
+  #meterlab .view, .controls { grid-column: 1 / -1; }
+  .controls { grid-row: auto; }
+  .control-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .control-group + .control-group { border-top: 0; padding-top: 0; }
+  .control-context, .equivalence { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .app { --page-inset: 18px; padding-bottom: 102px; }
+  .page-header { min-height: 82px; }
+  .page-header h1 { font-size: 26px; }
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 27px; }
+  .visual-area, #meterlab .visual-area { height: auto; }
+  .visual-area > svg { height: auto; }
+  .control-fields { grid-template-columns: minmax(0, 1fr); gap: 15px; }
+  .control-group + .control-group { border-top: 1px solid var(--line); padding-top: 15px; }
+  .rl-svg text { font-size: 26px; }
+  .rl-svg .rl-small { font-size: 24px; }
+  .chart text { font-size: 18px; }
+  .ml-circuit text { font-size: 22px; }
+  #chen-seal { left: 12px; bottom: 12px; width: 68px; height: 74px; }
+  input[type="range"]::-webkit-slider-thumb { width: 42px; height: 32px; margin-top: -11px; }
+  input[type="range"]::-moz-range-thumb { width: 42px; height: 32px; }
+}
+@media (min-width: 1800px) and (min-height: 850px) {
+  .app { --page-inset: 45px; --graph-weight: 1.15fr; --column-gap: 30px; }
+  .page-header h1 { font-size: 36px; }
+  .workspace { grid-template-columns: minmax(0, 1fr) minmax(0, var(--graph-weight)) 300px; }
+  .controls { padding: 24px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="lab-shell">
+    <header class="page-header"><h1>电路实验台</h1></header>
+    <nav class="tabs" role="tablist" aria-label="实验切换">
+      <button id="tab-r" type="button" role="tab" aria-selected="true" aria-controls="rheolab">滑动变阻器</button>
+      <button id="tab-m" type="button" role="tab" aria-selected="false" aria-controls="meterlab" tabindex="-1">伏安法测电阻</button>
+    </nav>
+    <main>
+
+<section id="rheolab" class="workspace">
+  <section class="view" aria-labelledby="rl-heading">
+    <h2 id="rl-heading">滑动变阻器电路</h2>
+    <div class="visual-area">
+      <svg class="rl-svg" viewBox="22 26 582 302" role="img" aria-labelledby="rl-svg-title rl-svg-desc">
+      <title id="rl-svg-title">滑动变阻器限流电路</title>
+      <desc id="rl-svg-desc">理想电源、滑动变阻器和负载组成电路，导线粗细表示电流大小，箭头表示电流方向。</desc>
+      <g class="rl-wire" id="rl-lines"></g>
+      <g id="rl-flows"></g>
+      <g id="rl-arrows"></g>
+      <g fill="var(--paper)" stroke="var(--object)" stroke-width="3">
+        <rect x="200" y="80" width="255" height="30" rx="3"/>
+        <path d="M54 191H94M62 207H86"/>
+        <circle cx="200" cy="95" r="4"/>
+        <circle cx="455" cy="95" r="4"/>
+      </g>
+      <rect id="rl-highlight" x="204" y="84" height="22" width="0" rx="2" fill="#dce4d7"/>
+      <text x="327" y="57" text-anchor="middle">滑动变阻器 <tspan class="math">30 Ω</tspan></text>
+      <text x="183" y="72" class="rl-small math-var">A</text>
+      <text x="458" y="72" class="rl-small math-var">B</text>
+      <text x="96" y="225" class="rl-small math">6 V</text>
+      <text x="40" y="182" class="rl-small math">+</text>
+      <rect x="493" y="213" width="34" height="59" rx="4" fill="#f7ebe6" stroke="var(--accent)" stroke-width="3"/>
+      <text x="479" y="236" text-anchor="end" class="rl-load-text">负载</text>
+      <text x="479" y="263" text-anchor="end" class="rl-load-text rl-small math">20 Ω</text>
+      <g id="rl-slide" pointer-events="none">
+        <path d="M0 151V113" stroke="var(--object)" stroke-width="3.5" fill="none"/>
+        <path d="M-7 122L0 113L7 122" fill="none" stroke="var(--object)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cy="151" r="8" fill="var(--object)" stroke="var(--paper)" stroke-width="2"/>
+        <text x="0" y="182" text-anchor="middle" class="rl-small math-var">P</text>
+      </g>
+      <rect class="rl-hit" x="172" y="70" width="309" height="108" fill="transparent" aria-hidden="true"/>
+    </svg>
+    </div>
+  </section>
+  <section class="view" aria-labelledby="rl-graph-heading">
+    <h2 id="rl-graph-heading">负载电压与滑片位置</h2>
+    <div class="visual-area">
+      <svg class="chart" viewBox="0 0 424 312" role="img" aria-labelledby="rl-chart-title">
+        <title id="rl-chart-title">两种接法的负载电压与滑片位置曲线</title>
+        <g aria-hidden="true">
+          <line class="grid-line" x1="49" y1="253" x2="398" y2="253"/>
+          <text x="39" y="258" text-anchor="end">0</text>
+          <line class="grid-line" x1="49" y1="187" x2="398" y2="187"/>
+          <text x="39" y="192" text-anchor="end">2</text>
+          <line class="grid-line" x1="49" y1="121" x2="398" y2="121"/>
+          <text x="39" y="126" text-anchor="end">4</text>
+          <line class="grid-line" x1="49" y1="55" x2="398" y2="55"/>
+          <text x="39" y="60" text-anchor="end">6</text>
+          <line class="grid-line" x1="49" y1="55" x2="49" y2="253"/>
+          <text x="49" y="274" text-anchor="middle">0</text>
+          <line class="grid-line" x1="136.25" y1="55" x2="136.25" y2="253"/>
+          <text x="136.25" y="274" text-anchor="middle">25</text>
+          <line class="grid-line" x1="223.5" y1="55" x2="223.5" y2="253"/>
+          <text x="223.5" y="274" text-anchor="middle">50</text>
+          <line class="grid-line" x1="310.75" y1="55" x2="310.75" y2="253"/>
+          <text x="310.75" y="274" text-anchor="middle">75</text>
+          <line class="grid-line" x1="398" y1="55" x2="398" y2="253"/>
+          <text x="398" y="274" text-anchor="middle">100</text>
+          <path class="axis" d="M49 49V253H404"/>
+          <text class="axis-title" x="32" y="39"><tspan font-style="italic">U</tspan><tspan baseline-shift="sub" font-size="70%">负</tspan> / V</text>
+          <text class="axis-title" x="398" y="301" text-anchor="end"><tspan font-style="italic">p</tspan> / %</text>
+          <text id="rl-chart-voltage" class="voltage" x="398" y="39" text-anchor="end"></text>
+          <path id="rl-guide" class="guide"/>
+          <g id="rl-curves">
+            <path id="rl-series-curve" class="curve"/>
+            <path id="rl-divider-curve" class="curve divider-curve"/>
+          </g>
+          <circle id="rl-point" class="point" r="5.5"/>
+        </g>
+      </svg>
+    </div>
+    <div class="chart-legend note" aria-label="曲线图例">
+      <span data-mode="series"><i aria-hidden="true"></i>限流式</span>
+      <span data-mode="divider"><i aria-hidden="true"></i>分压式</span>
+    </div>
+  </section>
+  <aside class="controls" aria-label="实验控制">
+    <div class="controls-heading">
+      <h2>实验控制</h2>
+      <button class="fullscreen" type="button" hidden>全屏</button>
+    </div>
+    <div class="control-fields">
+      <div class="control-group">
+        <p class="control-label">滑动变阻器接法</p>
+        <div class="switch" role="group" aria-label="滑动变阻器接法">
+          <button type="button" aria-pressed="true" data-rl-mode="series">限流式</button>
+          <button type="button" aria-pressed="false" data-rl-mode="divider">分压式</button>
+        </div>
+      </div>
+      <div class="control-group">
+        <label class="control-label" for="rl-position">
+          <span>滑片 <i class="math-var">P</i> 的位置</span>
+          <output id="rl-percent" for="rl-position">50%</output>
+        </label>
+        <input type="range" id="rl-position" min="0" max="100" value="50" step="1" aria-describedby="rl-position-note">
+        <div class="endpoints note" id="rl-position-note"><span><i class="math-var">A</i> 端</span><span><i class="math-var">B</i> 端</span></div>
+      </div>
+    </div>
+  </aside>
+  <script>
+(() => {
+  const root = document.querySelector('#rheolab');
+  const get = (name) => root.querySelector('#rl-' + name);
+  const svg = root.querySelector('svg');
+  const hit = root.querySelector('.rl-hit');
+  const input = get('position');
+  const buttons = [...root.querySelectorAll('[data-rl-mode]')];
+  let mode = 'series';
+  let pointerId = null;
+  const sourceVoltage = 6;
+  const loadResistance = 20;
+  const rheostatResistance = 30;
+  const resistorStart = 200;
+  const resistorEnd = 455;
+
+  function wire(path, current = 0) {
+    return {path, current};
+  }
+
+  function arrow(x, y, rotation, current) {
+    return current > 0.00001
+      ? '<path class="rl-arrow" d="M-4 -2L0 0L-4 2" transform="translate(' + x + ' ' + y + ') rotate(' + rotation + ')"/>'
+      : '';
+  }
+
+  function calculate(fraction, isDivider) {
+    const leftResistance = rheostatResistance * fraction;
+    const rightResistance = rheostatResistance - leftResistance;
+    const parallelResistance = rightResistance * loadResistance / (rightResistance + loadResistance);
+    const totalResistance = leftResistance + (isDivider ? parallelResistance : loadResistance);
+    const sourceCurrent = sourceVoltage / totalResistance;
+    const loadVoltage = sourceCurrent * (isDivider ? parallelResistance : loadResistance);
+    const loadCurrent = loadVoltage / loadResistance;
+    const branchCurrent = isDivider ? Math.max(0, sourceCurrent - loadCurrent) : 0;
+
+    return {sourceCurrent, loadVoltage, loadCurrent, branchCurrent};
+  }
+
+  const seriesCurve = get('series-curve');
+  const dividerCurve = get('divider-curve');
+  const chartX = (fraction) => 49 + 349 * fraction;
+  const chartY = (voltage) => 253 - 33 * voltage;
+  for (const [curve, isDivider] of [[seriesCurve, false], [dividerCurve, true]]) {
+    const points = Array.from({length: 101}, (_, index) => {
+      const fraction = index / 100;
+      return chartX(fraction).toFixed(2) + ' ' + chartY(calculate(fraction, isDivider).loadVoltage).toFixed(2);
+    });
+    curve.setAttribute('d', 'M' + points.join('L'));
+
+  }
+
+  function renderChart(fraction, loadVoltage) {
+    const active = mode === 'divider' ? dividerCurve : seriesCurve;
+    seriesCurve.dataset.active = String(active === seriesCurve);
+    dividerCurve.dataset.active = String(active === dividerCurve);
+    if (active !== active.parentNode.lastElementChild) active.parentNode.append(active);
+    root.querySelectorAll('.chart-legend [data-mode]').forEach((item) => {
+      item.dataset.active = String(item.dataset.mode === mode);
+    });
+    const x = chartX(fraction);
+    const y = chartY(loadVoltage);
+    get('guide').setAttribute('d', 'M49 ' + y + 'H' + x + 'V253');
+    get('point').setAttribute('cx', x);
+    get('point').setAttribute('cy', y);
+    get('chart-voltage').textContent = loadVoltage.toFixed(2) + ' V';
+    get('chart-title').textContent = '两种接法的负载电压曲线。当前' +
+      (mode === 'divider' ? '分压式' : '限流式') + '，滑片位置 ' + input.value + '%，负载电压 ' + loadVoltage.toFixed(2) + ' V。';
+  }
+
+  function render() {
+    const isDivider = mode === 'divider';
+    const fraction = Number(input.value) / 100;
+    const position = resistorStart + (resistorEnd - resistorStart) * fraction;
+    const {sourceCurrent, loadVoltage, loadCurrent, branchCurrent} = calculate(fraction, isDivider);
+
+    const wires = [
+      wire('M74 191V95H200', sourceCurrent),
+      wire('M74 207V310H510V272', sourceCurrent),
+      wire('M' + position + ' 151H510V213', loadCurrent)
+    ];
+    if (isDivider) {
+      wires[1] = wire('M74 207V310H510', sourceCurrent);
+      wires.push(wire('M510 310V272', loadCurrent), wire('M455 95H588V310H510', branchCurrent));
+    }
+    let arrows = arrow(145, 95, 0, sourceCurrent)
+      + arrow(145, 310, 180, sourceCurrent)
+      + arrow(510, 195, 90, loadCurrent)
+      + arrow(510, 293, 90, loadCurrent);
+    if (isDivider) arrows += arrow(588, 193, 90, branchCurrent);
+    const svgPath = (path, className, extra = '') => '<path class="' + className + '" d="' + path + '"' + extra + '/>';
+    get('lines').innerHTML = wires.map(({path}) => svgPath(path, 'rl-wire')).join('');
+    get('flows').innerHTML = wires.filter(({current}) => current > 0.00001).map(({path, current}) => {
+      return svgPath(path, 'rl-flow', ' stroke-width="' + (2.8 + 6 * current / .5).toFixed(2) + '"');
+    }).join('');
+    get('arrows').innerHTML = wires.filter(w => w.current > 0.00001).map(w => {
+      const reverse = w.path.startsWith('M74 207') || w.path.startsWith('M510 310');
+      return svgPath(w.path, 'rl-pulse', ' style="animation-direction:' + (reverse ? 'reverse' : 'normal') + '"');
+    }).join('') + arrows;
+    get('slide').querySelector('path').setAttribute('stroke-width', loadCurrent > 0 ? (2.8 + 6 * loadCurrent / .5) : 2.5);
+    get('slide').setAttribute('transform', 'translate(' + position + ' 0)');
+    get('highlight').setAttribute('width', String(Math.max(0, position - 204)));
+    get('svg-title').textContent = '滑动变阻器' + (isDivider ? '分压电路' : '限流电路');
+    get('percent').textContent = input.value + '%';
+    input.setAttribute('aria-valuetext', '从 A 端移到 B 端的 ' + input.value + '%');
+    renderChart(fraction, loadVoltage);
+  }
+
+  function moveSlider(event) {
+    const point = svg.createSVGPoint();
+    point.x = event.clientX;
+    point.y = event.clientY;
+    const x = point.matrixTransform(svg.getScreenCTM().inverse()).x;
+    input.value = Math.round(100 * Math.max(0, Math.min(1, (x - resistorStart) / (resistorEnd - resistorStart))));
+    render();
+  }
+
+  hit.addEventListener('pointerdown', (event) => {
+    if (pointerId !== null || event.button !== 0) return;
+    pointerId = event.pointerId;
+    hit.setPointerCapture(pointerId);
+    moveSlider(event);
+  });
+  hit.addEventListener('pointermove', (event) => {
+    if (event.pointerId === pointerId) moveSlider(event);
+  });
+  hit.addEventListener('lostpointercapture', () => { pointerId = null; });
+  input.addEventListener('input', render);
+  buttons.forEach((button) => button.addEventListener('click', () => {
+    mode = button.dataset.rlMode;
+    buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+    render();
+  }));
+  render();
+})();
+</script>
+</section>
+<section id="meterlab" class="workspace" hidden>
+  <section class="view" aria-labelledby="ml-heading">
+    <h2 id="ml-heading" aria-live="polite">等效前</h2>
+    <div class="visual-area">
+      <svg class="ml-circuit" viewBox="52 16 432 216" role="img">
+        <g aria-hidden="true"></g>
+      </svg>
+    </div>
+  </section>
+  <aside class="controls" aria-label="实验控制">
+    <div class="controls-heading">
+      <h2>实验控制</h2>
+      <button class="fullscreen" type="button" hidden>全屏</button>
+    </div>
+    <div class="control-fields">
+      <button id="ml-equivalence" class="equivalence" type="button">演示等效</button>
+      <div class="control-group">
+        <p class="control-label">电流表接法</p>
+        <div class="switch" role="group" aria-label="电流表接法">
+          <button type="button" data-mode="in" aria-pressed="true">内接法</button>
+          <button type="button" data-mode="out" aria-pressed="false">外接法</button>
+        </div>
+      </div>
+      <div class="control-group">
+        <label class="control-label" for="ml-resistance">
+          <span>待测电阻 <span class="math"><i>R</i><sub><i>x</i></sub></span></span>
+          <output for="ml-resistance">70 Ω</output>
+        </label>
+        <input id="ml-resistance" type="range" min="5" max="500" step="1" value="70">
+        <div class="endpoints note"><span>5 Ω</span><span>500 Ω</span></div>
+      </div>
+      <div class="control-context">
+        <p>电流表内阻 <span class="math"><i>R</i><sub><i>A</i></sub> = 5 Ω</span></p>
+        <p>电压表内阻 <span class="math"><i>R</i><sub><i>V</i></sub> = 1000 Ω</span></p>
+      </div>
+    </div>
+  </aside>
+  <script>
+    (() => {
+      const root = document.getElementById('meterlab');
+      const slider = root.querySelector('input');
+      const output = root.querySelector('output');
+      const svg = root.querySelector('.ml-circuit');
+      const drawing = svg.querySelector('g');
+      const heading = root.querySelector('#ml-heading');
+      const toggle = root.querySelector('#ml-equivalence');
+      const modeButtons = root.querySelectorAll('[data-mode]');
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      const sourceVoltage = 6;
+      const ammeterResistance = 5;
+      const voltmeterResistance = 1000;
+      let mode = 'in';
+      let circuit;
+      let equivalent = false;
+      let progress = 0;
+      let frame = 0;
+
+      function wire(path, current) {
+        const width = 1.6 + 6 * Math.sqrt(Math.min(current / 0.61, 1));
+        return '<path class="ml-wire" d="' + path + '" stroke-width="' + width.toFixed(2) + '"/>';
+      }
+
+      function label(x, y, text, css = '') {
+        return '<text x="' + x + '" y="' + y + '" class="' + css + '">' + text + '</text>';
+      }
+
+      function meter(x, y, name, merging = false) {
+        const css = merging ? 'ml-meter ml-merging' : 'ml-meter';
+        return '<circle class="' + css + '" cx="' + x + '" cy="' + y + '" r="19"/>' +
+          label(x, y + 1, name, 'math-var');
+      }
+
+      function resistanceSymbol(subscript) {
+        return '<tspan class="math-var">R<tspan baseline-shift="sub" font-size="70%">' + subscript + '</tspan></tspan>';
+      }
+
+      function resistor(x, y, name, width = 68) {
+        return '<rect class="ml-resistor" x="' + (x - width / 2) + '" y="' + (y - 12) +
+          '" width="' + width + '" height="24" rx="1"/>' + label(x, y - 27, name, 'ml-load-label');
+      }
+
+      const terminal = (x, y) => '<circle class="ml-terminal" cx="' + x + '" cy="' + y + '" r="5"/>';
+      const cell = '<path d="M245 166v30m12-23v16" stroke="var(--object)" stroke-width="2.4" stroke-linecap="round"/>' +
+        label(227, 206, '+', 'ml-small') + label(273, 206, '−', 'ml-small') +
+        label(252, 221, '6 V', 'ml-small');
+      const layer = (opacity, markup) => '<g opacity="' + opacity + '">' + markup + '</g>';
+      const clamp = value => Math.max(0, Math.min(1, value));
+      const interpolate = (start, end, amount) => start + (end - start) * amount;
+
+      function calculate(rx) {
+        if (mode === 'in') {
+          const resistance = rx + ammeterResistance;
+          const loadCurrent = sourceVoltage / resistance;
+          const voltmeterCurrent = sourceVoltage / voltmeterResistance;
+          return {resistance, loadCurrent, voltmeterCurrent, mainCurrent: loadCurrent + voltmeterCurrent};
+        }
+        const resistance = rx * voltmeterResistance / (rx + voltmeterResistance);
+        const mainCurrent = sourceVoltage / (ammeterResistance + resistance);
+        const voltage = mainCurrent * resistance;
+        return {resistance, mainCurrent, loadCurrent: voltage / rx, voltmeterCurrent: voltage / voltmeterResistance};
+      }
+
+      function drawInside(travel, before, after) {
+        const {loadCurrent, voltmeterCurrent, mainCurrent, resistance} = circuit;
+        const main = wire('M245 181H83V119H138 M402 119H451V181H257', mainCurrent) +
+          wire('M138 119V48H250 M288 48H402V119', voltmeterCurrent) +
+          meter(269, 48, 'V') + cell;
+        let branch = '';
+        if (before > 0) {
+          const a = interpolate(200, 269, travel);
+          const r = interpolate(324, 269, travel);
+          const gap = a + 19 < r - 34 ? ' M' + (a + 19) + ' 119H' + (r - 34) : '';
+          branch += layer(before, wire('M138 119H' + (a - 19) + gap + ' M' + (r + 34) + ' 119H402', loadCurrent) +
+            meter(a, 119, 'A', true) + resistor(r, 119, resistanceSymbol('x')));
+        }
+        if (after > 0) {
+          branch += layer(after, wire('M138 119H221 M317 119H402', loadCurrent) +
+            resistor(269, 119, resistanceSymbol('x') + ' + ' + resistanceSymbol('A'), 96) +
+            label(269, 151, resistance.toFixed(2) + ' Ω', 'ml-small ml-load-label'));
+        }
+        return main + branch + terminal(138, 119) + terminal(402, 119);
+      }
+
+      function drawOutside(travel, before, after) {
+        const {loadCurrent, voltmeterCurrent, mainCurrent, resistance} = circuit;
+        const main = wire('M245 181H66V100H101 M139 100H228 M451 100H468V181H257', mainCurrent) +
+          meter(120, 100, 'A') + cell;
+        let branch = '';
+        if (before > 0) {
+          const v = interpolate(154, 100, travel);
+          branch += layer(before, wire('M228 100H301 M369 100H451', loadCurrent) +
+            wire('M228 100V' + v + 'H316 M354 ' + v + 'H451V100', voltmeterCurrent) +
+            meter(335, v, 'V', true) + resistor(335, 100, resistanceSymbol('x')));
+        }
+        if (after > 0) {
+          branch += layer(after, wire('M228 100H277 M393 100H451', mainCurrent) +
+            resistor(335, 100, resistanceSymbol('x') + ' ∥ ' + resistanceSymbol('V'), 116) +
+            label(335, 132, resistance.toFixed(2) + ' Ω', 'ml-small ml-load-label'));
+        }
+        return main + branch + terminal(228, 100) + terminal(451, 100);
+      }
+
+      function renderCircuit() {
+        const travel = clamp(progress / .7);
+        const before = 1 - clamp((progress - .32) / .38);
+        const after = clamp((progress - .7) / .3);
+        drawing.innerHTML = mode === 'in'
+          ? drawInside(travel, before, after)
+          : drawOutside(travel, before, after);
+      }
+
+      function updateState(isAnimating = false) {
+        const stage = equivalent ? '等效后' : '等效前';
+        heading.textContent = isAnimating ? (equivalent ? '正在合并元件' : '正在展开元件') : stage;
+        toggle.textContent = equivalent ? '还原原电路' : '演示等效';
+        const connection = mode === 'in' ? '电流表内接法' : '电流表外接法';
+        const value = equivalent ? '，等效电阻 ' + circuit.resistance.toFixed(2) + ' Ω' : '';
+        svg.setAttribute('aria-label', connection + '，' + heading.textContent + value);
+      }
+
+      function updateResistance() {
+        const rx = Number(slider.value);
+        circuit = calculate(rx);
+        output.textContent = rx + ' Ω';
+        slider.setAttribute('aria-valuetext', rx + ' 欧姆');
+        renderCircuit();
+        updateState(Boolean(frame));
+      }
+
+      toggle.addEventListener('click', () => {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        equivalent = !equivalent;
+        const target = Number(equivalent);
+        const start = progress;
+        if (reducedMotion.matches || start === target) {
+          progress = target;
+          renderCircuit();
+          updateState();
+          return;
+        }
+
+        updateState(true);
+        const duration = 950 * Math.abs(target - start);
+        const startTime = performance.now();
+        function animate(now) {
+          const fraction = clamp((now - startTime) / duration);
+          const eased = fraction * fraction * (3 - 2 * fraction);
+          progress = interpolate(start, target, eased);
+          renderCircuit();
+          if (fraction < 1) {
+            frame = requestAnimationFrame(animate);
+          } else {
+            frame = 0;
+            updateState();
+          }
+        }
+        frame = requestAnimationFrame(animate);
+      });
+
+      modeButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          if (mode === button.dataset.mode) return;
+          cancelAnimationFrame(frame);
+          frame = 0;
+          mode = button.dataset.mode;
+          equivalent = false;
+          progress = 0;
+          modeButtons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+          updateResistance();
+        });
+      });
+      slider.addEventListener('input', updateResistance);
+      updateResistance();
+    })();
+  </script>
+</section>
+    </main>
+  </div>
+  <span id="chen-seal" aria-label="陈字印章"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 150" role="img" aria-label="陈字印章"><title>陈字篆书风格印章</title><g fill="none" stroke="#a14235" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 8L130 6L132 142L8 144Z" stroke-width="4.2"/><path d="M13 14L124 13L125 137L14 138Z" stroke-width="1.3"/><g stroke-width="3.8"><path d="M23 127V26H54L23 52H54L23 78H54L23 105H51"/><path d="M93 24V128M69 26L93 48L117 25M70 126L93 105L117 126"/><ellipse cx="93" cy="77" rx="26" ry="28"/><path d="M67 77H119"/></g></g></svg></span>
+</div>
+<script>
+(() => {
+  const tabs = [...document.querySelectorAll('.tabs [role="tab"]')];
+  function select(tab) {
+    tabs.forEach((option) => {
+      const active = option === tab;
+      option.setAttribute('aria-selected', String(active));
+      option.tabIndex = active ? 0 : -1;
+      const panel = document.getElementById(option.getAttribute('aria-controls'));
+      panel.hidden = !active;
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', option.id);
+    });
+  }
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (event) => {
+      const nextIndex = {ArrowLeft: 1 - index, ArrowRight: 1 - index, Home: 0, End: tabs.length - 1}[event.key];
+      if (nextIndex === undefined) return;
+      event.preventDefault();
+      select(tabs[nextIndex]);
+      tabs[nextIndex].focus();
+    });
+  });
+  select(tabs[0]);
+
+  if (!document.fullscreenEnabled) return;
+  const fullscreenButtons = document.querySelectorAll('.fullscreen');
+  fullscreenButtons.forEach((button) => {
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch (error) {
+        button.textContent = '全屏不可用';
+      }
+    });
+  });
+  document.addEventListener('fullscreenchange', () => {
+    fullscreenButtons.forEach((button) => {
+      button.textContent = document.fullscreenElement ? '退出全屏' : '全屏';
+    });
+  });
+})();
+</script>
+</body>
+</html>

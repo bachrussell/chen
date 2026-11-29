@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="陈老师课堂动画资源库：按章节检索可调参数的高中物理交互动画。">
+<meta name="theme-color" content="#F4EFE3">
+<title>动画资源库 · 陈老师课堂</title>
+<link rel="stylesheet" href="css/annual.css">
+<link rel="stylesheet" href="css/catalogue.css">
+<script src="data/manifest.js" defer></script>
+<script src="data/thumbnails.js" defer></script>
+<script src="js/catalogue.js" defer></script>
+</head>
+<body class="library" data-thumb-base="" data-anim-base="animations/">
+
+<header class="topbar">
+  <div class="topbar-in wrap">
+    <a class="brand" href="index.html" aria-label="陈老师课堂首页">
+      <span class="brand-square" aria-hidden="true"></span>
+      <span class="brand-name">陈老师课堂</span>
+      <span class="brand-sub">物理年鉴 / Physics Annual</span>
+    </a>
+    <p class="topbar-meta">宜兴一中 · 高中物理</p>
+    <p class="topbar-issue">第 07 辑 / 2019—2026</p>
+    <nav aria-label="页面导航">
+      <a href="index.html">首页</a>
+      <a class="is-current" href="library.html">动画库</a>
+      <a href="modules/physics-board.html">物理白板 ↗</a>
+      <a href="modules/question-bank.html">组卷系统 ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <header class="lib-hero">
+      <p class="lib-kicker">COLLECTION / 本期片目　·　按章节检索</p>
+      <div class="lib-hero-row">
+        <div>
+          <h1 id="module-title">力学</h1>
+          <p class="lib-desc" id="module-desc"></p>
+        </div>
+        <p class="lib-count"><b id="count">—</b><i>件</i><span id="scope">／ 力学</span></p>
+      </div>
+    </header>
+  </div>
+
+  <div class="wrap lib-shell">
+    <aside class="lib-side">
+      <div class="side-head">
+        <p>CATALOGUE / 目录</p>
+        <b>动画库</b>
+        <i>按章节检索 · 共 <b data-total>60</b> 个动画</i>
+      </div>
+      <nav class="side-nav" id="chapters" aria-label="章节切换"></nav>
+      <p class="side-note">点击卡片直接进入实验<br>点标签可以继续筛选同类</p>
+    </aside>
+
+    <div class="lib-main">
+      <form class="search" id="search" role="search">
+        <label class="sr-only" for="q">搜索动画</label>
+        <input id="q" name="q" type="search" autocomplete="off" placeholder="搜索全部模块，如示波器、传送带、双缝">
+        <button type="submit">搜索</button>
+      </form>
+
+      <div class="topics" id="topics" aria-label="知识点筛选"></div>
+      <p class="lib-hint" id="hint">点击卡片直接进入实验；点标签可以继续筛选同类问题。</p>
+
+      <section class="tools" id="tools" hidden aria-label="课堂工具">
+        <div class="tools-head">
+          <p class="tools-label">附　／　课堂工具</p>
+          <h2>这两件，上课直接能用</h2>
+        </div>
+        <div class="tool-grid">
+          <a class="tool-card" href="modules/physics-board.html">
+            <span class="tool-badge" aria-hidden="true">01</span>
+            <span class="tool-icon" aria-hidden="true">板</span>
+            <b>物理白板</b>
+            <i>Windows 触屏板书、物理绘图、桌面批注。课堂投影打开就能写。</i>
+            <span class="tool-go">软件介绍与下载　↗</span>
+          </a>
+          <a class="tool-card" href="modules/question-bank.html">
+            <span class="tool-badge" aria-hidden="true">02</span>
+            <span class="tool-icon" aria-hidden="true">卷</span>
+            <b>高中物理组卷系统</b>
+            <i>按知识点、模型、方法选题，编排试卷，一键导出 Word。</i>
+            <span class="tool-go">打开软件介绍　↗</span>
+          </a>
+        </div>
+      </section>
+
+      <div class="entries" id="entries" role="list"></div>
+      <p class="empty" id="empty" hidden>没有匹配的动画，换个关键词试试。</p>
+    </div>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="foot-in wrap">
+    <div>
+      <b>陈老师课堂 <span style="color:var(--accent)">●</span></b>
+      <p>宜兴一中 / 高中物理 / 交互动画</p>
+      <p class="sig">© 2026　先猜，再拖，最后解释。</p>
+    </div>
+    <div>
+      <b>导航</b>
+      <ul>
+        <li><a href="index.html">首页</a></li>
+        <li><a href="index.html#chapters">六个章节</a></li>
+        <li><a href="modules/physics-board.html">物理白板 ↗</a></li>
+        <li><a href="modules/question-bank.html">组卷系统 ↗</a></li>
+      </ul>
+    </div>
+    <div>
+      <b>联系我</b>
+      <div class="qr-pair">
+        <figure><img src="assets/wechat-qr.jpg" alt="陈老师的微信二维码" loading="lazy"><figcaption>微信</figcaption></figure>
+        <figure><img src="assets/wechat-group-qr.png" alt="物理视界交流群二维码" loading="lazy"><figcaption>交流群</figcaption></figure>
+      </div>
+    </div>
+    <div class="credit">
+      <b>说明</b>
+      <p>动画均为原创交互页面，参数可自由调整；课堂投影、课后自学均可直接使用。</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

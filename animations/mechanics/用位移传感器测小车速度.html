@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>位移传感器测小车速度｜陈老师物理工坊</title>
+<style>
+  :root{
+    --bg:#fff;--ink:#2c2a26;--ink-soft:#5c5852;--ink-faint:#7b7770;
+    --accent:#3d5a80;--accent-2:#4a6fa0;--terracotta:#e07a5f;--wave-red:#ff3b30;
+    --sage:#81b29a;--mustard:#f2cc8f;--chalk-blue:#5d8ebc;
+    --window-about:#b9cde8;--window-fullscreen:#b8d9c0;
+    --window-dot-size:12px;--window-control-step:34px;
+    --surface-rgb:255,255,255;
+    --glass-bg:linear-gradient(135deg,rgba(255,255,255,.34),rgba(238,244,249,.16));
+    --glass-border:rgba(255,255,255,.58);
+    --glass-shadow:0 14px 34px rgba(46,63,83,.13),0 2px 8px rgba(44,42,38,.05),inset 0 1px 1px rgba(255,255,255,.72);
+    --card-bg:rgba(var(--surface-rgb),.72);--card-border:rgba(80,92,108,.12);
+    --card-shadow:0 1px 4px rgba(44,42,38,.045);--subsurface-bg:rgba(61,90,128,.06);
+    --segment-active-bg:rgba(61,90,128,.11);--segment-active-border:rgba(61,90,128,.25);
+    --reset-bg:rgba(224,122,95,.14);--reset-ink:#a65340;--reset-border:rgba(224,122,95,.26);
+    --r-panel:22px;--r-card:16px;--r-control:12px;--r-subcard:11px;--r-chip:8px;
+    --panel-pad:10px;--section-gap:14px;--row-px:12px;--row-min-h:42px;
+    --ease-out:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box}
+  html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#fff}
+  body{font-family:Inter,"SF Pro Display","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink)}
+  button,input{font:inherit}
+  button{color:inherit}
+  #scene{position:fixed;inset:0;width:100%;height:100%;touch-action:none;user-select:none;cursor:grab;background:#dfe4e4}
+  #scene.is-dragging{cursor:grabbing}
+  .defs{position:absolute;width:0;height:0;overflow:hidden}
+
+  .liquid-glass,#controls{
+    position:fixed;border:1px solid var(--glass-border);border-radius:var(--r-panel);
+    background:var(--glass-bg);box-shadow:var(--glass-shadow);
+    backdrop-filter:url(#liquidGlassFilter) blur(3px) saturate(190%) brightness(1.04);
+    -webkit-backdrop-filter:blur(24px) saturate(190%) brightness(1.04)
+  }
+  .liquid-glass{overflow:hidden}
+  .liquid-glass::before,#controls::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(240px circle at var(--mx,50%) var(--my,-60px),rgba(255,255,255,.58),transparent 65%),linear-gradient(115deg,rgba(255,255,255,.48),transparent 25%);
+    mix-blend-mode:overlay
+  }
+  .liquid-glass::after,#controls::after{
+    content:"";position:absolute;inset:0;z-index:8;padding:1px;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(255,255,255,.20) 28%,rgba(255,255,255,.05) 62%,rgba(255,255,255,.42));
+    -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;mask-composite:exclude
+  }
+
+  #title-bar{position:fixed;z-index:20;top:0;left:0;right:0;height:0;pointer-events:none}
+  .title-identity{
+    pointer-events:auto;position:absolute;top:14px;left:16px;height:42px;display:flex;align-items:center;gap:10px;
+    padding:5px 13px 5px 6px;border:1px solid rgba(255,255,255,.72);border-radius:16px;
+    background:rgba(255,255,255,.65);box-shadow:0 8px 24px rgba(53,65,79,.10),inset 0 1px rgba(255,255,255,.78);
+    backdrop-filter:blur(18px) saturate(155%);-webkit-backdrop-filter:blur(18px) saturate(155%);
+    cursor:pointer;animation:brand-in .18s var(--ease-out) both
+  }
+  .brand-earth{inline-size:30px;block-size:30px;display:block;flex:none}
+  .brand-earth .earth-map{transform-box:fill-box;transform-origin:center;animation:earth-axial-spin 5.2s linear infinite}
+  .brand-copy{display:grid;gap:0;line-height:1}.brand-copy strong{font:700 12px/1.1 "Noto Serif SC","Songti SC",STSong,SimSun,serif}.brand-copy span{font-size:9.5px;color:var(--ink-faint);margin-top:3px}
+  .brand-rule{width:1px;height:22px;background:rgba(44,42,38,.16)}
+  .topic-title{max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 14px/1.2 "Noto Serif SC","Songti SC",STSong,SimSun,serif}
+
+  #pause-indicator{
+    position:fixed;z-index:18;left:50%;top:18px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;
+    min-height:34px;padding:7px 12px;border:1px solid rgba(61,90,128,.15);border-radius:var(--r-chip);
+    background:rgba(255,255,255,.83);box-shadow:0 6px 18px rgba(44,42,38,.08);backdrop-filter:blur(12px);
+    color:var(--ink-soft);font-size:11px;font-weight:700;letter-spacing:.08em;opacity:0;pointer-events:none;transition:opacity .18s var(--ease-out)
+  }
+  #pause-indicator::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--terracotta)}
+  #pause-indicator.visible{opacity:1;animation:pause-breathe 2s ease-in-out infinite}
+
+  #controls{
+    z-index:30;top:60px;right:16px;width:clamp(292px,21vw,324px);max-height:calc(100vh - 100px);
+    overflow-x:hidden;overflow-y:auto;padding:var(--panel-pad);scrollbar-width:thin;animation:panel-in .28s var(--ease-out) both
+  }
+  #controls>*{position:relative;z-index:2}
+  .controls-heading-row{
+    position:sticky;top:calc(-1 * var(--panel-pad));z-index:6;min-height:38px;display:flex;align-items:center;justify-content:space-between;
+    margin:calc(-1 * var(--panel-pad)) calc(-1 * var(--panel-pad)) 0;padding:5px 7px 0;
+    background:linear-gradient(180deg,rgba(var(--surface-rgb),.90),rgba(var(--surface-rgb),0))
+  }
+  #controls-title{block-size:38px;min-height:38px;margin:0;display:flex;align-items:center;color:var(--ink);font:650 14px/1.15 "Noto Serif SC","Songti SC","STSong","SimSun",serif;letter-spacing:.04em}
+  .controls-window-actions{min-height:38px;display:flex;align-items:center;justify-content:flex-end;gap:5px}
+  .window-control{inline-size:var(--window-control-step);block-size:30px;display:grid;place-items:center;padding:0;border:0;border-radius:10px;background:transparent;box-shadow:none;cursor:pointer}
+  .window-control svg{width:15px;height:15px;display:block;color:rgba(44,48,51,.68);stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.78;transition:opacity .16s var(--ease-out)}
+  .window-control-about,.window-control-fullscreen{color:rgba(44,48,51,.68);background:transparent;box-shadow:none}
+  .window-control:hover svg{opacity:1}.window-control:active svg{opacity:.54}
+  .ios-group+.ios-group{margin-top:var(--section-gap)}
+  .ios-group-title{margin:0 2px 6px;color:var(--ink-soft);font-size:11.5px;font-weight:700;letter-spacing:.04em}
+  .ios-card{border:1px solid var(--card-border);border-radius:var(--r-card);background:var(--card-bg);box-shadow:var(--card-shadow);overflow:hidden}
+  #playback-bar{display:grid;gap:6px;padding:6px}
+  .emission-segment{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:2px;border:1px solid var(--card-border);border-radius:10px;background:rgba(61,90,128,.045)}
+  .emission-segment button{min-height:30px;border:0;border-radius:8px;background:transparent;color:var(--ink-soft);font-size:11px;font-weight:650;cursor:pointer}
+  .emission-segment button.active{color:var(--accent);background:var(--segment-active-bg);box-shadow:inset 0 0 0 1px var(--segment-active-border)}
+  .playback-primary{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr) minmax(0,2.4fr);gap:6px}
+  .playback-main,.playback-reset{min-height:46px;display:grid;place-items:center;padding:6px;border:0;border-radius:var(--r-control);cursor:pointer}
+  .playback-main{color:#fff;background:var(--accent);box-shadow:0 2px 6px rgba(61,90,128,.16),inset 0 1px rgba(255,255,255,.18)}
+  .playback-reset{color:var(--reset-ink);background:var(--reset-bg);box-shadow:inset 0 0 0 1px var(--reset-border)}
+  .playback-emit{min-height:46px;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px;border:0;border-radius:var(--r-control);cursor:pointer;color:#fff;background:var(--terracotta);box-shadow:0 2px 6px rgba(224,122,95,.18),inset 0 1px rgba(255,255,255,.28);font-size:11px;font-weight:700}
+  .playback-emit:hover{background:#d9654d}.playback-emit svg{width:18px;height:18px}
+  .playback-emit:disabled{cursor:default;color:rgba(255,255,255,.70);background:#8b989c;box-shadow:inset 0 1px rgba(255,255,255,.20);opacity:.72}
+  .playback-main:hover{background:var(--accent-2)}.playback-reset:hover{background:rgba(224,122,95,.20)}
+  .playback-main svg,.playback-reset svg{width:23px;height:23px}
+  .playback-secondary{display:grid;grid-template-columns:62px minmax(0,1fr);gap:6px;align-items:stretch}
+  .ctrl-btn{min-height:38px;border:1px solid var(--card-border);border-radius:10px;background:rgba(var(--surface-rgb),.34);color:var(--ink);cursor:pointer;font-size:11px;font-weight:650}
+  .ctrl-btn svg{width:16px;height:16px;vertical-align:-3px;margin-right:3px}
+  .speed-group{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:2px;border:1px solid var(--card-border);border-radius:10px;background:rgba(61,90,128,.045)}
+  .speed-group button{min-width:0;min-height:34px;padding:4px 2px;border:0;border-radius:8px;background:transparent;color:var(--ink-soft);font-size:10.5px;cursor:pointer}
+  .speed-group button[aria-pressed="true"]{color:var(--accent);background:var(--segment-active-bg);box-shadow:inset 0 0 0 1px var(--segment-active-border)}
+  .mode-segment{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px}
+  .mode-segment button{min-height:38px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ink-soft);font-size:11.5px;font-weight:650;cursor:pointer}
+  .mode-segment button.active{color:var(--accent);border-color:var(--segment-active-border);background:var(--segment-active-bg)}
+  .experiment-settings{padding:0}
+  .experiment-setting-row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;align-items:center;padding:6px 8px}
+  .experiment-setting-row+.experiment-setting-row{border-top:.5px solid rgba(80,92,108,.10)}
+  .experiment-setting-label{padding-left:3px;color:var(--ink-soft);font-size:11.5px;font-weight:700;white-space:nowrap}
+  .experiment-setting-row .mode-segment{padding:2px}
+  .experiment-setting-row .mode-segment button{min-height:34px;font-size:11px}
+  .ios-row{min-height:var(--row-min-h);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:8px var(--row-px)}
+  .ios-row+.ios-row{border-top:.5px solid rgba(80,92,108,.10)}
+  .ios-row.ios-row-sub{min-height:36px;padding-left:calc(var(--row-px) + 18px);background:rgba(61,90,128,.025)}
+  .ios-row.ios-row-sub .ios-row-title{font-size:12px;color:var(--ink-soft)}
+  .ios-row.ios-row-sub.is-disabled{opacity:.48}
+  .time-axis-options[hidden]{display:none}
+  .ios-row-main{min-width:0}.ios-row-title{margin:0;color:var(--ink);font-size:13px;font-weight:650;line-height:1.25}.ios-row-note{margin-top:2px;color:var(--ink-faint);font-size:10.5px;line-height:1.3}
+  .ios-row-value{justify-self:end;color:var(--accent);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ios-row-slider{grid-column:1/-1;margin-top:9px}
+  .ctrl-slider{appearance:none;width:100%;height:5px;border-radius:999px;outline:none;background:rgba(0,0,0,.08)}
+  .ctrl-slider::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border:1px solid rgba(61,90,128,.16);border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(44,42,38,.14);cursor:pointer}
+  .ctrl-slider::-moz-range-thumb{width:18px;height:18px;border:1px solid rgba(61,90,128,.16);border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(44,42,38,.14);cursor:pointer}
+  .switch{position:relative;width:42px;height:26px;display:inline-block;flex:none}.switch input{position:absolute;opacity:0;pointer-events:none}.switch-track{position:absolute;inset:0;border:1px solid rgba(80,92,108,.14);border-radius:13px;background:rgba(61,90,128,.10);transition:background .18s var(--ease-out)}
+  .switch-track::after{content:"";position:absolute;width:22px;height:22px;left:1px;top:1px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(44,42,38,.18);transition:transform .18s var(--ease-out)}
+  .switch input:checked+.switch-track{background:var(--sage)}.switch input:checked+.switch-track::after{transform:translateX(16px)}
+  .action-row{width:100%;min-height:42px;display:grid;grid-template-columns:30px minmax(0,1fr) 16px;align-items:center;gap:8px;padding:6px 10px;border:0;background:transparent;text-align:left;cursor:pointer}
+  .action-row+.action-row{border-top:.5px solid rgba(80,92,108,.10)}
+  .action-row:hover{background:rgba(61,90,128,.05)}.action-icon{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:rgba(61,90,128,.10);color:var(--accent)}.action-icon svg{width:15px;height:15px}.action-copy strong{display:block;font-size:12px}.action-copy small{display:block;margin-top:2px;color:var(--ink-faint);font-size:10px}.chevron{color:var(--ink-faint);font-size:18px}
+
+
+  .scene-caption{position:fixed;z-index:15;left:16px;top:68px;width:min(560px,calc(100vw - 390px));pointer-events:none}
+  .scene-caption h1{margin:0;font:700 clamp(19px,2vw,28px)/1.2 "Noto Serif SC","Songti SC",STSong,SimSun,serif;letter-spacing:.01em}
+  .scene-caption p{margin:6px 0 0;max-width:520px;color:#565d63;font-size:12px;line-height:1.55}
+  .scene-legend{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}.legend-item{display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid rgba(44,42,38,.09);border-radius:var(--r-chip);background:rgba(255,255,255,.76);box-shadow:0 3px 10px rgba(44,42,38,.05);font-size:10.5px;color:#515b65}.legend-line{width:20px;height:2px}.legend-line.ir{background:var(--terracotta)}.legend-line.us,.legend-line.echo{background:var(--wave-red)}
+
+  #about-overlay{position:fixed;z-index:90;inset:0;background:rgba(35,42,50,.18);opacity:0;pointer-events:none;transition:opacity .18s var(--ease-out)}
+  #about-overlay.open{opacity:1;pointer-events:auto}
+  #about-modal{z-index:100;left:50%;top:50%;width:min(460px,calc(100vw - 28px));padding:18px;border-radius:24px;transform:translate(-50%,-46%);opacity:0;pointer-events:none;transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
+  #about-modal.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+  .about-head{display:flex;align-items:center;gap:13px}.about-head .brand-earth{width:56px;height:56px}.about-head h2{margin:0;font:700 20px/1.25 "Noto Serif SC","Songti SC",STSong,SimSun,serif}.about-head p{margin:4px 0 0;color:var(--ink-faint);font-size:11px}.close-btn{margin-left:auto;align-self:flex-start;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--card-border);border-radius:10px;background:rgba(255,255,255,.48);cursor:pointer}.close-btn svg{width:17px;height:17px}
+  .about-body{margin-top:15px;padding-top:14px;border-top:1px solid rgba(80,92,108,.11);color:var(--ink-soft);font-size:12px;line-height:1.65}.about-body h3{margin:12px 0 5px;color:var(--ink);font-size:12px}.formula-note{margin-top:9px;padding:10px;border-radius:var(--r-subcard);background:var(--subsurface-bg);font-family:"New Times Roman","Times New Roman","Songti SC",serif;font-style:italic;font-size:15px;color:var(--ink)}
+  .ios-row-title i,.formula-note i{font-family:"New Times Roman","Times New Roman","Songti SC",serif;font-style:italic}
+  #toast{z-index:120;left:50%;top:16px;transform:translate(-50%,-12px);padding:8px 12px;border-radius:var(--r-chip);font-size:11px;font-weight:650;opacity:0;pointer-events:none;transition:.18s var(--ease-out)}#toast.show{opacity:1;transform:translate(-50%,0)}
+
+  button:active:not(.window-control){transform:scale(.98)}
+  button:focus-visible,input:focus-visible,.switch input:focus-visible+.switch-track{outline:2px solid var(--accent);outline-offset:2px}
+  @keyframes earth-axial-spin{from{transform:translateX(0)}to{transform:translateX(-26px)}}
+  @keyframes brand-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  @keyframes panel-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  @keyframes pause-breathe{0%,100%{box-shadow:0 6px 18px rgba(44,42,38,.07)}50%{box-shadow:0 6px 20px rgba(224,122,95,.16)}}
+  @media (max-width:900px){.brand-copy{display:none}.scene-caption{width:calc(100vw - 360px)}.topic-title{max-width:280px}}
+  @media (max-width:700px){.topic-title{display:none}.brand-rule{display:none}.scene-caption{top:66px;width:calc(100vw - 32px);padding-right:0}.scene-caption p{max-width:calc(100vw - 36px)}#pause-indicator{top:66px}.scene-caption h1{font-size:19px}}
+  @media (max-width:600px){#controls{top:auto;right:10px;bottom:10px;width:min(320px,calc(100vw - 20px));max-height:56vh}.scene-caption{top:66px}.scene-caption p{font-size:11px;max-width:92vw}}
+  @media (pointer:coarse){:root{--row-min-h:48px}.playback-main,.playback-reset,.playback-emit{min-height:50px}.ctrl-btn{min-height:44px}.speed-group button{min-height:40px}.mode-segment button{min-height:44px}.ctrl-slider{height:6px}.ctrl-slider::-webkit-slider-thumb{width:20px;height:20px}.switch{width:46px;height:28px}.switch-track{border-radius:14px}.switch-track::after{width:24px;height:24px}.switch input:checked+.switch-track::after{transform:translateX(18px)}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}.brand-earth .earth-map{animation:none}#pause-indicator.visible{animation:none}}
+</style>
+</head>
+<body data-ui-tone="light">
+<svg class="defs" aria-hidden="true">
+  <defs>
+    <radialGradient id="earthOcean" cx=".30" cy=".22" r=".82"><stop offset="0" stop-color="#8ed5f5"/><stop offset=".56" stop-color="#3188c5"/><stop offset="1" stop-color="#1b4c89"/></radialGradient>
+    <linearGradient id="earthLand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b7d989"/><stop offset="1" stop-color="#4f9871"/></linearGradient>
+    <linearGradient id="earthAtmosphere" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".72"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <clipPath id="earthClip"><circle cx="16" cy="16" r="13"/></clipPath>
+    <filter id="liquidGlassFilter" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".012 .018" numOctaves="2" seed="3" result="noise"/><feGaussianBlur in="noise" stdDeviation="2" result="blurred"/><feDisplacementMap in="SourceGraphic" in2="blurred" scale="35" xChannelSelector="R" yChannelSelector="G"/></filter>
+  </defs>
+</svg>
+
+<canvas id="scene" aria-label="位移传感器测量小车速度的写实物理演示场景"></canvas>
+
+<div id="title-bar">
+  <button class="title-identity" id="brand-about" type="button" aria-label="陈老师物理工坊，打开关于本课件">
+    <svg class="brand-earth" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="13" fill="url(#earthOcean)"/>
+      <g clip-path="url(#earthClip)"><g class="earth-map">
+        <g opacity=".22" fill="none" stroke="#d9f1ff" stroke-width=".45"><path d="M3 10h52M3 16h52M3 22h52"/><path d="M8 3c5 7 5 19 0 26M16 3c5 7 5 19 0 26M24 3c5 7 5 19 0 26M34 3c5 7 5 19 0 26M42 3c5 7 5 19 0 26"/></g>
+        <g fill="url(#earthLand)"><path d="M4 8l5-3 5 2 2 4-3 3 2 4-4 5-5-2-2-5z"/><path d="M17 6l5-2 5 4-1 4 4 3-2 5-5 1-2 6-4-3 2-5-3-4z"/><path d="M30 8l5-3 5 2 2 4-3 3 2 4-4 5-5-2-2-5z"/><path d="M43 6l5-2 5 4-1 4 4 3-2 5-5 1-2 6-4-3 2-5-3-4z"/></g>
+      </g></g>
+      <path d="M4.5 16h23M16 3v26" stroke="#d9f1ff" stroke-opacity=".34" stroke-width=".55" fill="none"/><circle cx="16" cy="16" r="13" fill="none" stroke="#d9f1ff" stroke-opacity=".58"/><ellipse cx="12" cy="9" rx="7" ry="4" fill="url(#earthAtmosphere)" opacity=".55"/>
+    </svg>
+    <span class="brand-copy"><strong>陈老师</strong><span>物理工坊</span></span><span class="brand-rule"></span><span class="topic-title">位移传感器测小车速度</span>
+  </button>
+</div>
+
+<div id="pause-indicator" role="status" aria-live="polite">场景暂停 · PAUSED</div>
+
+<section class="scene-caption" aria-labelledby="scene-title">
+  <h1 id="scene-title">位移传感器测小车速度</h1>
+  <p id="scene-subtitle">直射定位：向左运动的小车 A 从左端发射超声脉冲，固定端 B 接收。</p>
+  <div class="scene-legend" aria-label="轨迹图例">
+    <span class="legend-item"><i class="legend-line us"></i>超声传播</span>
+    <span class="legend-item" id="echo-legend" hidden><i class="legend-line echo"></i>回波路径</span>
+  </div>
+</section>
+
+<aside id="controls" aria-labelledby="controls-title">
+  <div class="ios-group controls-primary-group">
+    <div class="controls-heading-row">
+      <h2 id="controls-title">演示控制</h2>
+      <div class="controls-window-actions" aria-label="面板显示控制">
+        <button id="btn-about" class="window-control window-control-about" type="button" aria-label="打开关于本课件" title="打开关于本课件"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8h.01"/></svg></button>
+        <button id="btn-fullscreen" class="window-control window-control-fullscreen" type="button" aria-label="进入全屏" title="进入全屏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4"/></svg></button>
+      </div>
+    </div>
+    <div id="playback-bar" class="ios-card">
+      <div class="emission-segment" role="group" aria-label="发射方式">
+        <button type="button" class="active" data-emission="manual" aria-pressed="true">手动发射</button>
+        <button type="button" data-emission="auto" aria-pressed="false">自动发射</button>
+      </div>
+      <div class="playback-primary">
+        <button class="playback-main" id="btn-play-toggle" type="button" aria-label="开始演示" title="开始演示">
+          <svg id="play-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.2v13.6a1 1 0 0 0 1.55.83l10.1-6.8a1 1 0 0 0 0-1.66L9.55 4.37A1 1 0 0 0 8 5.2Z"/></svg>
+        </button>
+        <button class="playback-reset" id="btn-reset" type="button" aria-label="重置演示" title="重置演示">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 8.1A8 8 0 1 1 4 14"/><path d="M5.2 3.8v4.3H9.5"/></svg>
+        </button>
+        <button class="playback-emit" id="btn-emit" type="button" aria-label="手动发射超声波" title="手动发射超声波">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="2.5" fill="currentColor" stroke="none"/><path d="M10 8.5a5 5 0 0 1 0 7M14 5.5a9 9 0 0 1 0 13M18 2.8a13 13 0 0 1 0 18.4"/></svg><span>发射</span>
+        </button>
+      </div>
+      <div class="playback-secondary">
+        <button class="ctrl-btn" id="btn-step" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 5.5v13l9-6.5-9-6.5Zm11 0h3v13h-3z"/></svg>单步</button>
+        <div class="speed-group" role="group" aria-label="播放速度">
+          <button type="button" data-rate="0.2" aria-pressed="false">0.2×</button><button type="button" data-rate="0.5" aria-pressed="false">0.5×</button><button type="button" data-rate="1" aria-pressed="true">1.0×</button><button type="button" data-rate="2" aria-pressed="false">2.0×</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ios-group">
+    <div class="ios-group-title">实验设置</div>
+    <div class="ios-card experiment-settings">
+      <div class="experiment-setting-row">
+        <span class="experiment-setting-label">实验模式</span>
+        <div class="mode-segment" role="group" aria-label="实验模式">
+          <button type="button" class="active" data-mode="direct" aria-pressed="true">直射定位</button>
+          <button type="button" data-mode="reflect" aria-pressed="false">反射回波</button>
+        </div>
+      </div>
+      <div class="experiment-setting-row">
+        <span class="experiment-setting-label">运动方向</span>
+        <div class="mode-segment" role="group" aria-label="小车运动方向">
+          <button type="button" class="active" data-direction="left" aria-pressed="true">向左运动</button>
+          <button type="button" data-direction="right" aria-pressed="false">向右运动</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ios-group">
+    <div class="ios-group-title">实验参数</div>
+    <div class="ios-card">
+      <label class="ios-row"><span class="ios-row-main"><span class="ios-row-title">小车速度 <i>u</i></span></span><output class="ios-row-value" id="speed-val">1.00 m/s</output><input class="ctrl-slider ios-row-slider" id="speed-range" type="range" min="0.2" max="2.4" step="0.05" value="1.0"></label>
+      <label class="ios-row"><span class="ios-row-main"><span class="ios-row-title">脉冲周期 <i>T</i></span></span><output class="ios-row-value" id="period-val">1.50 s</output><input class="ctrl-slider ios-row-slider" id="period-range" type="range" min="0.6" max="6" step="0.05" value="1.5"></label>
+      <label class="ios-row"><span class="ios-row-main"><span class="ios-row-title">模拟声速 <i>v</i></span></span><output class="ios-row-value" id="sound-val">10.00 m/s</output><input class="ctrl-slider ios-row-slider" id="sound-range" type="range" min="4" max="12" step="0.2" value="10"></label>
+    </div>
+  </div>
+
+  <div class="ios-group">
+    <div class="ios-group-title">显示</div>
+    <div class="ios-card">
+      <label class="ios-row"><span class="ios-row-main"><span class="ios-row-title">教学模式</span><span class="ios-row-note">一键打开讲解所需显示</span></span><span class="switch"><input id="teaching-mode" type="checkbox"><span class="switch-track"></span></span></label>
+      <label class="ios-row"><span class="ios-row-main"><span class="ios-row-title">波的轨迹</span></span><span class="switch"><input id="show-wave-displacement" type="checkbox"><span class="switch-track"></span></span></label>
+      <label class="ios-row"><span class="ios-row-main"><span class="ios-row-title">自动暂停</span></span><span class="switch"><input id="auto-pause" type="checkbox"><span class="switch-track"></span></span></label>
+      <label class="ios-row"><span class="ios-row-main"><span class="ios-row-title">自动循环</span></span><span class="switch"><input id="auto-loop" type="checkbox"><span class="switch-track"></span></span></label>
+      <label class="ios-row"><span class="ios-row-main"><span class="ios-row-title">时间轴</span></span><span class="switch"><input id="show-time-axis" type="checkbox"><span class="switch-track"></span></span></label>
+      <div class="time-axis-options" id="time-axis-options" hidden>
+        <label class="ios-row ios-row-sub"><span class="ios-row-main"><span class="ios-row-title">Δt₁</span></span><span class="switch"><input id="show-time-delta-1" type="checkbox"><span class="switch-track"></span></span></label>
+        <label class="ios-row ios-row-sub"><span class="ios-row-main"><span class="ios-row-title">Δt₂</span></span><span class="switch"><input id="show-time-delta-2" type="checkbox"><span class="switch-track"></span></span></label>
+        <label class="ios-row ios-row-sub"><span class="ios-row-main"><span class="ios-row-title">T</span></span><span class="switch"><input id="show-time-period" type="checkbox"><span class="switch-track"></span></span></label>
+        <label class="ios-row ios-row-sub"><span class="ios-row-main"><span class="ios-row-title">测距间隔 t</span></span><span class="switch"><input id="show-time-measure-interval" type="checkbox"><span class="switch-track"></span></span></label>
+      </div>
+      <label class="ios-row"><span class="ios-row-main"><span class="ios-row-title">测距辅助线</span></span><span class="switch"><input id="show-measure" type="checkbox"><span class="switch-track"></span></span></label>
+    </div>
+  </div>
+
+  <div class="ios-group">
+    <div class="ios-group-title">操作</div>
+    <div class="ios-card">
+      <button class="action-row" id="btn-reset-view" type="button"><span class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><span class="action-copy"><strong>复位视角</strong><small>恢复默认缩放与位置</small></span><span class="chevron">›</span></button>
+      <button class="action-row" id="btn-about-row" type="button"><span class="action-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/></svg></span><span class="action-copy"><strong>原理与关于</strong><small>查看公式、操作提示与版本</small></span><span class="chevron">›</span></button>
+    </div>
+  </div>
+</aside>
+
+<div id="about-overlay"></div>
+<section id="about-modal" class="liquid-glass" role="dialog" aria-modal="true" aria-labelledby="about-title">
+  <div class="about-head">
+    <svg class="brand-earth" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="url(#earthOcean)"/><g clip-path="url(#earthClip)"><g class="earth-map"><g opacity=".22" fill="none" stroke="#d9f1ff" stroke-width=".45"><path d="M3 10h52M3 16h52M3 22h52"/><path d="M8 3c5 7 5 19 0 26M16 3c5 7 5 19 0 26M24 3c5 7 5 19 0 26M34 3c5 7 5 19 0 26M42 3c5 7 5 19 0 26"/></g><g fill="url(#earthLand)"><path d="M4 8l5-3 5 2 2 4-3 3 2 4-4 5-5-2-2-5z"/><path d="M17 6l5-2 5 4-1 4 4 3-2 5-5 1-2 6-4-3 2-5-3-4z"/><path d="M30 8l5-3 5 2 2 4-3 3 2 4-4 5-5-2-2-5z"/><path d="M43 6l5-2 5 4-1 4 4 3-2 5-5 1-2 6-4-3 2-5-3-4z"/></g></g></g><path d="M4.5 16h23M16 3v26" stroke="#d9f1ff" stroke-opacity=".34" stroke-width=".55" fill="none"/><circle cx="16" cy="16" r="13" fill="none" stroke="#d9f1ff" stroke-opacity=".58"/><ellipse cx="12" cy="9" rx="7" ry="4" fill="url(#earthAtmosphere)" opacity=".55"/></svg>
+    <div><h2 id="about-title">位移传感器测小车速度</h2><p>陈老师物理工坊 · v1.0.0 · 2026-08-11</p></div>
+    <button class="close-btn" id="btn-close-about" type="button" aria-label="关闭关于面板"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="about-body">
+    <strong>操作提示</strong>：拖动画布平移，滚轮或双指捏合缩放；空格播放/暂停，右方向键单步，R 重置，F 全屏。
+    <h3>直射定位</h3>
+    比较两次超声脉冲的到达时间差 Δt₁、Δt₂，得到小车速度：
+    <div class="formula-note"><i>u</i> = <i>v</i>|Δ<i>t</i>₁ − Δ<i>t</i>₂| / [<i>T</i> + |Δ<i>t</i>₁ − Δ<i>t</i>₂|]</div>
+    <h3>反射回波</h3>
+    固定端发射超声并接收回波，比较两次往返时间 Δt₁、Δt₂：
+    <div class="formula-note"><i>u</i> = <i>v</i>|Δ<i>t</i>₁ − Δ<i>t</i>₂| / [2<i>T</i> + |Δ<i>t</i>₁ − Δ<i>t</i>₂|]</div>
+    <h3>更新日志</h3>
+    2026-08-11：采用写实中性摄影棚、紧凑液态玻璃面板、分级圆角与统一数据栅格重新设计。
+  </div>
+</section>
+<div id="toast" class="liquid-glass" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  const canvas = $('#scene');
+  const ctx = canvas.getContext('2d');
+  const ui = {
+    play: $('#btn-play-toggle'), reset: $('#btn-reset'), emit: $('#btn-emit'), step: $('#btn-step'),
+    speed: $('#speed-range'), period: $('#period-range'), sound: $('#sound-range'),
+    speedVal: $('#speed-val'), periodVal: $('#period-val'), soundVal: $('#sound-val'),
+    measure: $('#show-measure'), timeAxis: $('#show-time-axis'), timeDelta1: $('#show-time-delta-1'), timeDelta2: $('#show-time-delta-2'), timePeriod: $('#show-time-period'), timeMeasureInterval: $('#show-time-measure-interval'), teaching: $('#teaching-mode'), waveDisplacement: $('#show-wave-displacement'), autoPause: $('#auto-pause'), loop: $('#auto-loop'),
+    subtitle: $('#scene-subtitle'),
+    pause: $('#pause-indicator')
+  };
+  const state = {
+    mode:'direct',direction:-1,manual:true,running:false,time:0,duration:6,last:performance.now(),rate:1,u:1,T:1.5,v:10,
+    dt1:0,dt2:0,tau1:0,tau2:0,x1:5.35,x2:7.15,
+    directEmissionCount:0,pulses:[],emissionMarkers:[],reflectionHitMarkers:[],
+    sceneTimerStart:null,sceneTimerStop:null,
+    receiverTimerStart:null,receiverTimerStop:null,emitterTimerStart:null,emitterTimerStop:null,emitterTimerPulseIndex:null,
+    zoom:1,panX:0,panY:0,pointers:new Map(),dragStart:null,lastPinch:null,dpr:1,w:0,h:0
+  };
+  const OBJECT_SCALE = .5;
+  const AUTO_PERIODS = Object.freeze({direct:3,reflect:4});
+  // Keep every metric display on the same world scale: 86 world px = 1 m.
+  const RULER_MINOR_M = .1;
+  const WAVE_Y = 410;
+  const world = {w:1500,h:790,fixedX:210,cartX:1128,trackY:535,trackTop:474,scale:86};
+  const CART_RIGHT_START = 210 + (266-210)*OBJECT_SCALE + 3*86 - 1;
+  const TRACK_RIGHT_LIMIT = 1360;
+  // Stop with a visible gap before the cart's leading edge reaches the receiver.
+  const CART_HEAD_CLEARANCE = 24;
+  const AUDIO_GAIN_MULTIPLIER = 10;
+  const clamp = (n,a,b) => Math.max(a,Math.min(b,n));
+  const fmt = (n,d=2) => Number(n).toFixed(d);
+  const metersToWorld = (m) => m * world.scale;
+  const worldToMeters = (px) => px / world.scale;
+
+  function earthSafeAudio(){
+    if (earthSafeAudio.ctx || !window.AudioContext && !window.webkitAudioContext) return earthSafeAudio.ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ac = new AC();
+    const master = ac.createGain();
+    const limiter = ac.createDynamicsCompressor();
+    master.gain.value = AUDIO_GAIN_MULTIPLIER;
+    limiter.threshold.value = -9; limiter.knee.value = 4; limiter.ratio.value = 18; limiter.attack.value = .003; limiter.release.value = .16;
+    master.connect(limiter); limiter.connect(ac.destination);
+    earthSafeAudio.ctx = ac; earthSafeAudio.master = master;
+    return ac;
+  }
+  function sound(kind='tap'){
+    const ac = earthSafeAudio(); if(!ac) return; if(ac.state==='suspended') ac.resume();
+    const o=ac.createOscillator(),g=ac.createGain(),now=ac.currentTime;
+    const f=kind==='emit'?760:kind==='mode'?520:kind==='toggle'?380:kind==='reset'?250:440;
+    o.frequency.setValueAtTime(f,now); o.frequency.exponentialRampToValueAtTime(f*(kind==='reset'?.72:1.12),now+.065);
+    g.gain.setValueAtTime(.004,now); g.gain.exponentialRampToValueAtTime(.00001,now+.07);
+    o.connect(g);g.connect(earthSafeAudio.master);o.start(now);o.stop(now+.075);
+  }
+
+  function paintSlider(el){
+    const p=(Number(el.value)-Number(el.min))/(Number(el.max)-Number(el.min))*100;
+    el.style.background=`linear-gradient(to right,var(--accent) 0%,var(--accent-2) ${p}%,rgba(0,0,0,.08) ${p}%)`;
+  }
+  function updateLabels(){
+    ui.speedVal.textContent=`${fmt(state.u)} m/s`;ui.periodVal.textContent=`${fmt(state.T)} s`;ui.soundVal.textContent=`${fmt(state.v)} m/s`;
+    [ui.speed,ui.period,ui.sound].forEach(paintSlider);
+  }
+  function deviceRightX(){return 210+(266-210)*OBJECT_SCALE}
+  function cartLeftXAt(t){const x=cartLeftAt(t);return x+79*(1-OBJECT_SCALE)}
+  function cartLeadingEdgeXAt(t){return cartLeftAt(t)+1}
+  function cartTrailingEdgeXAt(t){return cartLeftAt(t)+158*OBJECT_SCALE-1}
+  function cartStopTime(){
+    const distance=state.direction<0
+      ? cartLeadingEdgeXAt(0)-deviceRightX()-CART_HEAD_CLEARANCE
+      : TRACK_RIGHT_LIMIT-cartTrailingEdgeXAt(0)-CART_HEAD_CLEARANCE;
+    return Math.max(0,distance/(state.u*world.scale));
+  }
+  function cartEmitterXAt(t){return cartLeftXAt(t)}
+  function cartReflectorLeftXAt(t){const x=cartLeftAt(t);return x+79+(52-79)*OBJECT_SCALE}
+  function scaleObject(anchorX,anchorY){ctx.save();ctx.translate(anchorX,anchorY);ctx.scale(OBJECT_SCALE,OBJECT_SCALE);ctx.translate(-anchorX,-anchorY)}
+  function compute(){
+    const target1=state.mode==='direct'?cartEmitterXAt(0):cartReflectorLeftXAt(0);
+    const target2=state.mode==='direct'?cartEmitterXAt(state.T):cartReflectorLeftXAt(state.T);
+    state.x1=Math.max(.7,worldToMeters(target1-deviceRightX()));state.x2=Math.max(.7,worldToMeters(target2-deviceRightX()));
+    const outboundSpeed=state.mode==='direct'?state.v:state.v-state.direction*state.u;
+    state.dt1=state.x1/outboundSpeed;state.dt2=state.x2/outboundSpeed;
+    state.tau1=2*state.x1/(state.v-state.direction*state.u);state.tau2=2*state.x2/(state.v-state.direction*state.u);
+    const pulseDuration=state.mode==='direct'?state.T+state.dt2+1.2:state.T+state.tau2+1.2;
+    // In manual mode, the scene runs until the cart reaches its safe stopping point.
+    state.duration=state.manual?cartStopTime():pulseDuration;
+    updatePhase();draw();
+  }
+  function updatePhase(){
+    const active=state.pulses.some(p=>state.time>=p.start&&state.time<=p.end);let phase=state.manual?'等待手动发射':'等待自动运行';
+    if(state.mode==='direct'){
+      if(state.directEmissionCount===1)phase=active?'第一次传播':'等待第二次发射';
+      else if(state.directEmissionCount>=2)phase=active?'第二次传播':'测量完成';
+    }else if(active)phase=state.time>=state.pulses.find(p=>p.mode==='reflect'&&state.time>=p.start&&state.time<=p.end)?.mid?'回波返回':'发射传播';else if(state.directEmissionCount===1)phase='等待第二次发射';else if(state.directEmissionCount>=2)phase='测量完成';
+  }
+  function updateEmitButton(){
+    if(!state.manual){const text=state.directEmissionCount===0?'自动开始':'重新自动';ui.emit.disabled=false;ui.emit.querySelector('span').textContent=text;ui.emit.setAttribute('aria-label',`${text}超声波演示`);ui.emit.title=`${text}超声波演示`;return}
+    ui.emit.disabled=false;
+    const text=state.mode==='direct'?(state.directEmissionCount===0?'发射第1次':state.directEmissionCount===1?'发射第2次':'重新发射'):(state.directEmissionCount===0?'发射第1次':state.directEmissionCount===1?'发射第2次':'重新发射');
+    ui.emit.querySelector('span').textContent=text;ui.emit.setAttribute('aria-label',`${text}超声波`);ui.emit.title=`${text}超声波`;
+  }
+  function syncRunning(next,reason='manual'){
+    state.running=next;
+    ui.play.setAttribute('aria-label',next?'暂停场景':'运行场景');ui.play.title=next?'暂停场景':'运行场景';
+    $('#play-icon').innerHTML=next?'<path fill="currentColor" d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/>':'<path fill="currentColor" d="M8 5.2v13.6a1 1 0 0 0 1.55.83l10.1-6.8a1 1 0 0 0 0-1.66L9.55 4.37A1 1 0 0 0 8 5.2Z"/>';
+    ui.pause.classList.toggle('visible',!next&&reason!=='reset'&&reason!=='manual');ui.pause.textContent=reason==='ended'?'场景暂停 · 演示完成':reason==='arrival'?'波已接收 · 自动暂停':'场景暂停 · PAUSED';
+  }
+  function clearManualSequence(){
+    state.time=0;state.pulses=[];state.emissionMarkers=[];state.reflectionHitMarkers=[];state.directEmissionCount=0;
+    state.sceneTimerStart=null;state.sceneTimerStop=null;state.receiverTimerStart=null;state.receiverTimerStop=null;state.emitterTimerStart=null;state.emitterTimerStop=null;state.emitterTimerPulseIndex=null;
+    updateEmitButton();
+  }
+  function emitDirectPulse(scheduledTime=null){
+    if(state.directEmissionCount>=2)clearManualSequence();
+    const index=state.directEmissionCount+1,start=scheduledTime===null?state.time:scheduledTime,from=cartEmitterXAt(start),to=deviceRightX(),distance=Math.max(.2,worldToMeters(from-to)),travel=Math.max(.05,distance/state.v);
+    state.pulses.push({mode:'direct',index,start,end:start+travel,from,to,arrived:false});state.emissionMarkers.push({time:start,x:from,index});state.directEmissionCount=index;
+    if(index===1){state.sceneTimerStart=start;state.sceneTimerStop=null}else state.sceneTimerStop=start;
+    // The fixed receiver restarts its own timing window for every direct pulse.
+    state.receiverTimerStart=start;state.receiverTimerStop=null;
+  }
+  function emitReflectPulse(scheduledTime=null){
+    if(state.directEmissionCount>=2)clearManualSequence();
+    const index=state.directEmissionCount+1,start=scheduledTime===null?state.time:scheduledTime,origin=deviceRightX(),distance=Math.max(.2,worldToMeters(cartReflectorLeftXAt(start)-origin)),outbound=Math.max(.05,distance/(state.v-state.direction*state.u)),mid=start+outbound,reflect=cartReflectorLeftXAt(mid),returnTime=Math.max(.05,worldToMeters(reflect-origin)/state.v);
+    state.pulses.push({mode:'reflect',index,start,mid,end:mid+returnTime,from:origin,reflectTo:reflect,to:origin,arrived:false});state.emissionMarkers.push({time:start,x:origin,index});state.reflectionHitMarkers.push({time:mid,x:reflect,index});state.directEmissionCount=index;
+    if(index===1){state.sceneTimerStart=start;state.sceneTimerStop=null}else if(index===2){state.sceneTimerStop=start}
+    state.emitterTimerStart=start;state.emitterTimerStop=null;state.emitterTimerPulseIndex=index;
+  }
+  function emitPulse(){
+    if(!state.manual){clearManualSequence();startAutoCycle();syncRunning(true,'emit');updatePhase();draw();return}
+    if(state.mode==='direct')emitDirectPulse();else emitReflectPulse();
+    updateEmitButton();syncRunning(true,'emit');updatePhase();draw();sound('emit');
+  }
+  function emitScheduledPulse(start){
+    if(state.directEmissionCount>=2)return;
+    if(state.mode==='direct')emitDirectPulse(start);else emitReflectPulse(start);
+    updateEmitButton();updatePhase();sound('emit');
+  }
+  function startAutoCycle(){
+    if(state.manual||state.directEmissionCount>0)return;
+    state.time=0;emitScheduledPulse(0);
+  }
+  function processAutoEmissions(previousTime){
+    if(state.manual)return;
+    if(state.directEmissionCount===0)emitScheduledPulse(0);
+    if(state.directEmissionCount===1&&previousTime<state.T&&state.time>=state.T)emitScheduledPulse(state.T);
+  }
+  function processPulseArrivals(){
+    let received=false;
+    state.pulses.forEach(p=>{if(!p.arrived&&state.time>=p.end){p.arrived=true;received=true;if(p.mode==='direct'&&p.index===state.directEmissionCount){state.receiverTimerStop=p.end}if(p.mode==='reflect'&&p.index===state.emitterTimerPulseIndex){state.emitterTimerStop=p.end}}});
+    // 手动模式完整播放到时间轴终点；“自动暂停”只作用于自动发射演示。
+    if(received&&!state.manual&&ui.autoPause.checked)syncRunning(false,'arrival');
+  }
+  function reset(){clearManualSequence();syncRunning(false,'reset');compute();sound('reset')}
+  function applyAutoPeriod(){
+    if(state.manual)return;
+    state.T=AUTO_PERIODS[state.mode];ui.period.value=String(state.T);
+  }
+  function setMode(mode){
+    state.mode=mode;applyAutoPeriod();clearManualSequence();
+    $$('.mode-segment button').forEach(b=>{const on=b.dataset.mode===mode;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+    const direct=mode==='direct';
+    ui.subtitle.textContent=direct?'直射定位：向左运动的小车 A 从左端发射超声脉冲，固定端 B 接收。':'反射回波：固定端 C 从左端发射超声，小车反射板把回波送回 C。';
+    $('#echo-legend').hidden=direct;syncRunning(false,'reset');updateLabels();compute();sound('mode')
+  }
+  function setEmissionMode(mode){
+    state.manual=mode==='manual';
+    $$('.emission-segment button').forEach((b)=>{const on=b.dataset.emission===mode;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+    applyAutoPeriod();clearManualSequence();syncRunning(false,'reset');updateLabels();compute();sound('mode');
+  }
+  function setDirection(direction){
+    state.direction=direction==='right'?1:-1;
+    $$('.mode-segment button[data-direction]').forEach((b)=>{const on=b.dataset.direction===direction;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))});
+    const directionText=state.direction<0?'向左':'向右';
+    ui.subtitle.textContent=state.mode==='direct'
+      ? `直射定位：${directionText}运动的小车 A 从左端发射超声脉冲，固定端 B 接收。`
+      : '反射回波：固定端 C 从左端发射超声波，小车反射板把回波送回 C。';
+    clearManualSequence();syncRunning(false,'reset');compute();sound('mode');
+  }
+
+  function resize(){
+    state.dpr=Math.min(window.devicePixelRatio||1,2);state.w=innerWidth;state.h=innerHeight;
+    canvas.width=Math.round(state.w*state.dpr);canvas.height=Math.round(state.h*state.dpr);canvas.style.width=`${state.w}px`;canvas.style.height=`${state.h}px`;draw();
+  }
+  function sceneTransform(){
+    const availW=state.w>760?state.w-350:state.w;
+    const base=Math.min(availW/world.w,state.h/world.h);
+    const s=base*state.zoom;
+    const ox=Math.max(0,(availW-world.w*base)/2)+state.panX;
+    const oy=(state.h-world.h*base)/2+state.panY;
+    return{s,ox,oy};
+  }
+  function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+  function label(text,x,y,color='#2c2a26',align='center'){
+    ctx.save();const physics=/[uUvVtTxXτΔ₁₂]/.test(text);ctx.font=physics?'italic 13px "New Times Roman","Times New Roman","PingFang SC","Microsoft YaHei",sans-serif':'650 13px "PingFang SC","Microsoft YaHei",sans-serif';ctx.textAlign=align;ctx.textBaseline='middle';
+    const m=ctx.measureText(text),pad=9,w=m.width+pad*2,h=27,l=align==='center'?x-w/2:align==='right'?x-w:x;
+    rr(l,y-h/2,w,h,8);ctx.fillStyle='rgba(255,255,255,.89)';ctx.fill();ctx.strokeStyle='rgba(44,42,38,.08)';ctx.stroke();ctx.fillStyle=color;ctx.fillText(text,x,y);ctx.restore();
+  }
+  function drawStudio(){
+    // 刻度尺下方保持开放背景，不再绘制底座或地面阴影。
+  }
+  function drawTrack(){
+    ctx.save();ctx.shadowColor='rgba(55,66,72,.12)';ctx.shadowBlur=10;ctx.shadowOffsetY=5;rr(132,474,1228,73,12);ctx.fillStyle='rgba(232,237,239,.92)';ctx.fill();ctx.restore();
+    ctx.save();
+    const g=ctx.createLinearGradient(0,474,0,547);g.addColorStop(0,'#f7f9f9');g.addColorStop(.2,'#dfe5e7');g.addColorStop(.52,'#cbd3d6');g.addColorStop(1,'#b8c2c6');rr(132,474,1228,73,12);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='rgba(103,116,122,.26)';ctx.stroke();
+    ctx.fillStyle='rgba(117,132,139,.42)';rr(151,493,1190,14,5);ctx.fill();ctx.fillStyle='rgba(255,255,255,.68)';ctx.fillRect(160,498,1172,2);
+    // Minor ticks are 10 cm; major ticks are whole metres. Both use world.scale.
+    const rulerOrigin=deviceRightX(),rulerEnd=1360,minorStep=metersToWorld(RULER_MINOR_M),minorCount=Math.floor((rulerEnd-rulerOrigin)/minorStep);
+    ctx.strokeStyle='rgba(80,94,101,.46)';ctx.lineWidth=1;ctx.font='600 11px "New Times Roman","Times New Roman","Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    for(let i=0;i<=minorCount;i++){
+      const x=rulerOrigin+i*minorStep,major=i%Math.round(1/RULER_MINOR_M)===0;
+      ctx.lineWidth=major?1.5:.8;ctx.beginPath();ctx.moveTo(x,major?500:508);ctx.lineTo(x,536);ctx.stroke();
+      if(major){ctx.fillStyle='rgba(70,82,88,.78)';ctx.fillText(String(i/Math.round(1/RULER_MINOR_M)),x,484)}
+    }
+    ctx.textAlign='start';ctx.textBaseline='alphabetic';ctx.restore();
+  }
+  function drawTimeAxis(){
+    const x0=170,x1=1340,y=675,travelArrowY=644,trueIntervalY=610,periodArrowY=748;
+    const axisBlack='#171c1a',timerBlue='#0b4a80',timerGreen='#17614c';
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+
+    // Fixed black axis; only the green elapsed segment and cursor move.
+    ctx.strokeStyle=axisBlack;ctx.fillStyle=axisBlack;ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x1-16,y-7);ctx.lineTo(x1-16,y+7);ctx.closePath();ctx.fill();
+    ctx.font='600 13px "Microsoft YaHei","PingFang SC",sans-serif';ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillText('时间',x1-4,y-10);
+    ctx.font='italic 19px "New Times Roman","Times New Roman",serif';ctx.textAlign='left';ctx.fillText('t',x1+9,y+6);
+
+    const pulses=state.pulses.filter((p)=>p.index<=2).sort((a,b)=>a.start-b.start);
+    const span=Math.max(.01,state.duration);
+    // The time axis always starts at scene time zero and reaches its arrow at the stopping time.
+    const toX=(time)=>x0+clamp(time/span,0,1)*(x1-x0);
+    const cursorX=toX(state.time);
+    ctx.strokeStyle=timerGreen;ctx.lineWidth=4;
+    ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(cursorX,y);ctx.stroke();
+    ctx.fillStyle=timerGreen;ctx.shadowColor='rgba(23,97,76,.35)';ctx.shadowBlur=8;
+    ctx.beginPath();ctx.arc(cursorX,y,5.5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+
+    const drawDoubleArrow=(a,b,arrowY,text,textColor,fontSize=18,labelOffsetX=0,labelBelow=false)=>{
+      if(Math.abs(b-a)<3)return;
+      const head=Math.min(9,Math.max(4,Math.abs(b-a)/4));
+      ctx.strokeStyle=axisBlack;ctx.fillStyle=axisBlack;ctx.lineWidth=1.8;
+      ctx.beginPath();ctx.moveTo(a,arrowY);ctx.lineTo(b,arrowY);ctx.stroke();
+      for(const [x,dir] of [[a,1],[b,-1]]){ctx.beginPath();ctx.moveTo(x,arrowY);ctx.lineTo(x+dir*head,arrowY-4);ctx.lineTo(x+dir*head,arrowY+4);ctx.closePath();ctx.fill()}
+      ctx.fillStyle=textColor;ctx.font=`italic ${fontSize}px "New Times Roman","Times New Roman",serif`;ctx.textAlign='center';ctx.textBaseline=labelBelow?'top':'bottom';ctx.fillText(text,(a+b)/2+labelOffsetX,arrowY+(labelBelow?7:-7));
+    };
+    const drawVerticalGuide=(x,fromY,toY)=>{
+      ctx.strokeStyle='rgba(23,28,26,.46)';ctx.lineWidth=1.25;ctx.setLineDash([5,5]);
+      ctx.beginPath();ctx.moveTo(x,fromY);ctx.lineTo(x,toY);ctx.stroke();ctx.setLineDash([]);
+    };
+    const eventMark=(time,text,symbol,color,row)=>{
+      if(state.time<time)return;
+      const x=toX(time),labelY=y+13+row*24;
+      ctx.strokeStyle='rgba(23,28,26,.42)';ctx.lineWidth=1.25;ctx.setLineDash([5,5]);
+      ctx.beginPath();ctx.moveTo(x,y-6);ctx.lineTo(x,travelArrowY+4);ctx.stroke();ctx.setLineDash([]);
+      const dot=ctx.createRadialGradient(x-2,y-2,1,x,y,7);dot.addColorStop(0,'#ffffff');dot.addColorStop(.24,color);dot.addColorStop(1,color);
+      ctx.fillStyle=dot;ctx.shadowColor=color;ctx.shadowBlur=5;ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+      ctx.fillStyle=color;ctx.font='650 11.5px "Microsoft YaHei","PingFang SC",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText(text,x,labelY);
+      ctx.font='italic 14px "New Times Roman","Times New Roman",serif';ctx.fillText(symbol,x,labelY+13);
+    };
+
+    pulses.forEach((p)=>{
+      const color=p.index===1?timerBlue:timerGreen,sub=p.index===1?'₁':'₂';
+      const endpoint=p.end;
+      const showDelta=p.index===1?ui.timeDelta1.checked:ui.timeDelta2.checked;
+      if(showDelta&&state.time>=endpoint){
+        const interval=`Δt${sub}`;
+        drawDoubleArrow(toX(p.start),toX(endpoint),travelArrowY,interval,color,18,p.index===1?-22:0);
+      }
+    });
+    if(pulses.length>=2&&state.time>=pulses[1].start){
+      const emissionA=toX(pulses[0].start),emissionB=toX(pulses[1].start);
+      if(ui.timePeriod.checked){
+        drawVerticalGuide(emissionA,y+7,periodArrowY);drawVerticalGuide(emissionB,y+7,periodArrowY);
+        drawDoubleArrow(Math.min(emissionA,emissionB),Math.max(emissionA,emissionB),periodArrowY,'T',timerGreen,23,0,true);
+      }
+
+      // 直射模式按两次发射计时；反射模式按两次反射计时。
+      const firstMeasureTime=pulses[0].mode==='reflect'?pulses[0].mid:pulses[0].start;
+      const secondMeasureTime=pulses[1].mode==='reflect'?pulses[1].mid:pulses[1].start;
+      if(ui.timeMeasureInterval.checked&&state.time>=secondMeasureTime){
+        const measureA=toX(firstMeasureTime),measureB=toX(secondMeasureTime),left=Math.min(measureA,measureB),right=Math.max(measureA,measureB);
+        drawVerticalGuide(measureA,y-7,trueIntervalY);drawVerticalGuide(measureB,y-7,trueIntervalY);
+        drawDoubleArrow(left,right,trueIntervalY,'t',timerGreen,21);
+        ctx.fillStyle=timerGreen;ctx.font='650 12px "Microsoft YaHei","PingFang SC",sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('测距时间间隔',(left+right)/2,trueIntervalY-32);
+      }
+    }
+    // Event dots and text are painted last so the guide lines stay visually behind them.
+    pulses.forEach((p)=>{
+      const color=p.index===1?timerBlue:timerGreen,sub=p.index===1?'₁':'₂';
+      eventMark(p.start,`波${p.index}发射`,`A${sub}`,color,0);
+      if(p.mode==='reflect'){eventMark(p.mid,`波${p.index}反射`,`R${sub}`,color,1);eventMark(p.end,`波${p.index}接收`,`P${sub}`,color,0)}
+      else eventMark(p.end,`波${p.index}接收`,`P${sub}`,color,1);
+    });
+    ctx.restore();
+  }
+  function drawComputer(){
+    scaleObject(167,446);
+    ctx.save();ctx.shadowColor='rgba(20,26,31,.24)';ctx.shadowBlur=16;ctx.shadowOffsetY=10;rr(88,302,158,112,9);ctx.fillStyle='#30363a';ctx.fill();ctx.restore();
+    const s=ctx.createLinearGradient(0,310,0,401);s.addColorStop(0,'#103d70');s.addColorStop(.52,'#092b55');s.addColorStop(1,'#041b38');rr(96,310,142,88,6);ctx.fillStyle=s;ctx.fill();ctx.strokeStyle='rgba(169,214,255,.22)';ctx.stroke();
+    const connectionTimer=state.mode==='direct'?timerValue(state.receiverTimerStart,state.receiverTimerStop):timerValue(state.emitterTimerStart,state.emitterTimerStop);
+    const connectionActive=state.mode==='direct'?(state.receiverTimerStart!==null&&state.receiverTimerStop===null):(state.emitterTimerStart!==null&&state.emitterTimerStop===null);
+    ctx.fillStyle='#83b6d8';ctx.font='600 10px ui-monospace,monospace';ctx.fillText(state.mode==='direct'?'接收计时':'发射计时',108,323);
+    drawScreenTimer(167,351,connectionTimer,connectionActive,42);
+    ctx.fillStyle='#83b6d8';ctx.font='italic 9px "New Times Roman","Times New Roman",serif';ctx.fillText(`Δt₁ ${fmt(state.mode==='direct'?state.dt1:state.tau1)}  Δt₂ ${fmt(state.mode==='direct'?state.dt2:state.tau2)}`,108,386);
+    ctx.fillStyle='#7b8184';ctx.fillRect(157,414,21,32);rr(130,441,76,8,4);ctx.fillStyle='#62696d';ctx.fill();
+    ctx.restore();
+  }
+  function drawDevice(){
+    scaleObject(210,472);
+    ctx.save();ctx.shadowColor='rgba(32,36,38,.28)';ctx.shadowBlur=12;ctx.shadowOffsetY=9;rr(154,400,112,72,12);ctx.fillStyle='#bf7b28';ctx.fill();ctx.restore();
+    const body=ctx.createLinearGradient(0,400,0,472);body.addColorStop(0,'#efb05d');body.addColorStop(.36,'#d18a35');body.addColorStop(1,'#9c5c19');rr(154,400,112,72,12);ctx.fillStyle=body;ctx.fill();ctx.strokeStyle='rgba(85,53,19,.35)';ctx.stroke();
+    const top=ctx.createLinearGradient(0,387,0,416);top.addColorStop(0,'#6e7477');top.addColorStop(1,'#303638');rr(164,386,92,28,7);ctx.fillStyle=top;ctx.fill();ctx.fillStyle='rgba(255,255,255,.20)';ctx.fillRect(170,390,80,2);
+    // Raised ultrasonic head: its right endpoint sits exactly on the shared wave height.
+    ctx.strokeStyle='#4a5052';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(244,392);ctx.lineTo(254,354);ctx.stroke();
+    const head=ctx.createLinearGradient(0,336,0,360);head.addColorStop(0,'#7d8588');head.addColorStop(.48,'#3e474a');head.addColorStop(1,'#20282a');rr(242,336,24,24,6);ctx.fillStyle=head;ctx.fill();ctx.strokeStyle='rgba(12,18,20,.54)';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.20)';ctx.fillRect(247,340,13,2);ctx.beginPath();ctx.arc(263,348,3.5,0,Math.PI*2);ctx.fillStyle='#9dd9e6';ctx.fill();
+    for(let i=0;i<2;i++){const x=176+i*28;const lg=ctx.createRadialGradient(x-3,427,1,x,430,11);lg.addColorStop(0,'#fff');lg.addColorStop(.22,i?'#c8e4f0':'#9ecde0');lg.addColorStop(.58,i?'#4e89ac':'#39718e');lg.addColorStop(1,'#1f2b32');ctx.beginPath();ctx.arc(x,430,10,0,Math.PI*2);ctx.fillStyle=lg;ctx.fill();ctx.strokeStyle='#d9d4c8';ctx.lineWidth=2;ctx.stroke()}
+    ctx.fillStyle='#596164';for(let x=218;x<249;x+=6){rr(x,422,4,23,2);ctx.fill()}
+    ctx.strokeStyle='#4a5052';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(150,454);ctx.bezierCurveTo(118,458,132,430,116,421);ctx.stroke();
+    ctx.restore();
+  }
+  function cartLeftAt(t){return (state.direction<0?world.cartX:CART_RIGHT_START)+state.direction*state.u*t*world.scale}
+  function sceneClockTime(){return state.manual?state.time:(state.time>=state.duration?state.duration:state.time%state.duration)}
+  function drawCart(){
+    const x=cartLeftAt(sceneClockTime()),y=world.trackTop-110;
+    scaleObject(x+79,y+110);
+    const chassis=ctx.createLinearGradient(0,y+40,0,y+90);chassis.addColorStop(0,'#7ca8bf');chassis.addColorStop(.4,'#477a96');chassis.addColorStop(1,'#24485b');rr(x,y+42,158,48,13);ctx.fillStyle=chassis;ctx.fill();ctx.strokeStyle='rgba(21,52,68,.42)';ctx.stroke();ctx.fillStyle='rgba(255,255,255,.35)';rr(x+8,y+47,142,3,2);ctx.fill();
+    const front=ctx.createLinearGradient(x,y+53,x+14,y+80);front.addColorStop(0,'#ff6a5f');front.addColorStop(.55,'#e53e38');front.addColorStop(1,'#a92024');rr(x+1,y+53,14,27,5);ctx.fillStyle=front;ctx.fill();ctx.strokeStyle='rgba(110,24,28,.50)';ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.34)';ctx.fillRect(x+4,y+57,3,17);
+    const deck=ctx.createLinearGradient(0,y+18,0,y+52);deck.addColorStop(0,'#e7eaeb');deck.addColorStop(.35,'#adb4b6');deck.addColorStop(1,'#747d80');rr(x+23,y+18,112,33,7);ctx.fillStyle=deck;ctx.fill();
+    for(const wx of [x+34,x+124]){const wg=ctx.createRadialGradient(wx-4,y+92,2,wx,y+93,17);wg.addColorStop(0,'#c8cbcc');wg.addColorStop(.25,'#697073');wg.addColorStop(.55,'#252a2c');wg.addColorStop(1,'#080a0b');ctx.beginPath();ctx.arc(wx,y+93,17,0,Math.PI*2);ctx.fillStyle=wg;ctx.fill();ctx.strokeStyle='#4e5558';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.arc(wx,y+93,5,0,Math.PI*2);ctx.fillStyle='#9aa0a2';ctx.fill()}
+    if(state.mode==='direct'){
+      const m=ctx.createLinearGradient(0,y+1,0,y+36);m.addColorStop(0,'#8db7c7');m.addColorStop(1,'#3c7189');rr(x+10,y-2,66,38,8);ctx.fillStyle=m;ctx.fill();
+    }else{
+      const pg=ctx.createLinearGradient(x+54,0,x+74,0);pg.addColorStop(0,'#747d80');pg.addColorStop(.45,'#e7ebec');pg.addColorStop(1,'#838b8e');rr(x+52,y-35,20,69,4);ctx.fillStyle=pg;ctx.fill();ctx.strokeStyle='#60686b';ctx.stroke();ctx.fillStyle='#555d60';ctx.fillRect(x+45,y+31,34,7)
+    }
+    const actualLeft=cartLeftXAt(sceneClockTime());const actualFront=state.mode==='direct'?x+79+(76-79)*OBJECT_SCALE:x+79+(72-79)*OBJECT_SCALE;ctx.restore();
+    return{x,y,left:actualLeft,front:actualFront};
+  }
+  function drawArrowLine(x1,x2,y,text,color,dashed=false){
+    ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2;if(dashed)ctx.setLineDash([7,6]);ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke();ctx.setLineDash([]);
+    for(const [x,dir] of [[x1,1],[x2,-1]]){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dir*9,y-3.7);ctx.lineTo(x+dir*9,y+3.7);ctx.closePath();ctx.fill()}
+    label(text,(x1+x2)/2,y-18,color);ctx.restore();
+  }
+  function drawWave(x,y,direction,color){
+    const span=25*Math.PI/180,center=direction>0?0:Math.PI;
+    ctx.save();ctx.strokeStyle='#ff3b30';ctx.lineWidth=3.2;ctx.shadowColor='rgba(255,59,48,.62)';ctx.shadowBlur=8;ctx.beginPath();ctx.arc(x,y,20,center-span,center+span);ctx.stroke();ctx.restore();
+  }
+  function pulseSegment(start,end,from,to,y,color){
+    if(state.time<start||state.time>end)return;const p=(state.time-start)/(end-start),x=from+(to-from)*p;
+    drawWave(x,y,to>from?1:-1,color)
+  }
+  function pulseDisplayTime(p){
+    if(state.time<p.start)return null;
+    if(state.time<=p.end)return state.time;
+    return ui.autoPause.checked&&!state.running?p.end:null;
+  }
+  function drawPulse(p){
+    const shownTime=pulseDisplayTime(p);if(shownTime===null)return;
+    if(p.mode==='reflect'&&shownTime>p.mid){const q=(shownTime-p.mid)/(p.end-p.mid),x=p.reflectTo+(p.to-p.reflectTo)*q;drawWave(x,WAVE_Y+12,-1,'#ff3b30');return}
+    const end=p.mode==='reflect'?p.mid:p.end,target=p.mode==='reflect'?p.reflectTo:p.to,q=(shownTime-p.start)/(end-p.start),x=p.from+(target-p.from)*q,waveY=p.mode==='reflect'?WAVE_Y-12:WAVE_Y;drawWave(x,waveY,target>p.from?1:-1,'#ff3b30');
+  }
+  function drawWaveDisplacement(p){
+    const shownTime=pulseDisplayTime(p);if(shownTime===null)return;
+    const trace=(from,to,y)=>{ctx.beginPath();ctx.moveTo(from,y);ctx.lineTo(to,y);ctx.stroke()};
+    ctx.save();ctx.strokeStyle='rgba(255,59,48,.70)';ctx.lineWidth=1.6;ctx.setLineDash([7,6]);
+    if(p.mode==='direct'){
+      const q=(shownTime-p.start)/(p.end-p.start),x=p.from+(p.to-p.from)*q;
+      trace(p.from,x,WAVE_Y);ctx.restore();return;
+    }
+    const outboundY=WAVE_Y-12,returnY=WAVE_Y+12;
+    if(shownTime<=p.mid){
+      const q=(shownTime-p.start)/(p.mid-p.start),x=p.from+(p.reflectTo-p.from)*q;
+      trace(p.from,x,outboundY);
+    }else{
+      const q=(shownTime-p.mid)/(p.end-p.mid),x=p.reflectTo+(p.to-p.reflectTo)*q;
+      trace(p.from,p.reflectTo,outboundY);trace(p.reflectTo,x,returnY);
+    }
+    ctx.restore();
+  }
+  function timerValue(start,stop){return start===null?null:Math.max(0,(stop===null?state.time:stop)-start)}
+  function drawScreenTimer(x,y,value,active,size=22){
+    ctx.save();ctx.fillStyle=active?'#ffb3aa':'#d9eff0';ctx.font=`italic ${size}px "New Times Roman","Times New Roman",serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(value===null?'—':`${fmt(value)} s`,x,y);ctx.restore();
+  }
+  function drawTimerCard(x,y,title,value,active,large=false){
+    const w=large?168:132,h=large?74:48;ctx.save();ctx.shadowColor='rgba(22,30,35,.22)';ctx.shadowBlur=12;ctx.shadowOffsetY=6;rr(x-w/2,y-h/2,w,h,9);const shell=large?ctx.createLinearGradient(x-w/2,y-h/2,x+w/2,y+h/2):null;if(shell){shell.addColorStop(0,'#17614c');shell.addColorStop(1,'#083326');ctx.fillStyle=shell}else ctx.fillStyle='rgba(28,42,50,.88)';ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;rr(x-w/2,y-h/2,w,h,9);ctx.strokeStyle=large?'rgba(185,239,215,.30)':'rgba(255,255,255,.18)';ctx.stroke();if(large){rr(x-w/2+8,y-5,w-16,34,6);ctx.fillStyle='#082b4c';ctx.fill();ctx.strokeStyle='rgba(142,204,255,.28)';ctx.stroke()}ctx.fillStyle='rgba(220,242,233,.86)';ctx.font=large?'650 11px "Microsoft YaHei","PingFang SC",sans-serif':'650 10px "Microsoft YaHei","PingFang SC",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(title,x-w/2+11,y-(large?22:11));ctx.fillStyle=active?'#ffb0a5':'#f0f8f4';ctx.font=large?'italic 32px "New Times Roman","Times New Roman",serif':'italic 16px "New Times Roman","Times New Roman",serif';ctx.fillText(value===null?'—':`${fmt(value)} s`,x-w/2+11,y+(large?13:10));ctx.fillStyle=active?'#ff786e':'rgba(255,255,255,.34)';ctx.beginPath();ctx.arc(x+w/2-12,y-(large?22:12),3,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+  function drawTimers(cart){
+    const scene=timerValue(state.sceneTimerStart,state.sceneTimerStop);
+    drawTimerCard(760,152,'两次脉冲时间间隔',scene,state.sceneTimerStart!==null&&state.sceneTimerStop===null,true);
+  }
+  function drawPositionMark(x,y,text=''){
+    ctx.save();ctx.fillStyle='#ef3b32';ctx.beginPath();ctx.arc(x,y,4.2,0,Math.PI*2);ctx.fill();
+    if(text){
+      ctx.fillStyle='#b52f28';ctx.font='650 11px "Microsoft YaHei","PingFang SC",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';
+      ctx.fillText(text,x,y+8);
+    }
+    ctx.restore();
+  }
+  function drawEmissionMarkers(){
+    if(state.mode==='direct'){
+      state.emissionMarkers.forEach((m)=>drawPositionMark(m.x,world.trackTop+4,`波${m.index}发射位置`));
+      return;
+    }
+    state.reflectionHitMarkers.filter((m)=>state.time>=m.time).forEach((m)=>drawPositionMark(m.x,world.trackTop+4,`波${m.index}反射位置`));
+  }
+  function drawOverlays(cart){
+    if(ui.measure.checked){
+      const origin=deviceRightX();
+      if(state.mode==='direct'){const cartLeft=cartLeftXAt(sceneClockTime()),distance=Math.max(0,worldToMeters(cartLeft-origin));drawArrowLine(origin,cartLeft,566,`x(t) = ${fmt(distance)} m`,'#2c2a26',true)}
+      else{const reflector=cartReflectorLeftXAt(sceneClockTime());drawArrowLine(origin,reflector,556,'去程','#2c2a26',true);drawArrowLine(reflector,origin,584,'回程','#2c2a26',true)}
+    }
+    if(ui.waveDisplacement.checked){
+      const paths=ui.autoPause.checked&&!state.running&&state.directEmissionCount>0
+        ? state.pulses.filter((p)=>p.index===state.directEmissionCount)
+        : state.pulses;
+      paths.forEach(drawWaveDisplacement);
+    }
+    state.pulses.forEach(drawPulse);
+    drawEmissionMarkers();
+    drawTimers(cart);
+  }
+  function drawViewportBackdrop(){
+    // This is only the canvas fallback. Scene background is painted below under the camera transform.
+    ctx.fillStyle='#edf1f1';ctx.fillRect(0,0,state.w,state.h);
+  }
+  function drawWorldBackdrop(){
+    // A generous world-space background prevents white seams while panning/zooming.
+    ctx.fillStyle='#edf1f1';ctx.fillRect(-100000,-100000,200000,200000);
+  }
+  function draw(){
+    if(!state.w)return;ctx.setTransform(state.dpr,0,0,state.dpr,0,0);drawViewportBackdrop();const {s,ox,oy}=sceneTransform();ctx.save();ctx.translate(ox,oy);ctx.scale(s,s);drawWorldBackdrop();drawStudio();drawTrack();if(ui.timeAxis.checked)drawTimeAxis();drawComputer();drawDevice();const cart=drawCart();drawOverlays(cart);ctx.restore();
+  }
+
+  function tick(now){
+    const dt=Math.min(.05,(now-state.last)/1000);state.last=now;
+    if(state.running){
+      const previousTime=state.time;state.time+=dt*state.rate;
+      if(state.time>=state.duration){
+        if(!state.manual&&ui.loop.checked){clearManualSequence();state.time=0;emitScheduledPulse(0)}
+        else{state.time=state.duration;syncRunning(false,'ended')}
+      }else processAutoEmissions(previousTime);
+      processPulseArrivals();updatePhase();draw();
+    }
+    requestAnimationFrame(tick);
+  }
+  function toast(text){const el=$('#toast');clearTimeout(toast.timer);el.textContent=text;el.classList.add('show');toast.timer=setTimeout(()=>el.classList.remove('show'),2600)}
+  function openAbout(){syncRunning(false,'manual');$('#about-overlay').classList.add('open');$('#about-modal').classList.add('open');$('#btn-close-about').focus();sound('tap')}
+  function closeAbout(){const was=$('#about-modal').classList.contains('open');$('#about-overlay').classList.remove('open');$('#about-modal').classList.remove('open');if(was)$('#btn-about').focus()}
+  async function toggleFullscreen(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen?.();else await document.exitFullscreen?.()}catch{} }
+  function resetView(){state.zoom=1;state.panX=0;state.panY=0;draw();toast('视角已复位');sound('reset')}
+  function syncTimeAxisAnnotationControl(){
+    $('#time-axis-options').hidden=!ui.timeAxis.checked;
+  }
+  function setTeachingMode(on){
+    if(on){
+      ui.waveDisplacement.checked=true;ui.autoPause.checked=true;ui.timeAxis.checked=true;
+      ui.timeDelta1.checked=true;ui.timeDelta2.checked=true;ui.timePeriod.checked=true;ui.timeMeasureInterval.checked=true;
+    }
+    syncTimeAxisAnnotationControl();draw();
+  }
+
+  ui.play.addEventListener('click',()=>{const next=!state.running;if(next&&!state.manual){if(state.time>=state.duration&&state.directEmissionCount>=2)clearManualSequence();startAutoCycle()}syncRunning(next);sound('tap')});ui.emit.addEventListener('click',emitPulse);
+  ui.reset.addEventListener('click',reset);ui.step.addEventListener('click',()=>{syncRunning(false);if(!state.manual)startAutoCycle();const previousTime=state.time;state.time=clamp(state.time+.08,0,state.duration);processAutoEmissions(previousTime);processPulseArrivals();updatePhase();draw();sound('tap')});
+  $$('.speed-group button').forEach(b=>b.addEventListener('click',()=>{state.rate=Number(b.dataset.rate);$$('.speed-group button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));sound('mode')}));
+  $$('.mode-segment button[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+  $$('.mode-segment button[data-direction]').forEach(b=>b.addEventListener('click',()=>setDirection(b.dataset.direction)));
+  $$('.emission-segment button').forEach(b=>b.addEventListener('click',()=>setEmissionMode(b.dataset.emission)));
+  [ui.speed,ui.period,ui.sound].forEach((el)=>el.addEventListener('input',()=>{state.u=Number(ui.speed.value);state.T=Number(ui.period.value);state.v=Math.max(Number(ui.sound.value),state.u+.4);ui.sound.value=state.v;clearManualSequence();syncRunning(false,'reset');updateLabels();compute()}));
+  ui.teaching.addEventListener('change',()=>{setTeachingMode(ui.teaching.checked);sound('toggle')});
+  [ui.measure,ui.timeAxis,ui.timeDelta1,ui.timeDelta2,ui.timePeriod,ui.timeMeasureInterval,ui.waveDisplacement,ui.autoPause].forEach(el=>el.addEventListener('change',()=>{ui.teaching.checked=false;syncTimeAxisAnnotationControl();draw();sound('toggle')}));ui.loop.addEventListener('change',()=>sound('toggle'));
+  $('#btn-about').addEventListener('click',openAbout);$('#brand-about').addEventListener('click',openAbout);$('#btn-about-row').addEventListener('click',openAbout);$('#btn-close-about').addEventListener('click',closeAbout);$('#about-overlay').addEventListener('click',closeAbout);
+  $('#btn-fullscreen').addEventListener('click',toggleFullscreen);$('#btn-reset-view').addEventListener('click',resetView);
+  document.addEventListener('fullscreenchange',()=>{const b=$('#btn-fullscreen'),on=!!document.fullscreenElement;b.setAttribute('aria-label',on?'退出全屏':'进入全屏');b.title=on?'退出全屏':'进入全屏'});
+  $$('.liquid-glass,#controls').forEach(el=>el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',`${e.clientX-r.left}px`);el.style.setProperty('--my',`${e.clientY-r.top}px`)}));
+  $('#controls').addEventListener('animationend',e=>{if(e.target===$('#controls')){$('#controls').dataset.entryComplete='true';$('#controls').style.animation='none'}});
+
+  canvas.addEventListener('wheel',e=>{e.preventDefault();const old=state.zoom;state.zoom=clamp(state.zoom*Math.exp(-e.deltaY*.001),.25,6);const k=state.zoom/old;state.panX=e.clientX-(e.clientX-state.panX)*k;state.panY=e.clientY-(e.clientY-state.panY)*k;draw()},{passive:false});
+  canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);state.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.classList.add('is-dragging');if(state.pointers.size===1)state.dragStart={x:e.clientX,y:e.clientY,panX:state.panX,panY:state.panY};if(state.pointers.size===2){const p=[...state.pointers.values()];state.lastPinch={d:Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y),zoom:state.zoom,cx:(p[0].x+p[1].x)/2,cy:(p[0].y+p[1].y)/2,panX:state.panX,panY:state.panY}}});
+  canvas.addEventListener('pointermove',e=>{if(!state.pointers.has(e.pointerId))return;state.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(state.pointers.size===1&&state.dragStart){state.panX=state.dragStart.panX+e.clientX-state.dragStart.x;state.panY=state.dragStart.panY+e.clientY-state.dragStart.y}else if(state.pointers.size===2&&state.lastPinch){const p=[...state.pointers.values()],d=Math.hypot(p[1].x-p[0].x,p[1].y-p[0].y),cx=(p[0].x+p[1].x)/2,cy=(p[0].y+p[1].y)/2,k=d/state.lastPinch.d;state.zoom=clamp(state.lastPinch.zoom*k,.25,6);state.panX=state.lastPinch.panX+(cx-state.lastPinch.cx);state.panY=state.lastPinch.panY+(cy-state.lastPinch.cy)}draw()});
+  function clearPointer(e){state.pointers.delete(e.pointerId);if(state.pointers.size===0){state.dragStart=null;state.lastPinch=null;canvas.classList.remove('is-dragging')}else if(state.pointers.size===1){const p=[...state.pointers.values()][0];state.dragStart={x:p.x,y:p.y,panX:state.panX,panY:state.panY};state.lastPinch=null}}
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>canvas.addEventListener(n,clearPointer));window.addEventListener('blur',()=>{state.pointers.clear();state.dragStart=null;state.lastPinch=null;canvas.classList.remove('is-dragging');syncRunning(false,'manual')});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)syncRunning(false,'manual')});
+  document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))return;if(e.key===' '){e.preventDefault();ui.play.click()}else if(e.key==='ArrowRight'){e.preventDefault();ui.step.click()}else if(e.key.toLowerCase()==='r')reset();else if(e.key.toLowerCase()==='f')toggleFullscreen();else if(e.key==='Escape')closeAbout()});
+  window.addEventListener('resize',resize);
+
+  updateLabels();updateEmitButton();syncTimeAxisAnnotationControl();compute();syncRunning(false,'reset');resize();state.last=performance.now();requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

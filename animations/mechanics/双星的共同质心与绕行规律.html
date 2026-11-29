@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>双星问题 · 教学动画</title>
+<style>
+  :root{
+    --bg:#06101c;
+    --panel:#0b1625e8;
+    --panel2:#0d1b2c;
+    --line:#27445f;
+    --text:#eaf3ff;
+    --muted:#9fb5c9;
+    --blue:#48a9ff;
+    --orange:#ff9a5a;
+    --cyan:#55d8ff;
+    --green:#6fe2a0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030812;color:var(--text);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+  body{
+    background:
+      radial-gradient(circle at 50% 45%, rgba(37,72,112,.24), transparent 34%),
+      radial-gradient(circle at 15% 20%, rgba(58,96,150,.11), transparent 22%),
+      linear-gradient(180deg,#06101b 0%,#02060c 100%);
+  }
+  .app{position:relative;width:100vw;height:100vh;min-width:900px;min-height:560px}
+  .stars{
+    position:absolute;inset:0;pointer-events:none;opacity:.72;
+    background-image:
+      radial-gradient(circle,rgba(255,255,255,.85) 0 1px,transparent 1.5px),
+      radial-gradient(circle,rgba(135,196,255,.75) 0 1px,transparent 1.4px),
+      radial-gradient(circle,rgba(255,225,180,.65) 0 1px,transparent 1.3px);
+    background-size:97px 97px,151px 151px,211px 211px;
+    background-position:7px 19px,43px 71px,103px 23px;
+  }
+  header{
+    position:absolute;left:24px;right:344px;top:18px;height:60px;
+    display:flex;align-items:flex-start;gap:18px;z-index:5;
+  }
+  .brand h1{margin:0;font-size:28px;letter-spacing:.04em;font-weight:760}
+  .brand p{margin:5px 0 0;color:var(--muted);font-size:13px}
+  .badge{
+    margin-top:3px;border:1px solid #355b7d;border-radius:999px;padding:6px 11px;
+    color:#b9d8f5;background:#0a1725b8;font-size:12px;white-space:nowrap
+  }
+
+  .stage{
+    position:absolute;left:22px;right:340px;top:88px;bottom:22px;
+    border:1px solid #18334b;border-radius:22px;overflow:hidden;
+    background:
+      radial-gradient(circle at 52% 48%,rgba(28,76,115,.16),transparent 33%),
+      linear-gradient(180deg,rgba(5,15,26,.52),rgba(3,9,16,.78));
+    box-shadow:inset 0 0 80px rgba(0,0,0,.25);
+  }
+  canvas{width:100%;height:100%;display:block}
+  .legend{
+    position:absolute;right:16px;top:16px;padding:10px 12px;border:1px solid #284760;
+    border-radius:12px;background:rgba(5,16,27,.76);backdrop-filter:blur(8px);
+    font-size:12px;color:#bcd0e3;line-height:1.6;pointer-events:none
+  }
+
+  .panel{
+    position:absolute;right:16px;top:16px;bottom:16px;width:306px;z-index:10;
+    border:1px solid #274a69;border-radius:20px;background:linear-gradient(180deg,rgba(12,27,44,.97),rgba(7,18,31,.97));
+    box-shadow:0 18px 50px rgba(0,0,0,.34);padding:14px;overflow:auto;
+  }
+  .panel::-webkit-scrollbar{width:6px}.panel::-webkit-scrollbar-thumb{background:#294761;border-radius:99px}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .panel-head strong{font-size:16px}
+  .logo{
+    width:34px;height:34px;border-radius:50%;border:1px solid #3b6b94;
+    display:grid;place-items:center;font-family:serif;font-size:18px;color:#d9ebff
+  }
+  .section{
+    border:1px solid #213d57;border-radius:14px;background:rgba(9,22,36,.82);
+    padding:12px;margin-bottom:10px
+  }
+  .section-title{font-size:13px;font-weight:700;margin-bottom:10px;color:#dcecff}
+  .row{display:grid;grid-template-columns:1fr 78px;gap:8px;align-items:center;margin:8px 0}
+  label{font-size:12px;color:#c4d6e6}
+  input[type=number]{
+    width:100%;background:#071522;border:1px solid #31516b;color:white;border-radius:8px;
+    padding:6px 7px;font:inherit;text-align:right
+  }
+  input[type=range]{width:100%;accent-color:#4aaaff}
+  .range-wrap{grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:2px}
+  .hint{font-size:11px;color:#6f8ca5}
+  .metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .metric{background:#071522;border:1px solid #203c55;border-radius:10px;padding:8px}
+  .metric span{display:block;color:#7895ae;font-size:10px}
+  .metric b{display:block;margin-top:4px;font-size:12px;font-weight:650}
+  .buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  button{
+    border:1px solid #355f82;color:#eaf5ff;background:#0d2840;border-radius:10px;
+    padding:9px 10px;font-weight:650;cursor:pointer;transition:.16s;font-family:inherit
+  }
+  button:hover{background:#123653;border-color:#4c81ab}
+  button.primary{background:linear-gradient(180deg,#1677cc,#0e5fa9);border-color:#3ca4ff}
+  button.wide{grid-column:1/-1}
+  button.ghost{background:#091a2a}
+  .switch-line{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#c2d5e6}
+  .switch{position:relative;width:42px;height:23px}
+  .switch input{display:none}
+  .slider{position:absolute;inset:0;border-radius:99px;background:#20384d;border:1px solid #35536a;cursor:pointer}
+  .slider:before{content:"";position:absolute;width:17px;height:17px;left:2px;top:2px;border-radius:50%;background:#c8d6e2;transition:.18s}
+  .switch input:checked + .slider{background:#176cb0}
+  .switch input:checked + .slider:before{transform:translateX(19px);background:#fff}
+
+  .question{
+    position:absolute;left:18px;top:104px;width:min(330px,28vw);z-index:8;
+    border:1px solid #325b7c;border-radius:18px;background:rgba(8,22,36,.94);
+    box-shadow:0 20px 50px rgba(0,0,0,.36);padding:14px;backdrop-filter:blur(10px);
+    opacity:0;transform:translateX(-18px);pointer-events:none;transition:.22s;
+  }
+  .question.show{opacity:1;transform:none;pointer-events:auto}
+  .qtop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .qindex{font-weight:750;font-size:13px;color:#acd8ff}
+  .qnav{display:flex;gap:6px}
+  .qnav button{padding:5px 9px;min-width:34px}
+  .qtext{font-size:18px;line-height:1.65;margin:14px 0 12px}
+  .answer{
+    display:grid;grid-template-rows:0fr;transition:.24s ease;border-top:1px solid transparent
+  }
+  .answer.open{grid-template-rows:1fr;border-top-color:#213f58}
+  .answer-inner{overflow:hidden}
+  .answer-body{padding-top:12px;color:#cbdceb;font-size:16px;line-height:1.7}
+  .formula{
+    display:block;text-align:center;margin:8px 0;padding:8px;border-radius:9px;background:#071724;
+    font-family:"Cambria Math","Times New Roman",serif;font-size:18px;color:#f6fbff
+  }
+  .boxed{display:inline-block;border:1px solid currentColor;border-radius:3px;padding:0 5px}
+  .compact-formula{font-size:15px}
+  .frac{display:inline-grid;grid-template-rows:auto auto;vertical-align:middle;text-align:center;line-height:1.05;margin:0 2px}
+  .frac>span:first-child{border-bottom:1px solid currentColor;padding:0 3px 2px}
+  .frac>span:last-child{padding:2px 3px 0}
+  .answer-toggle{width:100%;margin-top:4px}
+
+  .footer-note{
+    position:absolute;left:34px;bottom:30px;z-index:4;color:#5f7990;font-size:11px;pointer-events:none
+  }
+
+  @media(max-width:1100px){
+    .panel{width:278px}.stage{right:308px}header{right:312px}
+    .question{width:300px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stars"></div>
+
+  <header>
+    <div class="brand">
+      <h1>双星问题</h1>
+      <p>两个恒星仅受彼此万有引力，绕共同质心做匀速圆周运动</p>
+    </div>
+    <div class="badge">高中物理 · 天体运动</div>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="canvas"></canvas>
+    <div class="legend">
+      蓝：恒星 1 轨道<br>
+      橙：恒星 2 轨道<br>
+      O：共同质心
+    </div>
+  </div>
+
+  <aside class="question" id="questionBox">
+    <div class="qtop">
+      <div class="qindex" id="qIndex">问题 1 / 3</div>
+      <div class="qnav">
+        <button id="prevQ" title="上一题">‹</button>
+        <button id="nextQ" title="下一题">›</button>
+      </div>
+    </div>
+    <div class="qtext" id="qText"></div>
+    <button class="answer-toggle ghost" id="answerBtn">查看答案 ↓</button>
+    <div class="answer" id="answerWrap"><div class="answer-inner"><div class="answer-body" id="answerBody"></div></div></div>
+  </aside>
+
+  <aside class="panel">
+    <div class="panel-head">
+      <strong>控制面板</strong>
+      <div class="logo">陈</div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">参数设置</div>
+
+      <div class="row">
+        <label>恒星 1 质量 M₁ / M☉</label>
+        <input id="m1n" type="number" min="0.2" max="5" step="0.1" value="2.0">
+        <div class="range-wrap"><input id="m1" type="range" min="0.2" max="5" step="0.1" value="2.0"></div>
+      </div>
+
+      <div class="row">
+        <label>恒星 2 质量 M₂ / M☉</label>
+        <input id="m2n" type="number" min="0.2" max="5" step="0.1" value="1.0">
+        <div class="range-wrap"><input id="m2" type="range" min="0.2" max="5" step="0.1" value="1.0"></div>
+      </div>
+
+      <div class="row">
+        <label>两星距离 d / 百万 km</label>
+        <input id="dn" type="number" min="5" max="300" step="1" value="120">
+        <div class="range-wrap">
+          <input id="d" type="range" min="5" max="300" step="1" value="120">
+          <div class="hint">r₁、r₂由质量与 d 自动计算</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">实时数据</div>
+      <div class="metrics">
+        <div class="metric"><span>轨道半径 r₁</span><b id="r1out">—</b></div>
+        <div class="metric"><span>轨道半径 r₂</span><b id="r2out">—</b></div>
+        <div class="metric"><span>公转周期 T</span><b id="Tout">—</b></div>
+        <div class="metric"><span>共同角速度 ω</span><b id="wout">—</b></div>
+        <div class="metric"><span>线速度 v₁</span><b id="v1out">—</b></div>
+        <div class="metric"><span>线速度 v₂</span><b id="v2out">—</b></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">动画</div>
+      <div class="buttons">
+        <button class="primary" id="playBtn">暂停</button>
+        <button id="resetBtn">重置</button>
+        <button class="wide" id="questionBtn">显示问题</button>
+        <button class="wide ghost" id="fullBtn">全屏</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="switch-line">
+        <span>显示轨道与尺寸标注</span>
+        <label class="switch"><input id="labelsSwitch" type="checkbox" checked><span class="slider"></span></label>
+      </div>
+    </div>
+  </aside>
+
+  <div class="footer-note">宜兴一中 · 陈老师物理课堂</div>
+</div>
+
+<script>
+(() => {
+  const G = 6.67430e-11;
+  const MSUN = 1.98847e30;
+
+  const $ = s => document.querySelector(s);
+  const canvas = $('#canvas');
+  const ctx = canvas.getContext('2d');
+  const stage = $('#stage');
+
+  const m1 = $('#m1'), m2 = $('#m2'), d = $('#d');
+  const m1n = $('#m1n'), m2n = $('#m2n'), dn = $('#dn');
+  const labelsSwitch = $('#labelsSwitch');
+
+  let running = true;
+  let theta = 0.38;
+  let last = performance.now();
+
+  function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+  function bindPair(range, num) {
+    const syncFromRange = () => { num.value = range.value; updateMetrics(); };
+    const syncFromNum = () => {
+      const v = clamp(parseFloat(num.value) || parseFloat(range.min), parseFloat(range.min), parseFloat(range.max));
+      range.value = v; num.value = v; updateMetrics();
+    };
+    range.addEventListener('input', syncFromRange);
+    num.addEventListener('change', syncFromNum);
+  }
+  bindPair(m1,m1n); bindPair(m2,m2n); bindPair(d,dn);
+
+  function physics(){
+    const M1 = parseFloat(m1.value) * MSUN;
+    const M2 = parseFloat(m2.value) * MSUN;
+    const dKm = parseFloat(d.value) * 1e6;
+    const D = dKm * 1000;
+    const r1 = D * M2 / (M1 + M2);
+    const r2 = D * M1 / (M1 + M2);
+    const omega = Math.sqrt(G * (M1 + M2) / Math.pow(D,3));
+    const T = 2 * Math.PI / omega;
+    const v1 = omega * r1;
+    const v2 = omega * r2;
+    return {M1,M2,D,dKm,r1,r2,omega,T,v1,v2};
+  }
+
+  function smartPeriod(sec){
+    const day=86400, year=365.25*day;
+    if(sec >= year) return (sec/year).toFixed(2)+' 年';
+    if(sec >= day) return (sec/day).toFixed(2)+' 天';
+    return (sec/3600).toFixed(2)+' h';
+  }
+
+  function updateMetrics(){
+    const p = physics();
+    $('#r1out').textContent = (p.r1/1e9).toFixed(2)+' 百万 km';
+    $('#r2out').textContent = (p.r2/1e9).toFixed(2)+' 百万 km';
+    $('#Tout').textContent = smartPeriod(p.T);
+    $('#wout').textContent = p.omega.toExponential(2)+' rad/s';
+    $('#v1out').textContent = (p.v1/1000).toFixed(1)+' km/s';
+    $('#v2out').textContent = (p.v2/1000).toFixed(1)+' km/s';
+  }
+
+  function resize(){
+    const r = stage.getBoundingClientRect();
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(r.width*dpr);
+    canvas.height = Math.round(r.height*dpr);
+    canvas.style.width = r.width+'px';
+    canvas.style.height = r.height+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  addEventListener('resize',resize);
+  resize(); updateMetrics();
+
+  function line(x1,y1,x2,y2,color,width=1,dash=[]){
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);
+  }
+  function circle(x,y,r,stroke,width=1,dash=[]){
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);
+  }
+  function text(t,x,y,size=13,color='#dbeeff',align='center',font='Microsoft YaHei'){
+    ctx.fillStyle=color;ctx.font=`${size}px ${font}`;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(t,x,y);
+  }
+  function arrow(x1,y1,x2,y2,color,width=2){
+    line(x1,y1,x2,y2,color,width);
+    const a=Math.atan2(y2-y1,x2-x1), s=8;
+    ctx.beginPath();
+    ctx.moveTo(x2,y2);
+    ctx.lineTo(x2-s*Math.cos(a-.48),y2-s*Math.sin(a-.48));
+    ctx.lineTo(x2-s*Math.cos(a+.48),y2-s*Math.sin(a+.48));
+    ctx.closePath();ctx.fillStyle=color;ctx.fill();
+  }
+  function dimArrow(x1,y1,x2,y2,label,color,offset=0){
+    const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+    const ax1=x1+nx*offset, ay1=y1+ny*offset, ax2=x2+nx*offset, ay2=y2+ny*offset;
+    line(ax1,ay1,ax2,ay2,color,1.5);
+    const a=Math.atan2(ay2-ay1,ax2-ax1),s=7;
+    for(const [x,y,sgn] of [[ax1,ay1,1],[ax2,ay2,-1]]){
+      ctx.beginPath();ctx.moveTo(x,y);
+      ctx.lineTo(x+sgn*s*Math.cos(a-.5),y+sgn*s*Math.sin(a-.5));
+      ctx.lineTo(x+sgn*s*Math.cos(a+.5),y+sgn*s*Math.sin(a+.5));
+      ctx.closePath();ctx.fillStyle=color;ctx.fill();
+    }
+    text(label,(ax1+ax2)/2+nx*14,(ay1+ay2)/2+ny*14,13,color);
+  }
+  function star(x,y,r,c1,c2,label){
+    const g=ctx.createRadialGradient(x-r*.2,y-r*.2,r*.1,x,y,r*2.2);
+    g.addColorStop(0,'#fff');g.addColorStop(.18,c1);g.addColorStop(.55,c2);g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*2.2,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=c1;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1;ctx.stroke();
+    text(label,x,y-r-17,18,'#f5fbff','center','Cambria Math, serif');
+  }
+
+  function draw(){
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    ctx.clearRect(0,0,w,h);
+    const p=physics();
+
+    const questionVisible = qbox.classList.contains('show');
+    const cx = questionVisible ? w*0.64 : w*0.53;
+    const cy = h*0.52;
+    const maxOrb = questionVisible
+      ? Math.min(w*.22, h*.34)
+      : Math.min(w*.31, h*.37);
+    const scale=maxOrb/Math.max(p.r1,p.r2);
+
+    const rr1=p.r1*scale, rr2=p.r2*scale;
+    const x1=cx-rr1*Math.cos(theta), y1=cy-rr1*Math.sin(theta);
+    const x2=cx+rr2*Math.cos(theta), y2=cy+rr2*Math.sin(theta);
+
+    if(labelsSwitch.checked){
+      circle(cx,cy,rr1,'rgba(72,169,255,.55)',1.5,[7,7]);
+      circle(cx,cy,rr2,'rgba(255,154,90,.55)',1.5,[7,7]);
+    }
+
+    // 共线提示
+    line(x1,y1,x2,y2,'rgba(215,230,244,.36)',1,[4,6]);
+
+    // 质心
+    ctx.fillStyle='#eaf5ff';ctx.beginPath();ctx.arc(cx,cy,4.2,0,Math.PI*2);ctx.fill();
+    circle(cx,cy,8,'rgba(138,196,244,.36)',1);
+    text('O',cx+14,cy-14,15,'#e7f4ff','left','Cambria Math, serif');
+
+    const baseR=12.5;
+    const sr1=baseR+2.2*Math.sqrt(parseFloat(m1.value));
+    const sr2=baseR+2.2*Math.sqrt(parseFloat(m2.value));
+    star(x1,y1,sr1,'#ffd65a','#f5a700','M₁');
+    star(x2,y2,sr2,'#ff9a63','#ff5b38','M₂');
+
+    if(labelsSwitch.checked){
+      dimArrow(cx,cy,x1,y1,'r₁','#58b8ff',-24);
+      dimArrow(cx,cy,x2,y2,'r₂','#ff9b62',24);
+      dimArrow(x1,y1,x2,y2,'d','#d6e4f0',48);
+    }
+
+    // 轻微切向速度方向，仅做运动感，不作为必显示量
+    const tx1=Math.sin(theta), ty1=-Math.cos(theta);
+    const tx2=-Math.sin(theta), ty2=Math.cos(theta);
+    arrow(x1,y1,x1+tx1*38,y1+ty1*38,'rgba(89,190,255,.62)',1.5);
+    arrow(x2,y2,x2+tx2*38,y2+ty2*38,'rgba(255,163,102,.62)',1.5);
+
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+
+  function tick(now){
+    const dt=Math.min((now-last)/1000,.05);last=now;
+    if(running){
+      // 教学动画采用视觉时间尺度，不按真实周期逐秒播放
+      theta += dt * 0.42;
+      if(theta>Math.PI*2) theta-=Math.PI*2;
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  $('#playBtn').onclick=()=>{
+    running=!running;
+    $('#playBtn').textContent=running?'暂停':'播放';
+  };
+  $('#resetBtn').onclick=()=>{
+    m1.value=m1n.value=2.0;m2.value=m2n.value=1.0;d.value=dn.value=120;
+    theta=.38;running=true;$('#playBtn').textContent='暂停';updateMetrics();
+  };
+  $('#fullBtn').onclick=()=>{
+    if(!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  };
+
+  const qs = [
+    {
+      q:'两天体做匀速圆周运动，它们在运动中存在哪些共同点？',
+      a:`二者绕同一个质心 O 转动，<b>角速度相同、周期相同、转动方向相同</b>，向心力等大，并且任意时刻 M₁、O、M₂ 始终共线。<br>
+      <span class="formula">ω₁ = ω₂ ， T₁ = T₂</span>`
+    },
+    {
+      q:'二者的质量、线速度和动量大小之间有什么关系？',
+      a:`<b>问题 2：质量、线速度和动量关系</b><br><br>
+      两星相互作用力大小相等，且角速度相同：
+      <span class="formula">F₁ = F₂，&nbsp;&nbsp;ω₁ = ω₂ = ω</span>
+      由
+      <span class="formula">F = m<span class="frac"><span>v²</span><span>r</span></span> = mvω</span>
+      得
+      <span class="formula">M₁v₁ω = M₂v₂ω</span>
+      由于 v = ωr，所以质量与轨道半径成反比：
+      <span class="formula"><span class="boxed">M₁r₁ = M₂r₂</span>，&nbsp;&nbsp;<span class="boxed"><span class="frac"><span>M₁</span><span>M₂</span></span> = <span class="frac"><span>r₂</span><span>r₁</span></span></span></span>
+      同时
+      <span class="formula"><span class="boxed">p₁ = p₂</span>，&nbsp;&nbsp;<span class="boxed"><span class="frac"><span>v₁</span><span>v₂</span></span> = <span class="frac"><span>M₂</span><span>M₁</span></span></span></span>`
+    },
+    {
+      q:'两恒星之间的距离 d 与公转周期 T 有什么关系？',
+      a:`<b>问题 3：两星距离与周期关系</b><br><br>
+      对两天体分别由“万有引力提供向心力”：
+      <span class="formula compact-formula"><span class="frac"><span>GM₁M₂</span><span>d²</span></span> = M₁<span class="frac"><span>4π²</span><span>T²</span></span>r₁</span>
+      <span class="formula compact-formula"><span class="frac"><span>GM₁M₂</span><span>d²</span></span> = M₂<span class="frac"><span>4π²</span><span>T²</span></span>r₂</span>
+      分别约去 M₁、M₂：
+      <span class="formula compact-formula"><span class="frac"><span>GM₂</span><span>d²</span></span> = <span class="frac"><span>4π²r₁</span><span>T²</span></span></span>
+      <span class="formula compact-formula"><span class="frac"><span>GM₁</span><span>d²</span></span> = <span class="frac"><span>4π²r₂</span><span>T²</span></span></span>
+      两式相加，且 r₁ + r₂ = d：
+      <span class="formula compact-formula"><span class="frac"><span>G(M₁ + M₂)</span><span>d²</span></span> = <span class="frac"><span>4π²d</span><span>T²</span></span></span>
+      最终：
+      <span class="formula compact-formula"><span class="boxed"><span class="frac"><span>d³</span><span>T²</span></span> = <span class="frac"><span>G(M₁ + M₂)</span><span>4π²</span></span></span></span>
+      因此总质量一定时：
+      <span class="formula"><span class="boxed"><span class="frac"><span>d³</span><span>T²</span></span> = 常量</span></span>`
+    }
+  ];
+
+  let qi=0, answerOpen=false;
+  const qbox=$('#questionBox'), qText=$('#qText'), qIndex=$('#qIndex'), answerWrap=$('#answerWrap'), answerBody=$('#answerBody'), answerBtn=$('#answerBtn');
+
+  function renderQ(){
+    qIndex.textContent=`问题 ${qi+1} / ${qs.length}`;
+    qText.textContent=qs[qi].q;
+    answerBody.innerHTML=qs[qi].a;
+    answerOpen=false;answerWrap.classList.remove('open');answerBtn.textContent='查看答案 ↓';
+  }
+  renderQ();
+
+  $('#questionBtn').onclick=()=>{
+    const show=!qbox.classList.contains('show');
+    qbox.classList.toggle('show',show);
+    $('#questionBtn').textContent=show?'隐藏问题':'显示问题';
+  };
+  $('#prevQ').onclick=()=>{qi=(qi-1+qs.length)%qs.length;renderQ();};
+  $('#nextQ').onclick=()=>{qi=(qi+1)%qs.length;renderQ();};
+  answerBtn.onclick=()=>{
+    answerOpen=!answerOpen;answerWrap.classList.toggle('open',answerOpen);
+    answerBtn.textContent=answerOpen?'收起答案 ↑':'查看答案 ↓';
+  };
+})();
+</script>
+</body>
+</html>

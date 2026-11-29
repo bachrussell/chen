@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>火车转弯</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#e8edf0;color:#21394b;font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif;display:grid;min-height:100vh;place-items:center}
+.scene{width:min(100vw,177.777vh);aspect-ratio:16/9;position:relative;background:#f7fafb;overflow:hidden}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+header{position:absolute;left:4%;top:5%;pointer-events:none;max-width:58%}
+small{font-size:clamp(9px,1vw,15px);letter-spacing:3px;color:#66838c}
+h1{font-size:clamp(18px,2.6vw,40px);margin:10px 0;font-weight:600}
+header p{margin:0;color:#607581;font-size:clamp(10px,1.15vw,18px)}
+.note{position:absolute;right:4%;top:6%;width:25%;font-size:clamp(10px,1.1vw,17px);line-height:1.7}
+.note strong{color:#058ca0}
+.note p{margin:0 0 12px}
+#statusLine{font-variant-numeric:tabular-nums}
+.equation{color:#52707c}
+.foot{font-size:.8em;color:#758791}
+
+.controls{position:absolute;right:2.5%;top:27%;width:min(24%,350px);max-height:70%;overflow-y:auto;padding:16px 18px 14px;background:rgba(255,255,255,.93);border:1px solid #d5e2e6;border-radius:16px;box-shadow:0 16px 35px rgba(39,75,88,.12);backdrop-filter:blur(12px);display:flex;flex-direction:column;gap:10px;font-size:clamp(10px,1vw,15px);z-index:2}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panel-title{min-width:0}
+.panel-kicker{font-size:.7em;letter-spacing:2px;color:#7a9299}
+.panel-heading h2{margin:0;font-size:clamp(15px,1.35vw,21px);font-weight:650;color:#244b5c}
+.fullscreen-button{width:auto;flex:0 0 auto;padding:6px 9px;font-size:.8em;border-radius:8px}
+.control-group{border-top:1px solid #e2ecef;padding-top:10px}
+.control-group h3{margin:0 0 7px;color:#6a858e;font-size:.75em;letter-spacing:1.2px;font-weight:650}
+.button-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.button-grid .wide{grid-column:1/-1}
+button{width:100%;font:inherit;border:1px solid #cddce2;padding:9px 10px;border-radius:9px;color:#325263;background:#fff;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+button:hover{border-color:#86b4bf}
+button[aria-pressed=true]{background:#244f61;color:white;border-color:#244f61}
+.range-control{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;color:#355868}
+.range-control output{min-width:64px;text-align:right;color:#087f99;font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:#087f99;width:100%;margin:0}
+.switch{display:flex;align-items:center;gap:9px;margin:6px 0 0;color:#355868;cursor:pointer}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch-ui{position:relative;flex:0 0 34px;width:34px;height:20px;border-radius:20px;background:#c9d8dd;transition:background .15s}
+.switch-ui::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(23,58,70,.25);transition:transform .15s}
+.switch input:checked + .switch-ui{background:#087f99}
+.switch input:checked + .switch-ui::after{transform:translateX(14px)}
+.switch input:focus-visible + .switch-ui{outline:3px solid #00a1ba;outline-offset:3px}
+.force-swatch{width:7px;height:7px;border-radius:50%;margin-left:1px;background:#738791}
+.force-swatch.gravity{background:#cf716a}
+.force-swatch.normal{background:#678c56}
+.force-swatch.centripetal{background:#008ba5}
+.force-swatch.lateral{background:#c58b42}
+.hint{margin-top:1px;color:#738791;font-size:.82em;line-height:1.5}
+#banner{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);max-width:70%;padding:10px 18px;background:#fff;border:1px solid #e0b4ac;border-left:5px solid #c0392b;border-radius:12px;box-shadow:0 14px 30px rgba(120,40,30,.18);color:#8e2f22;font-size:clamp(11px,1.05vw,16px);line-height:1.6;z-index:4}
+#banner[hidden]{display:none}
+.school-mark{position:absolute;left:3%;bottom:2%;width:max-content;display:flex;align-items:center;gap:8px;padding:5px 10px;border:1px solid #d5e2e6;border-radius:13px;background:rgba(255,255,255,.9);box-shadow:0 12px 26px rgba(39,75,88,.1);z-index:3;color:#244b5c}
+.school-name{min-width:0;line-height:1.2}
+.school-name strong{display:block;font-size:clamp(10px,.95vw,14px);font-weight:650;white-space:nowrap}
+.school-name span{display:block;margin-top:2px;color:#6a858e;font-size:clamp(7px,.58vw,9px);letter-spacing:.3px;white-space:nowrap}
+.scene:fullscreen{width:100vw;height:100vh;aspect-ratio:auto}
+button:focus-visible,input:focus-visible{outline:3px solid #00a1ba;outline-offset:3px}
+
+@media(max-width:700px){
+  .controls{right:2%;top:26%;width:34%;max-height:72%;padding:11px 10px;gap:8px;border-radius:12px}
+  .panel-heading{display:flex;align-items:center}
+  .panel-kicker{font-size:.58em}
+  .panel-heading h2{font-size:clamp(12px,2.2vw,18px);margin-top:3px}
+  .fullscreen-button{padding:5px 6px;font-size:.72em}
+  .control-group{padding-top:8px}
+  .control-group h3{margin-bottom:6px;font-size:.68em;letter-spacing:.7px}
+  .button-grid{grid-template-columns:1fr;gap:4px}
+  .button-grid .wide{grid-column:auto}
+  button{padding:5px 6px}
+  .switch{gap:6px;margin-top:5px;font-size:.9em}
+  .switch-ui{flex-basis:28px;width:28px;height:17px}
+  .switch-ui::after{top:2.5px;left:2.5px;width:12px;height:12px}
+  .switch input:checked + .switch-ui::after{transform:translateX(11px)}
+  .range-control output{min-width:52px}
+  .note{right:2%;top:5%;width:33%;line-height:1.4}
+  .school-mark{left:3%;bottom:2%;padding:4px 7px;border-radius:10px}
+  .school-name strong{font-size:clamp(8px,1.8vw,12px)}
+  .school-name span{font-size:clamp(6px,1.1vw,8px)}
+  header{left:3%;top:4%;max-width:59%}
+  h1{margin:5px 0}
+}
+
+.detail-toggle{position:absolute;left:49%;top:20%;width:auto;z-index:3;font-size:12px;padding:6px 10px}
+.detail-toggle[hidden]{display:none}
+@media(max-width:700px){
+.scene.section-mode{height:1100px;min-height:100vh;aspect-ratio:auto;width:100vw}
+.section-mode header{max-width:94%;top:2%}
+.section-mode .note{left:4%;right:auto;top:75%;width:40%}
+.section-mode .controls{top:70%;width:48%;max-height:27%}
+.section-mode .detail-toggle{left:5%;top:38%}
+.section-mode #banner{bottom:31%;max-width:94%;width:90%}
+}
+/* ================= 设计重构：实验台 + 仪表盘 ================= */
+:root{
+  --shell:#071522;
+  --shell-soft:#0d2331;
+  --ink:#17384a;
+  --muted:#6b8188;
+  --teal:#16a6b5;
+  --teal-bright:#4bd3d0;
+  --panel:#102c3b;
+  --panel-soft:#173b4a;
+  --panel-text:#e5f4f2;
+  --panel-muted:#93b3b9;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-in-out:cubic-bezier(.77,0,.175,1);
+}
+html{background:var(--shell)}
+body{
+  padding:24px;
+  background:
+    radial-gradient(circle at 18% 8%,rgba(40,121,139,.22),transparent 34%),
+    radial-gradient(circle at 88% 92%,rgba(35,91,113,.28),transparent 38%),
+    var(--shell);
+  color:var(--ink);
+}
+.scene{
+  width:min(1400px,calc(100vw - 48px),calc((100vh - 48px)*16/9));
+  border:1px solid rgba(190,231,229,.34);
+  border-radius:28px;
+  background:#f5f9f7;
+  box-shadow:0 26px 80px rgba(0,0,0,.34),0 2px 0 rgba(255,255,255,.45) inset;
+  isolation:isolate;
+}
+.scene::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border:1px solid rgba(17,54,68,.08);
+  border-radius:inherit;
+  pointer-events:none;
+  z-index:6;
+}
+canvas{position:relative;z-index:0}
+header{left:4.2%;top:5.2%;max-width:45%;z-index:3}
+header small{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 10px;
+  border:1px solid rgba(22,113,126,.18);
+  border-radius:999px;
+  background:rgba(255,255,255,.62);
+  color:#4e7881;
+  font-size:clamp(8px,.75vw,12px);
+  letter-spacing:2.2px;
+  box-shadow:0 5px 14px rgba(39,75,88,.05);
+}
+header small::before{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--teal);
+  box-shadow:0 0 0 4px rgba(22,166,181,.12);
+}
+h1{
+  margin:14px 0 8px;
+  color:#12384a;
+  font-size:clamp(22px,3.2vw,48px);
+  font-weight:720;
+  letter-spacing:-.045em;
+}
+header p{max-width:29em;color:#607984;font-size:clamp(10px,1.05vw,16px);line-height:1.55}
+.note{
+  top:5.2%;
+  right:4%;
+  width:min(28%,360px);
+  padding:16px 18px 14px;
+  border:1px solid rgba(117,161,165,.28);
+  border-radius:19px;
+  background:rgba(255,255,255,.78);
+  box-shadow:0 18px 40px rgba(39,75,88,.13),0 1px 0 rgba(255,255,255,.9) inset;
+  backdrop-filter:blur(16px);
+  z-index:3;
+}
+.note::before{
+  content:"";
+  position:absolute;
+  left:-1px;
+  top:18px;
+  width:3px;
+  height:40px;
+  border-radius:0 4px 4px 0;
+  background:linear-gradient(var(--teal),#77d4c8);
+}
+.note-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.note-kicker,.equation-label{
+  color:#76959b;
+  font-size:clamp(8px,.68vw,11px);
+  letter-spacing:1.8px;
+  font-weight:700;
+}
+.status-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  color:#43858c;
+  font-size:clamp(8px,.62vw,10px);
+  letter-spacing:.8px;
+  text-transform:uppercase;
+}
+.status-badge::before{content:"";width:5px;height:5px;border-radius:50%;background:#39bb9c}
+.status-line{display:flex;align-items:flex-start;gap:8px;margin:10px 0 12px!important;color:#b0641e;line-height:1.45}
+.status-line strong{font-size:clamp(10px,.92vw,14px);font-weight:700}
+.status-dot{flex:0 0 8px;width:8px;height:8px;margin-top:.38em;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px rgba(22,166,181,.14)}
+.equation-label{margin-bottom:5px}
+.equation{padding:9px 10px;border:1px solid #dce9e8;border-radius:10px;background:rgba(244,250,249,.78);color:#54727c;font-size:clamp(9px,.78vw,12px);line-height:1.65}
+.note-footer{display:flex;gap:9px;flex-wrap:wrap;margin-top:10px;color:#7f959a;font-size:clamp(8px,.64vw,10px);font-variant-numeric:tabular-nums}
+.note-footer span+span{padding-left:9px;border-left:1px solid #d6e5e5}
+.controls{
+  right:2.5%;
+  top:27%;
+  width:min(25.5%,358px);
+  max-height:68%;
+  padding:17px 17px 15px;
+  gap:12px;
+  border:1px solid rgba(158,213,211,.22);
+  border-radius:22px;
+  background:linear-gradient(160deg,rgba(18,53,68,.98),rgba(10,31,44,.98));
+  box-shadow:0 24px 44px rgba(8,30,42,.28),0 1px 0 rgba(255,255,255,.08) inset;
+  backdrop-filter:blur(18px);
+  color:var(--panel-text);
+  font-size:clamp(10px,1vw,14px);
+  z-index:5;
+}
+.panel-heading{align-items:flex-start;padding-bottom:1px}
+.panel-kicker{color:#72bbc0;font-size:.66em;letter-spacing:2px}
+.panel-heading h2{margin-top:4px;color:#f1fbf8;font-size:clamp(16px,1.5vw,22px);font-weight:680;letter-spacing:-.02em}
+.panel-heading::after{content:"LIVE";margin-top:3px;padding:4px 7px;border:1px solid rgba(87,211,205,.24);border-radius:999px;color:#5dd2cd;font-size:.58em;letter-spacing:1.4px}
+.fullscreen-button{width:auto;flex:0 0 auto;padding:6px 9px;font-size:.76em}
+.control-group{border-top:1px solid rgba(169,214,215,.14);padding-top:11px}
+.control-group h3{margin:0 0 8px;color:#84b8bc;font-size:.68em;letter-spacing:1.6px;font-weight:700}
+.button-grid{gap:7px}
+button{
+  border:1px solid rgba(169,214,215,.2);
+  padding:9px 10px;
+  border-radius:10px;
+  background:rgba(255,255,255,.075);
+  color:#d7eceb;
+  box-shadow:0 1px 0 rgba(255,255,255,.06) inset;
+  transition:transform 140ms var(--ease-out),background 160ms ease,border-color 160ms ease,color 160ms ease,box-shadow 160ms ease;
+}
+button:active{transform:scale(.97)}
+button[aria-pressed=true]{background:linear-gradient(135deg,#43c5c1,#159aa9);color:#062632;border-color:transparent;box-shadow:0 7px 18px rgba(20,164,174,.2),0 1px 0 rgba(255,255,255,.4) inset}
+button:focus-visible,input:focus-visible{outline:3px solid #62e0d6;outline-offset:3px}
+@media (hover:hover) and (pointer:fine){
+  button:hover{border-color:rgba(101,220,216,.62);background:rgba(72,197,194,.14)}
+  button[aria-pressed=true]:hover{background:linear-gradient(135deg,#67d9d0,#20a8b4)}
+}
+.range-control{gap:8px;color:#c4dedd}
+.range-control output{min-width:66px;color:#6fe0d9;font-weight:700}
+input[type=range]{accent-color:#47cbc5}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:99px;background:rgba(185,226,224,.2)}
+input[type=range]::-webkit-slider-thumb{margin-top:-5px}
+.switch{gap:9px;margin:7px 0 0;color:#c4dedd}
+.switch-ui{flex-basis:34px;width:34px;height:20px;background:#365866;transition:background 160ms ease,box-shadow 160ms ease}
+.switch-ui::after{transition:transform 180ms var(--ease-out);box-shadow:0 2px 5px rgba(0,0,0,.24)}
+.switch input:checked + .switch-ui{background:#36bdb8;box-shadow:0 0 0 3px rgba(54,189,184,.13)}
+.switch input:focus-visible + .switch-ui{outline:3px solid #62e0d6;outline-offset:3px}
+.hint{color:#88a9ad;line-height:1.52}
+.force-swatch{box-shadow:0 0 0 3px rgba(255,255,255,.08)}
+.detail-toggle{
+  left:4.2%;
+  top:auto;
+  bottom:6%;
+  padding:8px 11px;
+  border-color:rgba(117,161,165,.3);
+  background:rgba(255,255,255,.78);
+  color:#315c6a;
+  box-shadow:0 12px 24px rgba(39,75,88,.1);
+  backdrop-filter:blur(10px);
+  z-index:4;
+}
+#banner{bottom:5%;max-width:62%;padding:11px 17px;border:1px solid rgba(192,57,43,.28);border-left:4px solid #d4523d;border-radius:13px;background:rgba(255,248,244,.96);box-shadow:0 16px 32px rgba(120,40,30,.16);font-weight:600}
+.school-mark{left:4%;bottom:2.5%;padding:6px 10px;border:1px solid rgba(117,161,165,.24);border-radius:12px;background:rgba(255,255,255,.72);box-shadow:0 10px 24px rgba(39,75,88,.08);backdrop-filter:blur(12px);z-index:4}
+.school-mark::before{content:"01";display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#123f51;color:#9ae7df;font-size:9px;font-weight:750;letter-spacing:-.3px}
+.school-name strong{color:#315c6a;font-weight:700}
+.school-name span{color:#7d979c}
+@media(max-width:700px){
+  body{padding:10px}
+  .scene{width:100vw;border-radius:18px}
+  header{left:4%;top:4%;max-width:57%}
+  header small{padding:4px 7px;letter-spacing:1.4px}
+  h1{margin:9px 0 5px;font-size:clamp(18px,4vw,28px)}
+  header p{font-size:clamp(8px,1.45vw,12px)}
+  .note{top:4%;right:3%;width:35%;padding:10px 10px 9px;border-radius:13px}
+  .note::before{top:12px;height:28px}
+  .note-head{display:block}
+  .status-badge{display:none}
+  .status-line{margin:7px 0 8px!important;gap:5px}
+  .status-dot{flex-basis:6px;width:6px;height:6px}
+  .equation{padding:5px 6px;line-height:1.42}
+  .note-footer{gap:5px;margin-top:6px}
+  .note-footer span+span{padding-left:5px}
+  .controls{right:2%;top:27%;width:35%;max-height:68%;padding:11px 10px;border-radius:15px;gap:8px}
+  .panel-heading h2{font-size:clamp(12px,2.2vw,18px)}
+  .panel-heading::after{padding:3px 5px;font-size:.5em}
+  .fullscreen-button{padding:5px 6px;font-size:.67em}
+  .control-group{padding-top:8px}
+  .control-group h3{margin-bottom:6px;font-size:.62em;letter-spacing:.9px}
+  .button-grid{grid-template-columns:1fr;gap:4px}
+  .button-grid .wide{grid-column:auto}
+  button{padding:6px 6px;border-radius:8px}
+  .range-control{grid-template-columns:auto 1fr;gap:5px}
+  .range-control output{grid-column:2;text-align:left;min-width:auto}
+  .switch{gap:6px;margin-top:5px;font-size:.88em}
+  .switch-ui{flex-basis:28px;width:28px;height:17px}
+  .switch-ui::after{top:2.5px;left:2.5px;width:12px;height:12px}
+  .switch input:checked + .switch-ui::after{transform:translateX(11px)}
+  .hint{font-size:.78em}
+  .detail-toggle{left:4%;bottom:5%;padding:6px 8px;font-size:10px}
+  .school-mark{left:3%;bottom:2%;padding:4px 7px;border-radius:9px}
+  .school-mark::before{width:17px;height:17px;border-radius:5px;font-size:7px}
+  .school-name strong{font-size:clamp(8px,1.8vw,12px)}
+  .school-name span{font-size:clamp(6px,1.1vw,8px)}
+}
+@media(max-width:700px){
+  .scene.section-mode{height:1100px;min-height:100vh;aspect-ratio:auto;width:100vw}
+  .section-mode header{max-width:94%;top:2%}
+  .section-mode .note{left:4%;right:auto;top:12%;width:42%}
+  .section-mode .controls{top:70%;width:48%;max-height:27%}
+  .section-mode .detail-toggle{left:5%;top:38%;bottom:auto}
+  .section-mode #banner{bottom:31%;max-width:94%;width:90%}
+}
+@media(prefers-reduced-motion:reduce){
+  button,.switch-ui,.switch-ui::after{transition-duration:0ms}
+  button:active{transform:none}
+}
+</style>
+</head>
+<body>
+  <main class="scene">
+    <button id="detailToggle" class="detail-toggle" hidden aria-expanded="true">收起接触放大</button>
+    <canvas id="view" role="img" aria-label="外轨高、内轨低的圆形轨道。列车沿水平圆周运动；跟随截面视角显示钢轮、轮缘、工字钢轨与轨枕的工程剖面，超过临界速度外轨受轮缘挤压，过载后断裂脱轨。"></canvas>
+    <header>
+      <small>PHYSICS / 空间与运动</small>
+      <h1>火车转弯</h1>
+      <p>让向心力可见：拖动参数，观察外轨如何接管侧向压力。</p>
+    </header>
+    <aside class="note" aria-label="实时物理状态">
+      <div class="note-head">
+        <span class="note-kicker">LIVE PHYSICS</span>
+        <span class="status-badge">simulation running</span>
+      </div>
+      <p class="status-line"><span class="status-dot" aria-hidden="true"></span><strong id="statusLine"></strong></p>
+      <div class="equation-label">RELATIONSHIP</div>
+      <div class="equation" id="eqBox"></div>
+      <div class="note-footer"><span>m = 20 t</span><span>R = 300 m</span><span>动画 ×2</span></div>
+    </aside>
+    <aside class="controls" aria-label="模拟控制面板">
+      <div class="panel-heading">
+        <div class="panel-title">
+          <span class="panel-kicker">CONTROL PANEL</span>
+          <h2>模拟控制</h2>
+        </div>
+        <button id="fullscreen" class="fullscreen-button" type="button" aria-pressed="false">进入全屏</button>
+      </div>
+      <section class="control-group">
+        <h3>播放与视角</h3>
+        <div class="button-grid">
+          <button id="play" aria-pressed="true">暂停</button>
+          <button data-camera="orbit" aria-pressed="true">立体全景</button>
+          <button data-camera="top" aria-pressed="false">俯视轨迹</button>
+          <button data-camera="section" aria-pressed="false">跟随截面</button>
+        </div>
+      </section>
+      <section class="control-group">
+        <h3>轨道参数</h3>
+        <label class="range-control">倾角 <input id="angle" aria-label="轨道倾角" type="range" min="5" max="25" value="15"><output id="angleOut">15°</output></label>
+      </section>
+      <section class="control-group">
+        <h3>车速</h3>
+        <label class="range-control">车速 <input id="speed" aria-label="车速" type="range" min="0" max="240" step="1" value="101"><output id="speedOut">101 km/h</output></label>
+        <label class="switch"><input id="lockV" type="checkbox" checked><span class="switch-ui" aria-hidden="true"></span><span>临界速度锁定</span></label>
+        <div class="hint" id="lockHint">已锁定临界速度 · vc 随倾角自动更新</div>
+      </section>
+      <section class="control-group">
+        <h3>辅助显示</h3>
+        <label class="switch"><input id="trajectory" type="checkbox"><span class="switch-ui" aria-hidden="true"></span><span>轨迹虚线</span></label>
+      </section>
+      <section class="control-group">
+        <h3>力的矢量</h3>
+        <label class="switch"><input id="forceGravity" type="checkbox"><span class="switch-ui" aria-hidden="true"></span><span class="force-swatch gravity" aria-hidden="true"></span><span>重力 mg</span></label>
+        <label class="switch"><input id="forceNormal" type="checkbox"><span class="switch-ui" aria-hidden="true"></span><span class="force-swatch normal" aria-hidden="true"></span><span>支持力 N</span></label>
+        <label class="switch"><input id="forceQ" type="checkbox" checked><span class="switch-ui" aria-hidden="true"></span><span class="force-swatch lateral" aria-hidden="true"></span><span>侧向接触力 Q</span></label>
+        <label class="switch"><input id="forceCentripetal" type="checkbox"><span class="switch-ui" aria-hidden="true"></span><span class="force-swatch centripetal" aria-hidden="true"></span><span>向心合力 F（由其他力合成）</span></label>
+      </section>
+      <section class="control-group">
+        <h3>演示</h3>
+        <label class="switch"><input id="audio" type="checkbox"><span class="switch-ui" aria-hidden="true"></span><span>摩擦音效</span></label>
+        <div class="hint" id="audioHint">开启后播放轮轨摩擦声，侧压力越大声音越强</div>
+        <div class="button-grid" style="margin-top:8px"><button id="reset" class="wide" type="button">重置列车</button></div>
+        <div class="hint">报警/破轨阈值为教学演示设定，不代表真实线路安全限值。两轮各承受 N/2，未计侧滚载荷转移；近似正交接触模型，非真实赫兹接触。</div>
+      </section>
+      <div class="hint">拖动旋转 · 滚轮缩放</div>
+    </aside>
+    <div id="banner" hidden></div>
+    <aside class="school-mark" aria-label="江苏省宜兴第一中学">
+      <div class="school-name">
+        <strong>江苏省宜兴第一中学</strong>
+        <span>YIXING NO.1 HIGH SCHOOL</span>
+      </div>
+    </aside>
+  </main>
+  <script>
+'use strict';
+/* ================= 基础 ================= */
+const canvas=document.getElementById('view'),ctx=canvas.getContext('2d');
+const INITIAL={phi:.6,theta:Math.PI/12,yaw:.7,elev:.62,zoom:1,mode:'orbit',detailExpanded:true,
+  angleDeg:15,locked:true,trajectory:false,forceGravity:false,forceNormal:false,forceQ:true,forceCentripetal:false,audio:false};
+let W=1600,H=900,phi=INITIAL.phi,theta=INITIAL.theta,yaw=INITIAL.yaw,elev=INITIAL.elev,zoom=INITIAL.zoom,
+    playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,mode=INITIAL.mode,last=0,drag=null;
+const $=id=>document.getElementById(id);
+const trajectoryToggle=$('trajectory'),forceGravity=$('forceGravity'),forceNormal=$('forceNormal'),
+      forceCentripetal=$('forceCentripetal'),forceQ=$('forceQ'),scene=document.querySelector('.scene'),
+      fullscreen=$('fullscreen'),speedSlider=$('speed'),speedOut=$('speedOut'),lockV=$('lockV'),
+      lockHint=$('lockHint'),audioToggle=$('audio'),audioHint=$('audioHint'),
+      statusLine=$('statusLine'),eqBox=$('eqBox'),banner=$('banner');
+const FOCAL_LENGTH=42,TIME_SCALE=2,WARN_Q=0.30,FAIL_Q=0.65,FAIL_HOLD=0.6;
+const C={blue:'#008ba5',red:'#cf716a',green:'#678c56',ink:'#325063',orange:'#c58b42'};
+const add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,s)=>a.map(v=>v*s),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function mixColor(c1,c2,k){k=clamp(k,0,1);const p=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];const a=p(c1),b=p(c2);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(',')})`}
+const angDist=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)));
+
+/* ================= 物理模型（唯一计算入口） ================= */
+const PHY={g:9.81,R:300,m:20000};
+function computePhysics(speedKmh,th){
+  const v=speedKmh/3.6,a=v*v/PHY.R;
+  const vc=Math.sqrt(PHY.R*PHY.g*Math.tan(th));
+  const N=PHY.m*(PHY.g*Math.cos(th)+a*Math.sin(th));
+  const Q=PHY.m*(a*Math.cos(th)-PHY.g*Math.sin(th));
+  const mg=PHY.m*PHY.g;
+  return{v,a,vc,vcKmh:vc*3.6,N,Q,mg,qPos:Math.max(Q,0)/mg,qAbs:Math.abs(Q)/mg};
+}
+
+/* ================= 统一状态 ================= */
+const S={speedKmh:0,locked:true,audio:false,damage:'RUNNING',overloadT:0,
+         snap:null,debris:[],simT:0,failT:0,shift:0,distance:0};
+S.speedKmh=computePhysics(0,theta).vcKmh;
+
+/* ================= 3D 投影 ================= */
+let faces=[];
+function basis(){const y=yaw,e=mode==='top'?Math.PI/2-.001:elev;
+  return{right:[Math.cos(y),0,-Math.sin(y)],up:[-Math.sin(y)*Math.sin(e),Math.cos(e),-Math.cos(y)*Math.sin(e)],depth:[Math.sin(y)*Math.cos(e),Math.sin(e),Math.cos(y)*Math.cos(e)]}}
+let B,origin,scale;
+function project(p){p=add(p,mul(origin,-1));const depth=dot(p,B.depth),perspective=FOCAL_LENGTH/(FOCAL_LENGTH-depth);
+  return[W*(mode==='section'?.5:.43)+dot(p,B.right)*scale*perspective,H*.57-dot(p,B.up)*scale*perspective,depth]}
+function line(points,color,width=2,dash=[]){ctx.beginPath();points.forEach((p,i)=>{const q=project(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.strokeStyle=color;ctx.lineWidth=width*W/1600;ctx.setLineDash(dash.map(v=>v*W/1600));ctx.stroke();ctx.setLineDash([])}
+function poly(points,color){faces.push({points,color,z:points.reduce((s,p)=>s+project(p)[2],0)/points.length})}
+function flush(){faces.sort((a,b)=>a.z-b.z).forEach(f=>{ctx.beginPath();f.points.forEach((p,i)=>{const q=project(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.fillStyle=f.color;ctx.fill()});faces=[]}
+function label(p,text,color=C.ink,dx=0,dy=0){const q=project(p);ctx.font=`500 ${17*W/1600}px "PingFang SC",sans-serif`;ctx.textAlign='center';ctx.lineWidth=5*W/1600;ctx.strokeStyle='#f7fafb';ctx.strokeText(text,q[0]+dx*W/1600,q[1]+dy*W/1600);ctx.fillStyle=color;ctx.fillText(text,q[0]+dx*W/1600,q[1]+dy*W/1600)}
+function arrow(a,b,color,text,dx=0,dy=-14){line([a,b],color,4);const p=project(a),q=project(b),ang=Math.atan2(q[1]-p[1],q[0]-p[0]),sz=13*W/1600;
+  ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(q[0]-sz*Math.cos(ang-.45),q[1]-sz*Math.sin(ang-.45));ctx.lineTo(q[0]-sz*Math.cos(ang+.45),q[1]-sz*Math.sin(ang+.45));ctx.closePath();ctx.fillStyle=color;ctx.fill();
+  if(text)label(b,text,color,dx,dy)}
+
+/* ================= 轨道与列车（3D） ================= */
+function track(a,r){return[r*Math.cos(a),1+(r-7)*Math.tan(theta),r*Math.sin(a)]}
+function circle(r,y){return Array.from({length:181},(_,i)=>[r*Math.cos(i*Math.PI/90),y,r*Math.sin(i*Math.PI/90)])}
+function frameAt(a){
+  const radial=[Math.cos(a),0,Math.sin(a)],tangent=[-Math.sin(a),0,Math.cos(a)],
+        up=[-Math.sin(theta)*Math.cos(a),Math.cos(theta),-Math.sin(theta)*Math.sin(a)],
+        across=add(mul(radial,Math.cos(theta)),[0,Math.sin(theta),0]);
+  return{base:track(a,7),radial,tangent,up,across};
+}
+function cylinder(a,dir,len,r,col){
+  const up0=Math.abs(dir[1])>0.9?[1,0,0]:[0,1,0];
+  const u=norm(cross(dir,up0)),v=cross(dir,u),L=norm([.4,.8,.3]),K=14,P=[],Q=[];
+  for(let i=0;i<K;i++){const t=i/K*Math.PI*2,off=add(mul(u,Math.cos(t)*r),mul(v,Math.sin(t)*r));P.push(add(a,off));Q.push(add(a,add(off,mul(dir,len))))}
+  for(let i=0;i<K;i++){const j=(i+1)%K,t=(i+.5)/K*Math.PI*2,n=add(mul(u,Math.cos(t)),mul(v,Math.sin(t))),
+    f=.6+.4*Math.max(0,dot(n,L));poly([P[i],P[j],Q[j],Q[i]],mixColor('#2e3438',col,f))}
+  poly(P.slice().reverse(),mixColor('#2e3438',col,.5));poly(Q,mixColor('#2e3438',col,.78));
+}
+function drawTrainAt(base,across,up,tangent,onTrackAngle=null){
+  const pt=(x,y,z)=>add(base,add(mul(across,x),add(mul(up,y),mul(tangent,z))));
+  function box(x0,x1,y0,y1,z0,z1,colors){let v=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]].map(p=>pt(...p));
+    [[0,1,2,3],[4,7,6,5],[0,4,5,1],[3,2,6,7],[1,5,6,2],[0,3,7,4]].forEach((f,i)=>poly(f.map(j=>v[j]),colors[i%colors.length]))}
+  box(-.6,.6,.25,1.45,-1.05,1.05,['#c7dee1','#d8e9e9','#71979b','#f7ffff','#bed9dc','#e9f4f4']);
+  box(-.62,.62,.4,.6,-1.07,1.07,['#128f9c']);
+  for(let z of [-.7,0,.7]){box(-.625,-.62,.88,1.24,z-.22,z+.22,['#476879']);box(.62,.625,.88,1.24,z-.22,z+.22,['#476879'])}
+  // 每根车轴采用所在轨道位置的局部坐标，轮底与轨顶共面。
+  for(const z of [-.65,.65]){
+    const f=onTrackAngle===null?null:frameAt(onTrackAngle+z/7);
+    const axis=f?f.across:across;
+    const wp=(x,y)=>f?add(add(f.base,[0,.06,0]),add(mul(f.across,x),mul(f.up,y))):pt(x,y,z);
+    const halfGauge=.55/Math.cos(theta),r=.16,hw=.10;
+    cylinder(wp(-halfGauge,r),axis,2*halfGauge,.045,'#5a6b78');
+    for(const side of [-1,1]){
+      const x=side*halfGauge;
+      cylinder(wp(x-hw,r),axis,2*hw,r,'#9aa4ab');
+      cylinder(wp(side<0?x+hw:x-hw-.035,r),axis,.035,.19,'#6e787f');
+      // 滚动标记绕真实车轴旋转。
+      const a=S.distance/.46;
+      const center=wp(x+side*hw,r),u=f?f.up:up,t=f?f.tangent:tangent;
+      cylinder(center,norm(add(mul(u,Math.cos(a)),mul(t,Math.sin(a)))),.13,.012,'#dbe5e7');
+    }
+  }
+}
+function train(a){const f=frameAt(a);drawTrainAt(f.base,f.across,f.up,f.tangent,a);
+  return add(f.base,mul(f.up,.8))}
+
+// 地面纹理（固定世界坐标）
+const groundTexture=Array.from({length:1600},(_,i)=>{
+  const random=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
+  return{x:(random(i*4+1)-.5)*25,z:(random(i*4+2)-.5)*25,r:.018+random(i*4+3)*.045,light:random(i*4+4)>.5};
+});
+function drawGround(){
+  const y=-.25,edge=12.5;
+  poly([[-edge,y,-edge],[edge,y,-edge],[edge,y,edge],[-edge,y,edge]],'#f0f2ed');flush();
+  for(const t of groundTexture){
+    poly([[t.x-t.r,y,t.z],[t.x,y,t.z-t.r*.6],[t.x+t.r,y,t.z],[t.x,y,t.z+t.r*.6]],t.light?'rgba(255,255,255,.28)':'rgba(139,151,132,.085)');
+  }
+  flush();
+}
+
+/* ---- 外轨发热 / 断裂 ---- */
+function railHeat(a,phys){
+  if(S.damage==='FAILED'&&S.snap){
+    return clamp(1-angDist(a,S.snap.phi)/.28,0,1)*clamp(1-(S.simT-S.failT)/7,0,1)*.9;
+  }
+  return clamp((phys.qPos-.12)/.5,0,1)*clamp(1-angDist(a,phi)/.4,0,1);
+}
+function inBreak(a){return S.snap&&angDist(a,S.snap.phi+0.035)<0.085}
+
+/* ================= 3D 渲染 ================= */
+const L0=2.0;
+function fLen(F){const x=F/(PHY.m*PHY.g);return L0*x/(1+.35*Math.max(0,x-1.2))}
+function drawWorld(){
+  ctx.clearRect(0,0,W,H);B=basis();origin=[0,.5,0];
+  scale=Math.min(W/23,H/14)*zoom*(mode==='top'?.58:1);faces=[];
+  const phys=computePhysics(S.speedKmh,theta);
+  drawGround();
+  // 道床
+  for(let i=0;i<180;i++){let a=i*Math.PI/90,b=(i+1)*Math.PI/90;
+    poly([track(a,6.1),track(a,7.9),track(b,7.9),track(b,6.1)],i%2?'#dce3df':'#e0e7e3')}
+  flush();
+  // 轨枕
+  for(let i=0;i<144;i++){let a=i*Math.PI/72;
+    if(inBreak(a))continue;
+    line([track(a,6.2),track(a,7.8)],'#aab8b1',5)}
+  // 内轨 + 外轨（外轨按压力变色、断裂留缺口）
+  line(Array.from({length:181},(_,i)=>add(track(i*Math.PI/90,6.45),[0,.06,0])),'#657a80',4);
+  for(let i=0;i<180;i++){
+    const a=i*Math.PI/90,b=(i+1)*Math.PI/90,m=(a+b)/2;
+    if(inBreak(m))continue;
+    line([add(track(a,7.55),[0,.06,0]),add(track(b,7.55),[0,.06,0])],mixColor('#657a80','#e0472f',railHeat(m,phys)),4);
+  }
+  // 断裂口的翘起残段
+  if(S.damage==='FAILED'&&S.snap){
+    for(const d of [-0.05,0.12]){
+      const a=S.snap.phi+d;
+      line([add(track(a,7.55),[0,.06,0]),add(track(a+d*.4,7.62),[0,.2,0])],'#8a3b2a',5);
+    }
+  }
+  // 碎片
+  for(const d of S.debris){
+    poly([d.p,add(d.p,mul(d.u,d.sz)),add(d.p,mul(d.v,d.sz))],d.col);
+  }
+  // 列车
+  let p;
+  if(S.damage==='FAILED'&&S.snap){
+    drawTrainAt(S.snap.base,S.snap.across,S.snap.up,S.snap.tangent);
+    p=add(S.snap.base,mul(S.snap.up,.8));
+  }else{
+    p=train(phi);
+  }
+  flush();
+  const inward=[-Math.cos(phi),0,-Math.sin(phi)],o=[0,p[1],0];
+  if(trajectoryToggle.checked){
+    line(circle(Math.hypot(p[0],p[2]),p[1]),C.blue,2,[6,7]);line([p,o],'#76aeb7',2,[5,6]);
+    label(o,'圆心 O',C.blue,0,24);label([-3,p[1],-5],'质心轨迹 · 水平圆',C.blue,0,-18);
+  }
+  // 力矢量：全部读取同一物理结果；统一比例与压缩
+  if(S.damage!=='FAILED'){
+    const U=[0,1,0],st=Math.sin(theta),ct=Math.cos(theta);
+    const FNdir=norm(add(mul(inward,st),mul(U,ct)));
+    if(mode!=='top'){
+      if(forceGravity.checked)arrow(p,add(p,[0,-fLen(phys.mg),0]),C.red,'重力 mg',0,23);
+      if(forceNormal.checked)arrow(p,add(p,mul(FNdir,fLen(phys.N))),C.green,'支持力 N',0,-18);
+    }
+    if(forceQ.checked&&phys.qAbs>0.02){
+      const FQdir=mul(add(mul(inward,ct),mul(U,-st)),Math.sign(phys.Q));
+      arrow(p,add(p,mul(FQdir,fLen(Math.abs(phys.Q)))),C.orange,
+        phys.Q>0?'侧向力 Q · 外轨推轮':'侧向力 Q · 内轨推轮',-30,30);
+    }
+    if(forceCentripetal.checked&&phys.a/PHY.g>0.005){
+      arrow(p,add(p,mul(inward,fLen(PHY.m*phys.a))),C.blue,'合力 F向心 · 水平（由其他力合成）',-25,-20);
+    }
+    if(mode!=='top')arrow(p,add(p,mul([-Math.sin(phi),0,Math.cos(phi)],2.1)),'#557bba','速度 v · 切向',0,-15);
+  }
+  updateNote(phys);
+}
+
+let detailExpanded=true;
+function inViewport(rect,draw){
+  const oldW=W,oldH=H;
+  ctx.save();ctx.beginPath();ctx.rect(rect.x,rect.y,rect.w,rect.h);ctx.clip();
+  ctx.translate(rect.x,rect.y);W=rect.w;H=rect.h;
+  try{draw()}finally{W=oldW;H=oldH;ctx.restore()}
+}
+function render(){
+  if(mode!=='section'){drawWorld();return}
+  ctx.clearRect(0,0,W,H);
+  const mobile=scene.clientWidth<=700;
+  const world=mobile?{x:0,y:H*.10,w:W,h:H*.28}:{x:W*.01,y:H*.22,w:W*.45,h:H*.70};
+  const detail=mobile?{x:W*.03,y:H*.42,w:W*.94,h:H*.27}:{x:W*.47,y:H*.25,w:W*.25,h:H*.70};
+  inViewport(world,drawWorld);
+  inViewport(detail,drawSection);
+  updateNote(computePhysics(S.speedKmh,theta));
+}
+
+/* ================= 截面工程视图（2D） ================= */
+const SEC={railX:1.9,wheelX:1.88,wheelR:1.5,wheelHW:.35,flangeR:1.72,flangeT:.16,
+           headHW:.21,headH:.30,webHW:.075,baseHW:.42,baseTop:-.72,railBot:-1.0,
+           sleepTop:-1.0,sleepBot:-1.36,sleepX:2.95,gap:0,axleR:.17};
+function drawSection(){
+  ctx.clearRect(0,0,W,H);
+  const phys=computePhysics(S.speedKmh,theta),mg=phys.mg;
+  const ct=Math.cos(theta),st=Math.sin(theta);
+  const s=Math.min(W/9,H*(detailExpanded?.44:.70)/7.4),cx=W*.48,cy=H*(detailExpanded?.39:.60);
+  const T=(x,y)=>[cx+(x*ct-y*st)*s,cy-(x*st+y*ct)*s];
+  const shift=0;
+  const pressO=phys.Q>phys.mg*.02,pressI=phys.Q<-phys.mg*.02;
+  const heat=clamp((phys.qPos-.12)/.53,0,1);
+  const o={shift,pressO,pressI,heat};
+  ctx.fillStyle="#f0f5f6";ctx.fillRect(0,0,W,H);
+  drawSectionGeometry(T,s,o);
+
+  /* ---- 标注（不进放大窗） ---- */
+  const k=Math.max(.8,W/650);
+  const text2=(x,y,str,col=C.ink,align='center',size=15)=>{ctx.font=`500 ${size*k}px "PingFang SC",sans-serif`;ctx.textAlign=align;ctx.lineWidth=4*k;ctx.strokeStyle='#f7fafb';ctx.strokeText(str,x,y);ctx.fillStyle=col;ctx.fillText(str,x,y)};
+  const seg2=(a,b,col,w=1.5,dash=[])=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=col;ctx.lineWidth=w*k;ctx.setLineDash(dash.map(v=>v*k));ctx.stroke();ctx.setLineDash([])};
+  text2(W*.5,20*k,S.damage==='FAILED'?'已脱轨 · 接触示意停止':'随车截面 · 轮轨滚动',C.ink,'center',15);
+  if(S.damage==='FAILED'){text2(W*.5,H*.53,'请在远景观察脱轨，重置后恢复',C.red,'center',12);return}
+  const iTop=T(-SEC.railX,0);
+  // 水平参照线 + 轨面斜线 + θ
+  seg2([W*.03,iTop[1]],[T(3.5,0)[0]+5,iTop[1]],'#8aa0a8',1.2,[6,5]);
+  seg2(T(-3.4,0),T(3.4,0),'#b3c2c6',1.2,[6,5]);
+  const rA=s*.85;
+  ctx.beginPath();ctx.arc(iTop[0],iTop[1],rA,-theta,0);ctx.strokeStyle='#7a9299';ctx.lineWidth=1.4*k;ctx.stroke();
+  text2(iTop[0]+(rA+16*k)*Math.cos(theta/2),iTop[1]-(rA+16*k)*Math.sin(theta/2)+5*k,'θ',C.ink);
+  
+  text2(T(-3.1,-1.2)[0],T(-3.1,-1.2)[1],'内轨低',C.ink);
+  text2(T(3.3,-0.15)[0],T(3.3,-0.15)[1],'外轨高',C.ink,'left');
+  // 轮缘标注（呼应参考图）
+  const fl=T(SEC.wheelX-SEC.wheelHW+shift,-0.1),flL=T(2.85,0.5);
+  seg2(fl,flL,'#55676e',1.1);text2(flL[0]+8*k,flL[1]+4*k,'轮缘',C.ink,'left');
+  text2(T(-0.95,1.5)[0],T(-0.95,1.5)[1]-SEC.axleR*s-8*k,'车轴',C.ink);
+  text2(T(-2.35,SEC.sleepBot)[0],T(-2.35,SEC.sleepBot)[1]+16*k,'轨枕',C.ink);
+
+  /* ---- 力箭头（屏幕水平/竖直方向） ---- */
+  const A=T(shift,SEC.wheelR),f=s*.45/L0;
+  const arrow2=(x1,y1,x2,y2,color,text,dx=0,dy=-10)=>{
+    seg2([x1,y1],[x2,y2],color,3);
+    const ang=Math.atan2(y2-y1,x2-x1),sz=11*k;
+    ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-sz*Math.cos(ang-.45),y2-sz*Math.sin(ang-.45));ctx.lineTo(x2-sz*Math.cos(ang+.45),y2-sz*Math.sin(ang+.45));ctx.closePath();ctx.fillStyle=color;ctx.fill();
+    
+  };
+  if(forceGravity.checked)arrow2(A[0],A[1],A[0],A[1]+fLen(mg)*f,C.red,'重力 mg',0,22);
+  if(forceNormal.checked)arrow2(A[0],A[1],A[0]-fLen(phys.N)*st*f,A[1]-fLen(phys.N)*ct*f,C.green,'支持力 N',0,-12);
+  if(forceQ.checked&&phys.qAbs>0.02){
+    const sg=Math.sign(phys.Q),L=fLen(Math.abs(phys.Q))*f;
+    arrow2(A[0],A[1],A[0]-sg*ct*L,A[1]+sg*st*L,C.orange,
+      phys.Q>0?'Q · 外轨向内推':'Q · 内轨向外推',-20,phys.Q>0?26:-16);
+  }
+  if(forceCentripetal.checked&&phys.a/PHY.g>0.005)
+    arrow2(A[0],A[1],A[0]-fLen(PHY.m*phys.a)*f,A[1],C.blue,'合力 F · 水平指向圆心',0,-14);
+
+  // 箭头名称集中排版，避免短箭头的文字叠在车轴上。
+  const legend=[];
+  if(forceGravity.checked)legend.push(['↓ 重力 mg',C.red]);
+  if(forceNormal.checked)legend.push(['↖ 支持力 N',C.green]);
+  if(forceQ.checked&&phys.qAbs>.02)legend.push([phys.Q>0?'↖ Q · 外轨向内推':'↘ Q · 内轨向外推',C.orange]);
+  if(forceCentripetal.checked&&phys.a/PHY.g>.005)legend.push(['← 合力 · 水平向心',C.blue]);
+  const ly=H*(detailExpanded?.54:.87);
+  if(legend.length){ctx.fillStyle='rgba(247,250,251,.95)';ctx.fillRect(0,ly-12*k,W,40*k)}
+  legend.forEach(([str,col],i)=>text2(W*(i%2?.53:.04),ly+Math.floor(i/2)*18*k,str,col,'left',12));
+
+  /* ---- 接触细节放大窗（底部居中偏左，避开标签与右侧面板） ---- */
+  if(!detailExpanded)return;
+  const zx=W*.04,zy=H*.62,zw=W*.92,zh=H*.35,Z=3.4;
+  const cp=pressO?[SEC.railX-SEC.headHW,-0.13]:pressI?[-SEC.railX+SEC.headHW,-0.13]:[SEC.railX,0.0];
+  const c0=T(cp[0],cp[1]);
+  ctx.save();
+  ctx.beginPath();ctx.rect(zx,zy,zw,zh);ctx.clip();
+  ctx.fillStyle='#fbfdfe';ctx.fillRect(zx,zy,zw,zh);
+  ctx.translate(zx+zw*.5,zy+zh*.58);ctx.scale(Z,Z);ctx.translate(-c0[0],-c0[1]);
+  drawSectionGeometry(T,s,o);
+  ctx.restore();
+  ctx.strokeStyle='#c9d8dd';ctx.lineWidth=1.5*k;ctx.strokeRect(zx,zy,zw,zh);
+  seg2(c0,[zx+zw,zy+zh*.5],'#9db2b8',1,[4,4]);
+  text2(zx+10*k,zy+18*k,'接触细节 ×3.4','#607581','left',12);
+  const M=(x,y)=>[zx+zw*.5+(T(x,y)[0]-c0[0])*Z,zy+zh*.58+(T(x,y)[1]-c0[1])*Z];
+  const mT=M(cp[0],0.06),mF=M(cp[0],-0.30);
+  seg2([mT[0],mT[1]],[clamp(mT[0]-40*k,zx+8*k,zx+zw-8*k),clamp(mT[1]-26*k,zy+26*k,zy+zh-10*k)],'#607581',1);
+  text2(clamp(mT[0]-44*k,zx+8*k,zx+zw-8*k),clamp(mT[1]-30*k,zy+26*k,zy+zh-10*k),'踏面—轨顶','#607581','center',11);
+  seg2([mF[0],mF[1]],[clamp(mF[0]+40*k,zx+8*k,zx+zw-8*k),clamp(mF[1]+18*k,zy+26*k,zy+zh-10*k)],'#607581',1);
+  text2(clamp(mF[0]+44*k,zx+8*k,zx+zw-8*k),clamp(mF[1]+28*k,zy+26*k,zy+zh-8*k),'轮缘—轨头侧面','#607581','center',11);
+}
+function drawSectionGeometry(T,s,o){
+  const path=pts=>{ctx.beginPath();pts.forEach((p,i)=>{const q=T(p[0],p[1]);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.closePath()};
+  const gradV=(x,y0,y1,stops)=>{const a=T(x,y0),b=T(x,y1),g=ctx.createLinearGradient(a[0],a[1],b[0],b[1]);stops.forEach(sp=>g.addColorStop(sp[0],sp[1]));return g};
+  const gradH=(x0,x1,y,stops)=>{const a=T(x0,y),b=T(x1,y),g=ctx.createLinearGradient(a[0],a[1],b[0],b[1]);stops.forEach(sp=>g.addColorStop(sp[0],sp[1]));return g};
+  // 道砟地面
+  path([[-4.4,-1.36],[4.4,-1.36],[4.4,-3.0],[-4.4,-3.0]]);ctx.fillStyle='#e7e1d4';ctx.fill();
+  // 固定轮轨截面下方，用纵深纹理呈现沿轨道方向掠过的地面。
+  for(let j=0;j<9;j++){
+    const t=((j/9+S.distance/5.4)%1),y=-1.4-t*1.6,w=2.6+t*1.8;
+    path([[-w,y],[w,y],[w+.07,y-.045],[-w-.07,y-.045]]);
+    ctx.fillStyle='rgba(122,91,62,.25)';ctx.fill();
+    for(let n=0;n<6;n++){
+      const x=(n/5-.5)*w*2;
+      path([[x,y-.10],[x+.08,y-.14],[x+.15,y-.1],[x+.07,y-.07]]);
+      ctx.fillStyle='rgba(107,111,104,.25)';ctx.fill();
+    }
+  }
+  // 轨枕（棕色，亮边）
+  path([[-SEC.sleepX,-1.0],[SEC.sleepX,-1.0],[SEC.sleepX,SEC.sleepBot],[-SEC.sleepX,SEC.sleepBot]]);
+  ctx.fillStyle=gradV(0,-1.0,SEC.sleepBot,[[0,'#c56a35'],[.25,'#9b4e28'],[1,'#6e3418']]);ctx.fill();
+  // 压板/扣件
+  for(const xc of [-SEC.railX,SEC.railX])for(const d of [-1,1]){
+    path([[xc+d*.26,-.80],[xc+d*.52,-.80],[xc+d*.52,-1.0],[xc+d*.26,-1.0]]);
+    ctx.fillStyle='#8f9a9e';ctx.fill();ctx.strokeStyle='#5d686c';ctx.lineWidth=1;ctx.stroke();
+  }
+  // 钢轨（工字截面）
+  for(const xc of [-SEC.railX,SEC.railX]){
+    const isOuter=xc>0,h=isOuter?o.heat:0;
+    const hw=SEC.headHW,hh=SEC.headH,ww=SEC.webHW,bw=SEC.baseHW,bt=SEC.baseTop,rb=SEC.railBot;
+    path([[xc-hw,0],[xc+hw,0],[xc+hw,-hh],[xc+ww,-hh],[xc+ww,bt],[xc+bw,bt],[xc+bw,rb],[xc-bw,rb],[xc-bw,bt],[xc-ww,bt],[xc-ww,-hh],[xc-hw,-hh]]);
+    ctx.fillStyle=mixColor('#292626','#b03525',h*.85);ctx.fill();
+    ctx.strokeStyle='#171515';ctx.lineWidth=1;ctx.stroke();
+    // 轨顶亮面
+    path([[xc-hw,0],[xc+hw,0],[xc+hw,-.05],[xc-hw,-.05]]);
+    ctx.fillStyle=mixColor('#69777d','#ff7a55',h);ctx.fill();
+    // 轨腰阴影
+    path([[xc-ww,-hh],[xc+ww,-hh],[xc+ww,bt],[xc-ww,bt]]);
+    ctx.fillStyle='rgba(0,0,0,.28)';ctx.fill();
+    // 侧边反光
+    ctx.beginPath();const e1=T(xc-hw,-.02),e2=T(xc-hw,-hh+.02);
+    ctx.moveTo(e1[0],e1[1]);ctx.lineTo(e2[0],e2[1]);ctx.strokeStyle=mixColor('#4a5358','#ff9a7a',h);ctx.lineWidth=1.2;ctx.stroke();
+  }
+  const sh=o.shift,wxL=-SEC.wheelX+sh,wxR=SEC.wheelX+sh,Rw=SEC.wheelR;
+  // 车轴（钢蓝灰渐变）
+  path([[wxL-.12,Rw-SEC.axleR],[wxR+.12,Rw-SEC.axleR],[wxR+.12,Rw+SEC.axleR],[wxL-.12,Rw+SEC.axleR]]);
+  ctx.fillStyle=gradV(0,Rw+SEC.axleR,Rw-SEC.axleR,[[0,'#7d8fa0'],[.5,'#5a6b78'],[1,'#3d4a54']]);ctx.fill();
+  ctx.strokeStyle='#2c353b';ctx.lineWidth=1;ctx.stroke();
+  // 车轮 + 轮缘（银色渐变，轮缘在两只轮子内侧）
+  for(const side of [-1,1]){
+    const wx=side<0?wxL:wxR,hw=SEC.wheelHW;
+    // 轮盘
+    path([[wx-hw,0],[wx+hw,0],[wx+hw,2*Rw-.1],[wx+hw-.06,2*Rw],[wx-hw+.06,2*Rw],[wx-hw,2*Rw-.1]]);
+    ctx.fillStyle=gradH(wx-hw,wx+hw,Rw,[[0,'#606b73'],[.3,'#aab1b6'],[.5,'#f4f7f7'],[.7,'#aab1b6'],[1,'#606b73']]);
+    ctx.fill();ctx.strokeStyle='#292b2d';ctx.lineWidth=1.4;ctx.stroke();
+    ctx.save();ctx.clip();
+    for(let j=0;j<14;j++){
+      const phase=(S.distance/.46+j*Math.PI*2/14)%(Math.PI*2);
+      if(Math.cos(phase)<0)continue;
+      const y=Rw+Rw*Math.sin(phase);
+      path([[wx-hw,y-.022],[wx+hw,y-.022],[wx+hw,y+.022],[wx-hw,y+.022]]);
+      ctx.fillStyle='rgba(35,55,65,.26)';ctx.fill();
+    }
+    ctx.restore();
+    // 轮缘（内轮右侧 / 外轮左侧）
+    const fx0=side<0?wx+hw-SEC.flangeT:wx-hw,fx1=side<0?wx+hw:wx-hw+SEC.flangeT;
+    path([[fx0,Rw-SEC.flangeR],[fx1,Rw-SEC.flangeR],[fx1,Rw+SEC.flangeR],[fx0,Rw+SEC.flangeR]]);
+    ctx.fillStyle=gradH(fx0,fx1,Rw,[[0,'#525c63'],[.5,'#c3c9cd'],[1,'#525c63']]);
+    ctx.fill();ctx.strokeStyle='#292b2d';ctx.lineWidth=1.4;ctx.stroke();
+    // 轮毂
+    ctx.beginPath();const hc=T(wx,Rw);
+    ctx.arc(hc[0],hc[1],.32*s,0,Math.PI*2);
+    ctx.fillStyle='#4a545c';ctx.fill();ctx.strokeStyle='#292b2d';ctx.lineWidth=1.2;ctx.stroke();
+  }
+  // 车身底部与侧墙（随轮对横移；地板高于轮缘顶）
+  path([[-2.75+sh,3.35],[2.75+sh,3.35],[2.75+sh,3.7],[-2.75+sh,3.7]]);
+  ctx.fillStyle='#c7dee1';ctx.fill();ctx.strokeStyle='#71979b';ctx.lineWidth=1.2;ctx.stroke();
+  for(const d of [-1,1]){
+    path([[d*2.75+sh,3.7],[d*2.40+sh,3.7],[d*2.40+sh,4.5],[d*2.75+sh,4.5]]);
+    ctx.fillStyle='#d8e9e9';ctx.fill();ctx.strokeStyle='#71979b';ctx.lineWidth=1.2;ctx.stroke();
+  }
+  // 车顶横梁
+  path([[-2.75+sh,4.5],[2.75+sh,4.5],[2.75+sh,4.82],[-2.75+sh,4.82]]);
+  ctx.fillStyle='#e4f0f0';ctx.fill();ctx.strokeStyle='#71979b';ctx.lineWidth=1.2;ctx.stroke();
+  // 轴箱→地板的悬挂短柱
+  for(const wx of [wxL,wxR]){
+    path([[wx-.13,2.92],[wx+.13,2.92],[wx+.13,3.35],[wx-.13,3.35]]);
+    ctx.fillStyle='#8ba3ab';ctx.fill();ctx.strokeStyle='#5d7078';ctx.lineWidth=1;ctx.stroke();
+  }
+  // 踏面—轨顶接触斑（常亮）
+  for(const wx of [-SEC.railX,SEC.railX]){
+    ctx.beginPath();const a=T(wx-.13,.005),b=T(wx+.13,.005);
+    ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
+    ctx.strokeStyle='rgba(255,238,170,.95)';ctx.lineWidth=2.6;ctx.stroke();
+  }
+  // 轮缘—轨头侧面接触高亮（受压侧）
+  const glow=(gx,gy,intensity)=>{
+    const c=T(gx,gy),r=.4*s;
+    const rg=ctx.createRadialGradient(c[0],c[1],0,c[0],c[1],r);
+    const pulse=o.heat>.4?(.6+.4*Math.sin((S.damage==='FAILED'?S.failT:S.simT)*10)):1;
+    rg.addColorStop(0,`rgba(255,${Math.round(210-140*intensity)},60,${.85*intensity*pulse})`);
+    rg.addColorStop(1,'rgba(255,80,40,0)');
+    ctx.fillStyle=rg;ctx.beginPath();ctx.arc(c[0],c[1],r,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();const a=T(gx,-.02),b=T(gx,-.27);
+    ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
+    ctx.strokeStyle=`rgba(255,215,106,${.95*pulse})`;ctx.lineWidth=2.8;ctx.stroke();
+  };
+  if(o.pressO)glow(SEC.railX-SEC.headHW,-0.14,.35+.65*o.heat);
+  if(o.pressI)glow(-SEC.railX+SEC.headHW,-0.14,.4);
+}
+
+/* ================= 状态说明 ================= */
+let lastNote='';
+function updateNote(phys){
+  const mg=phys.mg;
+  let st,col;
+  if(S.damage==='FAILED'){st='外轨断裂 · 列车沿切线脱轨';col='#c0392b'}
+  else if(phys.qPos>FAIL_Q){st='外轨过载 · 即将破坏';col='#c0392b'}
+  else if(phys.qPos>WARN_Q){st='外轨过载（报警）';col='#d35400'}
+  else if(phys.Q/mg>0.02){st='外轨受压';col='#b0641e'}
+  else if(phys.Q/mg<-0.02){st='内轨受压';col='#4a7290'}
+  else{st='临界平衡';col='#058ca0'}
+  const q=phys.Q/1000;
+  const txt=`${st} ｜ v=${Math.round(S.speedKmh)} vc=${phys.vcKmh.toFixed(1)} km/h ｜ Q=${q>=0?'+':''}${q.toFixed(1)} kN${phys.qAbs>0.02?(phys.Q>0?'（外轨推轮）':'（内轨推轮）'):''}`;
+  const near=phys.qAbs<=0.02;
+  const eq=near
+    ?'N·cosθ = mg<br>N·sinθ = mv²/R<br>tanθ = v²/(Rg) → vc = √(Rg·tanθ)'
+    :'N·cosθ − Q·sinθ = mg<br>N·sinθ + Q·cosθ = mv²/R';
+  const key=txt+eq+col;
+  if(key!==lastNote){lastNote=key;statusLine.textContent=txt;statusLine.style.color=col;statusLine.parentElement.style.color=col;eqBox.innerHTML=eq}
+}
+
+/* ================= 故障：破轨与切线脱轨 ================= */
+function fail(phys){
+  const f=frameAt(phi);
+  S.snap={base:f.base,across:f.across,up:f.up,tangent:f.tangent,
+          vel:mul(f.tangent,phys.v*7/PHY.R),phi};
+  S.damage='FAILED';S.failT=S.simT;
+  S.debris=[];
+  for(let i=0;i<24;i++){
+    const a=S.snap.phi+(Math.random()-.3)*.1,p=add(track(a,7.55),[0,.1,0]);
+    S.debris.push({p,
+      v:[(Math.random()-.2)*1.4,Math.random()*1.6+.4,(Math.random()-.5)*1.4],
+      u:norm([Math.random()-.5,Math.random()-.5,Math.random()-.5]),
+      sz:.05+Math.random()*.13,life:5+Math.random()*2,
+      col:['#6e787f','#292626','#9b4e28'][i%3]});
+  }
+  failSound();
+  banner.textContent='外轨断裂，列车沿切线脱轨 · 远景可观察切线脱轨（点击“重置列车”恢复）';
+  banner.hidden=false;
+  if(mode!=='section')setMode('orbit');
+}
+function resetSim(){
+  phi=INITIAL.phi;theta=INITIAL.theta;yaw=INITIAL.yaw;elev=INITIAL.elev;zoom=INITIAL.zoom;mode=INITIAL.mode;
+  detailExpanded=INITIAL.detailExpanded;
+  $('angle').value=INITIAL.angleDeg;$('angleOut').textContent=INITIAL.angleDeg+'°';
+  trajectoryToggle.checked=INITIAL.trajectory;forceGravity.checked=INITIAL.forceGravity;
+  forceNormal.checked=INITIAL.forceNormal;forceQ.checked=INITIAL.forceQ;forceCentripetal.checked=INITIAL.forceCentripetal;
+  audioToggle.checked=INITIAL.audio;S.audio=INITIAL.audio;
+  if(AC){const t=AC.currentTime;nGain.gain.setTargetAtTime(0,t,.05);oGain.gain.setTargetAtTime(0,t,.05)}
+  S.damage='RUNNING';S.overloadT=0;S.snap=null;S.debris=[];S.simT=0;S.failT=0;S.distance=0;S.shift=0;
+  banner.hidden=true;
+  S.locked=INITIAL.locked;lockV.checked=INITIAL.locked;
+  S.speedKmh=computePhysics(0,theta).vcKmh;syncSpeedUI();
+  lockHint.textContent='已锁定临界速度 · vc 随倾角自动更新';
+  audioHint.textContent='开启后播放轮轨摩擦声，侧压力越大声音越强';
+  $('detailToggle').textContent=detailExpanded?'收起接触放大':'展开接触放大 ×3.4';
+  $('detailToggle').setAttribute('aria-expanded',detailExpanded);
+  scene.classList.toggle('section-mode',mode==='section');
+  $('detailToggle').hidden=mode!=='section';
+  document.querySelectorAll('[data-camera]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.camera===mode));
+  lastNote='';
+  render();
+}
+
+/* ================= 音效 ================= */
+let AC=null,noiseBuf=null,nGain=null,oGain=null,bpF=null;
+function ensureAudio(){
+  if(AC){AC.resume().catch(()=>{});return}
+  try{
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    const len=2*AC.sampleRate;noiseBuf=AC.createBuffer(1,len,AC.sampleRate);
+    const d=noiseBuf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    const src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+    bpF=AC.createBiquadFilter();bpF.type='bandpass';bpF.frequency.value=1100;bpF.Q.value=1.1;
+    nGain=AC.createGain();nGain.gain.value=0;
+    src.connect(bpF);bpF.connect(nGain);
+    oGain=AC.createGain();oGain.gain.value=0;
+    [760,1330,2180].forEach((f,i)=>{
+      const osc=AC.createOscillator();osc.type='sine';osc.frequency.value=f;
+      const g=AC.createGain();g.gain.value=[.5,.3,.2][i];
+      const lfo=AC.createOscillator();lfo.frequency.value=3+i*2;
+      const lg=AC.createGain();lg.gain.value=8;
+      lfo.connect(lg);lg.connect(osc.frequency);osc.connect(g);g.connect(oGain);
+      osc.start();lfo.start();
+    });
+    const master=AC.createGain();master.gain.value=.9;
+    const comp=AC.createDynamicsCompressor();
+    nGain.connect(master);oGain.connect(master);master.connect(comp);comp.connect(AC.destination);
+    src.start();
+  }catch(e){AC=null;audioHint.textContent='当前环境不支持音频，仅视觉模拟'}
+}
+function updateAudio(phys){
+  if(!AC)return;
+  let vol=0,osc=0;
+  if(S.audio&&playing&&!document.hidden){
+    const pressure=clamp(phys.qAbs/FAIL_Q,0,1),motion=clamp(phys.v/8,0,1);
+    vol=0.12*Math.pow(pressure,0.7)*motion;
+    osc=vol*0.5*pressure;
+    if(S.damage==='FAILED'){const f=clamp(1-(S.simT-S.failT)/0.8,0,1);vol*=f;osc*=f}
+  }
+  const t=AC.currentTime;
+  nGain.gain.setTargetAtTime(vol,t,.08);
+  oGain.gain.setTargetAtTime(osc,t,.1);
+  bpF.frequency.setTargetAtTime(900+1400*clamp(phys.qAbs/FAIL_Q,0,1)+300*clamp(phys.v/8,0,1),t,.15);
+}
+function failSound(){
+  if(!S.audio||!AC)return;
+  try{
+    const t=AC.currentTime;
+    const src=AC.createBufferSource();src.buffer=noiseBuf;
+    const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=1500;
+    const g=AC.createGain();g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);
+    src.connect(hp);hp.connect(g);g.connect(AC.destination);src.start();src.stop(t+.5);
+    const osc=AC.createOscillator();osc.type='square';
+    osc.frequency.setValueAtTime(1700,t);osc.frequency.exponentialRampToValueAtTime(280,t+.3);
+    const og=AC.createGain();og.gain.setValueAtTime(.18,t);og.gain.exponentialRampToValueAtTime(.001,t+.32);
+    osc.connect(og);og.connect(AC.destination);osc.start();osc.stop(t+.35);
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(AC&&document.hidden){const t=AC.currentTime;nGain.gain.setTargetAtTime(0,t,.05);oGain.gain.setTargetAtTime(0,t,.05)}});
+
+/* ================= 交互 ================= */
+function syncSpeedUI(){speedSlider.value=Math.round(S.speedKmh);speedOut.textContent=Math.round(S.speedKmh)+' km/h'}
+$('detailToggle').onclick=()=>{detailExpanded=!detailExpanded;$('detailToggle').textContent=detailExpanded?'收起接触放大':'展开接触放大 ×3.4';$('detailToggle').setAttribute('aria-expanded',detailExpanded);render()};
+function setMode(m){mode=m;zoom=1;
+  scene.classList.toggle('section-mode',m==='section');$('detailToggle').hidden=m!=='section';
+  document.querySelectorAll('[data-camera]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.camera===m));render()}
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio,2);W=r.width;H=r.height;canvas.width=W*d;canvas.height=H*d;ctx.setTransform(d,0,0,d,0,0);render()}
+new ResizeObserver(resize).observe(canvas);
+const play=$('play');
+function sync(){play.textContent=playing?'暂停':'播放';play.setAttribute('aria-pressed',playing)}
+sync();play.onclick=()=>{playing=!playing;sync()};
+document.querySelectorAll('[data-camera]').forEach(b=>b.onclick=()=>setMode(b.dataset.camera));
+$('angle').oninput=e=>{theta=Number(e.target.value)*Math.PI/180;$('angleOut').textContent=e.target.value+'°';
+  if(S.locked){S.speedKmh=computePhysics(0,theta).vcKmh;syncSpeedUI()}render()};
+speedSlider.oninput=e=>{S.speedKmh=Number(e.target.value);
+  if(S.locked){S.locked=false;lockV.checked=false;lockHint.textContent='已切换为手动车速'}
+  syncSpeedUI();render()};
+lockV.onchange=()=>{S.locked=lockV.checked;
+  if(S.locked){S.speedKmh=computePhysics(0,theta).vcKmh;syncSpeedUI();lockHint.textContent='已锁定临界速度 · vc 随倾角自动更新'}
+  else lockHint.textContent='手动车速（开启锁定可回到临界速度）';
+  render()};
+audioToggle.onchange=()=>{S.audio=audioToggle.checked;
+  if(S.audio){ensureAudio();audioHint.textContent=AC?'摩擦音效已开启：侧压力越大声音越响':'当前环境不支持音频，仅视觉模拟'}
+  else{audioHint.textContent='开启后播放轮轨摩擦声，侧压力越大声音越强';
+    if(AC){const t=AC.currentTime;nGain.gain.setTargetAtTime(0,t,.05);oGain.gain.setTargetAtTime(0,t,.05)}}};
+$('reset').onclick=resetSim;
+[trajectoryToggle,forceGravity,forceNormal,forceCentripetal,forceQ].forEach(input=>input.onchange=render);
+function syncFullscreen(){const active=document.fullscreenElement===scene;fullscreen.textContent=active?'退出全屏':'进入全屏';fullscreen.setAttribute('aria-pressed',active)}
+fullscreen.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(scene.requestFullscreen)await scene.requestFullscreen()}catch(e){}syncFullscreen()};
+document.addEventListener('fullscreenchange',syncFullscreen);syncFullscreen();
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(!drag||mode!=='orbit')return;yaw-=(e.clientX-drag[0])*.006;elev=Math.max(.12,Math.min(1.5,elev+(e.clientY-drag[1])*.006));drag=[e.clientX,e.clientY];render()};
+canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.65,Math.min(1.5,zoom*Math.exp(-e.deltaY*.001)));render()},{passive:false});
+
+/* ================= 主循环 ================= */
+function tick(t){
+  const dt=Math.min((t-last)/1000,.05);last=t;
+  const phys=computePhysics(S.speedKmh,theta);
+  if(playing){
+    const dts=dt*TIME_SCALE;S.simT+=dts;
+    if(S.damage==='FAILED'&&S.snap){
+      const s=S.snap;
+      s.base=add(s.base,mul(s.vel,dts));
+      s.vel[1]-=PHY.g*7/PHY.R*dts;
+      if(s.base[1]<-0.05){s.base[1]=-0.05;if(s.vel[1]<0)s.vel[1]=0;
+        const dcy=Math.exp(-1.1*dts);s.vel[0]*=dcy;s.vel[2]*=dcy}
+      for(const d of S.debris){
+        d.p=add(d.p,mul(d.v,dts));d.v[1]-=PHY.g*7/PHY.R*dts;
+        if(d.p[1]<-.22){d.p[1]=-.22;d.v[1]*=-.3;d.v[0]*=.7;d.v[2]*=.7}
+        d.life-=dts;
+      }
+      S.debris=S.debris.filter(d=>d.life>0);
+    }else{
+      S.distance+=phys.v*dts;
+      phi=(phi+phys.v/PHY.R*dts)%(Math.PI*2);
+      if(phys.qPos>FAIL_Q){S.overloadT+=dts;if(S.overloadT>FAIL_HOLD&&S.damage!=='FAILED')fail(phys)}
+      else S.overloadT=0;
+    }
+  }
+  // 正常轮对固定在轨道上；压力只改变力箭头及接触侧高亮。
+  S.shift=0;
+  updateAudio(phys);
+  render();
+  requestAnimationFrame(tick);
+}
+syncSpeedUI();
+requestAnimationFrame(tick);
+  </script>
+</body></html>

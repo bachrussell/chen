@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>弧形轨道—圆轨道—弹簧 教学动画</title>
+<style>
+  :root{
+    --bg:#f2f1ed;
+    --panel:#faf9f6;
+    --ink:#202327;
+    --muted:#70757d;
+    --line:#16181b;
+    --border:#d8d6d0;
+    --accent:#2f73c8;
+    --accent-soft:#dceaf8;
+    --block:#d58b3b;
+    --block-stroke:#6d4722;
+    --spring:#34373b;
+  }
+  *{box-sizing:border-box}
+  html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  body{touch-action:manipulation}
+  .app{height:100vh;display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,14vw,360px);background:var(--bg)}
+  .stage{position:relative;min-width:0;overflow:hidden;background:var(--bg)}
+  .logo{position:absolute;z-index:5;left:clamp(18px,1.6vw,34px);top:clamp(16px,1.4vw,30px);display:flex;align-items:center;gap:10px;color:#33373c;font-size:clamp(15px,1vw,23px);font-weight:650;letter-spacing:.06em;user-select:none;pointer-events:none}
+  .logo-mark{width:clamp(34px,2.2vw,50px);height:clamp(34px,2.2vw,50px);border:2px solid #444;border-right-color:transparent;border-radius:50%;display:grid;place-items:center;font-family:"STKaiti","KaiTi",serif;font-size:clamp(19px,1.3vw,30px);font-weight:700;transform:rotate(-8deg)}
+  .logo-mark span{transform:rotate(8deg)}
+  #scene{display:block;width:100%;height:100%;background:transparent;user-select:none;-webkit-user-select:none}
+  .panel{min-width:0;background:var(--panel);border-left:1px solid var(--border);padding:clamp(16px,1.2vw,26px);display:flex;flex-direction:column;gap:18px;overflow:auto}
+  .panel h1{font-size:clamp(18px,1.2vw,25px);line-height:1.25;margin:0;font-weight:720;letter-spacing:.01em}
+  .subtle{font-size:clamp(12px,.78vw,16px);line-height:1.5;color:var(--muted);margin-top:-8px}
+  .section{display:flex;flex-direction:column;gap:10px;padding-top:2px}
+  .section-title{font-size:clamp(12px,.78vw,16px);font-weight:700;color:#555b63;letter-spacing:.04em}
+  button,input{font:inherit}
+  button{min-height:48px;border:1px solid var(--border);background:#fff;color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;font-weight:650;transition:background .12s,border-color .12s,transform .06s}
+  button:active{transform:translateY(1px)}
+  button:focus-visible,input:focus-visible{outline:3px solid rgba(47,115,200,.28);outline-offset:2px}
+  .primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .speed{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .speed button{min-height:44px;padding:8px 6px}
+  .speed button.active{background:var(--accent-soft);border-color:#8fb9e8;color:#174f8e}
+  .range-wrap{display:grid;grid-template-columns:1fr 86px;gap:10px;align-items:center}
+  input[type="range"]{width:100%;accent-color:var(--accent);min-height:44px;cursor:pointer}
+  input[type="number"]{width:100%;min-height:44px;border:1px solid var(--border);border-radius:10px;padding:7px 8px;background:#fff;color:var(--ink);text-align:right}
+  .unit-input{position:relative}
+  .unit-input::after{content:"m";position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--muted);pointer-events:none}
+  .unit-input input{padding-right:28px}
+  .plain-number input{padding-right:8px}
+  .timeline{display:flex;flex-direction:column;gap:7px}
+  .timeline input{margin:0}
+  .panel-spacer{flex:1}
+  .footer-note{font-size:12px;line-height:1.4;color:#858990}
+  @media (max-width:900px){
+    .app{grid-template-columns:minmax(0,1fr) 220px}
+    .panel{padding:12px;gap:12px}
+    button{min-height:44px}
+  }
+  @media (max-width:700px){
+    .app{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+    .panel{border-left:0;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:45vh}
+    .panel h1,.subtle,.panel-spacer,.footer-note{display:none}
+    .section{gap:6px}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <main class="stage" id="stage">
+    <div class="logo"><div class="logo-mark"><span>陈</span></div><span>宜兴一中 · 陈老师</span></div>
+    <svg id="scene" viewBox="0 0 2400 1350" role="img" aria-label="弧形轨道、可拖动圆轨道、粗糙水平轨道和弹簧组成的二维物理动画">
+      <defs>
+        <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="7" stdDeviation="5" flood-color="#000" flood-opacity="0.12"/>
+        </filter>
+      </defs>
+
+      <g id="trackLayer">
+        <path id="arcTrack" fill="none" stroke="#16181b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+        <line id="roughTrack" x1="650" y1="1000" x2="1750" y2="1000" stroke="#16181b" stroke-width="12" stroke-linecap="round"/>
+        <g id="roughMarks" stroke="#5c6065" stroke-width="4" opacity="0.8"></g>
+        <line id="springTrack" x1="1750" y1="1000" x2="2160" y2="1000" stroke="#64686d" stroke-width="5" stroke-linecap="round"/>
+
+        <g id="loopGuides" pointer-events="none">
+          <line id="loopDiameter" x1="1090" y1="890" x2="1310" y2="890" stroke="#7c8288" stroke-width="4" stroke-dasharray="18 14" opacity="0.9"/>
+          <circle id="loopCenter" cx="1200" cy="890" r="8" fill="#34383d"/>
+        </g>
+        <circle id="loopHalo" cx="1200" cy="890" r="118" fill="none" stroke="#2f73c8" stroke-width="18" opacity="0"/>
+        <circle id="loopTrack" cx="1200" cy="890" r="110" fill="none" stroke="#16181b" stroke-width="12"/>
+        <circle id="loopHit" cx="1200" cy="890" r="110" fill="none" stroke="transparent" stroke-width="76" style="cursor:grab;touch-action:none" aria-label="拖动圆轨道改变 B 点位置" tabindex="0"/>
+
+        <g id="wall" stroke="#34373b" stroke-width="8">
+          <line x1="2160" y1="930" x2="2160" y2="1060"/>
+          <line x1="2175" y1="940" x2="2175" y2="1050" opacity=".35"/>
+        </g>
+        <path id="spring" fill="none" stroke="#34373b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+
+      <path id="projectileTrail" d="" fill="none" stroke="#b86d32" stroke-width="6" stroke-linecap="round" stroke-dasharray="14 12" opacity="0.92" pointer-events="none"/>
+
+      <g id="labels" fill="#2f3236" font-family="Times New Roman, serif" font-style="italic" font-size="42" font-weight="600" pointer-events="none">
+        <text x="625" y="1062">A</text>
+        <text id="labelB" x="1180" y="1062">B</text>
+        <text x="1727" y="1062">C</text>
+      </g>
+
+      <g id="block" filter="url(#softShadow)" pointer-events="none">
+        <rect x="-24" y="-17" width="48" height="34" rx="6" fill="#d58b3b" stroke="#6d4722" stroke-width="4"/>
+        <line x1="-14" y1="-5" x2="14" y2="-5" stroke="#f2c07c" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+      </g>
+    </svg>
+  </main>
+
+  <aside class="panel" aria-label="动画控制面板">
+    <h1>轨道运动</h1>
+    <div class="subtle">圆轨道可直接拖动，也可用下方控件精确调整。</div>
+
+    <section class="section">
+      <div class="section-title">播放</div>
+      <button id="playBtn" class="primary" type="button">▶ 播放</button>
+      <div class="row">
+        <button id="stepBtn" type="button">单步</button>
+        <button id="resetBtn" type="button">重置</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">演示速度</div>
+      <div class="speed" role="group" aria-label="演示速度">
+        <button type="button" data-speed="0.25">0.25×</button>
+        <button type="button" data-speed="1" class="active">1×</button>
+        <button type="button" data-speed="2">2×</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">BC 精确调节</div>
+      <div class="range-wrap">
+        <input id="bcRange" type="range" min="0.05" max="0.95" step="0.01" value="0.50" aria-label="BC 长度"/>
+        <div class="unit-input"><input id="bcNumber" type="number" min="0.05" max="0.95" step="0.01" value="0.50" aria-label="BC 长度数值"/></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">物体释放高度 H</div>
+      <div class="range-wrap">
+        <input id="heightRange" type="range" min="0.10" max="0.80" step="0.01" value="0.40" aria-label="物体释放高度"/>
+        <div class="unit-input"><input id="heightNumber" type="number" min="0.10" max="0.80" step="0.01" value="0.40" aria-label="物体释放高度数值"/></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">圆轨道半径 R</div>
+      <div class="range-wrap">
+        <input id="radiusRange" type="range" min="0.05" max="0.20" step="0.01" value="0.10" aria-label="圆轨道半径"/>
+        <div class="unit-input"><input id="radiusNumber" type="number" min="0.05" max="0.20" step="0.01" value="0.10" aria-label="圆轨道半径数值"/></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">地面动摩擦因数 μ</div>
+      <div class="range-wrap">
+        <input id="muRange" type="range" min="0" max="0.40" step="0.01" value="0.20" aria-label="地面动摩擦因数"/>
+        <div class="unit-input plain-number"><input id="muNumber" type="number" min="0" max="0.40" step="0.01" value="0.20" aria-label="地面动摩擦因数数值"/></div>
+      </div>
+    </section>
+
+    <section class="section timeline">
+      <div class="section-title">时间轴</div>
+      <input id="timeRange" type="range" min="0" max="1" step="0.001" value="0" aria-label="时间轴"/>
+    </section>
+
+    <section class="section">
+      <button id="fullscreenBtn" type="button">⛶ 全屏</button>
+    </section>
+
+    <div class="panel-spacer"></div>
+    <div class="footer-note">拖动圆轨道时动画会暂停；松手后保持暂停。</div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const svg = document.getElementById('scene');
+  const arcTrack = document.getElementById('arcTrack');
+  const roughMarks = document.getElementById('roughMarks');
+  const loopTrack = document.getElementById('loopTrack');
+  const loopHit = document.getElementById('loopHit');
+  const loopHalo = document.getElementById('loopHalo');
+  const loopDiameter = document.getElementById('loopDiameter');
+  const loopCenter = document.getElementById('loopCenter');
+  const projectileTrail = document.getElementById('projectileTrail');
+  const labelB = document.getElementById('labelB');
+  const spring = document.getElementById('spring');
+  const block = document.getElementById('block');
+
+  const playBtn = document.getElementById('playBtn');
+  const stepBtn = document.getElementById('stepBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const fullscreenBtn = document.getElementById('fullscreenBtn');
+  const bcRange = document.getElementById('bcRange');
+  const bcNumber = document.getElementById('bcNumber');
+  const heightRange = document.getElementById('heightRange');
+  const heightNumber = document.getElementById('heightNumber');
+  const radiusRange = document.getElementById('radiusRange');
+  const radiusNumber = document.getElementById('radiusNumber');
+  const muRange = document.getElementById('muRange');
+  const muNumber = document.getElementById('muNumber');
+  const timeRange = document.getElementById('timeRange');
+  const speedButtons = Array.from(document.querySelectorAll('[data-speed]'));
+
+  const FIXED = Object.freeze({
+    g: 10,
+    AC: 1.0,
+    simDt: 1 / 500,
+    springDuration: 0.9,
+    springCompressionDisplay: 0.10,
+    minBC: 0.05,
+    maxBC: 0.95,
+    minH: 0.10,
+    maxH: 0.80,
+    minR: 0.05,
+    maxR: 0.20,
+    minMu: 0,
+    maxMu: 0.40
+  });
+
+  const VIEW = Object.freeze({
+    Apx: 650,
+    Cpx: 1750,
+    baseY: 1000,
+    scale: 1100,
+    springWallX: 2160
+  });
+
+  const params = { H: 0.40, R: 0.10, mu: 0.20 };
+
+  let state = {
+    bc: 0.50,
+    frames: [],
+    projectileSegments: [],
+    duration: 1,
+    time: 0,
+    playing: false,
+    speed: 1,
+    lastStamp: 0,
+    raf: 0,
+    draggingLoop: false
+  };
+
+  function wx(x){ return VIEW.Apx + x * VIEW.scale; }
+  function wy(y){ return VIEW.baseY - y * VIEW.scale; }
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+
+  function bezierPoint(t){
+    const u = 1 - t;
+    const p0 = {x:-0.55,y:params.H};
+    const p1 = {x:-0.50,y:params.H*0.50};
+    const p2 = {x:-0.22,y:0.00};
+    const p3 = {x:0.00,y:0.00};
+    return {
+      x:u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x,
+      y:u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y
+    };
+  }
+
+  function bezierDerivative(t){
+    const u = 1 - t;
+    const p0 = {x:-0.55,y:params.H};
+    const p1 = {x:-0.50,y:params.H*0.50};
+    const p2 = {x:-0.22,y:0.00};
+    const p3 = {x:0.00,y:0.00};
+    return {
+      x:3*u*u*(p1.x-p0.x) + 6*u*t*(p2.x-p1.x) + 3*t*t*(p3.x-p2.x),
+      y:3*u*u*(p1.y-p0.y) + 6*u*t*(p2.y-p1.y) + 3*t*t*(p3.y-p2.y)
+    };
+  }
+
+  function buildArcSamples(){
+    const arr = [];
+    let total = 0;
+    let prev = bezierPoint(0);
+    arr.push({...prev,t:0,s:0});
+    const n = 900;
+    for(let i=1;i<=n;i++){
+      const t=i/n;
+      const p=bezierPoint(t);
+      total += Math.hypot(p.x-prev.x,p.y-prev.y);
+      arr.push({...p,t,s:total});
+      prev=p;
+    }
+    arr.total = total;
+    return arr;
+  }
+
+  let arcSamples = buildArcSamples();
+
+  function arcAtS(s){
+    s = clamp(s,0,arcSamples.total);
+    let lo=0, hi=arcSamples.length-1;
+    while(lo+1<hi){
+      const mid=(lo+hi)>>1;
+      if(arcSamples[mid].s<s) lo=mid; else hi=mid;
+    }
+    const a=arcSamples[lo], b=arcSamples[hi];
+    const q=(s-a.s)/Math.max(1e-9,b.s-a.s);
+    const t=a.t+(b.t-a.t)*q;
+    const p=bezierPoint(t);
+    const d=bezierDerivative(t);
+    const len=Math.hypot(d.x,d.y)||1;
+    return {x:p.x,y:p.y,tx:d.x/len,ty:d.y/len,t};
+  }
+
+  function buildStaticScene(){
+    const p0=bezierPoint(0), p1={x:-0.50,y:params.H*0.50}, p2={x:-0.22,y:0}, p3={x:0,y:0};
+    arcTrack.setAttribute('d',`M ${wx(p0.x)} ${wy(p0.y)} C ${wx(p1.x)} ${wy(p1.y)}, ${wx(p2.x)} ${wy(p2.y)}, ${wx(p3.x)} ${wy(p3.y)}`);
+    roughMarks.innerHTML='';
+    for(let x=VIEW.Apx+12;x<VIEW.Cpx-4;x+=30){
+      const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',x); line.setAttribute('y1',1008);
+      line.setAttribute('x2',x-18); line.setAttribute('y2',1033);
+      roughMarks.appendChild(line);
+    }
+  }
+
+  function springPath(leftX){
+    const rightX=VIEW.springWallX-12;
+    const y=955;
+    const lead=20;
+    const start=leftX;
+    const end=rightX;
+    const usable=Math.max(80,end-start-2*lead);
+    const coils=12;
+    const amp=27;
+    let d=`M ${start} ${y} L ${start+lead} ${y}`;
+    for(let i=0;i<coils*2;i++){
+      const x=start+lead + usable*(i+1)/(coils*2+1);
+      const yy=y + (i%2===0 ? -amp : amp);
+      d += ` L ${x} ${yy}`;
+    }
+    d += ` L ${end-lead} ${y} L ${end} ${y}`;
+    return d;
+  }
+
+  function pushFrame(frames,t,x,y,angle,phase,springComp=0){
+    frames.push({t,x,y,angle,phase,springComp});
+  }
+
+  function simulateProjectile(frames, segments, tStart, B, theta, vSigned){
+    const R=params.R;
+    // 圆轨道上的滑块为了避免被轨道线遮住，绘制时会向圆心方向轻微内缩。
+    // 脱轨瞬间必须从同一个“视觉中心”开始斜抛，否则从贴轨状态切换为抛体状态时会出现径向跳变。
+    const inset=19/VIEW.scale;
+    const x0=B + (R-inset)*Math.sin(theta);
+    const y0=R - (R-inset)*Math.cos(theta);
+    const vx0=vSigned*Math.cos(theta);
+    const vy0=vSigned*Math.sin(theta);
+    const fixedAngle=-theta*180/Math.PI;
+    const dt=FIXED.simDt;
+    const seg={start:tStart,end:tStart,points:[{t:tStart,x:x0,y:y0}]};
+    segments.push(seg);
+
+    function pointAt(tau){
+      return {x:x0+vx0*tau, y:y0+vy0*tau-0.5*FIXED.g*tau*tau};
+    }
+    function circleF(tau){
+      const p=pointAt(tau);
+      const dx=p.x-B, dy=p.y-R;
+      return dx*dx+dy*dy-R*R;
+    }
+
+    let tau=0;
+    let prevTau=0;
+    let prevF=0;
+    let enteredInside=false;
+
+    for(let i=0;i<8000;i++){
+      prevTau=tau;
+      prevF=circleF(prevTau);
+      tau += dt;
+      const p=pointAt(tau);
+      const vy=vy0-FIXED.g*tau;
+      const f=circleF(tau);
+      const t=tStart+tau;
+      pushFrame(frames,t,p.x,p.y,fixedAngle,'projectile');
+      seg.points.push({t,x:p.x,y:p.y});
+      seg.end=t;
+
+      if(f < -1e-8) enteredInside=true;
+      if(enteredInside && prevF < 0 && f >= 0 && vy < 0){
+        let lo=prevTau, hi=tau;
+        for(let k=0;k<45;k++){
+          const mid=(lo+hi)/2;
+          if(circleF(mid) < 0) lo=mid; else hi=mid;
+        }
+        const hitTau=(lo+hi)/2;
+        const hp=pointAt(hitTau);
+        const ht=tStart+hitTau;
+        seg.points[seg.points.length-1]={t:ht,x:hp.x,y:hp.y};
+        seg.end=ht;
+        frames[frames.length-1]={t:ht,x:hp.x,y:hp.y,angle:fixedAngle,phase:'impact',springComp:0};
+        return {t:ht, collided:true};
+      }
+
+      if(p.y < -0.30 || p.x < -0.85 || p.x > 1.55){
+        return {t, collided:false};
+      }
+    }
+    return {t:tStart+tau, collided:false};
+  }
+
+  function simulateLoop(frames, segments, tStart, B, vEntry, direction){
+    const R=params.R;
+    const g=FIXED.g;
+    if(vEntry<=1e-8){
+      pushFrame(frames,tStart,B,0,0,'stopped');
+      return {t:tStart,v:0,exitDir:0,detached:false,stopped:true};
+    }
+
+    const q=vEntry*vEntry/(g*R);
+    const dt=FIXED.simDt;
+    let t=tStart;
+    let theta=0;
+    let vSigned=direction*vEntry;
+
+    // 2 < q < 5：能越过圆心高度，但不能保持接触到最高点，会在上半圆脱离。
+    if(q>2+1e-10 && q<5-1e-10){
+      const thetaAbs=Math.acos(clamp((2-q)/3,-1,1));
+      const target=direction*thetaAbs;
+      for(let guard=0;guard<200000;guard++){
+        const x=B + R*Math.sin(theta);
+        const y=R*(1-Math.cos(theta));
+        pushFrame(frames,t,x,y,-theta*180/Math.PI,direction>0?'loop-forward':'loop-reverse');
+        const aTang=-g*Math.sin(theta);
+        vSigned += aTang*dt;
+        theta += (vSigned/R)*dt;
+        t += dt;
+        if(direction*theta >= thetaAbs){
+          theta=target;
+          const vMag=Math.sqrt(Math.max(0,vEntry*vEntry-2*g*R*(1-Math.cos(thetaAbs))));
+          vSigned=direction*vMag;
+          // 与贴轨阶段使用同一视觉中心，保证脱轨前后位置连续。
+          const inset=19/VIEW.scale;
+          const xD=B + (R-inset)*Math.sin(theta);
+          const yD=R - (R-inset)*Math.cos(theta);
+          pushFrame(frames,t,xD,yD,-theta*180/Math.PI,'detach');
+          const proj=simulateProjectile(frames,segments,t,B,theta,vSigned);
+          return {t:proj.t,v:0,exitDir:0,detached:true,collided:proj.collided};
+        }
+      }
+    }
+
+    // q >= 5：完整通过圆轨道；q <= 2：到达右/左侧不超过圆心高度后反向滑回 B。
+    const fullLoop=q>=5-1e-10;
+    let turned=false;
+    for(let guard=0;guard<260000;guard++){
+      const x=B + R*Math.sin(theta);
+      const y=R*(1-Math.cos(theta));
+      pushFrame(frames,t,x,y,-theta*180/Math.PI,direction>0?'loop-forward':'loop-reverse');
+
+      const aTang=-g*Math.sin(theta);
+      vSigned += aTang*dt;
+      theta += (vSigned/R)*dt;
+      t += dt;
+
+      if(fullLoop){
+        if(direction*theta >= 2*Math.PI){
+          pushFrame(frames,t,B,0,0,direction>0?'loop-forward':'loop-reverse');
+          return {t,v:vEntry,exitDir:direction,detached:false,stopped:false};
+        }
+      }else{
+        if(!turned && direction*vSigned<=0) turned=true;
+        if(turned && direction*theta<=0){
+          pushFrame(frames,t,B,0,0,direction>0?'loop-return':'loop-return');
+          return {t,v:vEntry,exitDir:-direction,detached:false,stopped:false};
+        }
+      }
+    }
+    return {t,v:0,exitDir:0,detached:false,stopped:true};
+  }
+
+  function moveHorizontal(frames,tStart,xStart,xEnd,vStart){
+    const dir=Math.sign(xEnd-xStart)||1;
+    const dt=FIXED.simDt;
+    const a=params.mu*FIXED.g;
+    let t=tStart, x=xStart, v=Math.max(0,vStart);
+    if(v<=1e-9){
+      pushFrame(frames,t,x,0,0,'stopped');
+      return {t,x,v:0,reached:false};
+    }
+    for(let guard=0;guard<220000;guard++){
+      const dist=Math.abs(xEnd-x);
+      if(dist<=1e-8){
+        x=xEnd;
+        pushFrame(frames,t,x,0,0,dir>0?'horizontal-right':'horizontal-left');
+        return {t,x,v,reached:true};
+      }
+      if(a>0){
+        const stopDist=v*v/(2*a);
+        if(stopDist<=dist+1e-10){
+          const travel=Math.min(dist,stopDist);
+          x += dir*travel;
+          const stopTime=v/a;
+          t += stopTime;
+          pushFrame(frames,t,x,0,0,'stopped');
+          return {t,x,v:0,reached:Math.abs(x-xEnd)<1e-7};
+        }
+      }
+      v=Math.max(0,v-a*dt);
+      x += dir*v*dt;
+      t += dt;
+      if((dir>0 && x>=xEnd)||(dir<0 && x<=xEnd)){
+        x=xEnd;
+        pushFrame(frames,t,x,0,0,dir>0?'horizontal-right':'horizontal-left');
+        return {t,x,v,reached:true};
+      }
+      pushFrame(frames,t,x,0,0,dir>0?'horizontal-right':'horizontal-left');
+    }
+    return {t,x,v,reached:false};
+  }
+
+  function simulate(bc){
+    const frames=[];
+    const segments=[];
+    const dt=FIXED.simDt;
+    const B=FIXED.AC-bc;
+    let t=0;
+
+    // 1) 弧形光滑轨道下滑到 A。
+    let s=0, v=0;
+    for(let guard=0;guard<180000 && s<arcSamples.total;guard++){
+      const q=arcAtS(s);
+      const angle=Math.atan2(-q.ty,q.tx)*180/Math.PI;
+      pushFrame(frames,t,q.x,q.y,angle,'arc');
+      const a=-FIXED.g*q.ty;
+      v=Math.max(0,v+a*dt);
+      s += v*dt;
+      t += dt;
+    }
+    v=Math.sqrt(2*FIXED.g*params.H);
+    pushFrame(frames,t,0,0,0,'horizontal-right');
+
+    // 2) A -> B。
+    let horiz=moveHorizontal(frames,t,0,B,v);
+    t=horiz.t; v=horiz.v;
+    if(!horiz.reached || v<=1e-9) return finishFrames(frames,segments,t);
+
+    // 3) 从左向右进入圆轨道。
+    let loop=simulateLoop(frames,segments,t,B,v,+1);
+    t=loop.t;
+    if(loop.detached || loop.stopped) return finishFrames(frames,segments,t);
+    v=loop.v;
+
+    // 若未能绕整圈而滑回 B，则从 B 向 A 运动；到 A 后结束本次演示。
+    if(loop.exitDir<0){
+      horiz=moveHorizontal(frames,t,B,0,v);
+      return finishFrames(frames,segments,horiz.t);
+    }
+
+    // 4) B -> C。
+    horiz=moveHorizontal(frames,t,B,FIXED.AC,v);
+    t=horiz.t; v=horiz.v;
+    if(!horiz.reached || v<=1e-9) return finishFrames(frames,segments,t);
+
+    // 5) 弹簧储能—反弹。
+    const springInSpeed=v;
+    const springStart=t;
+    const springEnd=t+FIXED.springDuration;
+    while(t<springEnd-1e-9){
+      t += dt;
+      const u=clamp((t-springStart)/FIXED.springDuration,0,1);
+      const comp=FIXED.springCompressionDisplay*Math.sin(Math.PI*u);
+      pushFrame(frames,t,FIXED.AC+comp,0,0,'spring',comp);
+    }
+
+    // 6) C -> B。
+    horiz=moveHorizontal(frames,t,FIXED.AC,B,springInSpeed);
+    t=horiz.t; v=horiz.v;
+    if(!horiz.reached || v<=1e-9) return finishFrames(frames,segments,t);
+
+    // 7) 从右向左再次进入圆轨道。
+    loop=simulateLoop(frames,segments,t,B,v,-1);
+    t=loop.t;
+    if(loop.detached || loop.stopped) return finishFrames(frames,segments,t);
+    v=loop.v;
+
+    if(loop.exitDir>0){
+      horiz=moveHorizontal(frames,t,B,FIXED.AC,v);
+      return finishFrames(frames,segments,horiz.t);
+    }
+
+    // 8) 完整反向绕行后 B -> A。
+    horiz=moveHorizontal(frames,t,B,0,v);
+    return finishFrames(frames,segments,horiz.t);
+  }
+
+  function finishFrames(frames,segments,t){
+    if(frames.length===0) pushFrame(frames,0,-0.55,params.H,0,'arc');
+    return {
+      frames,
+      projectileSegments:segments,
+      duration:Math.max(t,frames[frames.length-1].t,0.001)
+    };
+  }
+
+  function setLoopPosition(){
+    const B=FIXED.AC-state.bc;
+    const cx=wx(B);
+    const cy=wy(params.R);
+    const r=params.R*VIEW.scale;
+    [loopTrack,loopHit,loopHalo].forEach(el=>{
+      el.setAttribute('cx',cx);
+      el.setAttribute('cy',cy);
+      el.setAttribute('r',el===loopHalo?r+8:r);
+    });
+    loopCenter.setAttribute('cx',cx);
+    loopCenter.setAttribute('cy',cy);
+    loopDiameter.setAttribute('x1',cx-r);
+    loopDiameter.setAttribute('x2',cx+r);
+    loopDiameter.setAttribute('y1',cy);
+    loopDiameter.setAttribute('y2',cy);
+    labelB.setAttribute('x',cx-20);
+    spring.setAttribute('d',springPath(wx(FIXED.AC)+42));
+  }
+
+  function recompute(resetTime=true){
+    const out=simulate(state.bc);
+    state.frames=out.frames;
+    state.projectileSegments=out.projectileSegments;
+    state.duration=out.duration;
+    timeRange.max=String(state.duration);
+    if(resetTime) state.time=0;
+    else state.time=clamp(state.time,0,state.duration);
+    timeRange.value=String(state.time);
+    setLoopPosition();
+    render();
+  }
+
+  function frameAt(time){
+    const arr=state.frames;
+    if(!arr.length) return null;
+    if(time<=arr[0].t) return arr[0];
+    if(time>=arr[arr.length-1].t) return arr[arr.length-1];
+    let lo=0,hi=arr.length-1;
+    while(lo+1<hi){
+      const mid=(lo+hi)>>1;
+      if(arr[mid].t<=time) lo=mid; else hi=mid;
+    }
+    const a=arr[lo], b=arr[hi];
+    const q=(time-a.t)/Math.max(1e-9,b.t-a.t);
+    return {
+      x:a.x+(b.x-a.x)*q,
+      y:a.y+(b.y-a.y)*q,
+      angle:a.angle+(b.angle-a.angle)*q,
+      springComp:a.springComp+(b.springComp-a.springComp)*q,
+      phase:q<0.5?a.phase:b.phase
+    };
+  }
+
+  function renderProjectileTrail(){
+    let d='';
+    for(const seg of state.projectileSegments){
+      if(state.time < seg.start) continue;
+      let started=false;
+      for(let i=0;i<seg.points.length;i++){
+        const p=seg.points[i];
+        if(p.t>state.time) break;
+        d += `${started?' L':' M'} ${wx(p.x)} ${wy(p.y)}`;
+        started=true;
+      }
+    }
+    projectileTrail.setAttribute('d',d);
+  }
+
+  function render(){
+    const f=frameAt(state.time);
+    if(!f) return;
+    const px=wx(f.x), py=wy(f.y);
+    const a=f.angle*Math.PI/180;
+    let ox=0, oy=0;
+    if(f.phase!=='projectile' && f.phase!=='impact' && f.phase!=='detach'){
+      const normalOffset=19; // px；与脱轨初始位置的内缩量保持一致
+      ox=normalOffset*Math.sin(a);
+      oy=-normalOffset*Math.cos(a);
+    }
+    block.setAttribute('transform',`translate(${px+ox} ${py+oy}) rotate(${f.angle})`);
+
+    const blockFront=px+ox+30;
+    const left= f.phase==='spring' ? blockFront : wx(FIXED.AC)+42;
+    spring.setAttribute('d',springPath(left));
+
+    renderProjectileTrail();
+    timeRange.value=String(clamp(state.time,0,state.duration));
+    playBtn.textContent=state.playing?'❚❚ 暂停':'▶ 播放';
+  }
+
+  function pause(){
+    state.playing=false;
+    state.lastStamp=0;
+    render();
+  }
+
+  function play(){
+    if(state.time>=state.duration-1e-6) state.time=0;
+    state.playing=true;
+    state.lastStamp=0;
+    render();
+  }
+
+  function animate(stamp){
+    if(state.playing){
+      if(!state.lastStamp) state.lastStamp=stamp;
+      const dt=Math.min(0.05,(stamp-state.lastStamp)/1000);
+      state.lastStamp=stamp;
+      state.time += dt*state.speed;
+      if(state.time>=state.duration){
+        state.time=state.duration;
+        state.playing=false;
+        state.lastStamp=0;
+      }
+      render();
+    }
+    state.raf=requestAnimationFrame(animate);
+  }
+
+  function setBC(raw, fromDrag=false){
+    const n=Number(raw);
+    if(!Number.isFinite(n)) return;
+    state.bc=fromDrag ? clamp(n,FIXED.minBC,FIXED.maxBC) : clamp(Math.round(n*100)/100,FIXED.minBC,FIXED.maxBC);
+    bcRange.value=state.bc.toFixed(2);
+    bcNumber.value=state.bc.toFixed(2);
+    pause();
+    recompute(true);
+    if(fromDrag) loopHalo.setAttribute('opacity','0.42');
+  }
+
+  function setHeight(raw){
+    const n=Number(raw);
+    if(!Number.isFinite(n)) return;
+    params.H=clamp(Math.round(n*100)/100,FIXED.minH,FIXED.maxH);
+    heightRange.value=params.H.toFixed(2);
+    heightNumber.value=params.H.toFixed(2);
+    pause();
+    arcSamples=buildArcSamples();
+    buildStaticScene();
+    recompute(true);
+  }
+
+  function setRadius(raw){
+    const n=Number(raw);
+    if(!Number.isFinite(n)) return;
+    params.R=clamp(Math.round(n*100)/100,FIXED.minR,FIXED.maxR);
+    radiusRange.value=params.R.toFixed(2);
+    radiusNumber.value=params.R.toFixed(2);
+    pause();
+    recompute(true);
+  }
+
+  function setMu(raw){
+    const n=Number(raw);
+    if(!Number.isFinite(n)) return;
+    params.mu=clamp(Math.round(n*100)/100,FIXED.minMu,FIXED.maxMu);
+    muRange.value=params.mu.toFixed(2);
+    muNumber.value=params.mu.toFixed(2);
+    pause();
+    recompute(true);
+  }
+
+  playBtn.addEventListener('click',()=> state.playing ? pause() : play());
+  resetBtn.addEventListener('click',()=>{ pause(); state.time=0; render(); });
+  stepBtn.addEventListener('click',()=>{ pause(); state.time=clamp(state.time+0.05,0,state.duration); render(); });
+
+  speedButtons.forEach(btn=>btn.addEventListener('click',()=>{
+    state.speed=Number(btn.dataset.speed)||1;
+    speedButtons.forEach(b=>b.classList.toggle('active',b===btn));
+  }));
+
+  bcRange.addEventListener('input',()=>setBC(bcRange.value));
+  bcNumber.addEventListener('change',()=>setBC(bcNumber.value));
+  bcNumber.addEventListener('blur',()=>setBC(bcNumber.value));
+  heightRange.addEventListener('input',()=>setHeight(heightRange.value));
+  heightNumber.addEventListener('change',()=>setHeight(heightNumber.value));
+  heightNumber.addEventListener('blur',()=>setHeight(heightNumber.value));
+  radiusRange.addEventListener('input',()=>setRadius(radiusRange.value));
+  radiusNumber.addEventListener('change',()=>setRadius(radiusNumber.value));
+  radiusNumber.addEventListener('blur',()=>setRadius(radiusNumber.value));
+  muRange.addEventListener('input',()=>setMu(muRange.value));
+  muNumber.addEventListener('change',()=>setMu(muNumber.value));
+  muNumber.addEventListener('blur',()=>setMu(muNumber.value));
+
+  timeRange.addEventListener('pointerdown',pause);
+  timeRange.addEventListener('input',()=>{
+    pause();
+    state.time=clamp(Number(timeRange.value)||0,0,state.duration);
+    render();
+  });
+
+  function svgPointFromEvent(e){
+    const pt=svg.createSVGPoint();
+    pt.x=e.clientX; pt.y=e.clientY;
+    const ctm=svg.getScreenCTM();
+    return ctm ? pt.matrixTransform(ctm.inverse()) : {x:e.clientX,y:e.clientY};
+  }
+
+  loopHit.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    pause();
+    state.draggingLoop=true;
+    loopHit.setPointerCapture(e.pointerId);
+    loopHit.style.cursor='grabbing';
+    loopHalo.setAttribute('opacity','0.42');
+  });
+  loopHit.addEventListener('pointermove',e=>{
+    if(!state.draggingLoop) return;
+    e.preventDefault();
+    const p=svgPointFromEvent(e);
+    const B=clamp((p.x-VIEW.Apx)/VIEW.scale,FIXED.AC-FIXED.maxBC,FIXED.AC-FIXED.minBC);
+    const bc=FIXED.AC-B;
+    setBC(bc,true);
+  });
+  function endLoopDrag(e){
+    if(!state.draggingLoop) return;
+    state.draggingLoop=false;
+    if(loopHit.hasPointerCapture && loopHit.hasPointerCapture(e.pointerId)) loopHit.releasePointerCapture(e.pointerId);
+    loopHit.style.cursor='grab';
+    loopHalo.setAttribute('opacity','0');
+    pause();
+  }
+  loopHit.addEventListener('pointerup',endLoopDrag);
+  loopHit.addEventListener('pointercancel',endLoopDrag);
+  loopHit.addEventListener('pointerenter',()=>{ if(!state.draggingLoop) loopHalo.setAttribute('opacity','0.22'); });
+  loopHit.addEventListener('pointerleave',()=>{ if(!state.draggingLoop) loopHalo.setAttribute('opacity','0'); });
+
+  fullscreenBtn.addEventListener('click',async()=>{
+    try{
+      if(!document.fullscreenElement){
+        await document.documentElement.requestFullscreen();
+      }else{
+        await document.exitFullscreen();
+      }
+    }catch(_e){}
+  });
+  document.addEventListener('fullscreenchange',()=>{
+    fullscreenBtn.textContent=document.fullscreenElement?'↙ 退出全屏':'⛶ 全屏';
+  });
+
+  document.addEventListener('keydown',e=>{
+    const tag=(e.target && e.target.tagName)||'';
+    if(tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT') return;
+    if(e.code==='Space'){ e.preventDefault(); state.playing?pause():play(); }
+    else if(e.key==='r' || e.key==='R'){ pause(); state.time=0; render(); }
+    else if(e.key==='f' || e.key==='F'){ fullscreenBtn.click(); }
+    else if(e.key==='ArrowRight'){ pause(); state.time=clamp(state.time+0.05,0,state.duration); render(); }
+    else if(e.key==='ArrowLeft'){ pause(); state.time=clamp(state.time-0.05,0,state.duration); render(); }
+  });
+
+  buildStaticScene();
+  setLoopPosition();
+  recompute(true);
+  state.raf=requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

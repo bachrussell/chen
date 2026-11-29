@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>直线加速器</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #102a36;
+    --muted: #536977;
+    --paper: #edf2f3;
+    --border: #cfdce0;
+    --accent: #00695f;
+    --switch: #83438d;
+    --gap: #00786a;
+    --high: #ffa990;
+    --low: #9ac5fc;
+    --field: #f9d88c;
+    --velocity: #8ce7ff;
+    --force: #83f2bd;
+    --speed: #b4552a;
+    font: 16px/1.45 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); }
+  main { width: min(100%, 1536px); margin: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  main:fullscreen { width: 100%; height: 100%; overflow: auto; background: var(--paper); }
+  header, .heading, .time-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  header { padding: 0 3px 3px; }
+  h1, h2, p, dl, dd { margin: 0; }
+  h1 { font-size: clamp(1.55rem, 2.7vw, 2.4rem); line-height: 1.16; letter-spacing: .03em; }
+  h2 { font-size: 1rem; }
+  .seal { width: 32px; height: auto; flex: none; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 254px; gap: 12px; flex: 1; min-height: 0; }
+  .visuals { display: grid; grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; min-width: 0; }
+  .panel { border: 1px solid var(--border); border-radius: 13px; min-width: 0; overflow: hidden; }
+  .plot { display: flex; flex-direction: column; padding: 12px 14px; }
+  .apparatus { background: #0e2633; color: #f4fcff; border-color: #0e2633; }
+  .chart, aside { background: #fff; }
+  .legend { display: flex; flex-wrap: wrap; gap: 5px 15px; font-size: .81rem; }
+  .legend span { white-space: nowrap; }
+  .legend i { font-style: normal; font-weight: 800; margin-right: 3px; }
+  .high { color: var(--high); }
+  .low { color: var(--low); }
+  .field { color: var(--field); }
+  .velocity { color: var(--velocity); }
+  .force { color: var(--force); }
+  .speed { color: var(--speed); }
+  .switch { color: var(--switch); }
+  .gap { color: var(--gap); }
+  .scroll { flex: 1; min-height: 0; display: flex; align-items: center; overflow-x: auto; }
+  .scroll svg { display: block; flex: none; width: 100%; height: 100%; }
+  .apparatus svg { min-width: 790px; }
+  .charts { display: flex; gap: 14px; flex: none; width: 100%; min-width: 694px; height: 100%; }
+  .charts svg { flex: 1 1 0; min-width: 0; height: 100%; }
+  .diagram text { fill: #e6f3f9; font-size: 17px; }
+  .diagram .tube-label { font-size: 19px; font-weight: 700; }
+  .diagram .potential { font-size: 20px; font-weight: 800; }
+  .diagram .neutral { fill: #afc8d7; }
+  .wave text { fill: var(--muted); font-size: 14px; }
+  .wave .axis-label { fill: var(--ink); font-weight: 700; }
+  .wave .switch-label { fill: var(--switch); }
+  .wave .exit-label { fill: var(--gap); }
+  .wave .grid { stroke: #e0e8eb; }
+  .wave .axis { stroke: #859ba4; }
+  .wave .signal { fill: none; stroke: var(--accent); stroke-width: 3; }
+  .wave .speed-curve { fill: none; stroke: var(--speed); stroke-width: 3; stroke-linejoin: round; }
+  aside { display: flex; flex-direction: column; gap: 14px; padding: 14px; }
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  button, select { min-height: 40px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; background: #f5f8f9; color: var(--ink); font: inherit; }
+  button, select, input[type=range] { cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  #play { background: var(--accent); color: white; border-color: var(--accent); font-weight: 700; }
+  #next, #fullscreen { grid-column: 1 / -1; }
+  .rate { display: flex; justify-content: space-between; align-items: center; font-size: .88rem; }
+  .seek { display: grid; gap: 3px; font-size: .88rem; }
+  .seek input { width: 100%; margin: 0; min-height: 25px; accent-color: var(--accent); }
+  .time-label output, dd { font-variant-numeric: tabular-nums; }
+  .state { border-top: 1px solid var(--border); padding-top: 12px; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 6px; margin-top: 8px; }
+  dt { color: var(--muted); font-size: .78rem; }
+  dd { font-weight: 650; }
+  .location { grid-column: 1 / -1; }
+  #note { padding: 9px 10px; border-left: 3px solid var(--accent); background: #edf6f3; color: #264a48; font-size: .83rem; }
+  @media (min-width: 1120px) {
+    main { aspect-ratio: 16 / 9; }
+    .apparatus svg { min-width: 0; }
+  }
+  @media (max-width: 1119px) {
+    .scroll svg { height: auto; }
+    .charts { height: auto; }
+    .charts svg { height: auto; }
+    .heading { align-items: flex-start; flex-wrap: wrap; }
+  }
+  @media (max-width: 760px) {
+    main { padding: 10px; }
+    .layout, .visuals { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+    .plot { padding: 10px; }
+    button, select { min-height: 44px; }
+    .charts { flex-direction: column; min-width: 0; }
+    .charts svg { flex: none; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>直线加速器</h1>
+    <svg class="seal" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 150" role="img" aria-label="陈字印章"><title>陈字篆书风格印章</title><g fill="none" stroke="#a14235" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 8L130 6L132 142L8 144Z" stroke-width="4.2"/><path d="M13 14L124 13L125 137L14 138Z" stroke-width="1.3"/><g stroke-width="3.8"><path d="M23 127V26H54L23 52H54L23 78H54L23 105H51"/><path d="M93 24V128M69 26L93 48L117 25M70 126L93 105L117 126"/><ellipse cx="93" cy="77" rx="26" ry="28"/><path d="M67 77H119"/></g></g></svg>
+  </header>
+  <div class="layout">
+    <div class="visuals">
+      <section class="panel plot apparatus" aria-labelledby="device-title">
+        <div class="heading">
+          <h2 id="device-title">装置轴向剖面</h2>
+          <div class="legend">
+            <span><i class="high">＋</i>高电势</span>
+            <span><i class="low">−</i>低电势</span>
+            <span><i class="field">⇢</i>电场 E</span>
+            <span><i class="velocity">⟶</i>速度 v</span>
+            <span><i class="force">➝</i>过隙受力 F</span>
+          </div>
+        </div>
+        <div class="scroll" role="region" aria-label="装置剖面，可横向滚动" tabindex="0">
+          <svg id="device" class="diagram" role="img" aria-label="0 号圆板、漂移圆筒、间隙电场与电子运动">
+            <defs>
+              <linearGradient id="high-metal" x2="0" y2="1">
+                <stop stop-color="#ffe0d4"/><stop offset="1" stop-color="#d88c79"/>
+              </linearGradient>
+              <linearGradient id="low-metal" x2="0" y2="1">
+                <stop stop-color="#d7eaff"/><stop offset="1" stop-color="#739ed4"/>
+              </linearGradient>
+            </defs>
+            <g id="wiring" fill="none" stroke-width="1.6" opacity=".65"></g>
+            <g id="chambers"></g>
+            <g id="fields"></g>
+            <g id="flash" visibility="hidden">
+              <rect x="1" y="63" width="28" height="94" rx="6" fill="var(--force)" opacity=".2"/>
+              <path d="M5 141H24M18 135L24 141L18 147" fill="none" stroke="var(--force)" stroke-width="3"/>
+            </g>
+            <g id="electron">
+              <circle cy="110" r="13" fill="#83f2bd" opacity=".18"/>
+              <circle cy="110" r="8" fill="#d9ffec" stroke="#43c995" stroke-width="2"/>
+              <path d="M-4 110H4" stroke="#0e4137" stroke-width="2"/>
+            </g>
+            <g id="velocity" stroke="var(--velocity)" stroke-width="2.5" fill="none">
+              <path id="velocity-line"/>
+            </g>
+          </svg>
+        </div>
+      </section>
+      <section class="panel plot chart" aria-labelledby="wave-title">
+        <div class="heading">
+          <h2 id="wave-title">电压 U–t 与速度 v–t</h2>
+          <div class="legend">
+            <span><i class="switch">▲</i>电压变号</span>
+            <span><i class="gap">●</i>电子过间隙</span>
+            <span><i class="speed">━</i>速度 v</span>
+          </div>
+        </div>
+        <div class="scroll" role="region" aria-label="电压与速度时间图，可横向滚动" tabindex="0">
+          <div class="charts">
+            <svg id="wave" class="wave" viewBox="0 0 430 207" role="img"
+                 aria-label="电源电压方波。纵轴 ±u，横轴 t/T。每 T/4 变号一次，T/2 时刻电子出筒。">
+              <g id="axes"></g>
+              <g id="signal"></g>
+              <g id="events"></g>
+              <line id="cursor" y1="21" y2="151" stroke="#263844" stroke-width="1.6" stroke-dasharray="4 3"/>
+              <circle id="voltage-point" r="5" fill="var(--accent)" stroke="white" stroke-width="2"/>
+            </svg>
+            <svg id="vchart" class="wave" viewBox="0 0 430 207" role="img"
+                 aria-label="电子速度阶梯图。纵轴 v/v1，横轴 t/T。每 T/2 过隙一次，共八级台阶，逐级变矮。">
+              <g id="v-axes"></g>
+              <g id="v-signal"></g>
+              <line id="v-cursor" y1="21" y2="151" stroke="#263844" stroke-width="1.6" stroke-dasharray="4 3"/>
+              <circle id="v-point" r="5" fill="var(--speed)" stroke="white" stroke-width="2"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+    </div>
+    <aside class="panel" aria-label="播放控制与电子状态">
+      <div class="controls">
+        <button id="play" type="button">播放</button>
+        <button id="reset" type="button">重置</button>
+        <button id="next" type="button">下一关键时刻</button>
+        <button id="fullscreen" type="button">全屏</button>
+      </div>
+      <label class="rate">播放速度
+        <select id="rate">
+          <option value=".25">0.25×</option>
+          <option value=".5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+        </select>
+      </label>
+      <div class="seek">
+        <div class="time-label"><label for="seek">时间 t/T</label><output id="time" for="seek" aria-live="off"></output></div>
+        <input id="seek" type="range" min="0" step=".001" value="0">
+      </div>
+      <section class="state" aria-labelledby="state-title">
+        <h2 id="state-title">当前状态</h2>
+        <dl>
+          <div class="location"><dt>电子位置</dt><dd id="position"></dd></div>
+          <div><dt>速度 v/v₁</dt><dd id="speed"></dd></div>
+          <div><dt>动能 K/(eu)</dt><dd id="energy"></dd></div>
+          <div><dt>电场力</dt><dd id="force"></dd></div>
+          <div><dt>电压 U</dt><dd id="voltage"></dd></div>
+        </dl>
+      </section>
+      <p id="note" aria-live="polite"></p>
+    </aside>
+  </div>
+</main>
+<script>
+"use strict";
+
+// 筒数、首筒绘图长度及演示速度。实际时间统一用 τ = t/T。
+const tubeCount = 8;
+const firstLength = 49;
+const gapWidth = 30;
+const periodsPerSecond = 0.25;
+const endTime = tubeCount / 2;
+const svgNS = "http://www.w3.org/2000/svg";
+const byId = id => document.getElementById(id);
+const seek = byId("seek");
+const rate = byId("rate");
+const play = byId("play");
+const next = byId("next");
+const readouts = Object.fromEntries(
+  ["time", "position", "speed", "energy", "force", "voltage", "note"].map(id => [id, byId(id)])
+);
+
+function svg(parent, tag, attributes, label) {
+  const element = document.createElementNS(svgNS, tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  if (label !== undefined) element.textContent = label;
+  parent.append(element);
+  return element;
+}
+
+const chambers = byId("chambers");
+const fields = byId("fields");
+const plate = { x: 45, width: 12, walls: [], label: null };
+const tubes = [];
+const conductors = [plate];
+const arrows = [];
+let right = plate.x + plate.width;
+
+for (let n = 1; n <= tubeCount; n++) {
+  const tube = { x: right + gapWidth, width: firstLength * Math.sqrt(n), walls: [] };
+  tubes.push(tube);
+  conductors.push(tube);
+  const arrow = svg(fields, "g", {});
+  svg(arrow, "path", {
+    d: "M-10 0H9 M4 -5L9 0L4 5", fill: "none", stroke: "var(--field)",
+    "stroke-width": 1.8, "stroke-dasharray": "3 2"
+  });
+  arrows.push({ element: arrow, x: right + gapWidth / 2 });
+  right = tube.x + tube.width;
+}
+
+byId("device").setAttribute("viewBox", `0 0 ${right + 73} 251`);
+const sourceX = right + 48;
+const wiring = byId("wiring");
+const oddWire = svg(wiring, "path", {});
+const evenWire = svg(wiring, "path", {});
+let oddPath = `M${tubes[0].x + 5} 14H${sourceX}V96`;
+let evenPath = `M${plate.x + 6} 212H${sourceX}V124`;
+svg(wiring, "circle", { cx: sourceX, cy: 110, r: 14, stroke: "#afc8d7" });
+svg(wiring, "path", {
+  d: `M${sourceX - 7} 110h4v-5h6v10h4v-5`, stroke: "#afc8d7"
+});
+svg(chambers, "text", { x: sourceX - 7, y: 184, "text-anchor": "end", class: "neutral" }, "电源");
+svg(chambers, "line", {
+  x1: plate.x, y1: 110, x2: right + 20, y2: 110,
+  stroke: "#527584", "stroke-dasharray": "5 6"
+});
+
+conductors.forEach((conductor, n) => {
+  const { x, width } = conductor;
+  const center = x + width / 2;
+  const walls = n === 0 ? [[55, 110]] : [[55, 18], [147, 18]];
+  if (n % 2 === 1) oddPath += `M${x + 5} 14V55`;
+  else evenPath += `M${x + (n === 0 ? 6 : 5)} 165V212`;
+  conductor.walls = walls.map(([y, height]) =>
+    svg(chambers, "rect", { x, y, width, height, rx: 2 })
+  );
+  svg(chambers, "text", { x: center, y: 41, "text-anchor": "middle", class: "tube-label" }, n);
+  conductor.label = svg(chambers, "text", {
+    x: n === 0 ? center - 13 : center, y: 190, "text-anchor": "middle", class: "potential"
+  });
+});
+oddWire.setAttribute("d", oddPath);
+evenWire.setAttribute("d", evenPath);
+
+svg(chambers, "text", { x: plate.x + 6, y: 239, "text-anchor": "middle", class: "neutral" }, "圆板");
+svg(chambers, "text", { x: tubes[0].x, y: 239, class: "neutral" }, "筒内 E = 0");
+svg(chambers, "text", { x: right, y: 239, "text-anchor": "end", class: "neutral" }, "运动方向 →");
+
+// 四分之一周期是精确的二进制小数。奇数刻度变号，偶数刻度过隙或结束。
+const ticks = Array.from({ length: tubeCount * 2 + 1 }, (_, quarter) => quarter / 4);
+function voltageSign(time) {
+  const quarter = Math.floor(time * 4);
+  return Math.floor((quarter + 1) / 2) % 2 === 0 ? 1 : -1;
+}
+function tickLabel(quarter) {
+  if (quarter === 0) return "0";
+  return quarter === 4 ? "T" : `${quarter / 4}T`;
+}
+
+// 两图共用同一条时间映射，横向像素位置一一对应。
+const chartX = time => 56 + (time / endTime) * 364;
+const chartY = sign => sign > 0 ? 44 : 115;
+const speedY = value => 151 - (value / 3) * 121;
+const axes = byId("axes");
+const events = byId("events");
+const vAxes = byId("v-axes");
+
+svg(axes, "text", { x: 34, y: 19, class: "axis-label" }, "U");
+svg(axes, "text", { x: 424, y: 19, "text-anchor": "end", class: "axis-label" }, "t/T");
+[[44, "+u"], [79.5, "0"], [115, "−u"]].forEach(([y, label]) => {
+  svg(axes, "line", { x1: 56, y1: y, x2: 420, y2: y, class: y === 79.5 ? "axis" : "grid" });
+  svg(axes, "text", { x: 46, y: y + 5, "text-anchor": "end" }, label);
+});
+svg(axes, "line", { x1: 56, y1: 23, x2: 56, y2: 151, class: "axis" });
+svg(axes, "text", { x: 56, y: 202 }, "每 T/4 变号，电子正在筒内中点");
+
+const vTitle = svg(vAxes, "text", { x: 22, y: 19, class: "axis-label" }, "v/v");
+svg(vTitle, "tspan", { dy: "4", "font-size": "11" }, "1");
+svg(vAxes, "text", { x: 424, y: 19, "text-anchor": "end", class: "axis-label" }, "t/T");
+[[3, "3"], [2, "2"], [1, "1"], [0, "0"]].forEach(([value, label]) => {
+  const y = speedY(value);
+  svg(vAxes, "line", { x1: 56, y1: y, x2: 420, y2: y, class: value === 0 ? "axis" : "grid" });
+  svg(vAxes, "text", { x: 46, y: y + 5, "text-anchor": "end" }, label);
+});
+svg(vAxes, "line", { x1: 56, y1: 23, x2: 56, y2: 151, class: "axis" });
+svg(vAxes, "text", { x: 56, y: 202 }, "每 T/2 过隙一次，速度跳升一级");
+
+let path = `M${chartX(0)} ${chartY(1)}`;
+let speedPath = `M${chartX(0) + 2} 151`;
+ticks.forEach((time, quarter) => {
+  const x = chartX(time);
+  const reverses = quarter % 2 === 1;
+  const crosses = !reverses && time < endTime;
+  svg(axes, "line", { x1: x, y1: 30, x2: x, y2: 151, class: "grid" });
+  svg(vAxes, "line", { x1: x, y1: 30, x2: x, y2: 151, class: "grid" });
+  if (quarter % 4 === 0) {
+    const label = tickLabel(quarter);
+    svg(axes, "text", { x, y: 180, "text-anchor": "middle", class: "axis-label" }, label);
+    svg(vAxes, "text", { x, y: 180, "text-anchor": "middle", class: "axis-label" }, label);
+  }
+  if (reverses) {
+    path += `H${x}V${chartY(voltageSign(time))}`;
+    svg(events, "path", { d: `M${x} 127l-4.5 8h9Z`, fill: "var(--switch)" });
+  } else if (crosses) {
+    svg(events, "circle", { cx: x, cy: 143, r: 4, fill: "var(--gap)" });
+  }
+});
+path += `H${chartX(endTime)}`;
+svg(byId("signal"), "path", { d: path, class: "signal" });
+
+// 速度阶梯：每筒一段平台，高度按 v/v₁ = √n 递增，逐级变矮。
+for (let n = 1; n <= tubeCount; n++) {
+  speedPath += `V${speedY(Math.sqrt(n))}H${chartX(n / 2)}`;
+}
+svg(byId("v-signal"), "path", { d: speedPath, class: "speed-curve" });
+
+seek.max = endTime;
+let time = 0;
+let released = false; // 同一物理时刻 t=0 的释放前与首次加速后两种状态。
+let playing = false;
+let frameId = 0;
+let previousFrame;
+
+function render() {
+  const ended = time === endTime;
+  const sign = voltageSign(time);
+  const n = Math.min(tubeCount, Math.floor(time * 2) + 1);
+  const entered = (n - 1) / 2;
+  const elapsed = time - entered;
+  const tube = tubes[n - 1];
+  const x = released ? tube.x + 2 * elapsed * tube.width : plate.x + plate.width / 2;
+  const midpoint = released && elapsed === .25;
+  const crossing = released && !ended && elapsed < .055;
+
+  oddWire.setAttribute("stroke", sign > 0 ? "var(--high)" : "var(--low)");
+  evenWire.setAttribute("stroke", sign > 0 ? "var(--low)" : "var(--high)");
+  conductors.forEach((conductor, index) => {
+    const high = index % 2 === 1 ? sign > 0 : sign < 0;
+    for (const wall of conductor.walls) {
+      wall.setAttribute("fill", high ? "url(#high-metal)" : "url(#low-metal)");
+    }
+    conductor.label.setAttribute("style", `fill:var(--${high ? "high" : "low"})`);
+    conductor.label.textContent = high ? "+" : "−";
+  });
+  arrows.forEach(({ element, x }, index) => {
+    // 间隙电场从高电势指向低电势。0—1 间隙在 U>0 时向左。
+    const direction = index % 2 === 0 ? -sign : sign;
+    element.setAttribute("transform", `translate(${x} 124) scale(${direction} 1)`);
+  });
+
+  byId("electron").setAttribute("transform", `translate(${x} 0)`);
+  byId("velocity").setAttribute("visibility", released ? "visible" : "hidden");
+  const length = 17 + 5 * Math.sqrt(n);
+  byId("velocity-line").setAttribute("d",
+    `M${x} 89h${length}m-6 -4l6 4l-6 4`
+  );
+  byId("flash").setAttribute("visibility", crossing ? "visible" : "hidden");
+  byId("flash").setAttribute("transform", `translate(${tube.x - gapWidth} 0)`);
+
+  const cx = chartX(time);
+  for (const id of ["cursor", "v-cursor"]) {
+    byId(id).setAttribute("x1", cx);
+    byId(id).setAttribute("x2", cx);
+  }
+  byId("voltage-point").setAttribute("cx", cx);
+  byId("voltage-point").setAttribute("cy", chartY(sign));
+  byId("v-point").setAttribute("cx", cx);
+  byId("v-point").setAttribute("cy", speedY(released ? Math.sqrt(n) : 0));
+
+  const timeLabel = time === 0 && released ? "0⁺" : time.toFixed(3);
+  const position = !released ? "0 号圆板中央" : ended ? `第 ${n} 筒末端`
+    : midpoint ? `第 ${n} 筒中点` : elapsed === 0 ? `第 ${n} 筒入口` : `第 ${n} 筒内`;
+  const values = {
+    time: timeLabel, position,
+    speed: released ? Math.sqrt(n).toFixed(3) : "0",
+    energy: released ? String(n) : "0",
+    force: released ? "0" : "待释放",
+    voltage: sign > 0 ? "+u" : "−u",
+    note: !released ? "电子静止。播放后在 t = 0 瞬时完成首次过隙加速。"
+      : ended ? `到达第 ${n} 筒末端，演示结束。`
+      : elapsed >= .25 && n === 1 ? "首次换向发生在 T/4，电子恰在第 1 筒中点。通过整个第 1 筒要用 T/2。"
+      : elapsed >= .25 ? "电压换向时，电子在筒内中点。筒内电场力为零，速度保持不变。"
+      : elapsed < .125 ? `${n - 1}—${n} 间隙的电场向左，电子受力向右，动能增加 eu。进入圆筒后匀速。`
+      : "电子在筒内匀速前进。到达下一间隙时，电场方向已适合加速。"
+  };
+
+  for (const [id, value] of Object.entries(values)) {
+    if (readouts[id].textContent !== value) readouts[id].textContent = value;
+  }
+  seek.value = time;
+  seek.setAttribute("aria-valuetext", `t/T = ${timeLabel}`);
+  next.disabled = ended;
+  play.textContent = playing ? "暂停" : ended ? "重新播放" : "播放";
+}
+
+function pause() {
+  playing = false;
+  cancelAnimationFrame(frameId);
+  previousFrame = undefined;
+}
+
+function step(timestamp) {
+  if (previousFrame !== undefined) {
+    const seconds = Math.min((timestamp - previousFrame) / 1000, .1);
+    time = Math.min(endTime, time + seconds * periodsPerSecond * Number(rate.value));
+  }
+  previousFrame = timestamp;
+  if (time === endTime) pause();
+  render();
+  if (playing) frameId = requestAnimationFrame(step);
+}
+
+play.addEventListener("click", () => {
+  if (playing) {
+    pause();
+  } else {
+    if (time === endTime) time = 0;
+    released = true;
+    playing = true;
+    frameId = requestAnimationFrame(step);
+  }
+  render();
+});
+byId("reset").addEventListener("click", () => {
+  pause();
+  time = 0;
+  released = false;
+  render();
+});
+seek.addEventListener("input", () => {
+  const requestedTime = Number(seek.value);
+  pause();
+  time = requestedTime;
+  released = time > 0;
+  render();
+});
+next.addEventListener("click", () => {
+  pause();
+  if (released) time = ticks.find(tick => tick > time) ?? endTime;
+  released = true;
+  render();
+});
+
+const fullscreenButton = byId("fullscreen");
+const stage = document.querySelector("main");
+fullscreenButton.disabled = !document.fullscreenEnabled;
+if (fullscreenButton.disabled) fullscreenButton.textContent = "全屏不可用";
+
+fullscreenButton.addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement === stage) await document.exitFullscreen();
+    else await stage.requestFullscreen();
+  } catch {
+    window.alert("浏览器未能切换全屏。");
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  fullscreenButton.textContent = document.fullscreenElement === stage ? "退出全屏" : "全屏";
+});
+
+render();
+</script>
+</body>
+</html>

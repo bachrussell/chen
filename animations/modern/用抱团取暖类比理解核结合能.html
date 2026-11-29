@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>核反应 · 抱团取暖类比</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;500;700;900&display=swap" rel="stylesheet"></noscript>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root{--bg:#080c18;--fg:#e8e6e3;--muted:#6a7088;--accent:#f0a030;--card:#111628;--border:#2a2e3d;--proton:#ff6b4a;--neutron:#4a9eff;--bond-gold:#ffcc44}
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Noto Sans SC',sans-serif;background:var(--bg);color:var(--fg);overflow:hidden;height:100vh;width:100vw}
+        canvas{display:block;position:fixed;top:0;left:0;width:100%;height:100%}
+        .title-bar{position:fixed;top:18px;left:50%;transform:translateX(-50%);text-align:center;z-index:10;pointer-events:none}
+        .title-bar h1{font-size:clamp(18px,3vw,30px);font-weight:900;letter-spacing:3px;color:var(--fg);text-shadow:0 0 30px rgba(240,160,48,0.25)}
+        .title-bar p{font-size:clamp(10px,1.4vw,13px);color:var(--muted);margin-top:4px;font-weight:300}
+        .controls{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);display:flex;gap:14px;z-index:10}
+        .btn{padding:12px 26px;border:2px solid;border-radius:14px;font-family:'Noto Sans SC',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:all 0.3s ease;display:flex;align-items:center;gap:8px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);user-select:none}
+        .btn-fuse{background:rgba(240,160,48,0.12);border-color:var(--accent);color:var(--accent)}
+        .btn-fuse:hover:not(:disabled){background:rgba(240,160,48,0.28);box-shadow:0 0 24px rgba(240,160,48,0.3);transform:translateY(-1px)}
+        .btn-split{background:rgba(80,180,255,0.12);border-color:#50b4ff;color:#50b4ff}
+        .btn-split:hover:not(:disabled){background:rgba(80,180,255,0.28);box-shadow:0 0 24px rgba(80,180,255,0.3);transform:translateY(-1px)}
+        .btn:disabled{opacity:0.25;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+        .btn:active:not(:disabled){transform:translateY(1px)!important}
+        .legend{position:fixed;top:80px;right:20px;z-index:10;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+        .legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+        .legend-dot{width:10px;height:10px;border-radius:50%}
+        @media(prefers-reduced-motion:reduce){.btn{transition:none}}
+    </style>
+</head>
+<body>
+    <div class="title-bar">
+        <h1>核反应 · 抱团取暖类比</h1>
+        <p>放出能量 → 感觉冷 → 抱紧 &nbsp;|&nbsp; 每次抱紧释放更多能量，越来越冷</p>
+    </div>
+    <canvas id="canvas"></canvas>
+    <div class="controls">
+        <button class="btn btn-fuse" id="btnFuse" aria-label="再抱紧一点">
+            <i class="fas fa-snowflake"></i> 再抱紧一点
+        </button>
+        <button class="btn btn-split" id="btnSplit" disabled aria-label="裂开吸收能量">
+            <i class="fas fa-sun"></i> 裂开（吸收能量）
+        </button>
+    </div>
+    <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--proton)"></div>质子</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--neutron)"></div>中子</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--bond-gold)"></div>结合能</div>
+    </div>
+
+<script>
+/* ========================================
+   核反应抱团取暖类比 - 双能量条版
+   左条：当前能量（蓝色，负值从顶往下涨）
+   右条：结合能（红色，正值从底往上涨）
+   聚变浮动文字：蓝色大号 -MeV
+   裂变浮动文字：红色大号 +MeV
+   ======================================== */
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const btnFuse = document.getElementById('btnFuse');
+const btnSplit = document.getElementById('btnSplit');
+
+function resize() {
+    canvas.width = window.innerWidth * devicePixelRatio;
+    canvas.height = window.innerHeight * devicePixelRatio;
+    ctx.scale(devicePixelRatio, devicePixelRatio);
+}
+resize();
+window.addEventListener('resize', () => { ctx.setTransform(1,0,0,1,0,0); resize(); });
+
+function W() { return window.innerWidth; }
+function H() { return window.innerHeight; }
+function CX() { return W() / 2; }
+function CY() { return H() / 2; }
+
+const NUCLEON_COUNT = 6;
+const FREE_R = 165;
+const TOTAL_BE = 15.0;
+
+const LEVELS = [
+    { targetR: 82,  glow: 0.25, cold: 0.18, dE: 2.0, flashR: 100, dur: 1.4 },
+    { targetR: 56,  glow: 0.40, cold: 0.38, dE: 3.5, flashR: 150, dur: 1.2 },
+    { targetR: 36,  glow: 0.60, cold: 0.58, dE: 4.5, flashR: 200, dur: 1.0 },
+    { targetR: 18,  glow: 0.85, cold: 0.78, dE: 5.0, flashR: 260, dur: 0.85 },
+];
+
+function easeInOut(t) { return t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2; }
+function easeOutBack(t) { const c=1.7; return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2); }
+function lerp(a, b, t) { return a + (b-a) * t; }
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function lerpRGB(c1, c2, t) {
+    t = clamp(t, 0, 1);
+    return [Math.round(c1[0]+(c2[0]-c1[0])*t), Math.round(c1[1]+(c2[1]-c1[1])*t), Math.round(c1[2]+(c2[2]-c1[2])*t)];
+}
+function rgbStr(c) { return `rgb(${c[0]},${c[1]},${c[2]})`; }
+function rgbaStr(c, a) { return `rgba(${c[0]},${c[1]},${c[2]},${a})`; }
+
+const PROTON_N = [255,107,74], PROTON_C = [80,140,255];
+const NEUTRON_N = [74,158,255], NEUTRON_C = [20,55,190];
+
+let state = 'free', stateTimer = 0, globalTime = 0;
+let bindLevel = 0, pendingLevel = 0;
+let energyLevel = 0, targetEnergyLevel = 0;
+let currentBE = 0, targetBE = 0;
+let currentCold = 0, targetCold = 0;
+let heatSpawnAccum = 0;
+
+// 裂变时记录需要显示的能量
+let splitEnergy = 0;
+
+let ann = { text: '', alpha: 0, timer: 0, color: '#fff' };
+function announce(t, c) { ann.text = t; ann.alpha = 1; ann.timer = 2; ann.color = c || '#fff'; }
+
+const floats = [];
+class FloatText {
+    constructor(text, x, y, color, size) {
+        this.text = text; this.x = x; this.y = y; this.sy = y;
+        this.color = color; this.size = size || 24;
+        this.life = 2.5; this.maxLife = 2.5; this.scale = 0;
+    }
+    update(dt) {
+        this.life -= dt;
+        const t = 1 - this.life / this.maxLife;
+        this.y = this.sy - t * 90;
+        this.scale = t < 0.12 ? easeOutBack(t / 0.12) : 1;
+    }
+    draw(c) {
+        const a = this.life < 0.6 ? this.life / 0.6 : 1;
+        c.save(); c.globalAlpha = clamp(a, 0, 1);
+        c.translate(this.x, this.y);
+        const s = clamp(this.scale, 0, 1.2); c.scale(s, s);
+        c.font = `900 ${this.size}px "Noto Sans SC"`;
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.shadowColor = this.color; c.shadowBlur = 22;
+        c.fillStyle = this.color; c.fillText(this.text, 0, 0);
+        // 描边让大字更清晰
+        c.strokeStyle = 'rgba(0,0,0,0.4)'; c.lineWidth = 1.5;
+        c.strokeText(this.text, 0, 0);
+        c.shadowBlur = 0; c.restore();
+    }
+    get dead() { return this.life <= 0; }
+}
+
+const dust = [];
+for (let i = 0; i < 60; i++) {
+    dust.push({ x: Math.random(), y: Math.random(), sz: Math.random()*1.6+0.4, sp: Math.random()*0.008+0.002, a: Math.random()*0.2+0.05, ph: Math.random()*Math.PI*2 });
+}
+
+const particles = [];
+class Particle {
+    constructor(x, y, vx, vy, col, life, sz) {
+        this.x = x; this.y = y; this.vx = vx; this.vy = vy;
+        this.color = col; this.life = life; this.maxLife = life;
+        this.size = sz || (2 + Math.random() * 3);
+    }
+    update(dt) { this.x += this.vx*dt; this.y += this.vy*dt; this.vx *= 0.97; this.vy *= 0.97; this.life -= dt; }
+    draw(c) {
+        const a = clamp(this.life/this.maxLife, 0, 1);
+        const r = Math.max(1, this.size*(0.4+0.6*a));
+        const outerR = Math.max(2, r*2.5);
+        const grd = c.createRadialGradient(this.x, this.y, 0, this.x, this.y, outerR);
+        grd.addColorStop(0, this.color.replace('1)', `${a*0.85})`));
+        grd.addColorStop(0.4, this.color.replace('1)', `${a*0.3})`));
+        grd.addColorStop(1, this.color.replace('1)', '0)'));
+        c.beginPath(); c.arc(this.x, this.y, outerR, 0, Math.PI*2);
+        c.fillStyle = grd; c.fill();
+    }
+    get dead() { return this.life <= 0; }
+}
+
+function spawnHeatFromNucleon(nucleon, intensity) {
+    const bodyParts = [{ox:0,oy:-22},{ox:-4,oy:-9},{ox:4,oy:-9},{ox:0,oy:0},{ox:-2,oy:13},{ox:2,oy:13}];
+    const part = bodyParts[Math.floor(Math.random()*bodyParts.length)];
+    const px = nucleon.x + part.ox + (Math.random()-.5)*8;
+    const py = nucleon.y + part.oy + (Math.random()-.5)*8;
+    const angle = Math.random()*Math.PI*2;
+    const speed = (20+Math.random()*45)*(0.8+intensity*0.4);
+    const sz = (1.8+Math.random()*2.2)*(0.8+intensity*0.3);
+    const col = intensity > 0.4 ? (Math.random()>.3?'rgba(255,230,90,1)':'rgba(255,180,60,1)') : 'rgba(255,180,60,1)';
+    particles.push(new Particle(px, py, Math.cos(angle)*speed, Math.sin(angle)*speed, col, 0.6+Math.random()*0.7+intensity*0.3, sz));
+}
+function spawnHeatFromNucleons(count, intensity) {
+    for (let i = 0; i < count; i++) spawnHeatFromNucleon(nucleons[Math.floor(Math.random()*nucleons.length)], intensity);
+}
+
+let rings = [];
+function addRing(maxR, col) { rings.push({ r:0, maxR:maxR||150, alpha:1, color:col||'rgba(255,200,60,' }); }
+
+function spawnImpact(count) {
+    const cx = CX(), cy = CY();
+    for (let i = 0; i < count; i++) {
+        const ang = Math.random()*Math.PI*2, spd = 60+Math.random()*110;
+        particles.push(new Particle(cx+(Math.random()-.5)*16, cy+(Math.random()-.5)*16, Math.cos(ang)*spd, Math.sin(ang)*spd, 'rgba(120,210,255,1)', 0.7+Math.random()*0.7, 2+Math.random()*2.5));
+    }
+}
+
+let eBall = null;
+class EnergyBall {
+    constructor() {
+        const cx = CX(), cy = CY(), ang = -Math.PI/4+Math.random()*0.5-0.25;
+        const dist = Math.max(W(), H())*0.6;
+        this.sx = cx+Math.cos(ang)*dist; this.sy = cy+Math.sin(ang)*dist;
+        this.tx = cx; this.ty = cy; this.prog = 0; this.arrived = false; this.sw = 0; this.tt = 0;
+    }
+    update(dt) {
+        if (!this.arrived) {
+            this.prog += 0.7*dt; this.tt += dt;
+            if (this.tt > 0.03) {
+                this.tt = 0;
+                const t = easeInOut(Math.min(this.prog,1));
+                const px = lerp(this.sx,this.tx,t), py = lerp(this.sy,this.ty,t);
+                particles.push(new Particle(px+(Math.random()-.5)*6, py+(Math.random()-.5)*6, (Math.random()-.5)*25, (Math.random()-.5)*25, 'rgba(150,220,255,1)', 0.4+Math.random()*0.3, 1.5+Math.random()*1.5));
+            }
+            if (this.prog >= 1) { this.arrived = true; this.sw = 1; spawnImpact(25); }
+        } else { this.sw -= dt*1.8; if (this.sw < 0) this.sw = 0; }
+    }
+    draw(c) {
+        if (!this.arrived) {
+            const t = easeInOut(Math.min(this.prog,1));
+            const px = lerp(this.sx,this.tx,t), py = lerp(this.sy,this.ty,t), r = 14;
+            const grd = c.createRadialGradient(px,py,0,px,py,r*4);
+            grd.addColorStop(0,'rgba(200,240,255,0.7)'); grd.addColorStop(0.3,'rgba(100,200,255,0.3)'); grd.addColorStop(1,'rgba(100,200,255,0)');
+            c.beginPath(); c.arc(px,py,r*4,0,Math.PI*2); c.fillStyle = grd; c.fill();
+            c.beginPath(); c.arc(px,py,r,0,Math.PI*2); c.fillStyle = 'rgba(255,255,255,0.9)'; c.fill();
+            c.fillStyle = 'rgba(180,230,255,0.85)'; c.font = 'bold 11px "Noto Sans SC"'; c.textAlign = 'center';
+            c.fillText('能量', px, py - r*2 - 4);
+        }
+        if (this.sw > 0) {
+            const r1 = 220*(1-this.sw);
+            c.beginPath(); c.arc(this.tx,this.ty,Math.max(1,r1),0,Math.PI*2);
+            c.strokeStyle = `rgba(120,210,255,${this.sw*0.6})`; c.lineWidth = 2.5*this.sw; c.stroke();
+        }
+    }
+}
+
+function getTargetR() {
+    if (state === 'free') return FREE_R;
+    if (state === 'tightening') {
+        const prev = bindLevel === 0 ? FREE_R : LEVELS[bindLevel-1].targetR;
+        const next = LEVELS[pendingLevel-1].targetR;
+        const p = clamp(stateTimer / LEVELS[pendingLevel-1].dur, 0, 1);
+        return lerp(prev, next, easeInOut(p));
+    }
+    if (state === 'bound') return bindLevel > 0 ? LEVELS[bindLevel-1].targetR : FREE_R;
+    if (state === 'absorbing') return bindLevel > 0 ? LEVELS[bindLevel-1].targetR : FREE_R;
+    if (state === 'heating') {
+        const fromR = bindLevel > 0 ? LEVELS[bindLevel-1].targetR : FREE_R;
+        const p = clamp(stateTimer / 2.5, 0, 1);
+        return lerp(fromR, FREE_R, easeInOut(p));
+    }
+    return FREE_R;
+}
+
+const nucleons = [];
+class Nucleon {
+    constructor(type, idx) {
+        this.type = type; this.idx = idx;
+        this.baseAngle = (idx/NUCLEON_COUNT)*Math.PI*2 - Math.PI/2;
+        this.x = CX()+Math.cos(this.baseAngle)*FREE_R;
+        this.y = CY()+Math.sin(this.baseAngle)*FREE_R;
+        this.armL = 0.35; this.armR = 0.35;
+        this.tArmL = 0.35; this.tArmR = 0.35;
+        this.cold = 0; this.tCold = 0;
+        this.glow = 0; this.tGlow = 0;
+        this.sweat = 0; this.tSweat = 0;
+        this.heatGlow = 0; this.tHeatGlow = 0;
+        this.driftPh = Math.random()*Math.PI*2;
+        this.legPh = Math.random()*Math.PI*2;
+    }
+    update(dt) {
+        const tR = getTargetR();
+        let driftX = 0, driftY = 0;
+        const cLvl = bindLevel > 0 ? LEVELS[bindLevel-1].cold : 0;
+        switch (state) {
+            case 'free':
+                this.tArmL=0.35;this.tArmR=0.35;this.tCold=0;this.tGlow=0;this.tSweat=0;this.tHeatGlow=0;
+                driftX=Math.sin(globalTime*0.6+this.driftPh)*6; driftY=Math.cos(globalTime*0.8+this.driftPh*1.3)*4;
+                break;
+            case 'tightening': {
+                const lv=LEVELS[pendingLevel-1]; const p=clamp(stateTimer/lv.dur,0,1); const ep=easeInOut(p);
+                this.tArmL=lerp(0.35,-0.65,ep); this.tArmR=lerp(0.35,-0.65,ep);
+                this.tCold=lv.cold*ep; this.tGlow=lv.glow*ep; this.tSweat=0; this.tHeatGlow=0.4+ep*0.6;
+                break;
+            }
+            case 'bound':
+                this.tArmL=-0.65;this.tArmR=-0.65;this.tCold=cLvl;this.tGlow=cLvl*0.6;this.tSweat=0;this.tHeatGlow=0;
+                break;
+            case 'absorbing':
+                this.tArmL=-0.65;this.tArmR=-0.65;this.tCold=lerp(cLvl,cLvl*0.4,clamp(stateTimer/1.2,0,1));this.tGlow=0.4;this.tSweat=0;this.tHeatGlow=0;
+                break;
+            case 'heating': {
+                const p=clamp(stateTimer/2.5,0,1); const ep=easeInOut(p);
+                this.tArmL=lerp(-0.65,2.0,ep); this.tArmR=lerp(-0.65,0.4,ep);
+                this.tCold=lerp(cLvl*0.4,0,ep); this.tGlow=lerp(0.4,0,ep); this.tSweat=ep; this.tHeatGlow=0;
+                break;
+            }
+        }
+        const cx=CX(), cy=CY();
+        const tx=cx+Math.cos(this.baseAngle)*tR+driftX, ty=cy+Math.sin(this.baseAngle)*tR+driftY;
+        const spd=6*dt;
+        this.x+=(tx-this.x)*spd; this.y+=(ty-this.y)*spd;
+        this.armL+=(this.tArmL-this.armL)*spd; this.armR+=(this.tArmR-this.armR)*spd;
+        this.cold+=(this.tCold-this.cold)*spd; this.glow+=(this.tGlow-this.glow)*spd;
+        this.sweat+=(this.tSweat-this.sweat)*spd; this.heatGlow+=(this.tHeatGlow-this.heatGlow)*spd;
+    }
+    draw(c, time) {
+        c.save(); c.translate(this.x, this.y);
+        const isProton = this.type==='proton';
+        const baseCol = isProton ? PROTON_N : NEUTRON_N;
+        const coldCol = isProton ? PROTON_C : NEUTRON_C;
+        const cold = clamp(this.cold,0,1);
+        const bodyRGB = lerpRGB(baseCol,coldCol,cold);
+        const headRGB = lerpRGB(baseCol,coldCol,clamp(cold*1.2,0,1));
+        const bodyCol = rgbStr(bodyRGB);
+        const sh = (freq,amp) => Math.sin(time*freq+this.idx*2.1)*cold*amp;
+        const shY = (freq,amp) => Math.cos(time*freq+this.idx*1.7)*cold*amp;
+
+        if (this.heatGlow > 0.02) {
+            const hg = this.heatGlow, pulse = 0.7+0.3*Math.sin(time*6+this.idx), a = hg*pulse*0.3;
+            const grd = c.createRadialGradient(0,-8,0,0,-8,50);
+            grd.addColorStop(0,`rgba(255,200,60,${a})`); grd.addColorStop(0.5,`rgba(255,160,30,${a*0.3})`); grd.addColorStop(1,'rgba(255,120,20,0)');
+            c.beginPath(); c.arc(0,-8,50,0,Math.PI*2); c.fillStyle = grd; c.fill();
+            if (hg > 0.3) {
+                const numRays = Math.floor(hg*8);
+                c.strokeStyle = `rgba(255,200,80,${hg*0.25*pulse})`; c.lineWidth = 1;
+                for (let i=0;i<numRays;i++) {
+                    const rayAng = (i/numRays)*Math.PI*2+time*1.5+this.idx;
+                    const innerR=18, outerR=24+hg*14+Math.sin(time*4+i)*4;
+                    c.beginPath(); c.moveTo(Math.cos(rayAng)*innerR,-8+Math.sin(rayAng)*innerR);
+                    c.lineTo(Math.cos(rayAng)*outerR,-8+Math.sin(rayAng)*outerR); c.stroke();
+                }
+            }
+        }
+        if (cold > 0.2) {
+            const gRGB = lerpRGB([255,180,60],[100,180,255],cold);
+            const grd = c.createRadialGradient(0,-5,0,0,-5,55);
+            grd.addColorStop(0,rgbaStr(gRGB,0.2*this.glow)); grd.addColorStop(0.5,rgbaStr(gRGB,0.05*this.glow)); grd.addColorStop(1,rgbaStr(gRGB,0));
+            c.beginPath(); c.arc(0,-5,55,0,Math.PI*2); c.fillStyle = grd; c.fill();
+        }
+        if (cold > 0.2) {
+            const fA = (cold-0.2)/0.8*0.18;
+            const fG = c.createRadialGradient(0,-22,0,0,-22,16);
+            fG.addColorStop(0,`rgba(160,210,255,${fA})`); fG.addColorStop(1,'rgba(160,210,255,0)');
+            c.beginPath(); c.arc(0,-22,16,0,Math.PI*2); c.fillStyle = fG; c.fill();
+        }
+        c.lineCap = 'round'; c.lineJoin = 'round';
+        c.strokeStyle = bodyCol; c.lineWidth = 3.8;
+        c.beginPath(); c.moveTo(sh(28,1.5),-13+shY(32,0.8)); c.lineTo(sh(30,1.2),13+shY(34,0.6)); c.stroke();
+        const armLen=20, shoulderY=-9, lAng=this.armL;
+        const lEndX=-4-Math.sin(lAng)*armLen+sh(33,1.0), lEndY=shoulderY+Math.cos(lAng)*armLen+shY(35,0.5);
+        c.lineWidth=3.2; c.strokeStyle=bodyCol;
+        c.beginPath(); c.moveTo(-4+sh(28,0.5),shoulderY); c.lineTo(lEndX,lEndY); c.stroke();
+        c.beginPath(); c.arc(lEndX,lEndY,2.8,0,Math.PI*2); c.fillStyle=bodyCol; c.fill();
+        const rAng=this.armR;
+        const rEndX=4+Math.sin(rAng)*armLen+sh(36,1.0), rEndY=shoulderY+Math.cos(rAng)*armLen+shY(38,0.5);
+        c.beginPath(); c.moveTo(4+sh(29,0.5),shoulderY); c.lineTo(rEndX,rEndY); c.stroke();
+        c.beginPath(); c.arc(rEndX,rEndY,2.8,0,Math.PI*2); c.fillStyle=bodyCol; c.fill();
+        if (this.armL > 1.4) {
+            const fanA=clamp((this.armL-1.4)/0.6,0,1), swing=Math.sin(time*10)*0.5;
+            c.save(); c.translate(lEndX,lEndY); c.rotate(swing); c.globalAlpha=0.3*fanA*this.sweat;
+            c.beginPath(); c.moveTo(0,0); c.arc(0,0,14,-1,1); c.closePath();
+            c.fillStyle='rgba(255,220,140,0.5)'; c.fill(); c.globalAlpha=1; c.restore();
+        }
+        const hipY=13, legLen=19, lSw=Math.sin(time*1.5+this.legPh)*0.15;
+        c.lineWidth=3.2; c.strokeStyle=bodyCol;
+        c.beginPath(); c.moveTo(-2+sh(26,0.3),hipY);
+        c.lineTo(-3+Math.sin(lSw)*4+sh(28,0.4),hipY+Math.cos(lSw)*legLen+shY(30,0.3)); c.stroke();
+        const rSw=Math.sin(time*1.5+this.legPh+Math.PI)*0.15;
+        c.beginPath(); c.moveTo(2+sh(27,0.3),hipY);
+        c.lineTo(3+Math.sin(rSw)*4+sh(29,0.4),hipY+Math.cos(rSw)*legLen+shY(31,0.3)); c.stroke();
+        c.save(); c.translate(sh(25,0.6),-22+shY(27,0.4)); c.rotate(sh(22,0.04));
+        c.beginPath(); c.arc(0,0,10,0,Math.PI*2); c.fillStyle=rgbStr(headRGB); c.fill();
+        c.fillStyle='#fff'; c.beginPath(); c.arc(-3.5,-1.5,2.8,0,Math.PI*2); c.arc(3.5,-1.5,2.8,0,Math.PI*2); c.fill();
+        const pOff=cold>0.2?Math.sin(time*18)*0.5:0;
+        c.fillStyle='#1a1a2e'; c.beginPath(); c.arc(-3.5+pOff,-1.5,1.4,0,Math.PI*2); c.arc(3.5+pOff,-1.5,1.4,0,Math.PI*2); c.fill();
+        if (cold>0.15&&this.sweat<0.3) {
+            const mo=1.5+cold*2+Math.sin(time*28)*cold*1.5;
+            c.beginPath(); c.ellipse(0,4.5,2.5,Math.max(0.5,mo),0,0,Math.PI*2); c.fillStyle='#1a1a2e'; c.fill();
+            if (cold>0.25) { c.strokeStyle='rgba(255,255,255,0.7)'; c.lineWidth=0.7; const tw=0.4+cold*0.8;
+                c.beginPath(); for(let i=-1;i<=1;i++){c.moveTo(i*1.8,4.5-mo*0.25);c.lineTo(i*1.8+Math.sin(time*35)*tw*0.3,4.5+mo*0.25);} c.stroke(); }
+        } else if (this.sweat>0.5) {
+            c.beginPath(); c.ellipse(0,5,3.5,4,0,0,Math.PI*2); c.fillStyle='#1a1a2e'; c.fill();
+            c.beginPath(); c.ellipse(0,7,2.5,2,0,0,Math.PI); c.fillStyle='#e85050'; c.fill();
+        } else { c.strokeStyle='#1a1a2e'; c.lineWidth=1.5; c.beginPath(); c.arc(0,2.5,3,0.15*Math.PI,0.85*Math.PI); c.stroke(); }
+        if (cold>0.35) {
+            const crA=clamp((cold-0.35)/0.65,0,1)*0.45, numC=Math.floor(cold*4);
+            for(let i=0;i<numC;i++){const cx2=-8+i*4+Math.sin(time*1.8+i)*1.5,cy2=-13+Math.cos(time*1.3+i*1.5)*1.5,sz=1.2+cold*2;
+                c.save();c.translate(cx2,cy2);c.rotate(time*0.4+i);c.strokeStyle=`rgba(180,230,255,${crA})`;c.lineWidth=0.6;
+                for(let j=0;j<6;j++){c.beginPath();c.moveTo(0,0);c.lineTo(0,-sz);c.stroke();c.rotate(Math.PI/3);}c.restore();}
+        }
+        c.restore();
+        if (this.sweat>0.15){const sA=clamp(this.sweat,0,1)*0.7;for(let i=0;i<2;i++){const sx=7+i*4,sy=-28+Math.sin(time*4+i*2)*3+i*3;
+            c.fillStyle=`rgba(100,200,255,${sA})`;c.beginPath();c.moveTo(sx,sy-3);c.quadraticCurveTo(sx+2.5,sy,sx,sy+3);c.quadraticCurveTo(sx-2.5,sy,sx,sy-3);c.fill();}}
+        c.fillStyle=bodyCol; c.font='bold 11px "Noto Sans SC"'; c.textAlign='center'; c.textBaseline='bottom';
+        c.fillText(isProton?'质子':'中子',0,-35);
+        c.restore();
+    }
+}
+for (let i=0;i<NUCLEON_COUNT;i++) nucleons.push(new Nucleon(i%2===0?'proton':'neutron',i));
+
+function changeState(s) {
+    state = s; stateTimer = 0;
+    switch (s) {
+        case 'free':
+            targetEnergyLevel=0;targetBE=0;targetCold=0;bindLevel=0;
+            btnFuse.disabled=false;btnSplit.disabled=true;
+            announce('核子自由散开，能量回到 0','#e8e6e3');
+            break;
+        case 'tightening':
+            pendingLevel=bindLevel+1; btnFuse.disabled=true;btnSplit.disabled=true; heatSpawnAccum=0;
+            if(pendingLevel===1) announce('核子感觉好冷...边靠拢边释放热量','#f0a030');
+            else announce(`更冷了！第${pendingLevel}次靠拢，释放更多热量`,LEVELS[pendingLevel-1].cold>0.4?'#88b8e0':'#c8a840');
+            break;
+        case 'bound':
+            bindLevel=pendingLevel; btnFuse.disabled=bindLevel>=4;btnSplit.disabled=false;
+            break;
+        case 'absorbing':
+            // 记录裂变前结合能
+            splitEnergy = currentBE;
+            btnFuse.disabled=true;btnSplit.disabled=true; eBall=new EnergyBall();
+            announce('外部能量输入中...','#80d4ff');
+            break;
+        case 'heating':
+            btnFuse.disabled=true;btnSplit.disabled=true;
+            // 裂变浮动文字：红色 +MeV
+            if (splitEnergy > 0.1) {
+                floats.push(new FloatText(
+                    '+' + splitEnergy.toFixed(1) + ' MeV',
+                    CX() + (Math.random()-.5)*30,
+                    CY() - 160,
+                    '#ff5040',
+                    38
+                ));
+                // 额外冲击波
+                addRing(200, 'rgba(255,80,50,');
+            }
+            announce('核子感觉好热！散开！','#50b4ff');
+            break;
+    }
+}
+
+function drawBg(c) {
+    const w=W(),h=H(),cx=CX(),cy=CY();
+    const bgG=c.createRadialGradient(cx,cy,0,cx,cy,Math.max(w,h)*0.7);
+    bgG.addColorStop(0,'#0f1528');bgG.addColorStop(0.5,'#0a0e1a');bgG.addColorStop(1,'#060810');
+    c.fillStyle=bgG;c.fillRect(0,0,w,h);
+    c.strokeStyle='rgba(255,255,255,0.03)';c.lineWidth=1;
+    for(let r=60;r<400;r+=60){c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.stroke();}
+    c.beginPath();c.arc(cx,cy,FREE_R+30,0,Math.PI*2);c.strokeStyle='rgba(255,255,255,0.04)';c.lineWidth=1.5;c.setLineDash([6,8]);c.stroke();c.setLineDash([]);
+    dust.forEach(d=>{d.y+=d.sp*0.016;if(d.y>1.05){d.y=-0.05;d.x=Math.random();}
+        const tw=0.5+0.5*Math.sin(globalTime*2+d.ph);c.beginPath();c.arc(d.x*w,d.y*h,d.sz,0,Math.PI*2);c.fillStyle=`rgba(200,210,230,${d.a*tw})`;c.fill();});
+    const cl=currentCold,gc=lerpRGB([200,210,230],[100,180,255],cl),ga=0.03+0.1*cl;
+    const cG=c.createRadialGradient(cx,cy,0,cx,cy,180);
+    cG.addColorStop(0,rgbaStr(gc,ga));cG.addColorStop(1,rgbaStr(gc,0));
+    c.beginPath();c.arc(cx,cy,180,0,Math.PI*2);c.fillStyle=cG;c.fill();
+}
+
+/* ===========================================
+   双能量条：左右各一条，分列核子群两侧
+   =========================================== */
+function drawEnergyBars(c) {
+    const cx = CX(), cy = CY();
+    const barW = 34;
+    const barH = Math.min(310, H() * 0.38);
+    const barTop = cy - barH * 0.46;
+    const barBot = barTop + barH;
+    const offset = W() > 900 ? 260 : (W() > 600 ? 210 : 160);
+    const maxVal = TOTAL_BE;
+
+    function rrPath(x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x+r,y); c.lineTo(x+w-r,y); c.quadraticCurveTo(x+w,y,x+w,y+r);
+        c.lineTo(x+w,y+h-r); c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+        c.lineTo(x+r,y+h); c.quadraticCurveTo(x,y+h,x,y+h-r);
+        c.lineTo(x,y+r); c.quadraticCurveTo(x,y,x+r,y); c.closePath();
+    }
+
+    const curE = energyLevel * TOTAL_BE;
+    const negMag = Math.abs(Math.min(0, curE));
+    const leftRatio = clamp(negMag / maxVal, 0, 1);
+    const leftFillH = leftRatio * barH;
+
+    const beVal = currentBE;
+    const rightRatio = clamp(beVal / maxVal, 0, 1);
+    const rightFillH = rightRatio * barH;
+
+    // ===== 左条：当前能量（蓝色，从顶往下涨） =====
+    const lx = cx - offset - barW / 2;
+    rrPath(lx - 4, barTop - 4, barW + 8, barH + 8, 8);
+    c.fillStyle = 'rgba(3,6,18,0.8)'; c.fill();
+    c.strokeStyle = 'rgba(70,130,255,0.2)'; c.lineWidth = 1.5; c.stroke();
+    if (leftFillH > 1) {
+        c.save();
+        c.beginPath(); c.rect(lx, barTop, barW, leftFillH); c.clip();
+        const grd = c.createLinearGradient(lx, barTop, lx, barTop + leftFillH);
+        grd.addColorStop(0, 'rgba(60,160,255,0.92)'); grd.addColorStop(0.6, 'rgba(40,120,240,0.7)'); grd.addColorStop(1, 'rgba(30,80,200,0.45)');
+        c.fillStyle = grd; c.fillRect(lx, barTop, barW, leftFillH);
+        c.shadowColor = 'rgba(50,140,255,0.55)'; c.shadowBlur = 18;
+        c.fillStyle = 'rgba(50,140,255,0.08)'; c.fillRect(lx, barTop, barW, leftFillH);
+        c.shadowBlur = 0;
+        const shimY = barTop + (globalTime * 50) % barH;
+        if (shimY < leftFillH) { c.fillStyle = 'rgba(130,190,255,0.12)'; c.fillRect(lx, shimY, barW, 4); }
+        c.restore();
+        c.fillStyle = 'rgba(120,190,255,0.35)'; c.fillRect(lx, barTop, barW, 2);
+    }
+    c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(lx-10, barTop); c.lineTo(lx+barW+10, barTop); c.stroke();
+    c.fillStyle = '#ffffff'; c.font = 'bold 12px "Noto Sans SC"'; c.textAlign = 'right'; c.textBaseline = 'middle';
+    c.fillText('0', lx-12, barTop);
+    c.strokeStyle = 'rgba(255,255,255,0.08)'; c.lineWidth = 1;
+    c.fillStyle = 'rgba(255,255,255,0.3)'; c.font = '10px "Noto Sans SC"'; c.textAlign = 'right';
+    for (let v=5;v<=15;v+=5){const y=barTop+(v/maxVal)*barH;c.beginPath();c.moveTo(lx,y);c.lineTo(lx+barW,y);c.stroke();c.fillText(`-${v}`,lx-6,y+1);}
+    c.fillStyle = '#ffffff'; c.font = 'bold 15px "Noto Sans SC"'; c.textAlign = 'center'; c.textBaseline = 'bottom';
+    c.shadowColor = 'rgba(60,140,255,0.5)'; c.shadowBlur = 10;
+    c.fillText('当前能量', lx+barW/2, barTop-22); c.shadowBlur = 0;
+    c.font = 'bold 17px "Noto Sans SC"'; c.textBaseline = 'top'; c.textAlign = 'center';
+    const eStr = curE.toFixed(1);
+    if (curE < -0.05) { c.fillStyle = '#80c8ff'; c.shadowColor = 'rgba(60,150,255,0.7)'; c.shadowBlur = 12; }
+    else { c.fillStyle = 'rgba(255,255,255,0.45)'; }
+    c.fillText(`${eStr} MeV`, lx+barW/2, barBot+14); c.shadowBlur = 0;
+    if (curE < -0.5) {
+        const ay = barTop+leftFillH+4;
+        c.fillStyle = 'rgba(80,170,255,0.7)'; c.beginPath(); c.moveTo(lx+barW/2,ay+6); c.lineTo(lx+barW/2-5,ay); c.lineTo(lx+barW/2+5,ay); c.closePath(); c.fill();
+    }
+
+    // ===== 右条：结合能（红色，从底往上涨） =====
+    const rx = cx + offset - barW / 2;
+    rrPath(rx - 4, barTop - 4, barW + 8, barH + 8, 8);
+    c.fillStyle = 'rgba(3,6,18,0.8)'; c.fill();
+    c.strokeStyle = 'rgba(255,70,50,0.2)'; c.lineWidth = 1.5; c.stroke();
+    if (rightFillH > 1) {
+        c.save();
+        c.beginPath(); c.rect(rx, barBot-rightFillH, barW, rightFillH); c.clip();
+        const grd = c.createLinearGradient(rx, barBot-rightFillH, rx, barBot);
+        grd.addColorStop(0, 'rgba(255,60,40,0.5)'); grd.addColorStop(0.4, 'rgba(255,50,35,0.75)'); grd.addColorStop(1, 'rgba(255,45,30,0.95)');
+        c.fillStyle = grd; c.fillRect(rx, barBot-rightFillH, barW, rightFillH);
+        c.shadowColor = 'rgba(255,50,30,0.55)'; c.shadowBlur = 18;
+        c.fillStyle = 'rgba(255,50,30,0.08)'; c.fillRect(rx, barBot-rightFillH, barW, rightFillH);
+        c.shadowBlur = 0;
+        const shimY2 = barBot-(globalTime*50)%barH;
+        if (shimY2 > barBot-rightFillH) { c.fillStyle = 'rgba(255,130,110,0.12)'; c.fillRect(rx, shimY2, barW, 4); }
+        c.restore();
+        c.fillStyle = 'rgba(255,120,100,0.35)'; c.fillRect(rx, barBot-2, barW, 2);
+    }
+    c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(rx-10, barBot); c.lineTo(rx+barW+10, barBot); c.stroke();
+    c.fillStyle = '#ffffff'; c.font = 'bold 12px "Noto Sans SC"'; c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.fillText('0', rx+barW+12, barBot);
+    c.strokeStyle = 'rgba(255,255,255,0.08)'; c.lineWidth = 1;
+    c.fillStyle = 'rgba(255,255,255,0.3)'; c.font = '10px "Noto Sans SC"'; c.textAlign = 'left';
+    for (let v=5;v<=15;v+=5){const y=barBot-(v/maxVal)*barH;c.beginPath();c.moveTo(rx,y);c.lineTo(rx+barW,y);c.stroke();c.fillText(`+${v}`,rx+barW+6,y+1);}
+    c.fillStyle = '#ffffff'; c.font = 'bold 15px "Noto Sans SC"'; c.textAlign = 'center'; c.textBaseline = 'bottom';
+    c.shadowColor = 'rgba(255,60,40,0.5)'; c.shadowBlur = 10;
+    c.fillText('结合能', rx+barW/2, barTop-22); c.shadowBlur = 0;
+    c.font = 'bold 17px "Noto Sans SC"'; c.textBaseline = 'top'; c.textAlign = 'center';
+    if (beVal > 0.1) { c.fillStyle = '#ff8878'; c.shadowColor = 'rgba(255,60,40,0.7)'; c.shadowBlur = 12; }
+    else { c.fillStyle = 'rgba(255,255,255,0.45)'; }
+    c.fillText(`+${beVal.toFixed(1)} MeV`, rx+barW/2, barBot+14); c.shadowBlur = 0;
+    if (beVal > 0.5) {
+        const ay = barBot-rightFillH-4;
+        c.fillStyle = 'rgba(255,100,80,0.7)'; c.beginPath(); c.moveTo(rx+barW/2,ay-6); c.lineTo(rx+barW/2-5,ay); c.lineTo(rx+barW/2+5,ay); c.closePath(); c.fill();
+    }
+}
+
+function drawProgress(c) {
+    if (bindLevel === 0 && state === 'free') return;
+    const x = W() - 155, y0 = 130;
+    c.fillStyle = 'rgba(255,255,255,0.3)'; c.font = 'bold 11px "Noto Sans SC"';
+    c.textAlign = 'left'; c.fillText('抱团循环', x, y0 - 12);
+    for (let i = 0; i < 4; i++) {
+        const y = y0 + i * 28;
+        const done = i < bindLevel;
+        const active = state === 'tightening' && i === pendingLevel - 1;
+        c.beginPath(); c.arc(x+6,y,5,0,Math.PI*2);
+        if (done) { c.fillStyle='#ffcc44';c.fill(); }
+        else if (active) { const pulse=0.5+0.5*Math.sin(globalTime*5);c.fillStyle=`rgba(255,200,60,${pulse})`;c.fill();c.strokeStyle='#ffcc44';c.lineWidth=1.5;c.stroke(); }
+        else { c.fillStyle='rgba(255,255,255,0.08)';c.fill();c.strokeStyle='rgba(255,255,255,0.15)';c.lineWidth=1;c.stroke(); }
+        const label = `第${i+1}次  -${LEVELS[i].dE.toFixed(1)} MeV`;
+        c.fillStyle = done?'rgba(255,200,80,0.85)':active?'rgba(255,200,80,0.55)':'rgba(255,255,255,0.2)';
+        c.font = `${done?'bold':'normal'} 11px "Noto Sans SC"`;
+        c.textAlign = 'left'; c.fillText(label, x+18, y+4);
+        if (i<3) { c.strokeStyle=done?'rgba(255,200,80,0.3)':'rgba(255,255,255,0.06)';c.lineWidth=1;c.beginPath();c.moveTo(x+6,y+6);c.lineTo(x+6,y+22);c.stroke(); }
+    }
+    if (currentBE > 0.1) {
+        c.fillStyle = '#ffcc44'; c.font = '900 15px "Noto Sans SC"'; c.textAlign = 'left';
+        c.fillText(`累计释放 -${currentBE.toFixed(1)} MeV`, x, y0 + 4*28 + 14);
+    }
+}
+
+function drawAnn(c) {
+    if (ann.timer <= 0) return;
+    const a = ann.timer < 0.5 ? ann.timer/0.5 : (ann.timer > 1.5 ? 1-(ann.timer-1.5)/0.5 : 1);
+    c.save(); c.globalAlpha = clamp(a, 0, 1);
+    c.fillStyle = ann.color;
+    const fs = Math.min(28, W() * 0.026);
+    c.font = `900 ${fs}px "Noto Sans SC"`;
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.shadowColor = ann.color; c.shadowBlur = 18;
+    c.fillText(ann.text, CX(), CY() + FREE_R + 25);
+    c.shadowBlur = 0; c.restore();
+}
+
+function drawInfo(c) {
+    let text = '', color = 'rgba(255,255,255,0.35)';
+    switch (state) {
+        case 'free': text='自由核子 | 总能量 = 0（基准）'; break;
+        case 'tightening': text=`第${pendingLevel}次靠拢中... 核子边抱紧边从体表散发热量`; color='rgba(255,200,80,0.5)'; break;
+        case 'bound': text=bindLevel>=4?`核子紧抱到底 | 结合能 +${currentBE.toFixed(1)} MeV`:`第${bindLevel}次抱紧完成 | 点击"再抱紧一点"继续`; color='rgba(255,180,60,0.5)'; break;
+        case 'absorbing': text='外部能量输入中...'; color='rgba(120,210,255,0.5)'; break;
+        case 'heating': text='核子感觉热了 → 松手散开...'; color='rgba(120,210,255,0.5)'; break;
+    }
+    c.fillStyle = color; c.font = '13px "Noto Sans SC"'; c.textAlign = 'center';
+    c.fillText(text, CX(), CY() + FREE_R + 55);
+}
+
+function drawBond(c) {
+    let intensity = 0;
+    if (state==='bound') intensity = bindLevel/4*0.8;
+    else if (state==='tightening') intensity = (bindLevel+clamp(stateTimer/LEVELS[pendingLevel-1].dur,0,1)*0.5)/4;
+    else if (state==='absorbing') intensity = bindLevel/4*0.5;
+    if (intensity < 0.02) return;
+    const cx=CX(),cy=CY(),curR=getTargetR();
+    const pG=c.createRadialGradient(cx,cy,0,cx,cy,curR+20);
+    pG.addColorStop(0,`rgba(255,180,60,${0.18*intensity})`);pG.addColorStop(0.6,`rgba(255,140,30,${0.05*intensity})`);pG.addColorStop(1,'rgba(255,100,20,0)');
+    c.beginPath();c.arc(cx,cy,curR+20,0,Math.PI*2);c.fillStyle=pG;c.fill();
+    c.strokeStyle=`rgba(255,200,80,${0.12*intensity})`;c.lineWidth=1.2;
+    for(let i=0;i<nucleons.length;i++){for(let j=i+1;j<nucleons.length;j++){
+        const dx=nucleons[j].x-nucleons[i].x,dy=nucleons[j].y-nucleons[i].y,dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist<130){c.globalAlpha=(1-dist/130)*intensity;c.beginPath();c.moveTo(nucleons[i].x,nucleons[i].y);c.lineTo(nucleons[j].x,nucleons[j].y);c.stroke();}}}
+    c.globalAlpha=1;
+}
+
+function update(dt) {
+    globalTime += dt; stateTimer += dt;
+    energyLevel += (targetEnergyLevel - energyLevel) * 3 * dt;
+    currentBE += (targetBE - currentBE) * 3 * dt;
+    currentCold += (targetCold - currentCold) * 3 * dt;
+
+    if (state === 'tightening') {
+        const lv = LEVELS[pendingLevel-1];
+        const p = clamp(stateTimer / lv.dur, 0, 1);
+        const rate = 3 + p * 15;
+        heatSpawnAccum += rate * dt;
+        while (heatSpawnAccum >= 1) { heatSpawnAccum -= 1; spawnHeatFromNucleon(nucleons[Math.floor(Math.random()*nucleons.length)], pendingLevel/4); }
+        let cumE = 0;
+        for (let i=0;i<bindLevel;i++) cumE += LEVELS[i].dE;
+        cumE += lv.dE * easeInOut(p);
+        targetBE = cumE; targetEnergyLevel = -cumE / TOTAL_BE; targetCold = lv.cold * easeInOut(p);
+        if (stateTimer >= lv.dur) {
+            addRing(lv.flashR, pendingLevel>=3?'rgba(180,220,255,':'rgba(255,200,60,');
+            if (pendingLevel>=3) setTimeout(()=>addRing(lv.flashR*0.6,'rgba(255,220,100,'),80);
+            spawnHeatFromNucleons(Math.floor(lv.flashR/12), pendingLevel/4);
+
+            // 聚变浮动文字：蓝色大号 -MeV，位置更高远离小人
+            const blueColors = ['#4a9eff','#5cb8ff','#80d0ff','#a0e0ff'];
+            floats.push(new FloatText(
+                '-' + lv.dE.toFixed(1) + ' MeV',
+                CX() + (Math.random()-.5)*30,
+                CY() - 160 - pendingLevel * 22,
+                blueColors[pendingLevel-1],
+                32 + pendingLevel * 5
+            ));
+
+            const msgs = ['释放热量！感觉更冷了...','更冷了！还要抱更紧！','冰寒刺骨！再紧一点！','极限抱团！全部热量释放！'];
+            const mColors = ['#f0a030','#c8a840','#80b8e0','#90ccff'];
+            announce(msgs[pendingLevel-1], mColors[pendingLevel-1]);
+            changeState('bound');
+        }
+    }
+    if (state==='absorbing'&&eBall&&eBall.arrived) { eBall=null; changeState('heating'); }
+    if (state==='heating'&&stateTimer>=2.5) {
+        targetEnergyLevel=0;targetBE=0;targetCold=0;
+        changeState('free');
+    }
+    if (state==='bound'&&Math.random()<0.12) spawnHeatFromNucleon(nucleons[Math.floor(Math.random()*nucleons.length)], bindLevel/4);
+    nucleons.forEach(n=>n.update(dt));
+    particles.forEach(p=>p.update(dt));
+    for(let i=particles.length-1;i>=0;i--) if(particles[i].dead) particles.splice(i,1);
+    if(eBall) eBall.update(dt);
+    rings.forEach(r=>{r.r+=280*dt;r.alpha-=dt*1.4;});
+    rings=rings.filter(r=>r.alpha>0&&r.r<r.maxR*1.2);
+    floats.forEach(f=>f.update(dt));
+    for(let i=floats.length-1;i>=0;i--) if(floats[i].dead) floats.splice(i,1);
+    if(ann.timer>0) ann.timer-=dt;
+}
+
+function render() {
+    ctx.save();
+    drawBg(ctx);
+    drawBond(ctx);
+    rings.forEach(r=>{ctx.beginPath();ctx.arc(CX(),CY(),Math.max(1,r.r),0,Math.PI*2);ctx.strokeStyle=r.color+clamp(r.alpha*0.55,0,1)+')';ctx.lineWidth=2.2;ctx.stroke();});
+    particles.forEach(p=>p.draw(ctx));
+    if(eBall) eBall.draw(ctx);
+    floats.forEach(f=>f.draw(ctx));
+    nucleons.forEach(n=>n.draw(ctx, globalTime));
+    drawEnergyBars(ctx);
+    drawProgress(ctx);
+    drawAnn(ctx);
+    drawInfo(ctx);
+    ctx.restore();
+}
+
+let lastTime = 0;
+function loop(ts) {
+    const dt = Math.min((ts-lastTime)/1000, 0.05);
+    lastTime = ts; update(dt);
+    ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+    render(); requestAnimationFrame(loop);
+}
+
+btnFuse.addEventListener('click', ()=>{
+    if(state==='free') changeState('tightening');
+    else if(state==='bound'&&bindLevel<4) changeState('tightening');
+});
+btnSplit.addEventListener('click', ()=>{
+    if(state==='bound'&&bindLevel>0) changeState('absorbing');
+});
+document.addEventListener('keydown', e=>{
+    if((e.key==='f'||e.key==='F')&&(state==='free'||(state==='bound'&&bindLevel<4))) changeState('tightening');
+    if((e.key==='s'||e.key==='S')&&(state==='bound'&&bindLevel>0)) changeState('absorbing');
+});
+
+requestAnimationFrame(ts=>{lastTime=ts;requestAnimationFrame(loop);});
+</script>
+</body>
+</html>

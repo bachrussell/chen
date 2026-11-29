@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>油膜法估测油酸分子直径</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { overflow: hidden; background: #f5f5f8; font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; color: #222; }
+#mainCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; }
+
+#title-bar {
+    position: fixed; top: 0; left: 0; right: 0; height: 48px;
+    background: rgba(255,255,255,0.95);
+    display: flex; align-items: center; padding: 0 20px; z-index: 10;
+    border-bottom: 2px solid #333;
+}
+#title-bar h1 { font-size: 18px; font-weight: 700; color: #111; letter-spacing: 2px; }
+
+#controls {
+    position: fixed; top: 60px; right: 16px; width: 260px; z-index: 10;
+    background: rgba(255,255,255,0.95); border-radius: 10px; padding: 16px;
+    border: 2px solid #444; backdrop-filter: blur(10px);
+    max-height: calc(100vh - 80px); overflow-y: auto;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+}
+#controls::-webkit-scrollbar { width: 4px; }
+#controls::-webkit-scrollbar-thumb { background: #999; border-radius: 2px; }
+.ctrl-section { margin-bottom: 12px; }
+.ctrl-section:last-child { margin-bottom: 0; }
+.ctrl-label { font-size: 12px; color: #333; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+.ctrl-label span.val { color: #0055cc; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ctrl-slider {
+    width: 100%; height: 6px; -webkit-appearance: none; appearance: none;
+    background: #ccc; border-radius: 3px; outline: none; cursor: pointer;
+}
+.ctrl-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+    background: #0055cc; cursor: pointer; border: 2px solid #003399;
+}
+.ctrl-slider::-moz-range-thumb {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #0055cc; cursor: pointer; border: 2px solid #003399;
+}
+.ctrl-divider { height: 1px; background: #ccc; margin: 10px 0; }
+.toggle-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 4px 0; font-size: 13px; color: #222;
+}
+.toggle-row .dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; flex-shrink: 0; }
+.toggle-row .label-text { flex: 1; display: flex; align-items: center; }
+.toggle-switch {
+    position: relative; width: 40px; height: 22px; cursor: pointer; flex-shrink: 0;
+}
+.toggle-switch input { display: none; }
+.toggle-track {
+    position: absolute; inset: 0; background: #bbb;
+    border-radius: 11px; transition: background 0.3s;
+}
+.toggle-switch input:checked + .toggle-track { background: #0055cc; }
+.toggle-knob {
+    position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+    background: #fff; border-radius: 50%; transition: all 0.3s;
+}
+.toggle-switch input:checked ~ .toggle-knob { left: 20px; background: #fff; }
+.btn-row { display: flex; gap: 6px; margin-top: 4px; }
+.ctrl-btn {
+    flex: 1; padding: 7px 0; border: 2px solid #444;
+    background: #fff; color: #222; border-radius: 8px;
+    cursor: pointer; font-size: 12px; font-weight: 600; transition: all 0.2s;
+    font-family: inherit; white-space: nowrap;
+}
+.ctrl-btn:hover { background: #eee; border-color: #222; }
+.ctrl-btn.active { background: #0055cc; border-color: #003399; color: #fff; }
+
+#info-panel {
+    position: fixed; top: 60px; left: 16px; z-index: 10;
+    background: rgba(255,255,255,0.95); border-radius: 10px; padding: 14px 18px;
+    border: 2px solid #444; backdrop-filter: blur(10px);
+    min-width: 220px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+}
+#info-panel h3 { font-size: 13px; color: #333; margin-bottom: 8px; font-weight: 700; }
+.info-row { display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; }
+.info-row .info-label { color: #555; font-weight: 600; }
+.info-row .info-val { color: #0055cc; font-weight: 700; font-variant-numeric: tabular-nums; }
+.info-note { font-size: 11px; color: #888; margin-top: 6px; line-height: 1.4; }
+
+#formula-panel {
+    position: fixed; bottom: 16px; left: 16px; width: 360px; z-index: 10;
+    background: rgba(255,255,255,0.95); border-radius: 10px; padding: 12px 16px;
+    border: 2px solid #444; backdrop-filter: blur(10px);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+}
+#formula-panel h3 { font-size: 12px; color: #333; margin-bottom: 8px; font-weight: 700; }
+.formula-line { font-size: 13px; color: #222; padding: 4px 0; font-variant-numeric: tabular-nums; font-family: 'Consolas', 'Microsoft YaHei', monospace; }
+.formula-line .hl { color: #0055cc; font-weight: 700; }
+.formula-note { font-size: 11px; color: #777; margin-top: 6px; line-height: 1.5; }
+
+#logo-corner {
+    position: fixed; bottom: 16px; right: 16px; z-index: 10;
+    background: rgba(255,255,255,0.85);
+    border: 2px solid #444;
+    border-radius: 10px;
+    padding: 6px 8px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    display: flex; align-items: center; gap: 6px;
+    backdrop-filter: blur(10px);
+}
+#logo-corner img { height: 36px; display: block; }
+#logo-corner .logo-text { font-size: 11px; color: #333; font-weight: 600; line-height: 1.2; }
+
+@media (max-width: 768px) {
+    #controls { width: 220px; right: 8px; top: 54px; padding: 12px; font-size: 12px; }
+    #info-panel { left: 8px; top: 54px; min-width: 170px; padding: 10px 14px; }
+    #formula-panel { width: 280px; left: 8px; bottom: 8px; }
+    #logo-corner { bottom: 8px; right: 8px; }
+    #logo-corner .logo-text { display: none; }
+}
+</style>
+</head>
+<body>
+<canvas id="mainCanvas"></canvas>
+
+<div id="title-bar"><h1>油膜法估测油酸分子直径</h1></div>
+
+<div id="info-panel">
+    <h3>实时测量</h3>
+    <div class="info-row"><span class="info-label">一滴油酸体积 V</span><span class="info-val" id="v-V">0.00020 cm³</span></div>
+    <div class="info-row"><span class="info-label">油膜半径 R</span><span class="info-val" id="v-R">10.0 cm</span></div>
+    <div class="info-row"><span class="info-label">方格边长 a</span><span class="info-val" id="v-a">1.0 cm</span></div>
+    <div class="info-row"><span class="info-label">计入格数 N</span><span class="info-val" id="v-N">—</span></div>
+    <div class="info-row"><span class="info-label">油膜面积 S</span><span class="info-val" id="v-S">— cm²</span></div>
+    <div class="info-row"><span class="info-label">分子直径 d</span><span class="info-val" id="v-d">— nm</span></div>
+    <div class="info-note">真实油酸分子直径约 1.1 nm，实验估测量级 10⁻⁹~10⁻¹⁰ m。</div>
+</div>
+
+<div id="controls">
+    <div class="ctrl-section">
+        <div class="ctrl-label">一滴油酸体积 V <span class="val" id="lbl-V">0.00020 cm³</span></div>
+        <input type="range" class="ctrl-slider" id="sl-V" min="0.0001" max="0.0010" step="0.00005" value="0.0002">
+    </div>
+    <div class="ctrl-section">
+        <div class="ctrl-label">油膜半径 R <span class="val" id="lbl-R">10.0 cm</span></div>
+        <input type="range" class="ctrl-slider" id="sl-R" min="3" max="14" step="0.1" value="10">
+    </div>
+    <div class="ctrl-section">
+        <div class="ctrl-label">方格边长 a <span class="val" id="lbl-a">1.0 cm</span></div>
+        <input type="range" class="ctrl-slider" id="sl-a" min="0.5" max="2" step="0.1" value="1">
+    </div>
+
+    <div class="ctrl-divider"></div>
+    <div class="ctrl-section">
+        <div class="ctrl-label" style="margin-bottom:4px">显示选项</div>
+        <div class="toggle-row">
+            <span class="label-text"><span class="dot" style="background:#cccccc"></span>方格板</span>
+            <label class="toggle-switch"><input type="checkbox" id="tog-grid" checked><span class="toggle-track"></span><span class="toggle-knob"></span></label>
+        </div>
+        <div class="toggle-row">
+            <span class="label-text"><span class="dot" style="background:#888"></span>半格高亮</span>
+            <label class="toggle-switch"><input type="checkbox" id="tog-half" checked><span class="toggle-track"></span><span class="toggle-knob"></span></label>
+        </div>
+        <div class="toggle-row">
+            <span class="label-text"><span class="dot" style="background:#0055cc"></span>油膜边界圆</span>
+            <label class="toggle-switch"><input type="checkbox" id="tog-circle" checked><span class="toggle-track"></span><span class="toggle-knob"></span></label>
+        </div>
+        <div class="toggle-row">
+            <span class="label-text"><span class="dot" style="background:#008844"></span>侧视截面</span>
+            <label class="toggle-switch"><input type="checkbox" id="tog-side" checked><span class="toggle-track"></span><span class="toggle-knob"></span></label>
+        </div>
+        <div class="toggle-row">
+            <span class="label-text"><span class="dot" style="background:#cc6600"></span>分子标注</span>
+            <label class="toggle-switch"><input type="checkbox" id="tog-label" checked><span class="toggle-track"></span><span class="toggle-knob"></span></label>
+        </div>
+    </div>
+
+    <div class="ctrl-divider"></div>
+    <div class="btn-row">
+        <button class="ctrl-btn" id="btn-reset">↺ 重置参数</button>
+    </div>
+</div>
+
+<div id="formula-panel">
+    <h3>分子直径计算 d = V / S</h3>
+    <div class="formula-line">油膜面积：<span class="hl">S = N · a² = </span><span id="f-S">— cm²</span></div>
+    <div class="formula-line">分子直径：<span class="hl">d = V / S = </span><span id="f-d">— nm</span></div>
+    <div class="formula-note">单分子层模型：油膜厚度 = 一个油酸分子的长度 = 分子直径 d。</div>
+</div>
+
+<div id="logo-corner">
+    <img src="./我的LOGO(1).png" alt="LOGO">
+    <span class="logo-text">物理动画<br>工作室</span>
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    // ===== 颜色（遵循物理动画工作室统一规范）=====
+    const COL = {
+        bgTop: '#f0f0f5',
+        bgSide: '#f5f5f8',
+        gridLine: '#cccccc',
+        gridLineMinor: '#e2e2e8',
+        trayBorder: '#444',
+        // 计入整格
+        cellFull: 'rgba(34,34,34,0.32)',
+        cellHalf: 'rgba(0,0,0,0.10)',
+        // 油膜圆
+        circleStroke: '#0055cc',
+        circleFill: 'rgba(0,85,204,0.05)',
+        // 侧视
+        water: 'rgba(0,85,204,0.15)',
+        waterLine: '#0055cc',
+        head: '#008844',     // 亲水头 COOH
+        tail: '#cc6600',     // 疏水尾 碳氢链
+        text: '#222',
+        textMuted: '#555',
+        accent: '#0055cc',
+        sectionLine: '#444'
+    };
+
+    // ===== 状态 =====
+    // V = 一滴溶液中纯油酸的体积（已扣除酒精，单位 cm³），典型教学值 ~2e-4 cm³
+    const state = {
+        V: 0.0002,    // cm^3
+        R: 10,        // cm
+        a: 1,         // cm
+        showGrid: true,
+        showHalf: true,
+        showCircle: true,
+        showSide: true,
+        showLabel: true
+    };
+
+    // 水盘世界尺寸（cm）
+    const TRAY = 30;   // 30 cm x 30 cm 水盘
+
+    // ===== Canvas =====
+    const canvas = document.getElementById('mainCanvas');
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0, DPR = 1;
+
+    function resize() {
+        DPR = window.devicePixelRatio || 1;
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        draw();
+    }
+
+    // ===== 数格算法：对每个方格采样计算被圆覆盖比例 =====
+    // 返回 {full: 整格数, list: [{i,j,frac}]}
+    function countCells() {
+        const a = state.a;
+        const R = state.R;
+        const cx = TRAY / 2, cy = TRAY / 2;
+        const nCols = Math.ceil(TRAY / a);
+        const samples = 5;            // 5x5 = 25 点采样
+        const fullList = [];
+        const halfList = [];
+        let N = 0;
+        for (let i = 0; i < nCols; i++) {
+            for (let j = 0; j < nCols; j++) {
+                // 该方格在世界坐标范围
+                const x0 = i * a, y0 = j * a, x1 = x0 + a, y1 = y0 + a;
+                // 快速排除：方格离圆心太远
+                const gx = Math.max(x0, Math.min(cx, x1));
+                const gy = Math.max(y0, Math.min(cy, y1));
+                const dCenter = Math.hypot(gx - cx, gy - cy);
+                if (dCenter > R + 0.01) continue;            // 整格在圆外
+                // 快速包含：方格离圆心足够近（四角均在圆内）
+                const corners = [[x0,y0],[x1,y0],[x0,y1],[x1,y1]];
+                let allIn = true;
+                for (const c of corners) {
+                    if (Math.hypot(c[0]-cx, c[1]-cy) > R) { allIn = false; break; }
+                }
+                let frac;
+                if (allIn) {
+                    frac = 1;
+                } else {
+                    let hits = 0;
+                    for (let s = 0; s < samples; s++) {
+                        for (let t = 0; t < samples; t++) {
+                            const px = x0 + a * (s + 0.5) / samples;
+                            const py = y0 + a * (t + 0.5) / samples;
+                            if (Math.hypot(px - cx, py - cy) <= R) hits++;
+                        }
+                    }
+                    frac = hits / (samples * samples);
+                }
+                if (frac <= 0.001) continue;
+                if (frac > 0.5) {
+                    N++;
+                    fullList.push({ i, j, frac });
+                } else {
+                    halfList.push({ i, j, frac });
+                }
+            }
+        }
+        return { N, fullList, halfList };
+    }
+
+    // ===== 俯视图绘制 =====
+    function drawTopView(yTop, hTop) {
+        // 标题
+        ctx.fillStyle = COL.textMuted;
+        ctx.font = '600 13px "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('① 俯视图：水盘 + 方格板 + 油膜（整格计入，半格不计）', 20, yTop + 8);
+
+        // 计算水盘在画布中的正方形区域（居中）
+        const padTop = 30, padBottom = 16, padSide = 16;
+        const availH = hTop - padTop - padBottom;
+        const availW = W - padSide * 2;
+        const size = Math.min(availH, availW);
+        // 居中放置，但左侧不要被 info-panel（约 250px）遮挡，向右偏移
+        let originX = (W - size) / 2;
+        // 左侧 info-panel 约 240px+margin，若水盘过大向右挪一点
+        const leftLimit = 256;
+        if (originX < leftLimit) originX = leftLimit;
+        const originY = yTop + padTop;
+        const scale = size / TRAY;   // px / cm
+
+        // 水盘背景
+        ctx.fillStyle = COL.bgTop;
+        ctx.fillRect(originX, originY, size, size);
+        ctx.strokeStyle = COL.trayBorder;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(originX, originY, size, size);
+
+        // 数格
+        const cells = countCells();
+        const a = state.a;
+        const cx = TRAY / 2, cy = TRAY / 2;
+
+        // 方格板
+        if (state.showGrid) {
+            ctx.strokeStyle = COL.gridLine;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            const nCols = Math.ceil(TRAY / a);
+            for (let i = 0; i <= nCols; i++) {
+                const x = originX + i * a * scale;
+                if (x > originX + size + 0.5) break;
+                ctx.moveTo(x, originY);
+                ctx.lineTo(x, originY + size);
+            }
+            for (let j = 0; j <= nCols; j++) {
+                const y = originY + j * a * scale;
+                if (y > originY + size + 0.5) break;
+                ctx.moveTo(originX, y);
+                ctx.lineTo(originX + size, y);
+            }
+            ctx.stroke();
+        }
+
+        // 半格（不计入）浅色填充
+        if (state.showHalf) {
+            ctx.fillStyle = COL.cellHalf;
+            for (const c of cells.halfList) {
+                ctx.fillRect(originX + c.i * a * scale, originY + c.j * a * scale, a * scale, a * scale);
+            }
+        }
+        // 整格（计入）深色填充
+        ctx.fillStyle = COL.cellFull;
+        for (const c of cells.fullList) {
+            ctx.fillRect(originX + c.i * a * scale, originY + c.j * a * scale, a * scale, a * scale);
+        }
+
+        // 油膜边界圆
+        if (state.showCircle) {
+            ctx.beginPath();
+            ctx.arc(originX + cx * scale, originY + cy * scale, state.R * scale, 0, Math.PI * 2);
+            ctx.fillStyle = COL.circleFill;
+            ctx.fill();
+            ctx.strokeStyle = COL.circleStroke;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        // 比例尺标注（左下角水盘内）
+        ctx.fillStyle = COL.textMuted;
+        ctx.font = '600 11px "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        const scaleX0 = originX + 6;
+        const scaleY0 = originY + size - 6;
+        ctx.strokeStyle = COL.text;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(scaleX0, scaleY0);
+        ctx.lineTo(scaleX0 + 5 * scale, scaleY0);  // 5cm 比例尺
+        ctx.moveTo(scaleX0, scaleY0 - 4);
+        ctx.lineTo(scaleX0, scaleY0 + 4);
+        ctx.moveTo(scaleX0 + 5 * scale, scaleY0 - 4);
+        ctx.lineTo(scaleX0 + 5 * scale, scaleY0 + 4);
+        ctx.stroke();
+        ctx.fillText('5 cm', scaleX0, scaleY0 - 6);
+
+        // 右上角统计
+        ctx.fillStyle = COL.text;
+        ctx.font = '700 13px "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('计入格数 N = ' + cells.N, originX + size - 6, originY + 18);
+        ctx.fillStyle = COL.textMuted;
+        ctx.font = '600 11px "Microsoft YaHei", sans-serif';
+        ctx.fillText('a = ' + state.a.toFixed(1) + ' cm', originX + size - 6, originY + 36);
+
+        return cells;
+    }
+
+    // ===== 侧视截面绘制（单分子层）=====
+    function drawSideView(ySide, hSide, S, d_cm) {
+        // 标题
+        ctx.fillStyle = COL.textMuted;
+        ctx.font = '600 13px "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('② 侧视截面放大：油酸分子竖直单层排列（油膜厚度 = 分子直径 d）', 20, ySide + 6);
+
+        // 区域
+        const padX = 24, padTop = 28, padBottom = 12;
+        const x0 = padX, x1 = W - padX;
+        const yTop = ySide + padTop;
+        const yBottom = ySide + hSide - padBottom;
+        const regionW = x1 - x0;
+        const regionH = yBottom - yTop;
+
+        // 水面 Y 位置（区域中下部）
+        const waterY = yTop + regionH * 0.78;
+
+        // 水体填充
+        ctx.fillStyle = COL.water;
+        ctx.fillRect(x0, waterY, regionW, yBottom - waterY);
+        // 水面波纹线
+        ctx.strokeStyle = COL.waterLine;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        const waveAmp = 2.5;
+        for (let x = x0; x <= x1; x += 2) {
+            const yy = waterY + Math.sin((x - x0) * 0.06) * waveAmp;
+            if (x === x0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+        }
+        ctx.stroke();
+
+        // 计算分子棒可视化
+        // 真实 d 很小（nm），做放大显示：分子棒高度（像素）= f(d)
+        // d_cm 来自真实计算（约 1e-7 cm = 1 nm），映射到像素 16~60
+        const d_nm = d_cm * 1e7;   // cm -> nm
+        let rodHeightPx;
+        if (d_nm <= 0 || !isFinite(d_nm)) {
+            rodHeightPx = 0;
+        } else {
+            // 对数刻度映射，0.5nm -> 22px, 5nm -> 70px
+            const lg = Math.log10(Math.max(0.5, Math.min(20, d_nm)));
+            const t = (lg - Math.log10(0.5)) / (Math.log10(20) - Math.log10(0.5)); // 0..1
+            rodHeightPx = 22 + t * 48;
+        }
+
+        // 分子棒：一根 = 亲水头(小圆) + 疏水尾(细长矩形)
+        // 尾在下（贴水面），头朝上？实际：亲水头朝下接触水，疏水尾朝上。
+        // 标准画法：头在水面（下），尾向上伸出。
+        const Nvis = 22;
+        const gap = regionW / (Nvis + 1);
+        const tailW = Math.max(2.5, gap * 0.18);
+        const headR = Math.max(3, gap * 0.24);
+        for (let k = 1; k <= Nvis; k++) {
+            const cx = x0 + k * gap;
+            // 疏水尾：从水面向上的细长矩形
+            ctx.fillStyle = COL.tail;
+            ctx.fillRect(cx - tailW / 2, waterY - rodHeightPx, tailW, rodHeightPx);
+            // 亲水头：水面上的小圆（半浸入水面）
+            ctx.fillStyle = COL.head;
+            ctx.beginPath();
+            ctx.arc(cx, waterY, headR, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // 分子标注
+        if (state.showLabel) {
+            // 一根引线指向某根分子
+            const refX = x0 + Math.floor(Nvis * 0.25) * gap;
+            const labelX = x0 + 30;
+            // 疏水尾标注
+            ctx.strokeStyle = COL.tail;
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(refX - tailW / 2, waterY - rodHeightPx * 0.5);
+            ctx.lineTo(labelX, waterY - rodHeightPx * 0.5);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = COL.tail;
+            ctx.font = '700 12px "Microsoft YaHei", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('疏水尾（碳氢链）', labelX, waterY - rodHeightPx * 0.5);
+
+            // 亲水头标注
+            ctx.strokeStyle = COL.head;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(refX, waterY + headR + 2);
+            ctx.lineTo(labelX, waterY + 16);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = COL.head;
+            ctx.fillText('亲水头（—COOH）', labelX, waterY + 16);
+
+            // 厚度 d 标注（右侧）
+            const dLabelX = x1 - 90;
+            const dX = x0 + Math.floor(Nvis * 0.7) * gap;
+            ctx.strokeStyle = COL.accent;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            // 上端
+            ctx.moveTo(dX, waterY - rodHeightPx);
+            ctx.lineTo(dLabelX, waterY - rodHeightPx);
+            // 下端
+            ctx.moveTo(dX, waterY);
+            ctx.lineTo(dLabelX, waterY);
+            // 竖向双箭头
+            ctx.moveTo(dLabelX, waterY - rodHeightPx);
+            ctx.lineTo(dLabelX, waterY);
+            ctx.stroke();
+            // 箭头
+            const ah = 5;
+            ctx.beginPath();
+            ctx.moveTo(dLabelX, waterY - rodHeightPx);
+            ctx.lineTo(dLabelX - ah * 0.6, waterY - rodHeightPx + ah);
+            ctx.lineTo(dLabelX + ah * 0.6, waterY - rodHeightPx + ah);
+            ctx.closePath();
+            ctx.fillStyle = COL.accent;
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(dLabelX, waterY);
+            ctx.lineTo(dLabelX - ah * 0.6, waterY - ah);
+            ctx.lineTo(dLabelX + ah * 0.6, waterY - ah);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = COL.accent;
+            ctx.font = '700 12px "Microsoft YaHei", sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('厚度 d', dLabelX + 6, waterY - rodHeightPx / 2);
+        }
+
+        // 水面标注
+        ctx.fillStyle = COL.waterLine;
+        ctx.font = '600 11px "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('水面', x1 - 6, waterY - 4);
+
+        // 右下角放大倍数
+        ctx.fillStyle = COL.textMuted;
+        ctx.font = '600 11px "Microsoft YaHei", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('示意图（非真实比例）', x1, ySide + hSide - 2);
+    }
+
+    // ===== 主绘制 =====
+    let lastCells = { N: 0, fullList: [], halfList: [] };
+
+    function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        // 上下分屏比例
+        const topRatio = state.showSide ? 0.6 : 1.0;
+        const topH = H * topRatio;
+        const sideH = H - topH;
+
+        // 俯视图
+        lastCells = drawTopView(0, topH);
+
+        // 侧视图
+        if (state.showSide) {
+            // 分隔线
+            ctx.strokeStyle = COL.sectionLine;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, topH);
+            ctx.lineTo(W, topH);
+            ctx.stroke();
+
+            // 计算 S 和 d
+            const N = lastCells.N;
+            const S = N * state.a * state.a;     // cm^2
+            const d_cm = S > 0 ? state.V / S : 0; // cm
+            drawSideView(topH, sideH, S, d_cm);
+        }
+
+        updatePanels();
+    }
+
+    // ===== 信息面板 / 公式面板更新 =====
+    function updatePanels() {
+        const N = lastCells.N;
+        const S = N * state.a * state.a;
+        const d_cm = S > 0 ? state.V / S : 0;
+        const d_nm = d_cm * 1e7;     // cm -> nm
+        const d_m = d_cm * 1e-2;     // cm -> m
+
+        document.getElementById('v-V').textContent = state.V.toFixed(5) + ' cm³';
+        document.getElementById('v-R').textContent = state.R.toFixed(1) + ' cm';
+        document.getElementById('v-a').textContent = state.a.toFixed(1) + ' cm';
+        document.getElementById('v-N').textContent = N;
+        document.getElementById('v-S').textContent = (S > 0 ? S.toFixed(1) : '—') + ' cm²';
+        document.getElementById('v-d').textContent = (d_nm > 0 ? d_nm.toFixed(2) : '—') + ' nm';
+
+        document.getElementById('f-S').textContent = (S > 0 ? S.toFixed(1) : '—') + ' cm²';
+        let dStr;
+        if (d_nm > 0) {
+            dStr = d_nm.toFixed(2) + ' nm ≈ ' + d_m.toExponential(2) + ' m';
+        } else {
+            dStr = '—';
+        }
+        document.getElementById('f-d').textContent = dStr;
+    }
+
+    // ===== 控件绑定 =====
+    function bindSlider(id, lblId, key, fmt) {
+        const sl = document.getElementById(id);
+        const lbl = document.getElementById(lblId);
+        sl.value = state[key];
+        lbl.textContent = fmt(state[key]);
+        sl.addEventListener('input', () => {
+            state[key] = parseFloat(sl.value);
+            lbl.textContent = fmt(state[key]);
+            draw();
+        });
+    }
+
+    function bindToggle(id, key) {
+        const el = document.getElementById(id);
+        el.checked = state[key];
+        el.addEventListener('change', () => {
+            state[key] = el.checked;
+            draw();
+        });
+    }
+
+    bindSlider('sl-V', 'lbl-V', 'V', v => v.toFixed(5) + ' cm³');
+    bindSlider('sl-R', 'lbl-R', 'R', v => v.toFixed(1) + ' cm');
+    bindSlider('sl-a', 'lbl-a', 'a', v => v.toFixed(1) + ' cm');
+
+    bindToggle('tog-grid', 'showGrid');
+    bindToggle('tog-half', 'showHalf');
+    bindToggle('tog-circle', 'showCircle');
+    bindToggle('tog-side', 'showSide');
+    bindToggle('tog-label', 'showLabel');
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+        state.V = 0.0002;
+        state.R = 10;
+        state.a = 1;
+        document.getElementById('sl-V').value = state.V;
+        document.getElementById('sl-R').value = state.R;
+        document.getElementById('sl-a').value = state.a;
+        document.getElementById('lbl-V').textContent = state.V.toFixed(5) + ' cm³';
+        document.getElementById('lbl-R').textContent = state.R.toFixed(1) + ' cm';
+        document.getElementById('lbl-a').textContent = state.a.toFixed(1) + ' cm';
+        draw();
+    });
+
+    window.addEventListener('resize', resize);
+    resize();
+})();
+</script>
+</body>
+</html>

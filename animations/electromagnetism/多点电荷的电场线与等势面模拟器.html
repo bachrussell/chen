@@ -1,0 +1,2586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>电荷与电场线 · 陈老师物理工作室</title>
+<script>
+(function () {
+  // 本地 ESM 在 file:// 下受浏览器 CORS 限制；双击打开时保留原版 CDN。
+  // HTTP 网站和 Tauri 桌面版统一使用同版本本地依赖。
+  var imports = {
+  "three": "../../assets/vendor/three-0.160.0/build/three.module.min.js",
+  "three/addons/": "../../assets/vendor/three-0.160.0/examples/jsm/"
+};
+  if (location.protocol === "file:") imports = {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+};
+  var importMap = document.createElement("script");
+  importMap.type = "importmap";
+  importMap.textContent = JSON.stringify({ imports: imports });
+  document.head.appendChild(importMap);
+})();
+</script>
+<style>
+/* ===== 陈老师物理工作室 轻量实色 UI ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { overflow: hidden; background: #f8f5f0; font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif; color: #2c2a26; }
+
+/* 实色面板：不采样或模糊背后的动态画面 */
+.solid-panel {
+    background: #f9f7f3;
+    border: 1px solid #d8d5ce;
+    border-radius: 18px;
+    position: relative;
+    overflow: hidden;
+}
+#title-bar {
+    position: fixed; top: 0; left: 0; right: 0; height: 48px;
+    background: #fcfaf8;
+    display: flex; align-items: center; padding: 0 20px; z-index: 10;
+    border-bottom: 1px solid #d8d5ce;
+}
+#title-bar .brand-seal { width: 28px; height: 31px; margin-left: auto; flex-shrink: 0; }
+#title-bar h1 { font-family: "Noto Serif SC", "Songti SC", serif; font-size: 18px; font-weight: 700; color: #2c2a26; letter-spacing: 2px; }
+
+#controls {
+    position: fixed; top: 60px; right: 16px; width: 260px; z-index: 10;
+    padding: 16px; max-height: calc(100vh - 80px); overflow-y: auto;
+}
+#controls.solid-panel { background: #fffef9; }
+#controls::-webkit-scrollbar { width: 4px; }
+#controls::-webkit-scrollbar-thumb { background: #b6b1a8; border-radius: 2px; }
+.ctrl-section { margin-bottom: 12px; position: relative; z-index: 1; }
+.ctrl-section:last-child { margin-bottom: 0; }
+.ctrl-label { font-size: 12px; color: #2c2a26; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+.ctrl-label span.val { color: #3d5a80; font-weight: 700; }
+.ctrl-divider { height: 1px; background: #e2dfd8; margin: 10px 0; }
+.toggle-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 4px 0; font-size: 13px; color: #2c2a26;
+}
+.toggle-row .dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; flex-shrink: 0; }
+.toggle-row .label-text { flex: 1; display: flex; align-items: center; }
+
+/* 实色开关 */
+.toggle-switch { position: relative; width: 44px; height: 26px; cursor: pointer; flex-shrink: 0; }
+.toggle-switch input { display: none; }
+.toggle-track {
+    position: absolute; inset: 0; background: #d8d5ce;
+    border-radius: 13px; transition: background 0.3s;
+    border: 1px solid #d8d5ce;
+}
+.toggle-switch input:checked + .toggle-track { background: #3d5a80; }
+.toggle-knob {
+    position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+    background: #ffffff;
+    border-radius: 50%; transition: left 0.2s;
+}
+.toggle-switch input:checked ~ .toggle-knob { left: 21px; }
+
+.btn-row { display: flex; gap: 6px; margin-top: 4px; }
+/* 实色按钮 */
+.ctrl-btn {
+    flex: 1; padding: 7px 0;
+    border: 1px solid #d8d5ce;
+    background: #f9f7f3;
+    color: #2c2a26; border-radius: 12px;
+    cursor: pointer; font-size: 12px; font-weight: 600;
+    transition: background 0.2s, transform 0.1s;
+    font-family: inherit; white-space: nowrap;
+    position: relative; overflow: hidden;
+}
+.ctrl-btn:hover { background: #eeece6; }
+.ctrl-btn:active { transform: translateY(1px); }
+.ctrl-btn.active { background: #3d5a80; border-color: #3d5a80; color: #fffef9; }
+
+#info-panel {
+    position: fixed; bottom: 16px; left: 16px; z-index: 10;
+    padding: 14px 18px;
+    min-width: 220px; max-height: calc(100vh - 120px); overflow-y: auto;
+}
+#info-panel.solid-panel { background: #fffef9; }
+#info-panel h3 { font-family: "Noto Serif SC", "Songti SC", serif; font-size: 13px; color: #2c2a26; margin-bottom: 8px; font-weight: 700; position: relative; z-index: 1; }
+.info-row { display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; position: relative; z-index: 1; }
+.info-row .info-label { color: #5c5852; font-weight: 600; }
+.info-row .info-val { color: #3d5a80; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+#logo-corner {
+    position: fixed; bottom: 16px; right: 16px; z-index: 10;
+    background: #faf8f4;
+    border: 1px solid #d8d5ce;
+    border-radius: 14px;
+    padding: 6px 8px;
+    display: flex; align-items: center; gap: 6px;
+}
+#logo-corner img { height: 36px; display: block; }
+#logo-corner .logo-text { font-size: 11px; color: #2c2a26; font-weight: 600; line-height: 1.2; position: relative; z-index: 1; }
+
+/* ===== 加载遮罩 ===== */
+#loading-overlay { position: fixed; inset: 0; z-index: 9999; background: #f8f5f0; display: flex; align-items: center; justify-content: center; transition: opacity 0.5s; }
+#loading-overlay.hidden { opacity: 0; pointer-events: none; }
+.loader-box { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.loader-box span { font-family: "Noto Serif SC", serif; font-size: 14px; color: #5c5852; letter-spacing: 2px; }
+.loader-bar { width: 220px; height: 4px; background: #d9d7d2; border-radius: 2px; overflow: hidden; }
+.loader-fill { height: 100%; width: 0%; background: #3d5a80; border-radius: 2px; transition: width 0.3s; }
+
+/* ===== 项目专用样式 ===== */
+#scene-2d { position: fixed; top: 48px; left: 0; width: 50%; height: calc(100vh - 48px); z-index: 1; cursor: crosshair; display: block; }
+#scene-2d.dragging { cursor: grabbing; }
+#scene-2d.placing { cursor: copy; }
+#scene-3d-container { position: fixed; top: 48px; right: 0; width: 50%; height: calc(100vh - 48px); z-index: 1; }
+/* 视图模式可见性 */
+body.view-3d #scene-2d { display: none; }
+body.view-2d #scene-3d-container { display: none; }
+
+.param-grid {
+    display: grid; grid-template-columns: 70px 1fr;
+    gap: 6px 8px; align-items: center;
+}
+.param-grid label { font-size: 12px; color: #5c5852; font-weight: 600; }
+.param-grid input[type="number"] {
+    width: 100%; padding: 5px 6px;
+    background: #faf8f4; 
+    border: 1px solid #d8d5ce; border-radius: 10px;
+    color: #2c2a26; font-size: 13px; text-align: center;
+    font-family: inherit; font-variant-numeric: tabular-nums;
+    transition: border-color 0.2s;
+}
+.param-grid input[type="number"]:focus { outline: none; border-color: #3d5a80; }
+
+/* 下拉选择 */
+.ctrl-select {
+    width: 100%; padding: 7px 10px;
+    background: #faf8f4;
+    color: #2c2a26;
+    border: 1px solid #d8d5ce; border-radius: 10px;
+    font-size: 13px; cursor: pointer; font-family: inherit;
+    transition: border-color 0.2s;
+}
+.ctrl-select:hover { border-color: rgba(61,90,128,0.5); background: #eeece6; }
+.ctrl-select:focus { outline: none; border-color: #3d5a80; }
+
+/* 滑块 */
+.ctrl-slider {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 6px;
+    background: #dfdcd8; border-radius: 3px;
+    outline: none; cursor: pointer;
+}
+.ctrl-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 18px; height: 18px;
+    background: #3d5a80;
+    border: 1px solid #d8d5ce; border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+.ctrl-slider::-webkit-slider-thumb:hover { transform: scale(1.1); }
+.ctrl-slider::-moz-range-thumb {
+    width: 18px; height: 18px;
+    background: #3d5a80;
+    border: 1px solid #d8d5ce; border-radius: 50%;
+    cursor: pointer;
+}
+/* 兼容原 input[type="range"] 选择器（无 .ctrl-slider 类时） */
+input[type="range"] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 6px;
+    background: #dfdcd8; border-radius: 3px;
+    outline: none; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 18px; height: 18px;
+    background: #3d5a80;
+    border: 1px solid #d8d5ce; border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.1); }
+input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px;
+    background: #3d5a80;
+    border: 1px solid #d8d5ce; border-radius: 50%;
+    cursor: pointer;
+}
+input[type="color"] {
+    width: 100%; height: 28px; padding: 1px;
+    border: 1px solid #d8d5ce; border-radius: 8px; cursor: pointer;
+    background: #faf8f4;
+}
+
+.charge-list { margin-top: 6px; max-height: 160px; overflow-y: auto; }
+.charge-list::-webkit-scrollbar { width: 3px; }
+.charge-list::-webkit-scrollbar-thumb { background: #b6b1a8; border-radius: 2px; }
+.charge-list-item {
+    display: flex; align-items: center; gap: 6px; padding: 4px 6px;
+    margin-bottom: 3px;
+    background: #f9f7f3;
+    border: 1px solid #d8d5ce;
+    border-radius: 12px;
+    font-size: 12px; cursor: pointer; transition: background 0.2s, border-color 0.2s;
+}
+.charge-list-item:hover { border-color: rgba(61,90,128,0.5); background: #eeece6; }
+.charge-list-item.selected { border-color: rgba(61,90,128,0.7); background: #dcdedf; }
+.charge-list-item .ci-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; border: 1px solid #d8d5ce; }
+.charge-list-item .ci-label { flex: 1; font-weight: 600; color: #2c2a26; }
+.charge-list-item .ci-del {
+    background: #faf8f4;
+    color: #cc2244; border: 1px solid #d8d5ce;
+    border-radius: 8px;
+    width: 20px; height: 20px; cursor: pointer; font-size: 12px; font-weight: 700; line-height: 1;
+    transition: background 0.2s, color 0.2s;
+}
+.charge-list-item .ci-del:hover { background: #cc2244; color: #fffef9; }
+
+.color-row { display: flex; gap: 6px; align-items: center; }
+.color-row label { font-size: 12px; color: #5c5852; font-weight: 600; min-width: 36px; }
+.color-row input[type="color"] { flex: 1; }
+
+.center-label {
+    position: fixed; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: "Noto Serif SC", "Songti SC", serif;
+    font-size: 32px; font-weight: 700; color: #cc2244;
+    background: #faf8f4;
+    border: 1px solid #d8d5ce;
+    border-radius: 18px;
+    padding: 12px 36px;
+    display: none; pointer-events: none; z-index: 20;
+}
+.center-label.visible { display: block; }
+
+/* 视图切换按钮组 */
+.view-btn {
+    /* 继承 .ctrl-btn 样式 */
+    position: relative; overflow: hidden;
+}
+.view-btn.active { background: #3d5a80; border-color: #3d5a80; color: #fffef9; }
+
+/* 响应式 */
+@media (max-width: 768px) {
+    #controls { width: 220px; right: 8px; top: 54px; padding: 12px; font-size: 12px; }
+    #info-panel { left: 8px; bottom: 8px; min-width: 180px; padding: 10px 14px; }
+    #logo-corner { bottom: 8px; right: 8px; }
+    #logo-corner .logo-text { display: none; }
+}
+
+/* 清晰的交互反馈，无玻璃高光或阴影动画 */
+.ctrl-btn:hover, .ctrl-select:hover, .charge-list-item:hover { background: #eeece6; }
+.ctrl-btn.active, .view-btn.active { background: #3d5a80; border-color: #3d5a80; color: #fffef9; }
+.ctrl-btn:focus-visible, .ctrl-select:focus-visible, input:focus-visible { outline: 2px solid #3d5a80; outline-offset: 2px; }
+</style>
+</head>
+<body>
+
+<div id="loading-overlay">
+    <div class="loader-box">
+        <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
+        <span>加载中…</span>
+    </div>
+</div>
+
+<canvas id="scene-2d"></canvas>
+<div id="scene-3d-container"></div>
+
+<div id="title-bar"><h1>电荷与电场线 · 陈老师物理工作室</h1><svg class="brand-seal" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 150" role="img" aria-label="陈字印章"><title>陈字篆书风格印章</title><g fill="none" stroke="#a14235" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 8L130 6L132 142L8 144Z" stroke-width="4.2"/><path d="M13 14L124 13L125 137L14 138Z" stroke-width="1.3"/><g stroke-width="3.8"><path d="M23 127V26H54L23 52H54L23 78H54L23 105H51"/><path d="M93 24V128M69 26L93 48L117 25M70 126L93 105L117 126"/><ellipse cx="93" cy="77" rx="26" ry="28"/><path d="M67 77H119"/></g></g></svg></div>
+
+<div id="controls" class="solid-panel">
+    <!-- 预设场景（最上方） -->
+    <div class="ctrl-section">
+        <div class="ctrl-label">预设场景</div>
+        <select id="preset-select" class="ctrl-select"></select>
+        <div class="btn-row" style="margin-top:6px">
+            <button class="ctrl-btn" id="btn-reset">↺ 重置</button>
+            <button class="ctrl-btn" id="btn-fullscreen">⛶ 全屏</button>
+        </div>
+        <div class="btn-row" style="margin-top:6px">
+            <button class="ctrl-btn view-btn active" data-view="split">并列</button>
+            <button class="ctrl-btn view-btn" data-view="2d">2D</button>
+            <button class="ctrl-btn view-btn" data-view="3d">3D</button>
+        </div>
+    </div>
+    <div class="ctrl-divider"></div>
+
+    <!-- 电荷管理 -->
+    <div class="ctrl-section">
+        <div class="ctrl-label">电荷管理 <span class="val" id="charge-count">0</span></div>
+        <div class="btn-row">
+            <button class="ctrl-btn" id="btn-add-pos" style="color:#cc2244">+ 添加正电荷</button>
+            <button class="ctrl-btn" id="btn-add-neg" style="color:#3d5a80">+ 添加负电荷</button>
+        </div>
+        <div class="charge-list" id="charge-list"></div>
+    </div>
+    <div class="ctrl-divider"></div>
+
+    <!-- 选中电荷编辑 -->
+    <div class="ctrl-section" id="selected-editor">
+        <div class="ctrl-label">选中电荷 <span class="val" id="sel-id">无</span></div>
+        <div class="param-grid">
+            <label>电量(q)</label>
+            <input type="range" id="sel-q" min="-10" max="10" step="0.5" value="2">
+            <label>电量值</label>
+            <span class="val" id="sel-q-val" style="color:#3d5a80;font-weight:700;font-size:13px">+2.0</span>
+            <label>颜色</label>
+            <input type="color" id="sel-color" value="#cc2244">
+        </div>
+    </div>
+    <div class="ctrl-divider"></div>
+
+    <!-- 电场线设置 -->
+    <div class="ctrl-section">
+        <div class="ctrl-label">电场线设置</div>
+        <select id="line-color-mode" class="ctrl-select">
+            <option value="split">正负分色</option>
+            <option value="uniform" selected>统一色</option>
+        </select>
+        <div id="line-colors-split" style="margin-top:6px;display:none">
+            <div class="color-row"><label>正色</label><input type="color" id="line-color-pos" value="#cc2244"></div>
+            <div class="color-row" style="margin-top:4px"><label>负色</label><input type="color" id="line-color-neg" value="#3d5a80"></div>
+        </div>
+        <div id="line-colors-uniform" style="margin-top:6px">
+            <div class="color-row"><label>统一</label><input type="color" id="line-color-uni" value="#444444"></div>
+        </div>
+        <div class="ctrl-label" style="margin-top:8px">线型</div>
+        <select id="line-style-select" class="ctrl-select">
+            <option value="solid" selected>实线</option>
+            <option value="dashed">虚线</option>
+        </select>
+        <div class="ctrl-label" style="margin-top:8px">电场线密度 <span class="val" id="density-val">16</span></div>
+        <input type="range" id="density-slider" min="8" max="150" step="1" value="16">
+        <div class="ctrl-label" style="margin-top:8px">等势线密度 <span class="val" id="equip-levels-val">12</span></div>
+        <input type="range" id="equip-levels-slider" min="6" max="20" step="1" value="12">
+    </div>
+    <div class="ctrl-divider"></div>
+
+    <!-- 显示开关 -->
+    <div class="ctrl-section">
+        <div class="ctrl-label">显示开关</div>
+        <div class="toggle-row">
+            <span class="label-text"><span class="dot" style="background:#5c5852"></span>电场线</span>
+            <label class="toggle-switch"><input type="checkbox" id="tog-fieldlines" checked><span class="toggle-track"></span><span class="toggle-knob"></span></label>
+        </div>
+        <div class="toggle-row">
+            <span class="label-text"><span class="dot" style="background:#3d5a80"></span>等势面/线</span>
+            <label class="toggle-switch"><input type="checkbox" id="tog-equipotential" checked><span class="toggle-track"></span><span class="toggle-knob"></span></label>
+        </div>
+        <div class="toggle-row">
+            <span class="label-text"><span class="dot" style="background:#cc2244"></span>力矢量</span>
+            <label class="toggle-switch"><input type="checkbox" id="tog-force" checked><span class="toggle-track"></span><span class="toggle-knob"></span></label>
+        </div>
+        <div class="toggle-row">
+            <span class="label-text"><span class="dot" style="background:#cc8800"></span>试探电荷</span>
+            <label class="toggle-switch"><input type="checkbox" id="tog-test"><span class="toggle-track"></span><span class="toggle-knob"></span></label>
+        </div>
+        <div class="toggle-row">
+            <span class="label-text"><span class="dot" style="background:#008844"></span>测量探针</span>
+            <label class="toggle-switch"><input type="checkbox" id="tog-probe"><span class="toggle-track"></span><span class="toggle-knob"></span></label>
+        </div>
+        <div class="toggle-row">
+            <span class="label-text"><span class="dot" style="background:#5c5852"></span>坐标网格</span>
+            <label class="toggle-switch"><input type="checkbox" id="tog-grid" checked><span class="toggle-track"></span><span class="toggle-knob"></span></label>
+        </div>
+    </div>
+    <div class="ctrl-divider"></div>
+
+    <!-- 操作按钮 -->
+    <div class="ctrl-section">
+        <div class="btn-row">
+            <button class="ctrl-btn" id="btn-save">💾 保存</button>
+            <button class="ctrl-btn" id="btn-load">📂 加载</button>
+        </div>
+    </div>
+</div>
+
+<div id="info-panel" class="solid-panel">
+    <h3>实时参数</h3>
+    <div class="info-row"><span class="info-label">电荷数</span><span class="info-val" id="v-count">0</span></div>
+    <div class="info-row"><span class="info-label">选中电荷</span><span class="info-val" id="v-selected">--</span></div>
+    <div class="info-label" style="font-size:12px;color:#5c5852;margin-top:6px">试探电荷</div>
+    <div class="info-row"><span class="info-label">坐标</span><span class="info-val" id="v-test-pos">关闭</span></div>
+    <div class="info-row"><span class="info-label">F=q₀E</span><span class="info-val" id="v-force">--</span></div>
+    <div class="info-label" style="font-size:12px;color:#5c5852;margin-top:6px">测量探针</div>
+    <div class="info-row"><span class="info-label">坐标</span><span class="info-val" id="v-probe-pos">关闭</span></div>
+    <div class="info-row"><span class="info-label">E 场强</span><span class="info-val" id="v-probe-e">--</span></div>
+    <div class="info-row"><span class="info-label">φ 电势</span><span class="info-val" id="v-probe-phi">--</span></div>
+</div>
+
+<div id="logo-corner">
+    <img src="data:image/png;base64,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" alt="LOGO">
+    <span class="logo-text">陈老师<br>物理工作室</span>
+</div>
+
+<div id="event-label" class="center-label"></div>
+
+<script type="module">
+/* ===== 电荷与电场线演示 · 主逻辑 ===== */
+
+// 动态加载 Three.js（首次进入 3D 模式时加载）
+let THREE = null;
+let OrbitControls = null;
+let threeLoading = null;
+let Line2 = null;
+let LineGeometry = null;
+let LineMaterial = null;
+async function ensureThree() {
+    if (threeLoading) return threeLoading;
+    threeLoading = (async () => {
+        const [three, orbit, mc, line, geometry, material] = await Promise.all([
+            import('three'), import('three/addons/controls/OrbitControls.js'),
+            import('three/addons/objects/MarchingCubes.js'), import('three/addons/lines/Line2.js'),
+            import('three/addons/lines/LineGeometry.js'), import('three/addons/lines/LineMaterial.js')]);
+        THREE = three; OrbitControls = orbit.OrbitControls;
+        MC_EDGE_TABLE = mc.edgeTable; MC_TRI_TABLE = mc.triTable;
+        Line2 = line.Line2; LineGeometry = geometry.LineGeometry; LineMaterial = material.LineMaterial;
+    })().catch(error => { threeLoading = null; throw error; });
+    return threeLoading;
+}
+
+/* ===== DOM 引用 ===== */
+const canvas2d = document.getElementById('scene-2d');
+const ctx = canvas2d.getContext('2d');
+const container3d = document.getElementById('scene-3d-container');
+
+const dom = {
+    chargeCount: document.getElementById('charge-count'),
+    chargeList: document.getElementById('charge-list'),
+    btnAddPos: document.getElementById('btn-add-pos'),
+    btnAddNeg: document.getElementById('btn-add-neg'),
+    selId: document.getElementById('sel-id'),
+    selQ: document.getElementById('sel-q'),
+    selQVal: document.getElementById('sel-q-val'),
+    selColor: document.getElementById('sel-color'),
+    lineColorMode: document.getElementById('line-color-mode'),
+    lineColorsSplit: document.getElementById('line-colors-split'),
+    lineColorsUni: document.getElementById('line-colors-uniform'),
+    lineColorPos: document.getElementById('line-color-pos'),
+    lineColorNeg: document.getElementById('line-color-neg'),
+    lineColorUni: document.getElementById('line-color-uni'),
+    lineStyleSelect: document.getElementById('line-style-select'),
+    densitySlider: document.getElementById('density-slider'),
+    equipLevelsSlider: document.getElementById('equip-levels-slider'),
+    equipLevelsVal: document.getElementById('equip-levels-val'),
+    densityVal: document.getElementById('density-val'),
+    togFieldLines: document.getElementById('tog-fieldlines'),
+    togEquipotential: document.getElementById('tog-equipotential'),
+    togForce: document.getElementById('tog-force'),
+    togTest: document.getElementById('tog-test'),
+    togProbe: document.getElementById('tog-probe'),
+    togGrid: document.getElementById('tog-grid'),
+    presetSelect: document.getElementById('preset-select'),
+    btnReset: document.getElementById('btn-reset'),
+    btnFullscreen: document.getElementById('btn-fullscreen'),
+    btnSave: document.getElementById('btn-save'),
+    btnLoad: document.getElementById('btn-load'),
+    eventLabel: document.getElementById('event-label'),
+    vCount: document.getElementById('v-count'),
+    vSelected: document.getElementById('v-selected'),
+    vTestPos: document.getElementById('v-test-pos'),
+    vForce: document.getElementById('v-force'),
+    vProbePos: document.getElementById('v-probe-pos'),
+    vProbeE: document.getElementById('v-probe-e'),
+    vProbePhi: document.getElementById('v-probe-phi')
+};
+
+/* ===== 全局状态 ===== */
+const state = {
+    viewMode: 'split',   // 'split' | '2d' | '3d'
+    charges: [],
+    nextId: 1,
+    selectedId: null,
+    lineColorMode: 'uniform',
+    lineColorPos: '#cc2244',
+    lineColorNeg: '#3d5a80',
+    lineColorUni: '#444444',
+    lineStyle: 'solid',        // 'solid' | 'dashed'
+    lineDensity: 16,
+    showFieldLines: true,
+    equipLevels: 12,           // 等势线密度（6~20）
+    showEquipotential: true,
+    showForce: true,
+    showTestCharge: false,
+    testCharge: { q: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 },
+    showProbe: false,
+    showGrid: true,
+    probe: { x: 0, y: 0, z: 0 },
+    paused: true,
+    animTime: 0,
+    presetIndex: 2,
+    placingCharge: null  // null | 'pos' | 'neg'
+};
+
+/* ===== 预设场景库 ===== */
+const PRESETS = [
+    { name: '单正电荷', charges: [{ q: 2, x: 0, y: 0, z: 0, color: '#cc2244' }] },
+    { name: '单负电荷', charges: [{ q: -2, x: 0, y: 0, z: 0, color: '#3d5a80' }] },
+    { name: '电偶极子', charges: [
+        { q: 2, x: -2, y: 0, z: 0, color: '#cc2244' },
+        { q: -2, x: 2, y: 0, z: 0, color: '#3d5a80' }
+    ]},
+    { name: '等量同号', charges: [
+        { q: 2, x: -2, y: 0, z: 0, color: '#cc2244' },
+        { q: 2, x: 2, y: 0, z: 0, color: '#cc2244' }
+    ]},
+    { name: '等量异号(大间距)', charges: [
+        { q: 3, x: -3, y: 0, z: 0, color: '#cc2244' },
+        { q: -3, x: 3, y: 0, z: 0, color: '#3d5a80' }
+    ]},
+    { name: '平行板电容器（点电荷近似）', charges: [
+        { q: 2, x: -3, y: 2, z: 0, color: '#cc2244' },
+        { q: 2, x: -1, y: 2, z: 0, color: '#cc2244' },
+        { q: 2, x: 1, y: 2, z: 0, color: '#cc2244' },
+        { q: 2, x: 3, y: 2, z: 0, color: '#cc2244' },
+        { q: -2, x: -3, y: -2, z: 0, color: '#3d5a80' },
+        { q: -2, x: -1, y: -2, z: 0, color: '#3d5a80' },
+        { q: -2, x: 1, y: -2, z: 0, color: '#3d5a80' },
+        { q: -2, x: 3, y: -2, z: 0, color: '#3d5a80' }
+    ]},
+    { name: '四极子', charges: [
+        { q: 2, x: -2, y: -2, z: 0, color: '#cc2244' },
+        { q: -2, x: 2, y: -2, z: 0, color: '#3d5a80' },
+        { q: -2, x: -2, y: 2, z: 0, color: '#3d5a80' },
+        { q: 2, x: 2, y: 2, z: 0, color: '#cc2244' }
+    ]}
+];
+
+/* ===== 物理算法（归一化库仑定律，k=1）===== */
+function computeField(p, charges) {
+    let ex = 0, ey = 0, ez = 0;
+    for (const c of charges) {
+        const dx = p.x - c.x, dy = p.y - c.y, dz = p.z - c.z;
+        const r2 = dx * dx + dy * dy + dz * dz;
+        if (c.q === 0 || r2 === 0) continue; // 点电荷自身的场不参与计算；其余位置使用库仑定律
+        const r = Math.sqrt(r2), r3 = r2 * r;
+        const k = c.q / r3;
+        ex += k * dx; ey += k * dy; ez += k * dz;
+    }
+    return { x: ex, y: ey, z: ez };
+}
+
+function computePotential(p, charges) {
+    let phi = 0, coincidentQ = 0;
+    for (const c of charges) {
+        const r = Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z);
+        if (r === 0) coincidentQ += c.q;
+        else phi += c.q / r;
+    }
+    return coincidentQ === 0 ? phi : Math.sign(coincidentQ) * Infinity;
+}
+
+// 仅返回位于 z=0 平面内的电荷（2D 模式专用，容差 0.01）
+function charges2D() {
+    return state.charges.filter(c => Math.abs(c.z) < 0.01);
+}
+
+/* ===== 电场线辅助函数 ===== */
+// 计算电荷的参考发射角（2D）：取其他电荷在该位置产生的合场方向
+// 正电荷：参考角 = E_other 方向（指向负电荷）
+// 负电荷：参考角 = -E_other 方向（指向正电荷）
+// 保证电场线图案随电荷配置旋转，维持对称性
+function getReferenceAngle2D(charge, allCharges) {
+    let ex = 0, ey = 0;
+    for (const c of allCharges) {
+        if (c.id === charge.id) continue;
+        const dx = charge.x - c.x, dy = charge.y - c.y;
+        const r2 = dx * dx + dy * dy;
+        if (r2 < 0.04) continue;
+        const r = Math.sqrt(r2), r3 = r2 * r;
+        const k = c.q / r3;
+        ex += k * dx;
+        ey += k * dy;
+    }
+    const sign = charge.q > 0 ? 1 : -1;
+    const rx = sign * ex, ry = sign * ey;
+    if (Math.hypot(rx, ry) < 1e-10) return 0; // 无优势方向（单电荷等）
+    return Math.atan2(ry, rx);
+}
+
+// 计算电荷的参考发射方向（3D）
+function getReferenceDirection3D(charge, allCharges) {
+    let ex = 0, ey = 0, ez = 0;
+    for (const c of allCharges) {
+        if (c.id === charge.id) continue;
+        const dx = charge.x - c.x, dy = charge.y - c.y, dz = charge.z - c.z;
+        const r2 = dx * dx + dy * dy + dz * dz;
+        if (r2 < 0.04) continue;
+        const r = Math.sqrt(r2), r3 = r2 * r;
+        const k = c.q / r3;
+        ex += k * dx;
+        ey += k * dy;
+        ez += k * dz;
+    }
+    const sign = charge.q > 0 ? 1 : -1;
+    const rx = sign * ex, ry = sign * ey, rz = sign * ez;
+    const mag = Math.hypot(rx, ry, rz);
+    if (mag < 1e-10) return null;
+    return { x: rx / mag, y: ry / mag, z: rz / mag };
+}
+
+// Rodrigues 旋转：将向量 v 绕轴 k 旋转 angle 弧度
+function rotateVecByAxis(vx, vy, vz, kx, ky, kz, cosA, sinA) {
+    const kdv = kx * vx + ky * vy + kz * vz;
+    const kxv_x = ky * vz - kz * vy;
+    const kxv_y = kz * vx - kx * vz;
+    const kxv_z = kx * vy - ky * vx;
+    return {
+        x: vx * cosA + kxv_x * sinA + kx * kdv * (1 - cosA),
+        y: vy * cosA + kxv_y * sinA + ky * kdv * (1 - cosA),
+        z: vz * cosA + kxv_z * sinA + kz * kdv * (1 - cosA)
+    };
+}
+
+// 将 Fibonacci 球面方向旋转，使 z 轴对齐参考方向 refDir
+function alignFibonacciToRef(dirVec, refDir) {
+    if (!refDir) return dirVec;
+    const dot = refDir.z; // (0,0,1) · refDir
+    if (dot > 0.9999) return dirVec;
+    if (dot < -0.9999) {
+        return { x: dirVec.x, y: -dirVec.y, z: -dirVec.z };
+    }
+    const axis_x = -refDir.y, axis_y = refDir.x, axis_z = 0; // (0,0,1) × refDir
+    const axisMag = Math.hypot(axis_x, axis_y, axis_z);
+    const kx = axis_x / axisMag, ky = axis_y / axisMag, kz = axis_z / axisMag;
+    const angle = Math.acos(Math.max(-1, Math.min(1, dot)));
+    return rotateVecByAxis(dirVec.x, dirVec.y, dirVec.z, kx, ky, kz, Math.cos(angle), Math.sin(angle));
+}
+
+/* ===== 力线追踪 ===== */
+// 沿 ±E/|E| 积分。用场的空间变化率限制步长，避免跨过零场点后折返。
+// 场强很小时仍可追踪；只有接近零场点、到达异号电荷或计算边界才终止。
+function traceFieldLine(charge, direction, charges, is3D) {
+    const dir = Math.sign(charge.q);
+    if (!dir) return { points: [], terminatedOn: null, endReason: 'neutral' };
+    const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+    const active = charges.filter(c => c.q !== 0);
+    // 从点电荷附近播种，避免大电荷图标表面已被其他电荷的场主导。
+    let startR = 0.1;
+    for (const c of active) {
+        if (c === charge) continue;
+        const separation = distance(charge, c);
+        if (separation > 0) {
+            startR = Math.min(startR, 0.05 * separation * Math.sqrt(Math.abs(charge.q / c.q)));
+        }
+    }
+    const captureRadius = c => {
+        let r = Math.min(0.2, 0.3 * Math.cbrt(Math.abs(c.q)));
+        for (const other of active) {
+            if (other === c) continue;
+            const separation = distance(c, other);
+            if (separation > 0) r = Math.min(r, separation * 0.1);
+        }
+        return r;
+    };
+    const sinks = active.filter(c => c.q * dir < 0).map(c => ({ charge: c, radius: captureRadius(c) }));
+    const center = {
+        x: active.reduce((s, c) => s + c.x, 0) / active.length,
+        y: active.reduce((s, c) => s + c.y, 0) / active.length,
+        z: is3D ? active.reduce((s, c) => s + c.z, 0) / active.length : 0
+    };
+    const boundaryRadius = Math.max(40, ...active.map(c => distance(c, center) + 8));
+    let p = { x: charge.x + startR * direction.x, y: charge.y + startR * direction.y,
+        z: is3D ? charge.z + startR * direction.z : 0 };
+    const points = [p];
+    const finish = (endReason, terminatedOn = null) => ({ points, terminatedOn, endReason });
+    const tangent = at => {
+        const e = computeField(at, active);
+        if (!is3D) e.z = 0;
+        const mag = Math.hypot(e.x, e.y, e.z);
+        if (!mag || !Number.isFinite(mag)) return null;
+        return { x: dir * e.x / mag, y: dir * e.y / mag, z: dir * e.z / mag };
+    };
+    const offset = (at, v, h) => ({ x: at.x + h * v.x, y: at.y + h * v.y, z: at.z + h * v.z });
+    for (let step = 0; step < 5000; step++) {
+        const e = computeField(p, active);
+        const mag = is3D ? Math.hypot(e.x, e.y, e.z) : Math.hypot(e.x, e.y);
+        let variationBound = 0, nearest = Infinity;
+        for (const c of active) {
+            const r = distance(p, c);
+            nearest = Math.min(nearest, r);
+            // 库仑场雅可比矩阵的范数 ≤ 2|q|/r³。
+            variationBound += 2 * Math.abs(c.q) / (r * r * r);
+        }
+        const h = Math.min(is3D ? 0.16 : 0.12, nearest * 0.2, 0.1 * mag / variationBound);
+        if (!Number.isFinite(h) || h < 1e-6) return finish('null');
+        const k1 = tangent(p);
+        if (!k1) return finish('null');
+        const k2 = tangent(offset(p, k1, h / 2));
+        if (!k2) return finish('null');
+        const k3 = tangent(offset(p, k2, h / 2));
+        if (!k3) return finish('null');
+        const k4 = tangent(offset(p, k3, h));
+        if (!k4) return finish('null');
+        const next = {
+            x: p.x + h * (k1.x + 2 * k2.x + 2 * k3.x + k4.x) / 6,
+            y: p.y + h * (k1.y + 2 * k2.y + 2 * k3.y + k4.y) / 6,
+            z: p.z + h * (k1.z + 2 * k2.z + 2 * k3.z + k4.z) / 6
+        };
+        // 将终点截在异号电荷的捕获球面上；同号电荷和 q=0 不作为汇。
+        let hit = null, hitT = Infinity;
+        for (const sink of sinks) {
+            const c = sink.charge, r = sink.radius;
+            const dx = next.x - p.x, dy = next.y - p.y, dz = next.z - p.z;
+            const ox = p.x - c.x, oy = p.y - c.y, oz = p.z - c.z;
+            const a = dx * dx + dy * dy + dz * dz;
+            const b = ox * dx + oy * dy + oz * dz;
+            const d = ox * ox + oy * oy + oz * oz - r * r;
+            const discriminant = b * b - a * d;
+            const t = d <= 0 ? 0 : (discriminant >= 0 ? (-b - Math.sqrt(discriminant)) / a : Infinity);
+            if (t >= 0 && t <= 1 && t < hitT) { hitT = t; hit = c; }
+        }
+        if (hit) {
+            if (hitT > 0) points.push({ x: p.x + hitT * (next.x - p.x),
+                y: p.y + hitT * (next.y - p.y), z: p.z + hitT * (next.z - p.z) });
+            return finish('charge', hit);
+        }
+        points.push(next);
+        p = next;
+        if (distance(p, center) >= boundaryRadius) return finish('boundary');
+    }
+    return finish('limit');
+}
+
+function traceLine2D(charge, angle, charges) {
+    return traceFieldLine(charge, { x: Math.cos(angle), y: Math.sin(angle), z: 0 }, charges, false);
+}
+
+function traceLine3D(charge, dirVec, charges) {
+    return traceFieldLine(charge, dirVec, charges, true);
+}
+
+// 两种符号使用同一个电量比例尺，较大一侧先播种，另一侧只补来自边界的线。
+// 不能把步数耗尽或零场点当作“无穷远”，否则会重复绘制连接线。
+function fieldLineAllocation(charges, density) {
+    const positive = charges.reduce((sum, c) => sum + Math.max(0, c.q), 0);
+    const negative = charges.reduce((sum, c) => sum + Math.max(0, -c.q), 0);
+    const total = Math.max(positive, negative);
+    return {
+        primarySign: positive >= negative ? 1 : -1,
+        count: c => total > 0 && c.q !== 0 ? Math.max(1, Math.round(density * Math.abs(c.q) / total)) : 0
+    };
+}
+
+// 检测电荷布局主轴上的镜像（允许所有电荷同时变号），按对称组选择整条轨迹。
+// 不靠移动曲线或中途截断来拉开间距，所有候选仍是库仑场的积分曲线。
+function fieldSymmetries2D(charges) {
+    const weight = charges.reduce((sum, c) => sum + Math.abs(c.q), 0);
+    const cx = charges.reduce((sum, c) => sum + c.x * Math.abs(c.q), 0) / weight;
+    const cy = charges.reduce((sum, c) => sum + c.y * Math.abs(c.q), 0) / weight;
+    let xx = 0, xy = 0, yy = 0;
+    for (const c of charges) {
+        xx += Math.abs(c.q) * (c.x - cx) ** 2;
+        xy += Math.abs(c.q) * (c.x - cx) * (c.y - cy);
+        yy += Math.abs(c.q) * (c.y - cy) ** 2;
+    }
+    const angle = 0.5 * Math.atan2(2 * xy, xx - yy);
+    const ux = Math.cos(angle), uy = Math.sin(angle);
+    const scale = Math.max(1, ...charges.map(c => Math.hypot(c.x - cx, c.y - cy)));
+    const symmetries = [];
+    for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
+        const transform = p => {
+            const x = (p.x - cx) * ux + (p.y - cy) * uy;
+            const y = -(p.x - cx) * uy + (p.y - cy) * ux;
+            return { x: cx + sx * x * ux - sy * y * uy, y: cy + sx * x * uy + sy * y * ux, z: 0 };
+        };
+        for (const sign of [1, -1]) {
+            const map = new Map();
+            for (const c of charges) {
+                const p = transform(c);
+                const other = charges.find(o =>
+                    Math.abs(o.q - sign * c.q) < 1e-8 * Math.max(1, Math.abs(c.q)) &&
+                    Math.abs(Math.abs(o.z) - Math.abs(c.z)) < 1e-8 &&
+                    Math.hypot(o.x - p.x, o.y - p.y) < 1e-7 * scale);
+                if (other) map.set(c, other);
+            }
+            if (map.size === charges.length) {
+                symmetries.push({ transform, map });
+                break;
+            }
+        }
+    }
+    return symmetries;
+}
+
+// KD 树只用于选线时的邻近查询，缓存命中后的动画帧不重新计算布局。
+function fieldSampleTree(points, depth = 0) {
+    if (!points.length) return null;
+    const axis = depth % 2 ? 'y' : 'x';
+    points.sort((a, b) => a[axis] - b[axis]);
+    const m = points.length >> 1;
+    return {
+        point: points[m], axis,
+        left: fieldSampleTree(points.slice(0, m), depth + 1),
+        right: fieldSampleTree(points.slice(m + 1), depth + 1)
+    };
+}
+
+function fieldNearestSquared(tree, p, best = Infinity) {
+    if (!tree) return best;
+    const dx = p.x - tree.point.x, dy = p.y - tree.point.y;
+    best = Math.min(best, dx * dx + dy * dy);
+    const d = p[tree.axis] - tree.point[tree.axis];
+    best = fieldNearestSquared(d < 0 ? tree.left : tree.right, p, best);
+    if (d * d < best) best = fieldNearestSquared(d < 0 ? tree.right : tree.left, p, best);
+    return best;
+}
+
+function fieldSpacingSamples(line, charges, qScale) {
+    const points = [];
+    let remaining = 0;
+    for (let i = 1; i < line.points.length; i++) {
+        const a = line.points[i - 1], b = line.points[i];
+        const len = Math.hypot(b.x - a.x, b.y - a.y);
+        for (; remaining <= len; remaining += 0.18) {
+            const t = remaining / len;
+            const p = { x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y), z: 0 };
+            // 电荷图标附近的自然汇聚不算异常挤线。
+            if (charges.some(c => Math.hypot(c.x - p.x, c.y - p.y) <
+                Math.max(0.55, 0.45 * Math.cbrt(Math.abs(c.q))))) continue;
+            const e = computeField(p, charges);
+            // 二维显示的是三维点电荷场的截面。√E 权重保留单电荷的等角分布，
+            // 允许强场处更密，不能强行把所有区域的电场线画成等距。
+            p.weight = Math.sqrt(Math.hypot(e.x, e.y) / qScale);
+            points.push(p);
+        }
+        remaining -= len;
+    }
+    return points;
+}
+
+// 反射后反向重合的同一条连接线只保留一次，比较线段而非积分点编号。
+function sameFieldTrajectory(a, b) {
+    for (const fraction of [0.2, 0.35, 0.5, 0.65, 0.8]) {
+        const p = a.points[Math.floor((a.points.length - 1) * fraction)];
+        let best = Infinity;
+        for (let i = 1; i < b.points.length; i++) {
+            const x = b.points[i - 1], y = b.points[i];
+            const dx = y.x - x.x, dy = y.y - x.y;
+            const t = Math.max(0, Math.min(1,
+                ((p.x - x.x) * dx + (p.y - x.y) * dy) / (dx * dx + dy * dy)));
+            best = Math.min(best, Math.hypot(p.x - x.x - t * dx, p.y - x.y - t * dy));
+        }
+        if (best > 0.002) return false;
+    }
+    return true;
+}
+
+function buildSpacedFieldLines2D(charges, density) {
+    if (!charges.length) return [];
+    const allocation = fieldLineAllocation(charges, density);
+    const symmetries = fieldSymmetries2D(charges);
+    const qScale = charges.reduce((sum, c) => sum + Math.abs(c.q), 0) / charges.length;
+    const candidates = [], seen = new Set(), processed = new Set();
+    let sequence = 0;
+    for (const charge of charges) {
+        if (processed.has(charge)) continue;
+        for (const symmetry of symmetries) processed.add(symmetry.map.get(charge));
+        // 多生成候选，让全局布局选择发射角，而不是每个电荷独立决定最终线条。
+        const count = Math.max(24, allocation.count(charge) * 6);
+        const ref = getReferenceAngle2D(charge, charges);
+        for (let i = 0; i < count; i++) {
+            const angle = ref + (i + 0.5) * 2 * Math.PI / count;
+            const seed = { x: charge.x + 0.1 * Math.cos(angle), y: charge.y + 0.1 * Math.sin(angle), z: 0 };
+            const key = symmetries.map(symmetry => {
+                const p = symmetry.transform(seed);
+                return [p.x.toFixed(7), p.y.toFixed(7)].join(',');
+            }).sort().join(';');
+            if (seen.has(key)) continue;
+            seen.add(key);
+            const result = traceLine2D(charge, angle, charges);
+            if (result.points.length < 2 || result.endReason === 'limit' || result.endReason === 'null') continue;
+            const group = [];
+            for (const symmetry of symmetries) {
+                const line = {
+                    ...result, charge: symmetry.map.get(charge),
+                    terminatedOn: result.terminatedOn ? symmetry.map.get(result.terminatedOn) : null,
+                    points: result.points.map(symmetry.transform)
+                };
+                if (group.some(other => sameFieldTrajectory(line, other))) continue;
+                group.push(line);
+            }
+            for (const line of group) line.samples = fieldSpacingSamples(line, charges, qScale);
+            if (group.some(line => !line.samples.length)) continue;
+            // 先检查同一对称组内部，避免“中央两条贴在一起”仍被整组接受。
+            let score = Infinity;
+            for (let a = 0; a < group.length; a++) {
+                for (let b = 0; b < a; b++) {
+                    const tree = fieldSampleTree([...group[b].samples]);
+                    for (const p of group[a].samples) {
+                        score = Math.min(score, Math.sqrt(fieldNearestSquared(tree, p)) * p.weight);
+                    }
+                }
+            }
+            const incident = new Map();
+            for (const line of group) {
+                for (const endpoint of [line.charge, line.terminatedOn]) {
+                    if (endpoint) incident.set(endpoint, (incident.get(endpoint) || 0) + 1);
+                }
+            }
+            candidates.push({ lines: group, incident, score, sequence: sequence++, version: 0 });
+        }
+    }
+    // 贪心最大化与已有轨迹的最小加权间距；选整条线，不制造无电荷处的断头。
+    const selected = [], samples = [];
+    let tree = null, version = 0;
+    // 线数按每个电荷的电量分配，连接线同时占用两端配额。
+    // 不能仅限制屏幕上的总条数，否则外围电荷会挤占内部电荷的线数。
+    const remaining = new Map(charges.map(c => [c, allocation.count(c)]));
+    while (candidates.length && [...remaining.values()].some(count => count > 0)) {
+        candidates.sort((a, b) => b.score - a.score || a.sequence - b.sequence);
+        const candidate = candidates.shift();
+        if ([...candidate.incident].some(([c, count]) => count > remaining.get(c))) continue;
+        // 新增线后分数只会下降，按需更新队首即可避免每次重算全部候选。
+        if (candidate.version !== version) {
+            for (const line of candidate.lines) {
+                for (const p of line.samples) {
+                    candidate.score = Math.min(candidate.score, Math.sqrt(fieldNearestSquared(tree, p)) * p.weight);
+                }
+            }
+            candidate.version = version;
+            candidates.push(candidate);
+            continue;
+        }
+        for (const line of candidate.lines) {
+            samples.push(...line.samples);
+            delete line.samples;
+            selected.push(line);
+        }
+        for (const [c, count] of candidate.incident) remaining.set(c, remaining.get(c) - count);
+        tree = fieldSampleTree([...samples]);
+        version++;
+    }
+    return selected;
+}
+
+function buildFieldLines(charges, density, is3D) {
+    // 重合的点电荷等效为一个净电荷，不能在同一位置同时当作源和汇。
+    const combined = new Map();
+    for (const c of charges) {
+        const key = JSON.stringify([c.x, c.y, c.z]);
+        const previous = combined.get(key);
+        combined.set(key, previous ? { ...previous, q: previous.q + c.q } : c);
+    }
+    charges = [...combined.values()].filter(c => c.q !== 0);
+    if (!is3D && charges.length > 1) return buildSpacedFieldLines2D(charges, density);
+    const allocation = fieldLineAllocation(charges, density);
+    const lines = [];
+    for (const charge of charges) {
+        const count = allocation.count(charge);
+        const ref = is3D ? getReferenceDirection3D(charge, charges) : getReferenceAngle2D(charge, charges);
+        for (let i = 0; i < count; i++) {
+            const result = is3D
+                ? traceLine3D(charge, alignFibonacciToRef(fibonacciSphere(i, count), ref), charges)
+                : traceLine2D(charge, ref + i * 2 * Math.PI / count, charges);
+            if (Math.sign(charge.q) !== allocation.primarySign && result.endReason !== 'boundary') continue;
+            if (result.points.length > 1) lines.push({ charge, ...result });
+        }
+    }
+    return lines;
+}
+
+
+
+// 自适应积分点并不等距，箭头应按弧长定位，避免挤到零场点附近而消失。
+function fieldLineArrowIndex(points, fraction = 0.5) {
+    const lengths = [0];
+    for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1], b = points[i];
+        lengths.push(lengths[i - 1] + Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z));
+    }
+    // 远场轨迹延伸到计算边界时，仍让箭头留在电荷附近的默认可见区域。
+    const target = Math.min(lengths[lengths.length - 1] * fraction, 6);
+    return Math.max(1, lengths.findIndex(length => length >= target));
+}
+
+// Fibonacci 球面分布：phi=acos(1-2(i+0.5)/n), theta=π(1+√5)·i
+function fibonacciSphere(i, n) {
+    const phi = Math.acos(1 - 2 * (i + 0.5) / n);
+    const theta = Math.PI * (1 + Math.sqrt(5)) * i;  // 黄金角 1.618...
+    return {
+        x: Math.sin(phi) * Math.cos(theta),
+        y: Math.sin(phi) * Math.sin(theta),
+        z: Math.cos(phi)
+    };
+}
+
+/* ===== 坐标变换（2D，支持平移缩放）===== */
+function getScale() {
+    return Math.min(canvas2d.width, canvas2d.height) / 24 * zoom;
+}
+function worldToScreen(x, y) {
+    const s = getScale();
+    return {
+        sx: canvas2d.width / 2 + x * s + panX,
+        sy: canvas2d.height / 2 - y * s + panY
+    };
+}
+function screenToWorld(sx, sy) {
+    const s = getScale();
+    return {
+        x: (sx - canvas2d.width / 2 - panX) / s,
+        y: (canvas2d.height / 2 + panY - sy) / s
+    };
+}
+
+/* ===== 稳定等势值与等势线网格（纯计算，亦用于 Worker）===== */
+function combineCharges(charges) {
+    const combined = new Map();
+    for (const c of charges) {
+        const key = `${c.x},${c.y},${c.z}`;
+        const previous = combined.get(key);
+        combined.set(key, previous ? { ...previous, q: previous.q + c.q } : { ...c });
+    }
+    return [...combined.values()].filter(c => c.q !== 0);
+}
+
+// 同一电量使用同一组电势值；位置、视口和网格采样均不参与定标。
+// 2D/3D 共用标尺，3D 只取其中一部分，避免透明曲面过度叠加。
+function potentialLevels(charges, density, is3D = false) {
+    const active = combineCharges(charges);
+    if (!active.length) return [];
+    const scale = Math.max(...charges.map(c => Math.abs(c.q)));
+    const count = Math.max(3, Math.min(10, Math.ceil(density / 2)));
+    const positive = active.some(c => c.q > 0), negative = active.some(c => c.q < 0);
+    const indices = is3D
+        ? [...new Set(Array.from({ length: Math.ceil(count / 2) }, (_, i) =>
+            Math.round((i + 1) * count / Math.ceil(count / 2))))]
+        : Array.from({ length: count }, (_, i) => i + 1);
+    const levels = positive && negative ? [0] : [];
+    for (const i of indices) {
+        if (positive) levels.push(scale * i / count);
+        if (negative) levels.push(-scale * i / count);
+    }
+    return levels;
+}
+
+function sampledPotential(x, y, z, charges) {
+    let value = 0;
+    for (const c of charges) {
+        const dx = x - c.x, dy = y - c.y, dz = z - c.z;
+        value += c.q / Math.sqrt(Math.max(1e-18, dx * dx + dy * dy + dz * dz));
+    }
+    return value;
+}
+
+function buildContours2D(charges, density, bounds) {
+    const levels = potentialLevels(charges, density);
+    charges = combineCharges(charges);
+    if (charges.length === 1) {
+        const c = charges[0];
+        return levels.map(level => ({ level, circle: { x: c.x, y: c.y, radius: c.q / level }, paths: [] }));
+    }
+    if (!charges.length) return [];
+    const { xMin, xMax, yMin, yMax, step } = bounds;
+    const nx = Math.max(2, Math.ceil((xMax - xMin) / step));
+    const ny = Math.max(2, Math.ceil((yMax - yMin) / step));
+    const dx = (xMax - xMin) / nx, dy = (yMax - yMin) / ny, stride = nx + 1;
+    const values = new Float64Array(stride * (ny + 1));
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+        values[j * stride + i] = sampledPotential(xMin + i * dx, yMin + j * dy, 0, charges);
+    }
+    const entries = [];
+    for (const level of levels) {
+        const nodes = new Map(), segments = [];
+        // 网格公共边只求交一次，按边连接而非包围盒去重，保留分离分支和开曲线。
+        const intersection = (key, ax, ay, bx, by, va, vb) => {
+            if (nodes.has(key)) return key;
+            let lo = 0, hi = 1, flo = va - level, fhi = vb - level;
+            let t = flo === 0 ? 0 : fhi === 0 ? 1 : flo / (flo - fhi);
+            for (let k = 0; k < 8 && t > 0 && t < 1; k++) {
+                const f = sampledPotential(ax + (bx - ax) * t, ay + (by - ay) * t, 0, charges) - level;
+                if (Math.abs(f) <= 1e-7 * Math.max(1, Math.abs(level))) break;
+                if ((f > 0) === (flo > 0)) { lo = t; flo = f; } else { hi = t; fhi = f; }
+                const secant = lo + (hi - lo) * flo / (flo - fhi);
+                t = secant > lo + (hi - lo) * 0.01 && secant < hi - (hi - lo) * 0.01
+                    ? secant : (lo + hi) / 2;
+            }
+            nodes.set(key, { x: ax + (bx - ax) * t, y: ay + (by - ay) * t, edges: [] });
+            return key;
+        };
+        const connect = (a, b) => {
+            const index = segments.length;
+            segments.push({ a, b, used: false });
+            nodes.get(a).edges.push(index); nodes.get(b).edges.push(index);
+        };
+        for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+            const base = j * stride + i;
+            const v = [values[base], values[base + 1], values[base + stride + 1], values[base + stride]];
+            const mask = (v[0] > level ? 1 : 0) | (v[1] > level ? 2 : 0) |
+                (v[2] > level ? 4 : 0) | (v[3] > level ? 8 : 0);
+            if (!mask || mask === 15) continue;
+            const x = xMin + i * dx, y = yMin + j * dy;
+            const corners = [[x, y], [x + dx, y], [x + dx, y + dy], [x, y + dy]];
+            const keys = [j * nx + i, (ny + 1) * nx + j * stride + i + 1,
+                (j + 1) * nx + i, (ny + 1) * nx + j * stride + i];
+            const crossing = [];
+            for (let e = 0; e < 4; e++) {
+                const b = (e + 1) % 4;
+                if ((v[e] > level) === (v[b] > level)) continue;
+                crossing.push(intersection(keys[e], ...corners[e], ...corners[b], v[e], v[b]));
+            }
+            if (crossing.length === 2) connect(crossing[0], crossing[1]);
+            else if (crossing.length === 4) {
+                const det = (v[0] - level) * (v[2] - level) - (v[1] - level) * (v[3] - level);
+                // 双曲分支用渐近判别式消歧；鞍点恰好落在该等势值时保留四条分支。
+                if (Math.abs(det) < 1e-14) {
+                    const key = `s${base}`;
+                    nodes.set(key, { x: x + dx / 2, y: y + dy / 2, edges: [] });
+                    for (const edge of crossing) connect(edge, key);
+                } else if (det > 0) {
+                    connect(crossing[0], crossing[1]); connect(crossing[2], crossing[3]);
+                } else {
+                    connect(crossing[0], crossing[3]); connect(crossing[1], crossing[2]);
+                }
+            }
+        }
+        const paths = [];
+        const walk = (start, firstEdge) => {
+            const points = [], startNode = nodes.get(start);
+            points.push({ x: startNode.x, y: startNode.y });
+            let key = start, edge = firstEdge, closed = false;
+            while (edge !== undefined && !segments[edge].used) {
+                const segment = segments[edge]; segment.used = true;
+                key = segment.a === key ? segment.b : segment.a;
+                const node = nodes.get(key);
+                points.push({ x: node.x, y: node.y });
+                if (key === start) { closed = true; break; }
+                if (node.edges.length !== 2) break;
+                edge = node.edges.find(index => !segments[index].used);
+            }
+            if (points.length > 1) paths.push({ points, closed });
+        };
+        for (const [key, node] of nodes) if (node.edges.length !== 2) {
+            for (const edge of node.edges) if (!segments[edge].used) walk(key, edge);
+        }
+        segments.forEach((segment, i) => { if (!segment.used) walk(segment.a, i); });
+        if (paths.length) entries.push({ level, paths });
+    }
+    return entries;
+}
+
+function buildSurfaces3D(charges, density) {
+    const levels = potentialLevels(charges, density, true);
+    charges = combineCharges(charges);
+    if (charges.length === 1) {
+        const c = charges[0];
+        return levels.map(level => ({ level, sphere: { x: c.x, y: c.y, z: c.z, radius: c.q / level } }));
+    }
+    if (!charges.length) return [];
+    const center = {}, range = {};
+    for (const axis of ['x', 'y', 'z']) {
+        const min = Math.min(...charges.map(c => c[axis])), max = Math.max(...charges.map(c => c[axis]));
+        center[axis] = (min + max) / 2; range[axis] = Math.max(8, (max - min) / 2 + 4);
+    }
+    const n = 48, n2 = n * n, values = new Float32Array(n * n2);
+    const sx = 2 * range.x / (n - 1), sy = 2 * range.y / (n - 1), sz = 2 * range.z / (n - 1);
+    const ox = center.x - range.x, oy = center.y - range.y, oz = center.z - range.z;
+    for (let z = 0; z < n; z++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+        values[x + y * n + z * n2] = sampledPotential(ox + x * sx, oy + y * sy, oz + z * sz, charges);
+    }
+    const offsets = [0, 1, n + 1, n, n2, n2 + 1, n2 + n + 1, n2 + n];
+    const corners = [[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]];
+    const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+    const vertices = new Float64Array(36), cv = new Float64Array(8), result = [];
+    for (const level of levels) {
+        const positions = [];
+        for (let z = 0; z < n - 1; z++) for (let y = 0; y < n - 1; y++) for (let x = 0; x < n - 1; x++) {
+            const base = x + y * n + z * n2;
+            let mask = 0;
+            for (let k = 0; k < 8; k++) { cv[k] = values[base + offsets[k]]; if (cv[k] < level) mask |= 1 << k; }
+            const bits = MC_EDGE_TABLE[mask];
+            if (!bits) continue;
+            for (let e = 0; e < 12; e++) if (bits & (1 << e)) {
+                const [a, b] = edges[e], ca = corners[a], cb = corners[b];
+                const t = (level - cv[a]) / (cv[b] - cv[a]);
+                vertices[e * 3] = ox + (x + ca[0] + t * (cb[0] - ca[0])) * sx;
+                vertices[e * 3 + 1] = oy + (y + ca[1] + t * (cb[1] - ca[1])) * sy;
+                vertices[e * 3 + 2] = oz + (z + ca[2] + t * (cb[2] - ca[2])) * sz;
+            }
+            for (let i = mask * 16; MC_TRI_TABLE[i] !== -1; i++) {
+                const offset = MC_TRI_TABLE[i] * 3;
+                positions.push(vertices[offset], vertices[offset + 1], vertices[offset + 2]);
+            }
+        }
+        if (positions.length) result.push({ level, positions: new Float32Array(positions) });
+    }
+    return result;
+}
+
+// 只在电量/数量/密度变化时重新布局；移动沿用选线的发射角，消除贪心重选的跳线。
+function createLinePlan(lines, charges) {
+    return lines.map(line => ({ id: line.charge.id,
+        angle: Math.atan2(line.points[0].y - line.charge.y, line.points[0].x - line.charge.x)
+            - getReferenceAngle2D(line.charge, charges) }));
+}
+function traceLinePlan(plan, charges) {
+    const lines = [];
+    for (const seed of plan) {
+        const charge = charges.find(c => c.id === seed.id);
+        if (!charge) continue;
+        const result = traceLine2D(charge, seed.angle + getReferenceAngle2D(charge, charges), charges);
+        if (result.points.length > 1 && result.endReason !== 'limit') lines.push({ charge, ...result });
+    }
+    return lines;
+}
+
+// 积分保留原精度；传输/显示按屏幕误差简化折线，箭头仍取原轨迹的弧长位置。
+function packFieldLine(line, tolerance) {
+    const points = line.points, keep = new Uint8Array(points.length), stack = [0, points.length - 1];
+    keep[0] = 1; keep[points.length - 1] = 1;
+    while (stack.length) {
+        const end = stack.pop(), start = stack.pop(), a = points[start], b = points[end];
+        const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, length2 = dx * dx + dy * dy + dz * dz;
+        let largest = tolerance * tolerance, split = -1;
+        for (let i = start + 1; i < end; i++) {
+            const p = points[i], t = length2 ? Math.max(0, Math.min(1,
+                ((p.x - a.x) * dx + (p.y - a.y) * dy + (p.z - a.z) * dz) / length2)) : 0;
+            const x = p.x - a.x - t * dx, y = p.y - a.y - t * dy, z = p.z - a.z - t * dz;
+            const error2 = x * x + y * y + z * z;
+            if (error2 > largest) { largest = error2; split = i; }
+        }
+        if (split !== -1) { keep[split] = 1; stack.push(start, split, split, end); }
+    }
+    const count = keep.reduce((sum, value) => sum + value, 0), positions = new Float32Array(count * 3);
+    let offset = 0;
+    for (let i = 0; i < points.length; i++) if (keep[i]) {
+        positions[offset++] = points[i].x; positions[offset++] = points[i].y; positions[offset++] = points[i].z;
+    }
+    const index = fieldLineArrowIndex(points), a = points[index - 1], b = points[index], sign = Math.sign(line.charge.q);
+    return { charge: line.charge, positions,
+        arrow: [b.x, b.y, b.z, (b.x - a.x) * sign, (b.y - a.y) * sign, (b.z - a.z) * sign] };
+}
+
+
+/* ===== 后台计算与最新帧调度 ===== */
+const physicsFrames = { '2d': { lines: [], contours: [], version: 0 }, '3d': { lines: [], surfaces: [], version: 0 } };
+const physicsJobs = { '2d': null, '3d': null };
+let physicsGeneration = 0, physicsSerial = 0;
+let needs3DRender = true;
+let MC_EDGE_TABLE = [], MC_TRI_TABLE = [];
+
+function computeSnapshot(job, cache) {
+    const charges = combineCharges(job.charges);
+    const lineKey = JSON.stringify([job.density, charges]);
+    const planKey = JSON.stringify([job.density, charges.map(c => [c.id, c.q])]);
+    if (job.showLines && lineKey !== cache.lineKey) {
+        if (job.mode === '2d' && cache.planKey === planKey && cache.plan) {
+            cache.lines = traceLinePlan(cache.plan, charges);
+        } else {
+            cache.lines = buildFieldLines(charges, job.density, job.mode === '3d');
+            if (job.mode === '2d') cache.plan = createLinePlan(cache.lines, charges);
+        }
+        cache.planKey = planKey; cache.lineKey = lineKey;
+    }
+    const packedLineKey = job.showLines ? JSON.stringify([lineKey, job.lineTolerance]) : '';
+    const result = { id: job.id, generation: job.generation, key: job.key, lineKey: packedLineKey,
+        lines: packedLineKey === job.knownLineKey ? null : job.showLines
+            ? cache.lines.map(line => packFieldLine(line, job.lineTolerance)) : [], contours: [], surfaces: [] };
+    if (job.showEquipotential) {
+        if (job.mode === '2d') result.contours = buildContours2D(job.charges, job.equipLevels, job.bounds).map(entry => ({
+            level: entry.level, circle: entry.circle, paths: entry.paths.map(path => {
+                const points = new Float32Array(path.points.length * 2);
+                path.points.forEach((p, i) => { points[i * 2] = p.x; points[i * 2 + 1] = p.y; });
+                return { points, closed: path.closed };
+            })
+        }));
+        else result.surfaces = buildSurfaces3D(job.charges, job.equipLevels);
+    }
+    return result;
+}
+
+function createPhysicsWorker(mode) {
+    const functions = [computeField, computePotential, getReferenceAngle2D, getReferenceDirection3D,
+        rotateVecByAxis, alignFibonacciToRef, traceFieldLine, traceLine2D, traceLine3D,
+        fieldLineAllocation, fieldSymmetries2D, fieldSampleTree, fieldNearestSquared,
+        fieldSpacingSamples, sameFieldTrajectory, buildSpacedFieldLines2D, buildFieldLines,
+        fibonacciSphere, combineCharges, potentialLevels, sampledPotential, buildContours2D,
+        buildSurfaces3D, createLinePlan, traceLinePlan, fieldLineArrowIndex, packFieldLine, computeSnapshot];
+    const source = functions.map(fn => fn.toString()).join('\n') +
+        `\nconst MC_EDGE_TABLE=${JSON.stringify(mode === '3d' ? Array.from(MC_EDGE_TABLE) : [])};` +
+        `\nconst MC_TRI_TABLE=${JSON.stringify(mode === '3d' ? Array.from(MC_TRI_TABLE) : [])};` +
+        `\nconst cache={}; onmessage=({data})=>{try{const result=computeSnapshot(data,cache);
+        const buffers=(result.lines||[]).map(line=>line.positions.buffer)
+            .concat(result.contours.flatMap(entry=>entry.paths.map(path=>path.points.buffer)))
+            .concat(result.surfaces.filter(s=>s.positions).map(s=>s.positions.buffer));
+        postMessage(result,buffers);
+        }catch(error){postMessage({id:data.id,error:String(error)});}};`;
+    const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
+    try { return new Worker(url); } finally { URL.revokeObjectURL(url); }
+}
+
+function contourBounds(origin) {
+    const tl = screenToWorld(0, 0), br = screenToWorld(canvas2d.width, canvas2d.height);
+    // 网格上限约 260×260；只采样一次电势，多条等势线共享该网格。
+    const step = Math.max(0.04, (br.x - tl.x) / 240, (tl.y - br.y) / 240);
+    const margin = step * 8;
+    return { xMin: Math.floor((tl.x - origin.x - margin) / step) * step,
+        xMax: Math.ceil((br.x - origin.x + margin) / step) * step,
+        yMin: Math.floor((br.y - origin.y - margin) / step) * step,
+        yMax: Math.ceil((tl.y - origin.y + margin) / step) * step, step };
+}
+
+function physicsOrigin(mode) {
+    const charges = mode === '2d' ? charges2D() : state.charges;
+    return charges.find(c => c.q !== 0) || charges[0] || { x: 0, y: 0, z: 0 };
+}
+
+function requestPhysics(mode) {
+    if (mode === '3d' && !threeInited) return;
+    let slot = physicsJobs[mode];
+    if (!slot) {
+        slot = physicsJobs[mode] = { worker: null, pending: null, busy: false, wanted: '', cache: {} };
+        try {
+            slot.worker = createPhysicsWorker(mode);
+            slot.worker.onmessage = ({ data }) => complete(data);
+            slot.worker.onerror = error => {
+                console.error('后台电场计算失败，使用兼容计算路径', error);
+                slot.worker.terminate(); slot.worker = null; slot.busy = false; slot.wanted = '';
+            };
+        } catch (error) { console.warn('浏览器未启用 Worker，使用兼容计算路径', error); }
+        function complete(data) {
+            slot.busy = false;
+            if (data.error) { console.error(data.error); slot.wanted = ''; }
+            else if (data.generation === physicsGeneration) {
+                const frame = physicsFrames[mode];
+                if (data.id > frame.version) {
+                    if (data.lines === null) data.lines = frame.lines;
+                    if (mode === '2d') preparePaths2D(data);
+                    Object.assign(frame, data, { version: data.id });
+                    if (mode === '3d') applyPhysics3D(frame);
+                }
+            }
+            sendPending();
+        }
+        function sendPending() {
+            if (slot.busy || !slot.pending) return;
+            const job = slot.pending; slot.pending = null; slot.busy = true;
+            job.knownLineKey = physicsFrames[mode].lineKey || '';
+            if (slot.worker) slot.worker.postMessage(job);
+            else setTimeout(() => {
+                try { complete(computeSnapshot(job, slot.cache)); }
+                catch (error) { complete({ error: String(error) }); }
+            }, 0);
+        }
+        slot.send = sendPending;
+    }
+    const origin = physicsOrigin(mode);
+    const charges = (mode === '2d' ? charges2D() : state.charges).map(c => ({
+        id: c.id, q: c.q, x: c.x - origin.x, y: c.y - origin.y, z: mode === '2d' ? 0 : c.z - origin.z
+    }));
+    const bounds = mode === '2d' && combineCharges(charges).length > 1 ? contourBounds(origin) : null;
+    const lineTolerance = mode === '2d' ? Math.min(0.01, 0.25 / getScale()) : 0.003;
+    const key = JSON.stringify([physicsGeneration, charges, state.lineDensity, state.equipLevels, lineTolerance,
+        state.showFieldLines, state.showEquipotential, state.showEquipotential ? bounds : null]);
+    if (key === slot.wanted) return;
+    slot.wanted = key;
+    slot.pending = { id: ++physicsSerial, generation: physicsGeneration, key, mode, charges, bounds,
+        knownLineKey: physicsFrames[mode].lineKey || '', lineTolerance,
+        density: state.lineDensity, equipLevels: state.equipLevels,
+        showLines: state.showFieldLines, showEquipotential: state.showEquipotential };
+    slot.send();
+}
+
+function preparePaths2D(frame) {
+    for (const line of frame.lines) {
+        if (line.path) continue;
+        const path = new Path2D(), pts = line.positions;
+        path.moveTo(pts[0], pts[1]);
+        for (let i = 3; i < pts.length; i += 3) path.lineTo(pts[i], pts[i + 1]);
+        line.path = path;
+    }
+    for (const entry of frame.contours) {
+        entry.path = new Path2D();
+        if (entry.circle) {
+            const c = entry.circle; entry.path.arc(c.x, c.y, c.radius, 0, 2 * Math.PI);
+        } else for (const curve of entry.paths) {
+            entry.path.moveTo(curve.points[0], curve.points[1]);
+            for (let i = 2; i < curve.points.length; i += 2) entry.path.lineTo(curve.points[i], curve.points[i + 1]);
+            if (curve.closed) entry.path.closePath();
+        }
+    }
+}
+
+function drawEquipotentialSmooth() {
+    const origin = physicsOrigin('2d'), screen = worldToScreen(origin.x, origin.y), scale = getScale();
+    ctx.save(); ctx.translate(screen.sx, screen.sy); ctx.scale(scale, -scale);
+    ctx.lineWidth = 1.6 / scale;
+    for (const entry of physicsFrames['2d'].contours) {
+        ctx.strokeStyle = entry.level === 0 ? 'rgba(75,90,105,0.75)' :
+            entry.level > 0 ? 'rgba(180,30,60,0.7)' : 'rgba(20,60,180,0.7)';
+        ctx.stroke(entry.path);
+    }
+    ctx.restore();
+}
+
+
+/* ===== 坐标网格（支持平移缩放）===== */
+function drawGrid2D() {
+    const w = canvas2d.width, h = canvas2d.height;
+    const s = getScale();
+    if (s < 0.3) return;
+    ctx.save();
+
+    // 自适应网格间距：缩放过大时加密，缩小时稀疏
+    let step = 1;
+    if (s < 5) step = 5;
+    else if (s < 10) step = 2;
+    else if (s > 100) step = 0.5;
+
+    // 可见世界范围
+    const wTL = screenToWorld(0, 0), wBR = screenToWorld(w, h);
+    const xMin = Math.floor(wTL.x / step) * step;
+    const xMax = Math.ceil(wBR.x / step) * step;
+    const yMin = Math.floor(wBR.y / step) * step;
+    const yMax = Math.ceil(wTL.y / step) * step;
+
+    // 网格线
+    ctx.strokeStyle = 'rgba(180,180,200,0.3)';
+    ctx.lineWidth = 0.5;
+    for (let x = xMin; x <= xMax; x += step) {
+        if (Math.abs(x) < step * 0.01) continue;
+        const p = worldToScreen(x, 0);
+        ctx.beginPath(); ctx.moveTo(p.sx, 0); ctx.lineTo(p.sx, h); ctx.stroke();
+    }
+    for (let y = yMin; y <= yMax; y += step) {
+        if (Math.abs(y) < step * 0.01) continue;
+        const p = worldToScreen(0, y);
+        ctx.beginPath(); ctx.moveTo(0, p.sy); ctx.lineTo(w, p.sy); ctx.stroke();
+    }
+
+    // 坐标轴
+    const o = worldToScreen(0, 0);
+    ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(0, o.sy); ctx.lineTo(w, o.sy);
+    ctx.moveTo(w - 10, o.sy - 5); ctx.lineTo(w, o.sy); ctx.lineTo(w - 10, o.sy + 5);
+    ctx.moveTo(o.sx, 0); ctx.lineTo(o.sx, h);
+    ctx.moveTo(o.sx - 5, 10); ctx.lineTo(o.sx, 0); ctx.lineTo(o.sx + 5, 10);
+    ctx.stroke();
+
+    // 原点标签
+    ctx.font = '11px "Microsoft YaHei", Arial';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+    ctx.fillText('O', o.sx - 4, o.sy + 4);
+
+    // 刻度与数字
+    ctx.font = '10px "Microsoft YaHei", Arial';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let x = xMin; x <= xMax; x += step) {
+        if (Math.abs(x) < step * 0.01) continue;
+        const p = worldToScreen(x, 0);
+        if (p.sx >= 20 && p.sx <= w - 20) {
+            ctx.beginPath(); ctx.moveTo(p.sx, o.sy - 3); ctx.lineTo(p.sx, o.sy + 3); ctx.stroke();
+            ctx.fillText(Number.isInteger(x) ? String(x) : x.toFixed(1), p.sx, o.sy + 5);
+        }
+    }
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let y = yMin; y <= yMax; y += step) {
+        if (Math.abs(y) < step * 0.01) continue;
+        const p = worldToScreen(0, y);
+        if (p.sy >= 20 && p.sy <= h - 20) {
+            ctx.beginPath(); ctx.moveTo(o.sx - 3, p.sy); ctx.lineTo(o.sx + 3, p.sy); ctx.stroke();
+            ctx.fillText(Number.isInteger(y) ? String(y) : y.toFixed(1), o.sx - 8, p.sy);
+        }
+    }
+    ctx.restore();
+}
+
+/* ===== 2D 渲染 ===== */
+function getLineColor(charge) {
+    if (state.lineColorMode === 'uniform') return state.lineColorUni;
+    return charge.q > 0 ? state.lineColorPos : state.lineColorNeg;
+}
+
+function render2D() {
+    const w = canvas2d.width, h = canvas2d.height;
+    ctx.clearRect(0, 0, w, h);
+
+    // 仅显示 z=0 平面内电荷
+    const charges2DList = charges2D();
+
+    // 0. 坐标网格
+    if (state.showGrid) drawGrid2D();
+
+    // 1. 等势线（平滑追踪，连续无断裂）
+    if (state.showEquipotential && charges2DList.length > 0) {
+        drawEquipotentialSmooth();
+    }
+
+    // 2. 复用世界坐标 Path2D；平移缩放无需重建路径或逐点变换。
+    if (state.showFieldLines) {
+        const origin = physicsOrigin('2d'), screen = worldToScreen(origin.x, origin.y), scale = getScale();
+        for (const line of physicsFrames['2d'].lines) {
+            const { charge, arrow } = line;
+            ctx.strokeStyle = getLineColor(charge); ctx.fillStyle = getLineColor(charge);
+            ctx.save(); ctx.translate(screen.sx, screen.sy); ctx.scale(scale, -scale);
+            ctx.lineWidth = 1.5 / scale;
+            ctx.setLineDash(state.lineStyle === 'dashed' ? [6 / scale, 4 / scale] : []);
+            ctx.stroke(line.path); ctx.restore();
+            drawArrow2D(screen.sx + arrow[0] * scale, screen.sy - arrow[1] * scale,
+                arrow[3] * scale, -arrow[4] * scale, 1);
+        }
+    }
+
+
+
+    // 3. 电荷（仅绘制 z≈0 的电荷）
+    for (const c of charges2DList) {
+        drawCharge2D(c);
+    }
+
+    // 4. 试探电荷 + 力矢量
+    if (state.showTestCharge) {
+        drawTestCharge2D();
+    }
+    // 5. 测量探针
+    if (state.showProbe) {
+        drawProbe2D();
+    }
+    // 放置模式提示
+    if (state.placingCharge) {
+        ctx.fillStyle = 'rgba(61,90,128,0.15)';
+        ctx.fillRect(0, 0, w, h);
+    }
+}
+
+function drawArrow2D(x, y, dx, dy, dir) {
+    const len = Math.hypot(dx, dy);
+    if (len < 0.5) return;
+    const ang = Math.atan2(dy, dx);
+    const size = 10;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - size * Math.cos(ang - 0.4), y - size * Math.sin(ang - 0.4));
+    ctx.lineTo(x - size * Math.cos(ang + 0.4), y - size * Math.sin(ang + 0.4));
+    ctx.closePath();
+    ctx.fill();
+}
+
+function drawCharge2D(c) {
+    const p = worldToScreen(c.x, c.y);
+    const r = Math.max(8, 0.3 * Math.pow(Math.abs(c.q), 1 / 3) * getScale());
+    const isSel = c.id === state.selectedId;
+    // 选中环
+    if (isSel) {
+        ctx.beginPath();
+        ctx.arc(p.sx, p.sy, r + 6, 0, 2 * Math.PI);
+        ctx.strokeStyle = '#3d5a80';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+    }
+    // 主体
+    ctx.beginPath();
+    ctx.arc(p.sx, p.sy, r, 0, 2 * Math.PI);
+    ctx.fillStyle = c.color;
+    ctx.fill();
+    ctx.strokeStyle = '#2c2a26';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // +/- 号
+    ctx.fillStyle = '#fff';
+    ctx.font = `bold ${Math.max(14, r * 1.2)}px Arial`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(c.q === 0 ? '0' : c.q > 0 ? '+' : '−', p.sx, p.sy + 1);
+    // 电量标签
+    ctx.fillStyle = '#2c2a26';
+    ctx.font = 'bold 12px "Microsoft YaHei", Arial';
+    ctx.fillText(`q=${c.q > 0 ? '+' : ''}${c.q.toFixed(1)}`, p.sx, p.sy + r + 14);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+}
+
+function drawTestCharge2D() {
+    const tc = state.testCharge;
+    const p = worldToScreen(tc.x, tc.y);
+    const r = 10;
+    // 力矢量
+    if (state.showForce) {
+        const E = computeField({ x: tc.x, y: tc.y, z: 0 }, charges2D());
+        const F = { x: tc.q * E.x, y: tc.q * E.y };
+        const fmag = Math.hypot(F.x, F.y);
+        if (fmag > 0.01) {
+            // 方向归一化 + 长度对数缩放：最小 30px，最大 150px
+            const len = 30 + Math.min(120, Math.log10(1 + fmag * 10) * 40);
+            const ex = p.sx + (F.x / fmag) * len, ey = p.sy - (F.y / fmag) * len;
+            ctx.strokeStyle = '#cc2244';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(p.sx, p.sy);
+            ctx.lineTo(ex, ey);
+            ctx.stroke();
+            drawArrow2D(ex, ey, ex - p.sx, ey - p.sy, 1);
+            ctx.fillStyle = '#cc2244';
+            ctx.font = 'bold 12px "Microsoft YaHei", Arial';
+            ctx.fillText(`F=${fmag.toFixed(2)}`, ex + 6, ey);
+        }
+    }
+    // 试探电荷本体
+    ctx.beginPath();
+    ctx.arc(p.sx, p.sy, r, 0, 2 * Math.PI);
+    ctx.fillStyle = '#cc8800';
+    ctx.fill();
+    ctx.strokeStyle = '#2c2a26';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 14px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tc.q > 0 ? '+' : '−', p.sx, p.sy + 1);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#2c2a26';
+    ctx.font = '11px "Microsoft YaHei", Arial';
+    ctx.fillText(`q₀=${tc.q > 0 ? '+' : ''}${tc.q}`, p.sx + r + 4, p.sy - r);
+}
+
+function drawProbe2D() {
+    const pr = state.probe;
+    const p = worldToScreen(pr.x, pr.y);
+    // 十字准星
+    ctx.strokeStyle = '#008844';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(p.sx - 12, p.sy); ctx.lineTo(p.sx + 12, p.sy);
+    ctx.moveTo(p.sx, p.sy - 12); ctx.lineTo(p.sx, p.sy + 12);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(p.sx, p.sy, 6, 0, 2 * Math.PI);
+    ctx.stroke();
+    // E 矢量
+    const E = computeField({ x: pr.x, y: pr.y, z: 0 }, charges2D());
+    const emag = Math.hypot(E.x, E.y);
+    if (emag > 0.01) {
+        const scale = getScale() * 0.3;
+        ctx.strokeStyle = '#008844';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(p.sx, p.sy);
+        ctx.lineTo(p.sx + E.x * scale, p.sy - E.y * scale);
+        ctx.stroke();
+    }
+    // 数值标签
+    const phi = computePotential({ x: pr.x, y: pr.y, z: 0 }, charges2D());
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.strokeStyle = '#008844';
+    ctx.lineWidth = 1.5;
+    const txt = `E=${emag.toFixed(2)}  φ=${phi.toFixed(2)}`;
+    ctx.font = 'bold 12px "Microsoft YaHei", Arial';
+    const tw = ctx.measureText(txt).width + 12;
+    roundRect(ctx, p.sx + 14, p.sy - 28, tw, 22, 4);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#008844';
+    ctx.fillText(txt, p.sx + 20, p.sy - 13);
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+}
+
+/* ===== 3D 渲染 ===== */
+let scene, camera, renderer, controls;
+let chargeGroup, lineGroup, equipGroup, helperGroup;
+let raycaster, mouseVec;
+let threeInited = false;
+let drag3D = null;  // { chargeId, plane, mesh }
+
+function init3D() {
+    if (threeInited) return;
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xf8f5f0);
+    // 灯光系统：低环境光 + 强方向光 → 明暗对比强烈，立体感突出
+    scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    dirLight.position.set(8, 14, 10);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    dirLight.shadow.camera.near = 1;
+    dirLight.shadow.camera.far = 40;
+    dirLight.shadow.camera.left = -12;
+    dirLight.shadow.camera.right = 12;
+    dirLight.shadow.camera.top = 12;
+    dirLight.shadow.camera.bottom = -12;
+    scene.add(dirLight);
+    const dirLight2 = new THREE.DirectionalLight(0xffffff, 0.35);
+    dirLight2.position.set(-6, 4, -8);
+    scene.add(dirLight2);
+    scene.add(new THREE.HemisphereLight(0xddeeff, 0x665544, 0.25));
+    // 雾效：远处物体渐淡，增强纵深感
+    scene.fog = new THREE.Fog(0xf8f5f0, 25, 65);
+
+    camera = new THREE.PerspectiveCamera(55, Math.max(0.5, container3d.clientWidth / Math.max(1, container3d.clientHeight)), 0.1, 200);
+    camera.position.set(10, 8, 14);
+    camera.lookAt(0, 0, 0);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(container3d.clientWidth, container3d.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    renderer.shadowMap.enabled = false;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container3d.appendChild(renderer.domElement);
+
+    controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.1;
+
+    // 辅助网格与坐标轴
+    helperGroup = new THREE.Group();
+    helperGroup.add(new THREE.AxesHelper(10));
+    helperGroup.add(new THREE.GridHelper(20, 20, 0x888888, 0xcccccc));
+    // 阴影接收地面：ShadowMaterial 只渲染阴影投影，增强空间感
+    const groundGeo = new THREE.PlaneGeometry(40, 40);
+    const groundMat = new THREE.ShadowMaterial({ opacity: 0.18 });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.01;
+    ground.receiveShadow = true;
+    helperGroup.add(ground);
+    scene.add(helperGroup);
+    helperGroup.visible = state.showGrid;
+
+    chargeGroup = new THREE.Group();
+    lineGroup = new THREE.Group();
+    equipGroup = new THREE.Group();
+    scene.add(chargeGroup);
+    scene.add(lineGroup);
+    scene.add(equipGroup);
+
+    raycaster = new THREE.Raycaster();
+    mouseVec = new THREE.Vector2();
+
+    // 3D 拖拽
+    renderer.domElement.addEventListener('pointerdown', on3DMouseDown, true);
+    renderer.domElement.addEventListener('pointermove', on3DMouseMove, true);
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) renderer.domElement.addEventListener(type, on3DMouseUp, true);
+
+    // 探针/试探电荷放置
+    renderer.domElement.addEventListener('click', on3DClick);
+
+    threeInited = true;
+    rebuild3D();
+}
+
+function disposeObject(object) {
+    object.traverse(child => {
+        if (child.geometry) child.geometry.dispose();
+        for (const material of child.material ? (Array.isArray(child.material) ? child.material : [child.material]) : []) {
+            if (material.map) material.map.dispose();
+            material.dispose();
+        }
+    });
+}
+function clearGroup(group) {
+    for (const child of [...group.children]) { group.remove(child); disposeObject(child); }
+}
+
+function makeSignSprite(sign) {
+    const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+    const context = cv.getContext('2d');
+    context.fillStyle = 'white'; context.font = 'bold 44px Arial';
+    context.textAlign = 'center'; context.textBaseline = 'middle'; context.fillText(sign, 32, 34);
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false }));
+    sprite.scale.set(0.6, 0.6, 0.6); sprite.renderOrder = 1;
+    return sprite;
+}
+
+let chargeMeshesKey = '';
+function syncChargeMeshes3D() {
+    if (!threeInited) return;
+    const key = JSON.stringify([state.selectedId, state.charges.map(c => [c.id, c.q, c.color])]);
+    if (key !== chargeMeshesKey) {
+        clearGroup(chargeGroup);
+        testMarker3D = null; probeMarker3D = null; markerKey3D = '';
+        for (const c of state.charges) {
+            const group = new THREE.Group(); group.userData.chargeId = c.id;
+            const r = Math.max(0.3, 0.3 * Math.cbrt(Math.abs(c.q)));
+            const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16),
+                new THREE.MeshStandardMaterial({ color: c.color, roughness: 0.35, metalness: 0.1 }));
+            mesh.userData.chargeId = c.id; group.add(mesh);
+            group.add(makeSignSprite(c.q === 0 ? '0' : c.q > 0 ? '+' : '−'));
+            if (c.id === state.selectedId) group.add(new THREE.Mesh(new THREE.TorusGeometry(r + 0.2, 0.035, 8, 32),
+                new THREE.MeshBasicMaterial({ color: 0x3d5a80 })));
+            chargeGroup.add(group);
+        }
+        chargeMeshesKey = key; needs3DRender = true;
+    }
+    for (const group of chargeGroup.children) {
+        const c = getCharge(group.userData.chargeId);
+        if (!c) continue;
+        if (group.position.x !== c.x || group.position.y !== c.y || group.position.z !== c.z) {
+            group.position.set(c.x, c.y, c.z); needs3DRender = true;
+        }
+    }
+    const origin = physicsOrigin('3d');
+    for (const group of [lineGroup, equipGroup]) {
+        if (group.position.x !== origin.x || group.position.y !== origin.y || group.position.z !== origin.z) {
+            group.position.set(origin.x, origin.y, origin.z); needs3DRender = true;
+        }
+    }
+    lineGroup.visible = state.showFieldLines; equipGroup.visible = state.showEquipotential;
+}
+
+function rebuild3D() {
+    if (!threeInited) return;
+    needs3DRender = true;
+    syncChargeMeshes3D();
+    if (state.viewMode !== '2d') requestPhysics('3d');
+}
+
+let lineAppearanceKey3D = '';
+function applyPhysics3D(frame) {
+    if (!threeInited) return;
+    clearGroup(lineGroup); clearGroup(equipGroup);
+    const up = new THREE.Vector3(0, 1, 0);
+    for (const line of frame.lines) {
+        const color = getLineColor(line.charge), tip = line.arrow;
+        const geometry = new LineGeometry(); geometry.setPositions(line.positions);
+        const material = new LineMaterial({ color, linewidth: 1.7, dashed: state.lineStyle === 'dashed',
+            dashSize: 0.3, gapSize: 0.15, alphaToCoverage: true });
+        material.resolution.set(renderer.domElement.clientWidth, renderer.domElement.clientHeight);
+        const object = new Line2(geometry, material); object.computeLineDistances();
+        object.userData.sign = Math.sign(line.charge.q); lineGroup.add(object);
+        const direction = new THREE.Vector3(tip[3], tip[4], tip[5]);
+        if (direction.lengthSq() < 1e-14) continue;
+        const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.26, 6), new THREE.MeshBasicMaterial({ color }));
+        arrow.position.set(tip[0], tip[1], tip[2]); arrow.quaternion.setFromUnitVectors(up, direction.normalize());
+        arrow.userData.sign = Math.sign(line.charge.q); lineGroup.add(arrow);
+    }
+    for (const surface of frame.surfaces) {
+        const material = new THREE.MeshBasicMaterial({ color: surface.level === 0 ? 0x697986 : surface.level > 0 ? 0xcc2244 : 0x3d5a80,
+            transparent: true, opacity: surface.level === 0 ? 0.08 : 0.16, depthWrite: false, side: THREE.DoubleSide });
+        let geometry;
+        if (surface.sphere) geometry = new THREE.SphereGeometry(1, 40, 28);
+        else {
+            geometry = new THREE.BufferGeometry();
+            geometry.setAttribute('position', new THREE.BufferAttribute(surface.positions, 3));
+            geometry.computeBoundingSphere();
+        }
+        const mesh = new THREE.Mesh(geometry, material);
+        if (surface.sphere) {
+            const s = surface.sphere; mesh.position.set(s.x, s.y, s.z); mesh.scale.setScalar(s.radius);
+        }
+        equipGroup.add(mesh);
+    }
+    lineAppearanceKey3D = ''; syncChargeMeshes3D(); needs3DRender = true;
+}
+
+function syncLineAppearance3D() {
+    const key = JSON.stringify([state.lineStyle, state.lineColorMode, state.lineColorUni, state.lineColorPos, state.lineColorNeg]);
+    if (key === lineAppearanceKey3D) return;
+    for (const object of lineGroup.children) {
+        object.material.color.set(getLineColor({ q: object.userData.sign }));
+        if (object.material.isLineMaterial) object.material.dashed = state.lineStyle === 'dashed';
+    }
+    lineAppearanceKey3D = key; needs3DRender = true;
+}
+
+
+// 3D 试探电荷与探针标记
+let testMarker3D = null, probeMarker3D = null;
+let markerKey3D = '';
+
+function update3DMarkers() {
+    if (!threeInited) return;
+    const key = JSON.stringify([state.showTestCharge, state.showProbe, state.showForce,
+        state.showTestCharge ? state.testCharge : null, state.showProbe ? state.probe : null,
+        state.showTestCharge ? state.charges : null]);
+    if (key === markerKey3D) return;
+    markerKey3D = key; needs3DRender = true;
+    // 移除旧的
+    if (testMarker3D) { chargeGroup.remove(testMarker3D); disposeObject(testMarker3D); testMarker3D = null; }
+    if (probeMarker3D) { chargeGroup.remove(probeMarker3D); disposeObject(probeMarker3D); probeMarker3D = null; }
+    if (state.showTestCharge) {
+        const tc = state.testCharge;
+        // 用 Group 容纳球体 + 力矢量箭头
+        testMarker3D = new THREE.Group();
+        const geo = new THREE.SphereGeometry(0.25, 16, 16);
+        const mat = new THREE.MeshBasicMaterial({ color: 0xcc8800 });
+        testMarker3D.add(new THREE.Mesh(geo, mat));
+        // 力矢量：方向归一化 + 对数缩放长度
+        if (state.showForce) {
+            const E = computeField({ x: tc.x, y: tc.y, z: tc.z }, state.charges);
+            const F = { x: tc.q * E.x, y: tc.q * E.y, z: tc.q * E.z };
+            const fmag = Math.hypot(F.x, F.y, F.z);
+            if (fmag > 0.01) {
+                const len = 0.5 + Math.min(2.5, Math.log10(1 + fmag * 10) * 0.8);
+                const dir = new THREE.Vector3(F.x / fmag, F.y / fmag, F.z / fmag);
+                const arrow = new THREE.ArrowHelper(dir, new THREE.Vector3(0, 0, 0), len, 0xcc2244, 0.2, 0.12);
+                testMarker3D.add(arrow);
+            }
+        }
+        testMarker3D.position.set(tc.x, tc.y, tc.z);
+        chargeGroup.add(testMarker3D);
+    }
+    if (state.showProbe) {
+        const pr = state.probe;
+        const geo = new THREE.SphereGeometry(0.15, 12, 12);
+        const mat = new THREE.MeshBasicMaterial({ color: 0x008844 });
+        probeMarker3D = new THREE.Mesh(geo, mat);
+        probeMarker3D.position.set(pr.x, pr.y, pr.z);
+        chargeGroup.add(probeMarker3D);
+    }
+}
+
+/* ===== 3D 拖拽 ===== */
+let suppress3DClick = false;
+function on3DMouseDown(e) {
+    if (e.button !== 0 || state.placingCharge) return;
+    if (drag3D) { e.stopImmediatePropagation(); return; }
+    const rect = renderer.domElement.getBoundingClientRect();
+    mouseVec.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+    scene.updateMatrixWorld(true); raycaster.setFromCamera(mouseVec, camera);
+    const hits = raycaster.intersectObjects(chargeGroup.children, true)
+        .filter(hit => hit.object.isMesh && hit.object.userData.chargeId !== undefined);
+    if (!hits.length) return;
+    const cid = hits[0].object.userData.chargeId, c = getCharge(cid);
+    const normal = new THREE.Vector3(); camera.getWorldDirection(normal);
+    const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, new THREE.Vector3(c.x, c.y, c.z));
+    const hit = new THREE.Vector3(); raycaster.ray.intersectPlane(plane, hit);
+    drag3D = { chargeId: cid, plane, pointerId: e.pointerId,
+        offset: new THREE.Vector3(c.x, c.y, c.z).sub(hit), x: e.clientX, y: e.clientY };
+    suppress3DClick = false; controls.enabled = false; selectCharge(cid);
+    renderer.domElement.setPointerCapture(e.pointerId); renderer.domElement.style.cursor = 'grabbing';
+    e.preventDefault(); e.stopImmediatePropagation();
+}
+function on3DMouseMove(e) {
+    if (!drag3D || e.pointerId !== drag3D.pointerId) return;
+    e.stopImmediatePropagation();
+    const rect = renderer.domElement.getBoundingClientRect();
+    mouseVec.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+    raycaster.setFromCamera(mouseVec, camera);
+    const hit = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(drag3D.plane, hit)) {
+        const c = getCharge(drag3D.chargeId);
+        if (c) { hit.add(drag3D.offset); c.x = hit.x; c.y = hit.y; c.z = hit.z; }
+    }
+    if (Math.hypot(e.clientX - drag3D.x, e.clientY - drag3D.y) > 3) suppress3DClick = true;
+}
+function on3DMouseUp(e) {
+    if (!drag3D || e.pointerId !== drag3D.pointerId) return;
+    if (e.type === 'pointerup') on3DMouseMove(e);
+    drag3D = null; controls.enabled = true; renderer.domElement.style.cursor = '';
+    if (renderer.domElement.hasPointerCapture(e.pointerId)) renderer.domElement.releasePointerCapture(e.pointerId);
+    e.stopImmediatePropagation();
+}
+
+function on3DClick(e) {
+    if (drag3D) return;
+    if (suppress3DClick) { suppress3DClick = false; return; }
+    // 放置模式
+    if (state.placingCharge) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouseVec.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouseVec.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(mouseVec, camera);
+        // 投影到 y=0 平面
+        const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+        const hit = new THREE.Vector3();
+        if (raycaster.ray.intersectPlane(plane, hit)) {
+            const q = state.placingCharge === 'pos' ? 2 : -2;
+            const color = state.placingCharge === 'pos' ? '#cc2244' : '#3d5a80';
+            addCharge(q, hit.x, 0, hit.z, color);
+            state.placingCharge = null;
+            dom.eventLabel.classList.remove('visible');
+        }
+        return;
+    }
+    // 探针放置
+    if (state.showProbe) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouseVec.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouseVec.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(mouseVec, camera);
+        const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+        const hit = new THREE.Vector3();
+        if (raycaster.ray.intersectPlane(plane, hit)) {
+            state.probe = { x: hit.x, y: 0, z: hit.z };
+            update3DMarkers();
+            updateInfoPanel();
+        }
+    }
+}
+
+/* ===== 2D 指针输入：鼠标/触摸共用捕获，事件只更新最新状态 ===== */
+let drag2D = null;
+let panX = 0, panY = 0, zoom = 1;
+let isPanning2D = false, didMove = false;
+let panStartX = 0, panStartY = 0, panStartPanX = 0, panStartPanY = 0;
+let dragOffset2D = { x: 0, y: 0 };
+const pointers2D = new Map();
+let pinch2D = null;
+canvas2d.style.touchAction = 'none';
+
+function pointerPoint2D(e) {
+    const rect = canvas2d.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+function beginPinch2D() {
+    const [a, b] = [...pointers2D.values()];
+    const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+    pinch2D = { distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), zoom,
+        world: screenToWorld(cx, cy) };
+    drag2D = null; isPanning2D = false; didMove = true;
+}
+canvas2d.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    e.preventDefault(); canvas2d.setPointerCapture(e.pointerId);
+    const p = pointerPoint2D(e); pointers2D.set(e.pointerId, p);
+    if (pointers2D.size >= 2) { beginPinch2D(); return; }
+    const wp = screenToWorld(p.x, p.y);
+    didMove = false; panStartX = p.x; panStartY = p.y;
+    if (state.placingCharge) {
+        const q = state.placingCharge === 'pos' ? 2 : -2;
+        addCharge(q, wp.x, wp.y, 0, q > 0 ? '#cc2244' : '#3d5a80');
+        state.placingCharge = null; canvas2d.classList.remove('placing'); dom.eventLabel.classList.remove('visible');
+        return;
+    }
+    if (state.showProbe) { state.probe = { x: wp.x, y: wp.y, z: 0 }; return; }
+    if (state.showTestCharge) {
+        const test = worldToScreen(state.testCharge.x, state.testCharge.y);
+        if (Math.hypot(p.x - test.sx, p.y - test.sy) < 20) {
+            drag2D = 'test'; dragOffset2D = { x: state.testCharge.x - wp.x, y: state.testCharge.y - wp.y };
+            canvas2d.classList.add('dragging'); return;
+        }
+    }
+    for (const c of [...charges2D()].reverse()) {
+        const cp = worldToScreen(c.x, c.y);
+        const hitR = Math.max(30, 0.3 * Math.cbrt(Math.abs(c.q)) * getScale() + 6);
+        if (Math.hypot(p.x - cp.sx, p.y - cp.sy) < hitR) {
+            selectCharge(c.id); drag2D = c.id;
+            dragOffset2D = { x: c.x - wp.x, y: c.y - wp.y };
+            canvas2d.classList.add('dragging'); return;
+        }
+    }
+    isPanning2D = true; panStartPanX = panX; panStartPanY = panY;
+});
+function movePointer2D(e) {
+    if (!pointers2D.has(e.pointerId)) return;
+    const p = pointerPoint2D(e); pointers2D.set(e.pointerId, p);
+    if (pointers2D.size >= 2 && pinch2D) {
+        const [a, b] = [...pointers2D.values()], cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+        zoom = Math.max(0.05, Math.min(30, pinch2D.zoom * Math.hypot(a.x - b.x, a.y - b.y) / pinch2D.distance));
+        const s = getScale(); panX = cx - canvas2d.width / 2 - pinch2D.world.x * s;
+        panY = cy - canvas2d.height / 2 + pinch2D.world.y * s;
+        return;
+    }
+    if (Math.hypot(p.x - panStartX, p.y - panStartY) > 3) didMove = true;
+    if (drag2D !== null) {
+        const c = drag2D === 'test' ? state.testCharge : getCharge(drag2D);
+        if (c) {
+            const wp = screenToWorld(p.x, p.y);
+            c.x = wp.x + dragOffset2D.x; c.y = wp.y + dragOffset2D.y; c.z = 0;
+            if (drag2D === 'test') { c.vx = 0; c.vy = 0; }
+        }
+    } else if (isPanning2D) {
+        panX = panStartPanX + p.x - panStartX; panY = panStartPanY + p.y - panStartY;
+        if (didMove) canvas2d.classList.add('dragging');
+    }
+}
+canvas2d.addEventListener('pointermove', movePointer2D);
+function finishPointer2D(e) {
+    if (!pointers2D.has(e.pointerId)) return;
+    if (e.type === 'pointerup') movePointer2D(e);
+    pointers2D.delete(e.pointerId);
+    if (!pointers2D.size) {
+        if (isPanning2D && !didMove && e.type === 'pointerup') selectCharge(null);
+        drag2D = null; isPanning2D = false; pinch2D = null;
+        canvas2d.classList.remove('dragging');
+    } else if (pointers2D.size === 1) {
+        const [p] = pointers2D.values();
+        drag2D = null; pinch2D = null; isPanning2D = true; didMove = true;
+        panStartX = p.x; panStartY = p.y; panStartPanX = panX; panStartPanY = panY;
+    }
+}
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas2d.addEventListener(type, finishPointer2D);
+canvas2d.addEventListener('wheel', e => {
+    e.preventDefault(); const p = pointerPoint2D(e), wp = screenToWorld(p.x, p.y);
+    zoom = Math.max(0.05, Math.min(30, zoom * Math.exp(-e.deltaY * 0.002)));
+    const s = getScale(); panX = p.x - canvas2d.width / 2 - wp.x * s;
+    panY = p.y - canvas2d.height / 2 + wp.y * s;
+}, { passive: false });
+canvas2d.addEventListener('dblclick', () => { panX = 0; panY = 0; zoom = 1; });
+
+
+/* ===== 电荷管理 ===== */
+function addCharge(q, x, y, z, color) {
+    const c = { id: state.nextId++, q, x, y, z, color };
+    state.charges.push(c);
+    selectCharge(c.id);
+    markDirty();
+}
+
+function removeCharge(id) {
+    state.charges = state.charges.filter(c => c.id !== id);
+    if (state.selectedId === id) state.selectedId = null;
+    markDirty();
+}
+
+function getCharge(id) {
+    return state.charges.find(c => c.id === id);
+}
+
+function selectCharge(id) {
+    state.selectedId = id;
+    renderChargeList();
+    updateSelectedEditor();
+    if (threeInited) rebuild3D();
+}
+
+function markDirty() {
+    physicsGeneration++;
+    renderChargeList(); updateSelectedEditor(); updateInfoPanel();
+    if (threeInited) rebuild3D();
+}
+
+/* ===== UI 更新 ===== */
+function renderChargeList() {
+    dom.chargeCount.textContent = state.charges.length;
+    dom.vCount.textContent = state.charges.length;
+    dom.chargeList.innerHTML = '';
+    state.charges.forEach((c, idx) => {
+        const div = document.createElement('div');
+        div.className = 'charge-list-item' + (c.id === state.selectedId ? ' selected' : '');
+        div.innerHTML = `
+            <span class="ci-dot" style="background:${c.color}"></span>
+            <span class="ci-label">#${idx + 1} q=${c.q > 0 ? '+' : ''}${c.q.toFixed(1)}</span>
+            <button class="ci-del" data-id="${c.id}">✕</button>
+        `;
+        div.addEventListener('click', (e) => {
+            if (e.target.classList.contains('ci-del')) return;
+            selectCharge(c.id);
+        });
+        div.querySelector('.ci-del').addEventListener('click', (e) => {
+            e.stopPropagation();
+            removeCharge(c.id);
+        });
+        dom.chargeList.appendChild(div);
+    });
+}
+
+function updateSelectedEditor() {
+    const c = state.selectedId ? getCharge(state.selectedId) : null;
+    if (c) {
+        dom.selId.textContent = `#${state.charges.indexOf(c) + 1}`;
+        dom.selQ.value = c.q;
+        dom.selQVal.textContent = (c.q > 0 ? '+' : '') + c.q.toFixed(1);
+        dom.selColor.value = c.color;
+        dom.vSelected.textContent = `#${state.charges.indexOf(c) + 1} q=${c.q > 0 ? '+' : ''}${c.q.toFixed(1)} (${c.x.toFixed(1)},${c.y.toFixed(1)},${c.z.toFixed(1)})`;
+    } else {
+        dom.selId.textContent = '无';
+        dom.selQVal.textContent = '--';
+        dom.vSelected.textContent = '--';
+    }
+}
+
+function updateInfoPanel() {
+    // 信息面板显示 z=0 平面计算结果
+    const chargesForCalc = state.viewMode === '3d' ? state.charges : charges2D();
+    // 试探电荷
+    if (state.showTestCharge) {
+        const tc = state.testCharge;
+        dom.vTestPos.textContent = `(${tc.x.toFixed(1)},${tc.y.toFixed(1)})`;
+        const E = computeField({ x: tc.x, y: tc.y, z: 0 }, chargesForCalc);
+        const F = { x: tc.q * E.x, y: tc.q * E.y };
+        const fmag = Math.hypot(F.x, F.y);
+        const emag = Math.hypot(E.x, E.y);
+        dom.vForce.textContent = `${fmag.toFixed(2)} (E=${emag.toFixed(2)})`;
+    } else {
+        dom.vTestPos.textContent = '关闭';
+        dom.vForce.textContent = '--';
+    }
+    // 探针
+    if (state.showProbe) {
+        const pr = state.probe;
+        const p = { x: pr.x, y: pr.y, z: pr.z };
+        dom.vProbePos.textContent = `(${pr.x.toFixed(1)},${pr.y.toFixed(1)},${pr.z.toFixed(1)})`;
+        const E = computeField(p, chargesForCalc);
+        const phi = computePotential(p, chargesForCalc);
+        dom.vProbeE.textContent = Math.hypot(E.x, E.y, E.z).toFixed(3);
+        dom.vProbePhi.textContent = phi.toFixed(3);
+    } else {
+        dom.vProbePos.textContent = '关闭';
+        dom.vProbeE.textContent = '--';
+        dom.vProbePhi.textContent = '--';
+    }
+}
+
+/* ===== 预设场景加载 ===== */
+function loadPreset(index) {
+    state.presetIndex = index;
+    const preset = PRESETS[index];
+    state.charges = [];
+    state.nextId = 1;
+    state.selectedId = null;
+    for (const c of preset.charges) {
+        state.charges.push({ id: state.nextId++, q: c.q, x: c.x, y: c.y, z: c.z, color: c.color });
+    }
+    // 重置试探电荷与探针
+    state.testCharge = { q: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 };
+    state.probe = { x: 0, y: 0, z: 0 };
+    state.paused = true;
+    // 重置 2D 视图
+    panX = 0; panY = 0; zoom = 1;
+    markDirty();
+    // 重置 3D 视角
+    if (threeInited && camera) {
+        camera.position.set(10, 8, 14);
+        camera.lookAt(0, 0, 0);
+        controls.target.set(0, 0, 0);
+        controls.update();
+    }
+    dom.presetSelect.value = String(index);
+}
+
+/* ===== 全屏切换（Fullscreen API，含 webkit/ms 前缀）===== */
+function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+        const el = document.documentElement;
+        const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+        if (req) req.call(el).catch(err => console.error('进入全屏失败：', err));
+    } else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+        if (exit) exit.call(document);
+    }
+}
+function updateFullscreenBtn() {
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    dom.btnFullscreen.textContent = isFs ? '⛶ 退出全屏' : '⛶ 全屏';
+    dom.btnFullscreen.classList.toggle('active', isFs);
+}
+
+/* ===== 保存/加载（File System Access API）===== */
+async function saveParams() {
+    const data = {
+        version: 1,
+        presetIndex: state.presetIndex,
+        charges: state.charges.map(c => ({ q: c.q, x: c.x, y: c.y, z: c.z, color: c.color })),
+        settings: {
+            lineColorMode: state.lineColorMode,
+            lineColorPos: state.lineColorPos,
+            lineColorNeg: state.lineColorNeg,
+            lineColorUni: state.lineColorUni,
+            lineStyle: state.lineStyle,
+            lineDensity: state.lineDensity,
+            showFieldLines: state.showFieldLines,
+            equipLevels: state.equipLevels,
+            showEquipotential: state.showEquipotential,
+            showForce: state.showForce,
+            showTestCharge: state.showTestCharge,
+            showProbe: state.showProbe
+        },
+        testCharge: { q: state.testCharge.q, x: state.testCharge.x, y: state.testCharge.y, z: state.testCharge.z },
+        probe: { x: state.probe.x, y: state.probe.y, z: state.probe.z },
+        savedAt: new Date().toISOString()
+    };
+    if (!('showSaveFilePicker' in window)) {
+        alert('当前浏览器不支持文件保存对话框（File System Access API）。\n请使用 Chrome/Edge 86+ 浏览器。');
+        return;
+    }
+    try {
+        const preset = PRESETS[state.presetIndex];
+        const dateStr = new Date().toISOString().slice(0, 10);
+        const defaultName = `电荷电场线_${preset.name}_${dateStr}.json`;
+        const handle = await window.showSaveFilePicker({
+            suggestedName: defaultName,
+            types: [{ description: 'JSON 参数文件', accept: { 'application/json': ['.json'] } }]
+        });
+        const writable = await handle.createWritable();
+        await writable.write(JSON.stringify(data, null, 2));
+        await writable.close();
+        showEvent('已保存', 800);
+    } catch (err) {
+        if (err.name !== 'AbortError') { console.error('保存失败：', err); alert('保存失败：' + err.message); }
+    }
+}
+
+async function loadParams() {
+    if (!('showOpenFilePicker' in window)) {
+        alert('当前浏览器不支持文件加载对话框（File System Access API）。\n请使用 Chrome/Edge 86+ 浏览器。');
+        return;
+    }
+    try {
+        const [handle] = await window.showOpenFilePicker({
+            types: [{ description: 'JSON 参数文件', accept: { 'application/json': ['.json'] } }],
+            multiple: false
+        });
+        const file = await handle.getFile();
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!data.charges || !Array.isArray(data.charges)) throw new Error('文件格式不正确：缺少 charges 字段');
+        // 恢复电荷
+        state.charges = [];
+        state.nextId = 1;
+        for (const c of data.charges) {
+            state.charges.push({ id: state.nextId++, q: c.q, x: c.x || 0, y: c.y || 0, z: c.z || 0, color: c.color || '#cc2244' });
+        }
+        state.selectedId = null;
+        // 恢复设置
+        if (data.settings) {
+            const s = data.settings;
+            state.lineColorMode = s.lineColorMode || 'uniform';
+            state.lineColorPos = s.lineColorPos || '#cc2244';
+            state.lineColorNeg = s.lineColorNeg || '#3d5a80';
+            state.lineColorUni = s.lineColorUni || '#444444';
+            state.lineStyle = s.lineStyle || 'solid';
+            state.lineDensity = s.lineDensity || 16;
+            state.showFieldLines = s.showFieldLines !== undefined ? s.showFieldLines : true;
+            state.equipLevels = s.equipLevels || 12;
+            state.showEquipotential = s.showEquipotential !== undefined ? s.showEquipotential : true;
+            state.showForce = s.showForce !== undefined ? s.showForce : true;
+            state.showTestCharge = s.showTestCharge || false;
+            state.showProbe = s.showProbe || false;
+        }
+        if (data.testCharge) Object.assign(state.testCharge, data.testCharge, { vx: 0, vy: 0, vz: 0 });
+        if (data.probe) Object.assign(state.probe, data.probe);
+        if (typeof data.presetIndex === 'number' && data.presetIndex >= 0 && data.presetIndex < PRESETS.length) {
+            state.presetIndex = data.presetIndex;
+        }
+        syncUIFromState();
+        markDirty();
+        showEvent('已加载', 800);
+    } catch (err) {
+        if (err.name !== 'AbortError') { console.error('加载失败：', err); alert('加载失败：' + err.message); }
+    }
+}
+
+function syncUIFromState() {
+    dom.lineColorMode.value = state.lineColorMode;
+    dom.lineColorPos.value = state.lineColorPos;
+    dom.lineColorNeg.value = state.lineColorNeg;
+    dom.lineColorUni.value = state.lineColorUni;
+    dom.lineStyleSelect.value = state.lineStyle;
+    dom.densitySlider.value = state.lineDensity;
+    dom.equipLevelsSlider.value = state.equipLevels;
+    dom.equipLevelsVal.textContent = state.equipLevels;
+    dom.densityVal.textContent = state.lineDensity;
+    dom.togFieldLines.checked = state.showFieldLines;
+    dom.togEquipotential.checked = state.showEquipotential;
+    dom.togForce.checked = state.showForce;
+    dom.togTest.checked = state.showTestCharge;
+    dom.togProbe.checked = state.showProbe;
+    dom.togGrid.checked = state.showGrid;
+    dom.presetSelect.value = String(state.presetIndex);
+    // 颜色模式 UI
+    dom.lineColorsSplit.style.display = state.lineColorMode === 'split' ? '' : 'none';
+    dom.lineColorsUni.style.display = state.lineColorMode === 'uniform' ? '' : 'none';
+}
+
+function showEvent(text, ms) {
+    dom.eventLabel.textContent = text;
+    dom.eventLabel.classList.add('visible');
+    clearTimeout(showEvent._t);
+    showEvent._t = setTimeout(() => dom.eventLabel.classList.remove('visible'), ms || 1200);
+}
+
+/* ===== 视图模式切换 ===== */
+async function setViewMode(mode) {
+    state.viewMode = mode;
+    document.body.className = document.body.className.replace(/ ?view-\w+/g, '') + ' view-' + mode;
+    document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === mode);
+    });
+    // 根据视图模式设置 CSS 宽度
+    if (mode === '2d') {
+        canvas2d.style.width = '100%';
+        canvas2d.style.left = '0';
+        container3d.style.width = '0';
+    } else if (mode === '3d') {
+        canvas2d.style.width = '0';
+        container3d.style.width = '100%';
+        container3d.style.right = '0';
+    } else {
+        canvas2d.style.width = '50%';
+        canvas2d.style.left = '0';
+        container3d.style.width = '50%';
+        container3d.style.right = '0';
+    }
+    resizeCanvas();
+    if (mode !== '2d' && !threeInited) {
+        try { await ensureThree(); if (state.viewMode !== '2d' && !threeInited) init3D(); }
+        catch (error) { console.error('3D 加载失败', error); showEvent('3D 资源加载失败，二维演示可继续使用', 3000); }
+        resizeCanvas();
+    }
+    if (threeInited) {
+        rebuild3D();
+        update3DMarkers();
+    }
+}
+
+/* ===== 动画循环（按视图模式渲染）===== */
+let last2DFrameKey = '', lastInfoTime = 0;
+function animate(now = performance.now()) {
+    // 试探电荷运动（2D 动力学，z=0 平面）
+    if (!state.paused && state.showTestCharge) {
+        const tc = state.testCharge;
+        const c2D = charges2D();
+        const E = computeField({ x: tc.x, y: tc.y, z: 0 }, c2D);
+        const ax = tc.q * E.x, ay = tc.q * E.y;
+        tc.vx += ax * 0.016;
+        tc.vy += ay * 0.016;
+        const vmag = Math.hypot(tc.vx, tc.vy);
+        if (vmag > 5) { tc.vx *= 5 / vmag; tc.vy *= 5 / vmag; }
+        tc.x += tc.vx * 0.016;
+        tc.y += tc.vy * 0.016;
+        if (Math.hypot(tc.x, tc.y) > 15) { tc.x = 0; tc.y = 0; tc.vx = 0; tc.vy = 0; }
+        for (const c of c2D) {
+            if (Math.hypot(tc.x - c.x, tc.y - c.y) < 0.35) { tc.vx = 0; tc.vy = 0; }
+        }
+    }
+    if (state.viewMode !== '3d') {
+        requestPhysics('2d');
+        const key = JSON.stringify([canvas2d.width, canvas2d.height, panX, panY, zoom, state,
+            physicsFrames['2d'].version]);
+        if (key !== last2DFrameKey) { render2D(); last2DFrameKey = key; }
+    }
+    if (now - lastInfoTime > 100) { updateInfoPanel(); updateSelectedEditor(); lastInfoTime = now; }
+    if (threeInited && state.viewMode !== '2d') {
+        requestPhysics('3d'); syncChargeMeshes3D(); syncLineAppearance3D(); update3DMarkers();
+        if (controls.update()) needs3DRender = true;
+        if (needs3DRender) { renderer.render(scene, camera); needs3DRender = false; }
+    }
+    requestAnimationFrame(animate);
+}
+
+/* ===== 画布尺寸自适应（按视图模式）===== */
+function resizeCanvas() {
+    needs3DRender = true; last2DFrameKey = '';
+    const vw = window.innerWidth, vh = window.innerHeight;
+    if (state.viewMode === '3d') {
+        canvas2d.width = 1; canvas2d.height = 1; // 隐藏时最小化
+    } else {
+        // 与标题栏下方的实际 CSS 画布一致，绘制与命中共享同一像素坐标。
+        canvas2d.width = canvas2d.clientWidth; canvas2d.height = canvas2d.clientHeight;
+    }
+    if (threeInited && renderer) {
+        const rw = state.viewMode === '2d' ? 1 : container3d.clientWidth;
+        const rh = state.viewMode === '2d' ? 1 : container3d.clientHeight;
+        const fw = state.viewMode === '3d' ? vw : rw;
+        const fh = rh;
+        if (fw > 0 && fh > 0) {
+            camera.aspect = fw / fh;
+            camera.updateProjectionMatrix();
+            renderer.setSize(fw, fh);
+            // 更新所有 Line2 粗线材质的分辨率
+            if (lineGroup) {
+                lineGroup.traverse(obj => {
+                    if (obj.material && obj.material.isLineMaterial) {
+                        obj.material.resolution.set(fw, fh);
+                    }
+                });
+            }
+        }
+    }
+}
+window.addEventListener('resize', resizeCanvas);
+
+/* ===== 事件绑定 ===== */
+// 添加电荷（2D click-to-place）
+dom.btnAddPos.addEventListener('click', () => {
+    state.placingCharge = 'pos';
+    canvas2d.classList.add('placing');
+    showEvent('点击画布放置正电荷', 2000);
+});
+dom.btnAddNeg.addEventListener('click', () => {
+    state.placingCharge = 'neg';
+    canvas2d.classList.add('placing');
+    showEvent('点击画布放置负电荷', 2000);
+});
+
+// 选中电荷编辑
+dom.selQ.addEventListener('input', (e) => {
+    const c = state.selectedId ? getCharge(state.selectedId) : null;
+    if (c) {
+        c.q = parseFloat(e.target.value);
+        dom.selQVal.textContent = (c.q > 0 ? '+' : '') + c.q.toFixed(1);
+        markDirty();
+    }
+});
+dom.selColor.addEventListener('input', (e) => {
+    const c = state.selectedId ? getCharge(state.selectedId) : null;
+    if (c) { c.color = e.target.value; markDirty(); }
+});
+
+// 电场线设置
+dom.lineColorMode.addEventListener('change', (e) => {
+    state.lineColorMode = e.target.value;
+    dom.lineColorsSplit.style.display = state.lineColorMode === 'split' ? '' : 'none';
+    dom.lineColorsUni.style.display = state.lineColorMode === 'uniform' ? '' : 'none';
+    markDirty();
+});
+dom.lineColorPos.addEventListener('input', (e) => { state.lineColorPos = e.target.value; markDirty(); });
+dom.lineColorNeg.addEventListener('input', (e) => { state.lineColorNeg = e.target.value; markDirty(); });
+dom.lineColorUni.addEventListener('input', (e) => { state.lineColorUni = e.target.value; markDirty(); });
+dom.lineStyleSelect.addEventListener('change', (e) => { state.lineStyle = e.target.value; if (threeInited) rebuild3D(); });
+dom.equipLevelsSlider.addEventListener('input', (e) => {
+    state.equipLevels = parseInt(e.target.value);
+    dom.equipLevelsVal.textContent = state.equipLevels;
+    markDirty();
+});
+dom.densitySlider.addEventListener('input', (e) => {
+    state.lineDensity = parseInt(e.target.value);
+    dom.densityVal.textContent = state.lineDensity;
+    markDirty();
+});
+
+// 显示开关
+dom.togFieldLines.addEventListener('change', (e) => { state.showFieldLines = e.target.checked; if (threeInited) rebuild3D(); });
+dom.togEquipotential.addEventListener('change', (e) => { state.showEquipotential = e.target.checked; if (threeInited) rebuild3D(); });
+dom.togForce.addEventListener('change', (e) => { state.showForce = e.target.checked; if (threeInited && state.showTestCharge) update3DMarkers(); });
+dom.togTest.addEventListener('change', (e) => { state.showTestCharge = e.target.checked; if (threeInited) update3DMarkers(); });
+dom.togProbe.addEventListener('change', (e) => { state.showProbe = e.target.checked; if (threeInited) update3DMarkers(); });
+dom.togGrid.addEventListener('change', (e) => { state.showGrid = e.target.checked; needs3DRender = true; if (threeInited && helperGroup) helperGroup.visible = state.showGrid; });
+
+// 预设场景
+PRESETS.forEach((p, i) => {
+    const opt = document.createElement('option');
+    opt.value = String(i);
+    opt.textContent = p.name;
+    dom.presetSelect.appendChild(opt);
+});
+dom.presetSelect.addEventListener('change', (e) => loadPreset(parseInt(e.target.value)));
+
+// 操作按钮
+dom.btnReset.addEventListener('click', () => {
+    loadPreset(state.presetIndex);
+    showEvent('已重置', 800);
+});
+dom.btnFullscreen.addEventListener('click', toggleFullscreen);
+document.addEventListener('fullscreenchange', updateFullscreenBtn);
+document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+dom.btnSave.addEventListener('click', saveParams);
+dom.btnLoad.addEventListener('click', loadParams);
+// 视图模式按钮
+document.querySelectorAll('.view-btn').forEach(btn => {
+    btn.addEventListener('click', () => setViewMode(btn.dataset.view));
+});
+/* ===== 加载遮罩淡出 ===== */
+function hideLoading() {
+    const overlay = document.getElementById('loading-overlay');
+    if (overlay) overlay.classList.add('hidden');
+}
+
+/* ===== 初始化 ===== */
+function init() {
+    resizeCanvas(); loadPreset(2); setViewMode('2d'); syncUIFromState();
+    renderChargeList(); updateSelectedEditor(); updateInfoPanel(); animate();
+    requestAnimationFrame(() => requestAnimationFrame(hideLoading));
+}
+
+init();
+</script>
+</body>
+</html>

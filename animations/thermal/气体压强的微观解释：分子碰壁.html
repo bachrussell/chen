@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>气体压强微观模拟</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        /* 16:9全屏布局 */
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #f0f2f5;
+        }
+
+        /* 主容器：左侧画布 + 右侧控制面板 */
+        .main-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        /* 画布区域：占屏幕4/5 */
+        .canvas-area {
+            flex: 4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* 控制面板：占屏幕1/5，右侧固定 */
+        .control-panel {
+            width: 20%;
+            height: 100%;
+            background: white;
+            padding: 25px 15px;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .title {
+            font-size: 20px;
+            color: #2c3e50;
+            text-align: center;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .control-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control-item label {
+            font-weight: bold;
+            color: #34495e;
+            font-size: 14px;
+        }
+
+        input[type="range"] {
+            height: 6px;
+            background: #ddd;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        /* 重置按钮样式 */
+        .reset-btn {
+            padding: 10px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .reset-btn:hover {
+            background: #c0392b;
+        }
+
+        .data-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 15px;
+            background: #ecf0f1;
+            border-radius: 8px;
+        }
+
+        .data-item {
+            font-size: 14px;
+        }
+
+        .data-item span {
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        /* 署名样式：右侧面板底部居中 */
+        .signature {
+            margin-top: auto;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            letter-spacing: 1px;
+            padding-bottom: 20px;
+        }
+
+        canvas {
+            border: 3px solid #3498db;
+            border-radius: 5px;
+            background: #1a1a1a;
+            width: 100%;
+            height: 90%;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- 左侧画布区域 -->
+        <div class="canvas-area">
+            <canvas id="canvas"></canvas>
+        </div>
+
+        <!-- 右侧控制面板 (1/5屏幕宽度) -->
+        <div class="control-panel">
+            <h2 class="title">气体分子碰撞模拟</h2>
+
+            <div class="control-group">
+                <div class="control-item">
+                    <label>温度 (分子速率)：</label>
+                    <input type="range" id="tempSlider" min="100" max="1000" value="500">
+                </div>
+                <div class="control-item">
+                    <label>容器体积 (活塞)：</label>
+                    <input type="range" id="volSlider" min="200" max="700" value="500">
+                </div>
+                <!-- 数密度最大值提升5倍：500 → 2500 -->
+                <div class="control-item">
+                    <label>分子数密度：</label>
+                    <input type="range" id="densitySlider" min="50" max="2500" value="150">
+                </div>
+                <button class="reset-btn" id="resetBtn">重置模拟</button>
+            </div>
+
+            <div class="data-panel">
+                <div class="data-item">当前温度：<span id="tempVal">500</span> K</div>
+                <div class="data-item">容器体积：<span id="volVal">500</span> px³</div>
+                <div class="data-item">分子数量：<span id="numVal">150</span></div>
+                <div class="data-item">分子数密度：<span id="densityVal">0.0006</span></div>
+                <div class="data-item">气体压强：<span id="pressureVal">0.00</span> Pa</div>
+            </div>
+
+            <!-- 署名放在右侧面板最底部 -->
+            <div class="signature">宜兴一中 陈老师</div>
+        </div>
+    </div>
+
+    <script>
+        // ========== 核心初始化 ==========
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let WIDTH = canvas.offsetWidth;
+        let HEIGHT = canvas.offsetHeight;
+
+        // 容器参数
+        const CONTAINER_TOP = 50;
+        const CONTAINER_BOTTOM = HEIGHT - 50;
+        const CONTAINER_LEFT = 100;
+        let containerRight = 500 + CONTAINER_LEFT;
+        const PISTON_WIDTH = 10;
+
+        // 分子参数（默认值）
+        let PARTICLE_NUM = 150;
+        const PARTICLE_RADIUS = 3;
+        let temperature = 500;
+        let particles = [];
+
+        // 压强统计
+        let collisionForce = 0;
+        let PISTON_AREA = HEIGHT - 100;
+
+        // 窗口自适应
+        window.addEventListener('resize', () => {
+            WIDTH = canvas.offsetWidth;
+            HEIGHT = canvas.offsetHeight;
+            canvas.width = WIDTH;
+            canvas.height = HEIGHT;
+        });
+
+        // ========== 分子类：速率极限提升 ==========
+        class Particle {
+            constructor(isReset = false) {
+                // 重置时：分子从容器【中间区域】生成
+                if (isReset) {
+                    const centerX = (CONTAINER_LEFT + containerRight) / 2;
+                    const centerY = (CONTAINER_TOP + CONTAINER_BOTTOM) / 2;
+                    this.x = centerX + (Math.random() - 0.5) * 100;
+                    this.y = centerY + (Math.random() - 0.5) * 100;
+                } else {
+                    this.x = CONTAINER_LEFT + PARTICLE_RADIUS + Math.random() * (containerRight - CONTAINER_LEFT - 2 * PARTICLE_RADIUS);
+                    this.y = CONTAINER_TOP + PARTICLE_RADIUS + Math.random() * (CONTAINER_BOTTOM - CONTAINER_TOP - 2 * PARTICLE_RADIUS);
+                }
+                
+                // 速率极限提升
+                const speed = Math.sqrt(temperature) / 2;
+                this.vx = (Math.random() - 0.5) * speed;
+                this.vy = (Math.random() - 0.5) * speed;
+                
+                this.color = `hsl(${Math.random() * 360}, 70%, 60%)`;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.checkBoundaryCollision();
+            }
+
+            checkBoundaryCollision() {
+                // 左边界
+                if (this.x - PARTICLE_RADIUS <= CONTAINER_LEFT) {
+                    this.x = CONTAINER_LEFT + PARTICLE_RADIUS;
+                    this.vx *= -1;
+                }
+                // 活塞边界
+                if (this.x + PARTICLE_RADIUS >= containerRight) {
+                    this.x = containerRight - PARTICLE_RADIUS;
+                    this.vx *= -1;
+                    collisionForce += Math.abs(this.vx);
+                }
+                // 上边界
+                if (this.y - PARTICLE_RADIUS <= CONTAINER_TOP) {
+                    this.y = CONTAINER_TOP + PARTICLE_RADIUS;
+                    this.vy *= -1;
+                }
+                // 下边界
+                if (this.y + PARTICLE_RADIUS >= CONTAINER_BOTTOM) {
+                    this.y = CONTAINER_BOTTOM - PARTICLE_RADIUS;
+                    this.vy *= -1;
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, PARTICLE_RADIUS, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+        }
+
+        // ========== 初始化分子 ==========
+        function initParticles(isReset = false) {
+            particles = [];
+            for (let i = 0; i < PARTICLE_NUM; i++) {
+                particles.push(new Particle(isReset));
+            }
+        }
+
+        // ========== 分子间碰撞 ==========
+        function checkParticleCollision() {
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const p1 = particles[i];
+                    const p2 = particles[j];
+                    const dx = p2.x - p1.x;
+                    const dy = p2.y - p1.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    const minDist = 2 * PARTICLE_RADIUS;
+
+                    if (distance < minDist) {
+                        const tempVx = p1.vx;
+                        const tempVy = p1.vy;
+                        p1.vx = p2.vx;
+                        p1.vy = p2.vy;
+                        p2.vx = tempVx;
+                        p2.vy = tempVy;
+
+                        const overlap = minDist - distance;
+                        const offsetX = (dx / distance) * overlap / 2;
+                        const offsetY = (dy / distance) * overlap / 2;
+                        p1.x -= offsetX;
+                        p1.y -= offsetY;
+                        p2.x += offsetX;
+                        p2.y += offsetY;
+                    }
+                }
+            }
+        }
+
+        // ========== 绘制容器 ==========
+        function drawContainer() {
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(CONTAINER_LEFT, CONTAINER_TOP, containerRight - CONTAINER_LEFT, CONTAINER_BOTTOM - CONTAINER_TOP);
+            
+            ctx.fillStyle = '#e67e22';
+            ctx.fillRect(containerRight, CONTAINER_TOP, PISTON_WIDTH, CONTAINER_BOTTOM - CONTAINER_TOP);
+        }
+
+        // ========== 更新数据 ==========
+        function updateData() {
+            const volume = (containerRight - CONTAINER_LEFT) * (CONTAINER_BOTTOM - CONTAINER_TOP);
+            const density = (PARTICLE_NUM / volume).toFixed(6);
+            const pressure = (collisionForce / PISTON_AREA).toFixed(2);
+
+            document.getElementById('tempVal').innerText = temperature;
+            document.getElementById('volVal').innerText = containerRight - CONTAINER_LEFT;
+            document.getElementById('numVal').innerText = PARTICLE_NUM;
+            document.getElementById('densityVal').innerText = density;
+            document.getElementById('pressureVal').innerText = pressure;
+
+            collisionForce = 0;
+        }
+
+        // ========== 动画循环 ==========
+        function animate() {
+            ctx.clearRect(0, 0, WIDTH, HEIGHT);
+            drawContainer();
+            particles.forEach(p => { p.update(); p.draw(); });
+            checkParticleCollision();
+            updateData();
+            requestAnimationFrame(animate);
+        }
+
+        // ========== 滑块控制 ==========
+        // 温度
+        document.getElementById('tempSlider').addEventListener('input', (e) => {
+            temperature = parseInt(e.target.value);
+            initParticles();
+        });
+
+        // 体积
+        document.getElementById('volSlider').addEventListener('input', (e) => {
+            containerRight = parseInt(e.target.value) + CONTAINER_LEFT;
+            particles.forEach(p => {
+                if (p.x + PARTICLE_RADIUS > containerRight) {
+                    p.x = containerRight - PARTICLE_RADIUS - 1;
+                }
+            });
+        });
+
+        // 数密度（分子数）调节
+        document.getElementById('densitySlider').addEventListener('input', (e) => {
+            PARTICLE_NUM = parseInt(e.target.value);
+            initParticles();
+        });
+
+        // 重置按钮
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            // 重置所有参数
+            temperature = 500;
+            PARTICLE_NUM = 150;
+            containerRight = 500 + CONTAINER_LEFT;
+            
+            // 重置滑块
+            document.getElementById('tempSlider').value = 500;
+            document.getElementById('volSlider').value = 500;
+            document.getElementById('densitySlider').value = 150;
+            
+            // 分子从中间区域扩散
+            initParticles(true);
+        });
+
+        // ========== 启动 ==========
+        window.addEventListener('load', () => {
+            WIDTH = canvas.offsetWidth;
+            HEIGHT = canvas.offsetHeight;
+            canvas.width = WIDTH;
+            canvas.height = HEIGHT;
+            initParticles();
+            animate();
+        });
+    </script>
+</body>
+</html>

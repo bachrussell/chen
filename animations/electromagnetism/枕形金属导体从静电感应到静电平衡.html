@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fcfcfa">
+<title>枕形金属导体的静电平衡</title>
+<style>
+:root {
+  color-scheme:light;
+  --paper:#fcfcfa; --ink:#242d31; --sub:#516065; --line:#d3dcda;
+  --external:#255e80; --induced:#9d4232; --total:#276354;
+  --ui:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  --math:"Times New Roman",Times,serif;
+}
+*,*::before,*::after {box-sizing:border-box}
+body {margin:0; background:var(--paper); color:var(--ink); font-family:var(--ui); font-variant-numeric:tabular-nums}
+h1,h2,h3,p,figure {margin:0}
+button,input {font:inherit}
+button {cursor:pointer}
+button:focus-visible,input:focus-visible {outline:2px solid var(--external); outline-offset:3px}
+.page {max-width:1450px; margin:auto; padding:0 clamp(20px,3.2vw,46px) 24px}
+.masthead {display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:89px; border-bottom:1px solid #bcc8c5}
+h1 {font-size:clamp(23px,2.55vw,35px); font-weight:650; letter-spacing:.025em; line-height:1.24}
+.seal {width:35px; flex:0 0 35px; line-height:0}
+.seal svg {width:100%; height:auto}
+.lab {display:grid; grid-template-columns:minmax(0,1fr) 254px; gap:clamp(20px,3.2vw,44px); align-items:start; padding-top:25px}
+.lab > * {min-width:0}
+.scene-head {display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:5px 16px; padding:0 0 7px}
+.section-title {font-size:17px; line-height:1.6; font-weight:650; letter-spacing:.035em}
+.equation {font:clamp(19px,2vw,25px)/1.2 var(--math); white-space:nowrap}
+.equation sub {font-size:.62em; vertical-align:-.28em}
+.vector {position:relative; display:inline-block; line-height:1.03; padding-top:.26em}
+.vector::before {content:""; position:absolute; top:.17em; left:0; right:0; border-top:1px solid}
+.vector::after {content:""; position:absolute; top:.17em; right:0; width:.17em; height:.17em; border:solid; border-width:1px 1px 0 0; transform:translateY(-50%) rotate(45deg)}
+.external {color:var(--external)}
+.induced {color:var(--induced)}
+.total {color:var(--total)}
+.math {font-family:var(--math); font-style:italic}
+.diagram {display:block; width:100%; height:auto}
+.svg-text {font-family:var(--ui); font-size:17px; fill:var(--sub)}
+.svg-math {font-family:var(--math); font-size:27px; font-style:italic}
+.corner {font-size:26px; fill:#30464d; paint-order:stroke; stroke:var(--paper); stroke-width:4px; stroke-linejoin:round}
+.field-symbol {font:italic 29px var(--math)}
+.field-index {font:17px var(--math)}
+.field-caption {fill:currentColor}
+.legend {display:flex; flex-wrap:wrap; gap:7px 21px; align-items:center; font-size:13px; line-height:1.55; color:var(--sub); margin-top:6px}
+.legend > span {display:inline-flex; align-items:center; gap:6px}
+.key {display:inline-grid; place-items:center; width:14px; height:14px; border-radius:50%; font:normal 700 14px/1 var(--math)}
+.key.carrier {background:#365d73; color:white}
+.key.neg {border:1px solid var(--external); color:var(--external)}
+.key.pos {border:1px solid var(--induced); color:var(--induced)}
+.stage-nav {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:18px}
+.stage-nav button {min-height:44px; border:0; border-top:2px solid var(--line); padding:7px 2px 8px 0; text-align:left; background:none; color:var(--sub); white-space:nowrap; font-size:14px}
+.stage-nav button:hover {color:var(--external); border-top-color:#81a5b4}
+.stage-nav button[aria-pressed="true"] {color:var(--external); border-top-color:var(--external); font-weight:650}
+.stage-num {font:16px var(--math); color:var(--external); margin-right:6px}
+.stage-note {font-size:14px; line-height:1.65; color:var(--sub); min-height:3.3em}
+.controls {border:1px solid #c7d0cd; background:#fff; border-radius:2px; padding:14px 16px 16px}
+.controls-head {display:flex; align-items:center; justify-content:space-between; gap:5px; padding-bottom:9px; border-bottom:1px solid var(--line)}
+.controls h2 {font-size:15px; font-weight:650}
+.fullscreen {padding:0 4px; border:0; background:none; color:var(--external); font-size:12px; min-height:34px}
+.fullscreen:hover {text-decoration:underline}
+.control-group {padding:12px 0; border-bottom:1px solid var(--line)}
+.control-line {display:flex; justify-content:space-between; align-items:baseline; gap:5px; font-size:13px; font-weight:550}
+.control-line output {color:var(--external); font-weight:650; white-space:nowrap}
+input[type=range] {--p:0%; display:block; width:100%; height:44px; margin:0; appearance:none; -webkit-appearance:none; background:transparent; cursor:pointer; border-radius:6px}
+input[type=range]::-webkit-slider-runnable-track {height:10px; border-radius:5px; background:linear-gradient(to right,#84a9b9 0 var(--p),#e6ecec var(--p) 100%)}
+input[type=range]::-moz-range-track {height:10px; border-radius:5px; background:linear-gradient(to right,#84a9b9 0 var(--p),#e6ecec var(--p) 100%)}
+input[type=range]::-webkit-slider-thumb {appearance:none; -webkit-appearance:none; width:36px; height:28px; margin-top:-9px; border:1px solid #90a9b1; border-radius:6px; background:#fff}
+input[type=range]::-moz-range-thumb {width:34px; height:26px; border:1px solid #90a9b1; border-radius:6px; background:#fff}
+.actions {display:grid; grid-template-columns:1.08fr 1fr; gap:7px}
+.actions button {min-height:44px; padding:5px; border-radius:2px; font-size:13px; font-weight:650}
+.primary {background:#264e61; border:1px solid #264e61; color:#fff}
+.primary:hover {background:#193e4e}
+.secondary {background:#fff; border:1px solid #becbcf; color:var(--sub)}
+.secondary:hover {background:#f0f5f5; color:var(--external)}
+.readouts {display:grid; gap:9px; margin:0; padding-top:13px}
+.metric {display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:6px}
+.metric dt {font-size:13px}
+.metric dd {margin:0; font-size:18px; font-weight:600; white-space:nowrap}
+.metric-unit {font-size:11px; font-weight:450}
+.metric.total {margin-top:2px; padding-top:8px; border-top:1px solid #e3e9e7}
+.model {margin-top:13px; padding-top:11px; border-top:1px solid var(--line); font-size:12px; color:var(--sub); line-height:1.7}
+.model strong {margin-right:8px}
+.noscript {padding:14px 0; color:var(--induced)}
+@media(max-width:1040px) {
+  .lab {grid-template-columns:minmax(0,1fr) 225px; gap:22px}
+  .controls {padding-inline:12px}
+  .svg-text {font-size:21px}
+  .svg-math {font-size:30px}
+}
+@media(max-width:730px) {
+  .page {padding-inline:16px}
+  .masthead {min-height:74px}
+  .seal {width:29px; flex-basis:29px}
+  .lab {grid-template-columns:minmax(0,1fr); gap:18px; padding-top:14px}
+  .scene-head {padding-bottom:3px}
+  .section-title {font-size:15px}
+  .legend {margin-top:3px; gap:5px 15px}
+  .stage-nav {gap:8px; margin-top:12px}
+  .stage-nav button {font-size:13px}
+  .stage-note {min-height:0}
+  .controls {padding:10px 14px 13px}
+  .control-line {font-size:14px}
+  .svg-math {font-size:34px}
+  .svg-text {font-size:23px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <h1>枕形金属导体的静电平衡</h1>
+    <div class="seal"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 150" role="img" aria-label="陈字印章"><title>陈字篆书风格印章</title><g fill="none" stroke="#a14235" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 8L130 6L132 142L8 144Z" stroke-width="4.2"/><path d="M13 14L124 13L125 137L14 138Z" stroke-width="1.3"/><g stroke-width="3.8"><path d="M23 127V26H54L23 52H54L23 78H54L23 105H51"/><path d="M93 24V128M69 26L93 48L117 25M70 126L93 105L117 126"/><ellipse cx="93" cy="77" rx="26" ry="28"/><path d="M67 77H119"/></g></g></svg></div>
+  </header>
+  <noscript><p class="noscript">请启用 JavaScript 后播放动画。</p></noscript>
+
+  <main class="lab">
+    <section aria-labelledby="scene-title">
+      <div class="scene-head">
+        <h2 class="section-title" id="scene-title">静电感应过程</h2>
+        <div class="equation" role="img" aria-label="导体内部合电场等于外加电场与感应电场的矢量和"><i class="vector total">E</i> = <span class="external"><i class="vector">E</i><sub>0</sub></span> + <i class="vector induced">E</i><span class="induced">′</span></div>
+      </div>
+      <figure>
+        <svg class="diagram" id="diagram" viewBox="0 0 800 336" role="img" aria-labelledby="diagram-title diagram-desc">
+          <title id="diagram-title">金属导体 ABCD 在外电场中达到静电平衡</title>
+          <desc id="diagram-desc">外加电场向右。初始时导体未发生电荷分离，导体内的合电场向右。</desc>
+          <defs>
+            <g id="external-line" fill="none" stroke="#91aeb9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M0 0H122" stroke-dasharray="5 6"/><path d="M113-5 122 0 113 5"/>
+            </g>
+            <g id="field-vector-symbol" fill="currentColor">
+              <text class="field-symbol">E</text>
+              <path d="M1-24H19M15-27L19-24L15-21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g id="external-field-symbol" fill="currentColor">
+              <use href="#field-vector-symbol"/>
+              <text class="field-index" x="20" y="5">0</text>
+            </g>
+            <g id="induced-field-symbol" fill="currentColor">
+              <use href="#field-vector-symbol"/>
+              <text class="field-symbol" x="20">′</text>
+            </g>
+          </defs>
+          <g opacity=".75">
+            <use href="#external-line" x="14" y="50"/><use href="#external-line" x="664" y="50"/>
+            <use href="#external-line" x="14" y="92"/><use href="#external-line" x="664" y="92"/>
+            <use href="#external-line" x="14" y="134"/><use href="#external-line" x="664" y="134"/>
+            <use href="#external-line" x="14" y="176"/><use href="#external-line" x="664" y="176"/>
+            <use href="#external-line" x="14" y="218"/><use href="#external-line" x="664" y="218"/>
+            <use href="#external-line" x="14" y="260"/><use href="#external-line" x="664" y="260"/>
+            <use href="#external-line" x="14" y="302"/><use href="#external-line" x="664" y="302"/>
+          </g>
+          <text class="svg-text field-caption external" x="14" y="27">外部恒定电场</text>
+          <g transform="translate(400 176)">
+            <path d="M-198-96 Q0-132 198-96 Q221-92 221-69 V69 Q221 92 198 96 Q0 132-198 96 Q-221 92-221 69 V-69 Q-221-92-198-96Z" fill="#edf3f3" stroke="#38515a" stroke-width="2.2"/>
+            <g fill="#38515a">
+              <circle cx="-221" cy="-69" r="2.8"/><circle cx="-221" cy="69" r="2.8"/>
+              <circle cx="221" cy="-69" r="2.8"/><circle cx="221" cy="69" r="2.8"/>
+            </g>
+            <g class="svg-math corner">
+              <text x="-238" y="-72" text-anchor="end">A</text>
+              <text x="-238" y="85" text-anchor="end">B</text>
+              <text x="237" y="85">C</text>
+              <text x="237" y="-72">D</text>
+            </g>
+            <g id="electrons"></g>
+            <g id="charges-ab"></g>
+            <g id="charges-cd"></g>
+            <g id="vectors">
+              <path id="arrow-external" fill="#255e80"/>
+              <use id="label-external" class="external" href="#external-field-symbol" visibility="hidden"/>
+              <path id="arrow-induced" fill="#9d4232"/>
+              <use id="label-induced" class="induced" href="#induced-field-symbol" visibility="hidden"/>
+              <path id="arrow-total" fill="#276354"/>
+              <use id="label-total" class="total" href="#field-vector-symbol" visibility="hidden"/>
+            </g>
+            <g id="zero-induced" class="induced" transform="translate(-30 13)">
+              <use href="#induced-field-symbol"/>
+              <text class="svg-text field-caption" x="33" y="-3">= 0</text>
+            </g>
+            <g id="zero-total" class="total" transform="translate(-76 52)" visibility="hidden">
+              <use href="#field-vector-symbol"/>
+              <text class="svg-text field-caption" x="26" y="-3">= 0（内部处处）</text>
+            </g>
+          </g>
+        </svg>
+        <figcaption class="legend">
+          <span><i class="key carrier" aria-hidden="true">−</i>自由电子</span>
+          <span><i class="key neg" aria-hidden="true">−</i>AB 侧：电子积累</span>
+          <span><i class="key pos" aria-hidden="true">+</i>CD 侧：电子缺少</span>
+        </figcaption>
+      </figure>
+      <nav class="stage-nav" aria-label="观察阶段">
+        <button type="button" data-stage="0" aria-pressed="true"><span class="stage-num">01</span>初始</button>
+        <button type="button" data-stage="1" aria-pressed="false"><span class="stage-num">02</span>电荷分离</button>
+        <button type="button" data-stage="2" aria-pressed="false"><span class="stage-num">03</span>静电平衡</button>
+      </nav>
+      <p class="stage-note" id="stage-note" aria-live="polite"></p>
+    </section>
+
+    <aside class="controls" aria-labelledby="controls-title">
+      <div class="controls-head">
+        <h2 id="controls-title">播放与参数</h2>
+        <button type="button" class="fullscreen" id="fullscreen">⛶ 全屏</button>
+      </div>
+      <div class="control-group">
+        <div class="control-line"><label for="progress">过程进度</label><output id="progress-value" for="progress">0%</output></div>
+        <input id="progress" type="range" min="0" max="1000" step="1" value="0">
+        <div class="actions">
+          <button type="button" id="play" class="primary">▶ 播放</button>
+          <button type="button" id="reset" class="secondary">↺ 回到起点</button>
+        </div>
+      </div>
+      <div class="control-group" style="padding-bottom:2px">
+        <div class="control-line"><label for="field">外加场强 <i class="math">E</i><sub>0</sub></label><output id="field-value" for="field">400 V/m</output></div>
+        <input id="field" type="range" min="100" max="600" step="20" value="400">
+      </div>
+      <dl class="readouts" aria-label="导体内部各电场的大小">
+        <div class="metric external">
+          <dt>外部恒定电场 <i class="math">E</i><sub>0</sub></dt>
+          <dd><span id="external-value">400</span> <span class="metric-unit">V/m</span></dd>
+        </div>
+        <div class="metric induced">
+          <dt>感应电场 <i class="math">E</i>′</dt>
+          <dd><span id="induced-value">0</span> <span class="metric-unit">V/m</span></dd>
+        </div>
+        <div class="metric total">
+          <dt>合电场 <i class="math">E</i></dt>
+          <dd><span id="total-value">400</span> <span class="metric-unit">V/m</span></dd>
+        </div>
+      </dl>
+    </aside>
+  </main>
+
+  <footer class="model"><strong>示意说明</strong>两侧的符号逐对显示电荷积累，导体始终保持整体电中性。虚线表示匀强外电场的方向，电子漂移的时间和位移已放大，过渡场强为示意。</footer>
+</div>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const NS = 'http://www.w3.org/2000/svg';
+  const make = (tag, attrs) => {
+    const el = document.createElementNS(NS, tag);
+    for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
+    return el;
+  };
+  const say = (el,value) => { if (el.textContent !== value) el.textContent=value; };
+  const visible = (el,on) => el.setAttribute('visibility',on?'visible':'hidden');
+  const progress=$('progress'), field=$('field'), play=$('play'), fullscreen=$('fullscreen');
+  const stages=Array.from(document.querySelectorAll('[data-stage]'));
+  const particles=[];
+  const chargeGroups=[$('charges-ab'),$('charges-cd')];
+  const duration=12000; // Slow-motion playback duration in milliseconds.
+  let p=0, running=false, frame=0, previous=null;
+
+  const xs=[-145,-106,-67,-28,11,50,89,128,167];
+  [-81,-60,62,83].forEach((y,row) => xs.forEach((x,col) => {
+    const el=make('g',{});
+    el.append(make('circle',{r:4.9,fill:'#365d73'}),make('path',{d:'M-2.3 0H2.3',stroke:'#fff','stroke-width':'1.1'}));
+    $('electrons').append(el);
+    particles.push({el,x:x+(row%2)*7,y:y+((col*3+row*5)%7)-3,shift:21+((row*7+col*3)%8)*2.6});
+  }));
+  const chargePairs=[0,-36,36,-18,18,-54,54].map(y =>
+    chargeGroups.map((group,side) => {
+      const isNegative=side===0;
+      const x=isNegative?-220:220, color=isNegative?'#255e80':'#9d4232';
+      const mark=make('g',{transform:'translate('+x+' '+y+')',opacity:0});
+      const ring=make('circle',{r:7.8,fill:'#fcfcfa',stroke:color,'stroke-width':'1.35'});
+      const sign=make('path',{d:isNegative?'M-3.4 0H3.4':'M-3.4 0H3.4M0-3.4V3.4',stroke:color,'stroke-width':'1.5','stroke-linecap':'round'});
+      mark.append(ring,sign);
+      group.append(mark);
+      return mark;
+    })
+  );
+
+  function arrow(y,dx) {
+    const l=Math.abs(dx);
+    if (l===0) return '';
+    const d=Math.sign(dx), head=Math.min(12,l*.55), w=Math.min(5.5,l*.37), s=Math.min(1.55,w*.48);
+    return 'M0 '+(y-s)+'H'+d*(l-head)+'V'+(y-w)+'L'+dx+' '+y+'L'+d*(l-head)+' '+(y+w)+'V'+(y+s)+'H0Z';
+  }
+  function drawField(kind,y,dx) {
+    $('arrow-'+kind).setAttribute('d',arrow(y,dx));
+    const label=$('label-'+kind);
+    const labelX=dx<0 ? dx-40 : dx+10;
+    label.setAttribute('x',labelX.toFixed(2));
+    label.setAttribute('y',y+13);
+    visible(label,dx!==0);
+  }
+  function amount(v) {
+    if (v===0) return '0';
+    if (v<0.1) return '< 0.1';
+    return Number(v.toFixed(1)).toString();
+  }
+  function render() {
+    const e0=Number(field.value);
+    // One representative internal field during the slowed teaching sequence.
+    // A positive signed result is rightward. The induced field always points left.
+    const fractionLeft=(1-p)**2;
+    const net=e0*fractionLeft, induced=e0-net;
+    const ratio=induced/e0;
+    const extent=134*e0/600;
+    drawField('external',-39,extent);
+    drawField('induced',0,-extent*ratio);
+    drawField('total',39,extent*fractionLeft);
+    visible($('zero-induced'),p===0);
+    visible($('zero-total'),p===1);
+
+    const drift=ratio*(.56+.44*e0/600);
+    for (const {el,x,y,shift} of particles)
+      el.setAttribute('transform','translate('+(x-drift*shift).toFixed(2)+' '+y+')');
+    const chargeProgress=ratio*chargePairs.length;
+    chargePairs.forEach(([negative,positive],index) => {
+      const opacity=Math.max(0,Math.min(1,chargeProgress-index)).toFixed(3);
+      negative.setAttribute('opacity',opacity);
+      positive.setAttribute('opacity',opacity);
+    });
+
+    say($('field-value'),e0+' V/m');
+    say($('external-value'),String(e0));
+    const inducedText=amount(induced);
+    say($('induced-value'),p>0&&p<1&&inducedText===String(e0)?'≈ '+e0:inducedText);
+    say($('total-value'),amount(net));
+
+    const pct=p===1 ? 100 : Math.min(99,Math.floor(p*100+1e-7));
+    say($('progress-value'),pct+'%');
+    progress.value=String(Math.round(p*1000));
+    progress.style.setProperty('--p',p*100+'%');
+    field.style.setProperty('--p',(e0-Number(field.min))/(Number(field.max)-Number(field.min))*100+'%');
+    progress.setAttribute('aria-valuetext',pct+'%');
+    field.setAttribute('aria-valuetext',e0+' 伏每米');
+
+    const stage=p===0?0:p===1?2:1;
+    stages.forEach((button,i)=>button.setAttribute('aria-pressed',String(stage===i)));
+    const notes=[
+      '导体原本不带电。刚放入外电场时，合电场向右，自由电子开始向左定向移动。',
+      'AB 侧逐渐积累负电荷，CD 侧因缺少电子逐渐显正电。向左的感应电场随之增强，导体内的合电场逐渐减弱。',
+      '感应电场与外加电场等大反向，导体内部的合电场处处为零。自由电子不再定向移动。'
+    ];
+    say($('stage-note'),notes[stage]); say($('diagram-desc'),notes[stage]);
+    say(play,running?'Ⅱ 暂停':p===1?'↻ 重播':p===0?'▶ 播放':'▶ 继续');
+  }
+
+  function tick(now) {
+    if (!running) return;
+    if (previous!==null) p=Math.min(1,p+Math.min(now-previous,65)/duration);
+    previous=now;
+    if (p===1) { running=false; frame=0; previous=null; }
+    render();
+    if (running) frame=requestAnimationFrame(tick);
+  }
+  function stop() {
+    if (frame) cancelAnimationFrame(frame);
+    running=false; frame=0; previous=null;
+  }
+  play.addEventListener('click',()=>{
+    if (running) stop();
+    else {
+      if (p===1) p=0;
+      running=true; previous=null; frame=requestAnimationFrame(tick);
+    }
+    render();
+  });
+  $('reset').addEventListener('click',()=>{stop();p=0;render();});
+  progress.addEventListener('input',()=>{stop();p=Number(progress.value)/1000;render();});
+  field.addEventListener('input',()=>{stop();render();});
+  stages.forEach((button,i)=>button.addEventListener('click',()=>{stop();p=[0,.35,1][i];render();}));
+
+  const fullElement=()=>document.fullscreenElement||document.webkitFullscreenElement;
+  if (!(document.fullscreenEnabled||document.webkitFullscreenEnabled)) fullscreen.hidden=true;
+  fullscreen.addEventListener('click',async ()=>{
+    const enter=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;
+    const exit=document.exitFullscreen||document.webkitExitFullscreen;
+    try {
+      if (fullElement()&&exit) await exit.call(document);
+      else if (enter) await enter.call(document.documentElement);
+    } catch {
+      say(fullscreen,'全屏不可用');
+    }
+  });
+  for (const event of ['fullscreenchange','webkitfullscreenchange'])
+    document.addEventListener(event,()=>say(fullscreen,fullElement()?'退出全屏':'⛶ 全屏'));
+  render();
+})();
+</script>
+</body>
+</html>

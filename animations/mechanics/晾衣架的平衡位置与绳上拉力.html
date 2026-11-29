@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>晾衣架平衡问题 · 交互动画</title>
+<style>
+:root {
+  --bg:#faf9f6; --ink:#2c2a26; --ink-soft:#5c5852; --ink-faint:#8a867e;
+  --accent:#3d5a80; --accent-2:#4a6fa0;
+  --terracotta:#e07a5f; --sage:#81b29a; --mustard:#f2cc8f;
+  --force:#ff4d6d;
+  --reset-bg:rgba(224,122,95,.14); --reset-ink:#a65340;
+  --reset-border:rgba(224,122,95,.26); --reset-hover:rgba(224,122,95,.20);
+  --surface-rgb:255,255,255;
+  --glass-bg: linear-gradient(135deg, rgba(255,255,255,.30), rgba(244,248,252,.14));
+  --glass-border: rgba(255,255,255,.45);
+  --glass-shadow: 0 20px 50px rgba(61,90,128,.14), 0 4px 12px rgba(44,42,38,.06), inset 0 1px 1px rgba(255,255,255,.70), inset 0 -1px 2px rgba(255,255,255,.12);
+  --card-bg: rgba(var(--surface-rgb),.76);
+  --card-border:rgba(255,255,255,.55);
+  --card-shadow: 0 4px 20px rgba(61,90,128,.08), inset 0 1px 1px rgba(255,255,255,.70);
+  --segment-active-bg:rgba(61,90,128,.12);
+  --segment-active-border:rgba(61,90,128,.28);
+  --r-panel:22px; --r-card:22px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;}
+body{position:relative;user-select:none;-webkit-user-select:none;background:#ffffff;}
+#scene{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none;cursor:grab;background:#ffffff}
+#scene.dragging,#scene.dragging-hanger,#scene.dragging-handle{cursor:grabbing}
+#title-bar,
+#controls,
+.liquid-glass{
+  position:relative;border:1px solid var(--glass-border);border-radius:var(--r-panel);background:var(--glass-bg);box-shadow:var(--glass-shadow);
+  backdrop-filter:url(#liquidGlassFilter) blur(3px) saturate(200%) brightness(1.04);
+  -webkit-backdrop-filter:blur(24px) saturate(200%) brightness(1.04);
+}
+#title-bar::before,#controls::before,.liquid-glass::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(240px circle at var(--mx,50%) var(--my,-60px), rgba(255,255,255,.55), transparent 65%),linear-gradient(115deg, rgba(255,255,255,.50), transparent 25%);
+  mix-blend-mode:overlay;
+}
+#title-bar::after,#controls::after,.liquid-glass::after{
+  content:"";position:absolute;inset:0;z-index:3;padding:1.2px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,.90) 0%, rgba(255,255,255,.25) 25%, rgba(255,255,255,.06) 60%, rgba(255,255,255,.45) 100%);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor; mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask-composite:exclude;
+}
+#title-bar{
+  position:fixed;left:16px;right:16px;top:12px;height:48px;padding:0 10px;display:flex;align-items:center;gap:12px;z-index:20;
+}
+#brand{display:flex;align-items:center;gap:10px;min-width:0;position:relative;z-index:5;cursor:pointer}
+.brand-mark,.about-mark{display:grid;place-items:center;flex:0 0 auto;background:linear-gradient(135deg,#4a6fa0,#3d5a80);box-shadow:inset 0 1px 1px rgba(255,255,255,.32),0 4px 14px rgba(61,90,128,.22)}
+.brand-mark{width:30px;height:30px;border-radius:15px}
+.about-mark{width:56px;height:56px;border-radius:18px;box-shadow:inset 0 1px 1px rgba(255,255,255,.42),0 8px 18px rgba(61,90,128,.20)}
+.brand-text{display:grid;line-height:1.02}
+.brand-text strong{font:700 12.8px/1.05 "Noto Serif SC","Songti SC","STSong","SimSun",serif}
+.brand-text span{font-size:10px;color:var(--ink-soft)}
+.divider{width:1px;height:20px;background:rgba(44,42,38,.12)}
+.title-copy{min-width:0;display:grid;line-height:1.08}
+.title-copy strong{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title-copy span{font-size:10px;color:var(--ink-soft);letter-spacing:.05em}
+#title-actions{margin-left:auto;display:flex;gap:7px;position:relative;z-index:5}
+.icon-btn{width:32px;height:32px;border:0;border-radius:16px;background:rgba(255,255,255,.42);color:var(--ink);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);cursor:pointer;transition:transform .15s ease, background .2s ease}
+.icon-btn:hover{background:rgba(255,255,255,.55)}
+.icon-btn:active,.playback-main:active,.playback-reset:active,.ctrl-btn:active,.speed-group button:active{transform:scale(.96)}
+.icon-btn svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#pause-indicator{
+  position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:19;padding:10px 16px;border-radius:999px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.68);box-shadow:0 8px 24px rgba(61,90,128,.10), inset 0 1px 1px rgba(255,255,255,.8);color:var(--ink);backdrop-filter:blur(14px) saturate(180%);-webkit-backdrop-filter:blur(14px) saturate(180%);opacity:0;pointer-events:none;transition:opacity .22s ease;
+}
+#pause-indicator.visible{opacity:1;animation:breathe 2s ease-in-out infinite}
+#pause-indicator .pause-dot{width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 6px rgba(61,90,128,.10)}
+#pause-indicator strong{font-size:14px}
+#pause-indicator span{font-size:11px;color:var(--ink-soft);letter-spacing:.12em}
+@keyframes breathe{0%,100%{box-shadow:0 8px 24px rgba(61,90,128,.10), inset 0 1px 1px rgba(255,255,255,.8)}50%{box-shadow:0 12px 30px rgba(61,90,128,.16), inset 0 1px 1px rgba(255,255,255,.86)}}
+#controls{position:fixed;top:72px;right:16px;width:280px;max-height:calc(100vh - 92px);overflow:auto;padding:12px;z-index:18}
+.ios-group{margin-bottom:18px;position:relative;z-index:4}.ios-group:last-child{margin-bottom:0}
+.ios-group-title{font-size:11px;color:var(--ink-faint);font-weight:700;letter-spacing:.08em;margin:0 0 8px 2px}
+.ios-card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:22px;box-shadow:var(--card-shadow);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%)}
+.ios-row{min-height:48px;padding:0 14px;display:flex;align-items:center;gap:10px;position:relative}
+.ios-row+.ios-row::before{content:"";position:absolute;left:14px;right:14px;top:0;height:.5px;background:rgba(44,42,38,.10)}
+.ios-label{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.ios-tile{width:29px;height:29px;border-radius:8.5px;background:linear-gradient(180deg,rgba(74,111,160,.96),rgba(61,90,128,.96));display:grid;place-items:center;box-shadow:inset 0 1px 1px rgba(255,255,255,.42);flex:0 0 auto}
+.ios-tile svg{width:15px;height:15px;stroke:#fff;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ios-copy{display:grid;line-height:1.1;min-width:0}.ios-copy strong{font-size:13px}.ios-copy span{font-size:11px;color:var(--ink-soft)}
+.switch{position:relative;width:46px;height:28px;display:inline-block;flex:0 0 auto}.switch input{display:none}
+.slider-switch{position:absolute;inset:0;border-radius:999px;background:rgba(120,120,128,.18);transition:all .18s ease;box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
+.slider-switch::after{content:"";position:absolute;left:2px;top:2px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.16);transition:all .18s ease}
+.switch input:checked + .slider-switch{background:linear-gradient(135deg,var(--accent-2),var(--accent))}
+.switch input:checked + .slider-switch::after{left:20px}
+#playback-bar{display:grid;gap:8px;padding:8px;border-radius:var(--r-card);border-top:0;box-shadow:0 4px 20px rgba(61,90,128,.08)}
+#playback-bar>*::before{content:none!important}
+.playback-primary{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:7px}
+.playback-main{min-height:52px;display:grid;place-items:center;padding:8px;border-radius:15px;border:0;color:#fff;background:linear-gradient(135deg,var(--accent-2),var(--accent));box-shadow:inset 0 1px 1px rgba(255,255,255,.28),0 5px 12px rgba(61,90,128,.22);cursor:pointer}
+.playback-reset{min-height:52px;display:grid;place-items:center;padding:8px;border:0;border-radius:15px;color:var(--reset-ink);background:var(--reset-bg);box-shadow:inset 0 0 0 1px var(--reset-border);cursor:pointer}
+.playback-reset:hover{background:var(--reset-hover)}
+.playback-main svg,.playback-reset svg{width:26px;height:26px}
+.playback-reset img{width:28px;height:28px;display:block;object-fit:contain;border-radius:50%}
+.playback-secondary{display:grid;gap:6px;grid-template-columns:52px minmax(0,1fr)}
+.playback-secondary button{min-width:0;min-height:40px;padding:6px 5px;border:0;border-radius:12px;background:transparent;color:var(--ink);white-space:nowrap;cursor:pointer}
+.ctrl-btn{display:flex;align-items:center;justify-content:center;gap:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.ctrl-btn span:last-child{font-size:11px;font-weight:700}.ctrl-btn svg{width:17px;height:17px}
+.speed-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);padding:2px;border-radius:12px}
+.speed-group button{min-width:0;padding-inline:2px;font-size:10.5px}
+.speed-group button[aria-pressed="true"]{color:var(--accent);background:var(--segment-active-bg);box-shadow:inset 0 0 0 1px var(--segment-active-border)}
+.progress{width:100%;height:5px;overflow:hidden;border-radius:3px;background:rgba(0,0,0,.08)}
+.progress-fill{width:0%;height:100%;background:linear-gradient(90deg,var(--accent-2),var(--accent))}
+.action-row{cursor:pointer}.action-row[role="button"]:focus-visible,.icon-btn:focus-visible,.playback-main:focus-visible,.playback-reset:focus-visible,.ctrl-btn:focus-visible,.speed-group button:focus-visible{outline:2px solid #4a6fa0;outline-offset:2px}
+#about-overlay{position:fixed;inset:0;background:rgba(250,249,246,.34);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+#about-overlay.open{display:flex}
+#about-modal{width:min(560px,100%);max-height:min(78vh,760px);overflow:auto;padding:18px 18px 16px 18px;border-radius:24px}
+.close-about{position:absolute;top:12px;right:12px}
+.about-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:12px;position:relative;z-index:5}
+.about-copy h2{margin:0 0 6px 0;font-size:22px;font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif}.about-copy p{margin:0;color:var(--ink-soft);font-size:13px;line-height:1.7}.version-badge{display:inline-block;margin-top:8px;padding:5px 10px;border-radius:999px;background:rgba(61,90,128,.10);color:var(--accent);font-size:12px;font-weight:700}
+.about-section{position:relative;z-index:5;margin-top:12px;padding-top:12px;border-top:1px solid rgba(44,42,38,.08)}
+.about-section h3{margin:0 0 8px 0;font-size:14px}.about-section p,.about-section li{font-size:13px;line-height:1.75;color:var(--ink-soft)}.about-section ul{margin:8px 0 0 18px;padding:0}
+#toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);padding:11px 16px;border-radius:999px;background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.72);box-shadow:0 10px 24px rgba(61,90,128,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:120;opacity:0;pointer-events:none;transition:opacity .18s ease;font-size:13px}
+#toast.visible{opacity:1}
+@keyframes logoPendulum{0%{transform:rotate(-16deg)}100%{transform:rotate(16deg)}}
+@keyframes logoDot{0%{transform:translate(0px,0px)}25%{transform:translate(2px,-2px)}50%{transform:translate(6px,-4px)}75%{transform:translate(9px,-1px)}100%{transform:translate(12px,3px)}}
+@media (max-width:700px){.title-copy span{display:none}}
+@media (max-width:600px){#controls{width:240px}.title-copy strong{font-size:13px}.brand-text span{display:none}}
+@media (prefers-reduced-motion: reduce){#pause-indicator.visible{animation:none}.logo-pendulum,.logo-dot{animation:none!important}}
+</style>
+</head>
+<body data-ui-tone="light">
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+  <defs>
+    <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4a6fa0"/><stop offset="1" stop-color="#3d5a80"/>
+    </linearGradient>
+    <filter id="liquidGlassFilter" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency=".012 .018" numOctaves="2" seed="3" result="noise"/>
+      <feGaussianBlur in="noise" stdDeviation="2" result="blurred"/>
+      <feDisplacementMap in="SourceGraphic" in2="blurred" scale="35" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+<canvas id="scene"></canvas>
+<div id="title-bar">
+  <div id="brand" tabindex="0" role="button" aria-label="打开关于面板" title="关于本课件">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 40 40" width="24" height="24">
+        <path d="M6 28c6-7 12-10 20-10" stroke="rgba(255,255,255,.72)" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <g class="logo-dot" style="animation:logoDot 2.4s ease-in-out infinite alternate;transform-origin:10px 30px"><circle cx="9" cy="28" r="2.2" fill="#fff"/></g>
+        <g class="logo-pendulum" style="transform-origin:22px 9px;animation:logoPendulum 2.5s ease-in-out infinite alternate;">
+          <line x1="22" y1="9" x2="30" y2="23" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="30" cy="23" r="3.1" fill="#fff"/>
+        </g>
+        <circle cx="22" cy="9" r="1.8" fill="rgba(255,255,255,.92)"/>
+        <path d="M12 14c1.8-2.7 4.6-4.4 8.3-4.8" stroke="rgba(255,255,255,.42)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="brand-text"><strong>陈老师</strong><span>物理工坊</span></div>
+  </div>
+  <div class="divider" aria-hidden="true"></div>
+  <div class="title-copy">
+    <strong>晾衣架平衡问题 · 交互动画</strong>
+    <span>CLOTHESLINE HANGER · EQUILIBRIUM &amp; DIRECT MANIPULATION</span>
+  </div>
+  <div id="title-actions">
+    <button class="icon-btn" id="btn-about" aria-label="关于本课件" title="关于本课件"><span data-icon="about"></span></button>
+    <button class="icon-btn" id="btn-fullscreen" aria-label="进入全屏" title="进入全屏"><span data-icon="fullscreen"></span></button>
+  </div>
+</div>
+<div id="pause-indicator" aria-live="polite"><div class="pause-dot" aria-hidden="true"></div><strong>场景暂停</strong><span>PAUSED</span></div>
+<aside id="controls" aria-label="控制面板">
+  <div class="ios-group">
+    <div class="ios-group-title">演示控制</div>
+    <div id="playback-bar" class="ios-card">
+      <div class="playback-primary">
+        <button class="playback-main" id="btn-play-toggle" aria-label="开始演示" title="开始演示"><span data-icon="play"></span></button>
+        <button class="playback-reset" id="btn-reset" aria-label="重置演示" title="重置演示"><span data-icon="reset"></span></button>
+      </div>
+      <div class="playback-secondary">
+        <button class="ctrl-btn" id="btn-step" aria-label="单步"><span data-icon="step"></span><span>单步</span></button>
+        <div class="speed-group" role="group" aria-label="播放速度">
+          <button data-rate="1" aria-pressed="true">1×</button>
+          <button data-rate="2" aria-pressed="false">2×</button>
+          <button data-rate="5" aria-pressed="false">5×</button>
+        </div>
+      </div>
+      <div class="progress" aria-label="趋近平衡程度"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+  </div>
+  <div class="ios-group">
+    <div class="ios-group-title">显示</div>
+    <div class="ios-card">
+      <div class="ios-row">
+        <div class="ios-label"><div class="ios-tile"><span data-icon="force"></span></div><div class="ios-copy"><strong>显示受力矢量</strong><span>显示左、右拉力与重力</span></div></div>
+        <label class="switch"><input id="toggle-forces" type="checkbox" checked><span class="slider-switch"></span></label>
+      </div>
+      <div class="ios-row">
+        <div class="ios-label"><div class="ios-tile"><span data-icon="resultant"></span></div><div class="ios-copy"><strong>显示绳子拉力合力</strong><span>用平行四边形定则构造合力</span></div></div>
+        <label class="switch"><input id="toggle-resultant" type="checkbox"><span class="slider-switch"></span></label>
+      </div>
+      <div class="ios-row">
+        <div class="ios-label"><div class="ios-tile"><span data-icon="marker"></span></div><div class="ios-copy"><strong>平衡位置标记</strong><span>显示稳定位置与当前偏离</span></div></div>
+        <label class="switch"><input id="toggle-eq" type="checkbox" checked><span class="slider-switch"></span></label>
+      </div>
+      <div class="ios-row">
+        <div class="ios-label"><div class="ios-tile"><span data-icon="trace"></span></div><div class="ios-copy"><strong>轨迹淡痕</strong><span>记录最近运动轨迹</span></div></div>
+        <label class="switch"><input id="toggle-trace" type="checkbox" checked><span class="slider-switch"></span></label>
+      </div>
+    </div>
+  </div>
+  <div class="ios-group">
+    <div class="ios-group-title">操作</div>
+    <div class="ios-card">
+      <div class="ios-row action-row" id="btn-save" role="button" tabindex="0">
+        <div class="ios-label"><div class="ios-tile" style="background:linear-gradient(180deg,rgba(129,178,154,.95),rgba(103,155,131,.95))"><span data-icon="save"></span></div><div class="ios-copy"><strong>保存当前设置</strong><span>导出当前参数与视角为 JSON</span></div></div>
+      </div>
+      <div class="ios-row action-row" id="btn-reset-view" role="button" tabindex="0">
+        <div class="ios-label"><div class="ios-tile" style="background:linear-gradient(180deg,rgba(242,204,143,.96),rgba(213,170,95,.96))"><span data-icon="view"></span></div><div class="ios-copy"><strong>复位视角</strong><span>恢复默认拖拽与缩放视图</span></div></div>
+      </div>
+      <div class="ios-row action-row" id="btn-about-row" role="button" tabindex="0">
+        <div class="ios-label"><div class="ios-tile" style="background:linear-gradient(180deg,rgba(105,115,135,.96),rgba(72,82,101,.96))"><span data-icon="about"></span></div><div class="ios-copy"><strong>关于本课件</strong><span>查看题意、玩法与教学提示</span></div></div>
+      </div>
+    </div>
+  </div>
+</aside>
+<div id="about-overlay" aria-hidden="true">
+  <div id="about-modal" class="liquid-glass" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <button class="icon-btn close-about" id="btn-about-close" aria-label="关闭关于面板"><span data-icon="close"></span></button>
+    <div class="about-head">
+      <div class="about-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="34" height="34">
+          <path d="M6 28c6-7 12-10 20-10" stroke="rgba(255,255,255,.72)" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <g class="logo-dot" style="animation:logoDot 2.4s ease-in-out infinite alternate;transform-origin:10px 30px"><circle cx="9" cy="28" r="2.5" fill="#fff"/></g>
+          <g class="logo-pendulum" style="transform-origin:22px 9px;animation:logoPendulum 2.5s ease-in-out infinite alternate;">
+            <line x1="22" y1="9" x2="30" y2="23" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="30" cy="23" r="3.4" fill="#fff"/>
+          </g>
+          <circle cx="22" cy="9" r="1.9" fill="rgba(255,255,255,.92)"/>
+          <path d="M12 14c1.8-2.7 4.6-4.4 8.3-4.8" stroke="rgba(255,255,255,.42)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="about-copy">
+        <h2 id="about-title">晾衣架平衡问题 · 交互动画</h2>
+        <p>本版采用“光滑小圆环 + 下挂衣服”的结构：一个小圆环串在绳子上，圆环下方再通过一根长绳吊着衣服。你可以直接拖动圆环改变位置，也可以在场景中直接拖动两个手柄改变几何条件，观察平衡位置与受力变化。</p>
+        <div class="version-badge">v1.1.0 · 2026-08-01</div>
+      </div>
+    </div>
+    <div class="about-section"><h3>交互方式</h3><ul><li>拖动小圆环：圆环可沿绳移动，松手后会自动滑回稳定平衡位置。</li><li>拖动右上蓝色高度手柄：改变 <span class="phys-symbol">b</span> 点高低。</li><li>拖动右下金色间距手柄：改变右侧杆的位置，从而改变两杆间距。</li><li>圆环下方用一根长绳吊着衣服，更符合题目的“挂点与受力点分离”效果。</li></ul></div>
+    <div class="about-section"><h3>教学提示</h3><ul><li>挂钩光滑，左右两侧绳子拉力大小相等。</li><li>稳定平衡位置可理解为重心对应势能最低的位置。</li><li>可结合矢量显示观察两侧绳倾角越接近时，拉力大小规律如何变化。</li></ul></div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  const scene = document.getElementById('scene');
+  const ctx = scene.getContext('2d');
+  const pauseIndicator = document.getElementById('pause-indicator');
+  const progressFill = document.getElementById('progress-fill');
+  const toggleForces = document.getElementById('toggle-forces');
+  const toggleResultant = document.getElementById('toggle-resultant');
+  const toggleEq = document.getElementById('toggle-eq');
+  const toggleTrace = document.getElementById('toggle-trace');
+  const btnPlay = document.getElementById('btn-play-toggle');
+  const btnReset = document.getElementById('btn-reset');
+  const btnStep = document.getElementById('btn-step');
+  const btnFullscreen = document.getElementById('btn-fullscreen');
+  const btnAbout = document.getElementById('btn-about');
+  const btnAboutRow = document.getElementById('btn-about-row');
+  const btnAboutClose = document.getElementById('btn-about-close');
+  const brand = document.getElementById('brand');
+  const aboutOverlay = document.getElementById('about-overlay');
+  const btnSave = document.getElementById('btn-save');
+  const btnResetView = document.getElementById('btn-reset-view');
+  const toast = document.getElementById('toast');
+
+  const ICONS = {
+    play:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5-10-6.5z"></path></svg>`,
+    pause:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5h3.4v14H8zM12.6 5H16v14h-3.4z"></path></svg>`,
+    reset:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.9 14.4A7.3 7.3 0 0 0 19.1 12A7.3 7.3 0 0 0 9.8 4.9" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round"/><path d="M10.2 3.9L5.7 6.6L10.9 7.1Z" fill="#111111"/></svg>`,
+    step:`<svg viewBox="0 0 24 24"><path d="M6 5v14"></path><path d="M10 6l8 6-8 6z" fill="currentColor" stroke="none"></path></svg>`,
+    about:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 10v5"></path><path d="M12 7.2h.01"></path></svg>`,
+    fullscreen:`<svg viewBox="0 0 24 24"><path d="M8 4H4v4"></path><path d="M16 4h4v4"></path><path d="M20 16v4h-4"></path><path d="M4 16v4h4"></path></svg>`,
+    fullscreenExit:`<svg viewBox="0 0 24 24"><path d="M9 9H4V4"></path><path d="M15 9h5V4"></path><path d="M15 15h5v5"></path><path d="M9 15H4v5"></path></svg>`,
+    close:`<svg viewBox="0 0 24 24"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>`,
+    force:`<svg viewBox="0 0 24 24"><path d="M5 18l6-6"></path><path d="M8.5 12H11v2.5"></path><path d="M13 16l6-6"></path><path d="M16.5 10H19v2.5"></path></svg>`,
+    resultant:`<svg viewBox="0 0 24 24"><path d="M4 17l6-10 10 6"></path><path d="M4 17l10 3 6-7"></path><path d="M10 7l10 6"></path><path d="M14 20l6-7"></path></svg>`,
+    marker:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M12 3v3"></path><path d="M12 18v3"></path><path d="M3 12h3"></path><path d="M18 12h3"></path></svg>`,
+    trace:`<svg viewBox="0 0 24 24"><path d="M4 15c3-6 6-6 8-3s5 3 8-3"></path><path d="M4 19c3-6 6-6 8-3"></path></svg>`,
+    save:`<svg viewBox="0 0 24 24"><path d="M5 5h11l3 3v11H5z"></path><path d="M8 5v6h8V5"></path><path d="M9 19h6"></path></svg>`,
+    view:`<svg viewBox="0 0 24 24"><path d="M4 12c2.4-4 5.1-6 8-6s5.6 2 8 6c-2.4 4-5.1 6-8 6s-5.6-2-8-6z"></path><circle cx="12" cy="12" r="2.2"></circle></svg>`,
+    height:`<svg viewBox="0 0 24 24"><path d="M12 4v16"></path><path d="M8.5 7.5L12 4l3.5 3.5"></path><path d="M8.5 16.5L12 20l3.5-3.5"></path></svg>`,
+    distance:`<svg viewBox="0 0 24 24"><path d="M4 12h16"></path><path d="M7.5 8.5L4 12l3.5 3.5"></path><path d="M16.5 8.5L20 12l-3.5 3.5"></path></svg>`,
+    drag:`<svg viewBox="0 0 24 24"><path d="M12 3v18"></path><path d="M3 12h18"></path><path d="M8 7l4-4 4 4"></path><path d="M8 17l4 4 4-4"></path><path d="M7 8l-4 4 4 4"></path><path d="M17 8l4 4-4 4"></path></svg>`
+  };
+  document.querySelectorAll('[data-icon]').forEach(el=>{ const svg=ICONS[el.dataset.icon]; if(svg) el.innerHTML=svg; });
+
+  const state = {
+    cssW:0, cssH:0, dpr:1,
+    running:false, speed:1,
+    mass:1, g:980, damping:12, springK:450,
+    ropeLength:640,
+    heightDiff:40, rodDistance:430,
+    view:{zoom:1,x:0,y:0}, defaultView:{zoom:1,x:0,y:0,initialized:false},
+    dragMode:null, dragPointerId:null,
+    dragStart:{x:0,y:0}, viewStart:{x:0,y:0},
+    panPointers:new Map(), pinchStartDist:0, pinchStartZoom:1, pinchStartCenterWorld:{x:0,y:0},
+    s:0, sEq:0, v:0, trace:[], lastNow:0, soundEnabled:true
+  };
+  const phys = { A:{x:0,y:0}, B:{x:0,y:0}, groundY:420 };
+  const handles = { height:{x:0,y:0,r:26}, distance:{x:0,y:0,r:26} };
+
+  let audioCtx=null, audioMaster=null, sliderSoundTime=0, toastTimer=null;
+  const AUDIO_GAIN_MULTIPLIER=10;
+  function initAudioMaster(){ audioMaster = audioCtx.createGain(); const limiter = audioCtx.createDynamicsCompressor(); audioMaster.gain.value = AUDIO_GAIN_MULTIPLIER; limiter.threshold.value=-1; limiter.knee.value=0; limiter.ratio.value=20; limiter.attack.value=.002; limiter.release.value=.12; audioMaster.connect(limiter); limiter.connect(audioCtx.destination); }
+  function ensureAudio(){ if(!state.soundEnabled) return false; if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); initAudioMaster(); } if(audioCtx.state==='suspended') audioCtx.resume(); return true; }
+  function playBlip(startHz,endHz,duration=.07,volume=.018,type='sine'){ if(!ensureAudio()) return; const now=audioCtx.currentTime; const osc=audioCtx.createOscillator(); const gain=audioCtx.createGain(); osc.type=type; osc.frequency.setValueAtTime(startHz,now); osc.frequency.exponentialRampToValueAtTime(endHz,now+duration); gain.gain.setValueAtTime(.0001,now); gain.gain.exponentialRampToValueAtTime(volume,now+.008); gain.gain.exponentialRampToValueAtTime(.0001,now+duration); osc.connect(gain).connect(audioMaster); osc.start(now); osc.stop(now+duration+.01); }
+  function playSlideSound(speedMag){ if(!ensureAudio() || speedMag<8) return; const now=performance.now(); if(now-sliderSoundTime<80) return; sliderSoundTime=now; playBlip(240 + Math.min(180,speedMag*.45), 180 + Math.min(120,speedMag*.2), .045, .009, 'triangle'); }
+  function showToast(msg){ toast.textContent=msg; toast.classList.add('visible'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>toast.classList.remove('visible'),2600); }
+
+  function resizeCanvas(){ state.dpr=Math.min(window.devicePixelRatio||1,2); state.cssW=window.innerWidth; state.cssH=window.innerHeight; scene.width=Math.round(state.cssW*state.dpr); scene.height=Math.round(state.cssH*state.dpr); scene.style.width=`${state.cssW}px`; scene.style.height=`${state.cssH}px`; if(!state.defaultView.initialized){ state.view.zoom=1; state.view.x=state.cssW*0.19; state.view.y=state.cssH*0.20; state.defaultView={zoom:state.view.zoom,x:state.view.x,y:state.view.y,initialized:true}; } updateGeometry(); render(); }
+  function worldToScreen(p){ return {x:p.x*state.view.zoom + state.view.x, y:p.y*state.view.zoom + state.view.y}; }
+  function screenToWorld(p){ return {x:(p.x - state.view.x)/state.view.zoom, y:(p.y - state.view.y)/state.view.zoom}; }
+  function sub(a,b){ return {x:a.x-b.x,y:a.y-b.y}; }
+  function add(a,b){ return {x:a.x+b.x,y:a.y+b.y}; }
+  function mul(v,k){ return {x:v.x*k,y:v.y*k}; }
+  function len(v){ return Math.hypot(v.x,v.y); }
+  function norm(v){ const l=Math.hypot(v.x,v.y)||1; return {x:v.x/l,y:v.y/l}; }
+  function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
+  function roundRect(ctx,x,y,w,h,r){ const rr=Math.min(r,w/2,h/2); ctx.moveTo(x+rr,y); ctx.arcTo(x+w,y,x+w,y+h,rr); ctx.arcTo(x+w,y+h,x,y+h,rr); ctx.arcTo(x,y+h,x,y,rr); ctx.arcTo(x,y,x+w,y,rr); }
+
+  function updateGeometry(){
+    phys.A={x:0,y:0};
+    phys.B={x:state.rodDistance,y:-state.heightDiff};
+    const d=len(sub(phys.B,phys.A));
+    const minL=d+80;
+    if(state.ropeLength<minL) state.ropeLength=minL;
+    state.sEq = computeEqS();
+    const range=getSRange();
+    state.s = clamp(state.s||state.sEq, range.min+1, range.max-1);
+    handles.height={x:phys.B.x+42,y:phys.B.y,r:28};
+    handles.distance={x:phys.B.x+42,y:phys.groundY+12,r:28};
+  }
+  function getSRange(){ const d=len(sub(phys.B,phys.A)); const L=state.ropeLength; return {min:(L-d)/2+.5,max:(L+d)/2-.5}; }
+  function pointFromS(s){ const A=phys.A, B=phys.B, L=state.ropeLength, d=len(sub(B,A)); const r1=s, r2=L-s; if(d===0 || r1+r2<d || Math.abs(r1-r2)>d) return null; const ex={x:(B.x-A.x)/d,y:(B.y-A.y)/d}; const x=(r1*r1-r2*r2+d*d)/(2*d); let y2=r1*r1-x*x; if(y2<0) y2=0; const y=Math.sqrt(y2); const perp={x:-ex.y,y:ex.x}; const pBase={x:A.x+ex.x*x,y:A.y+ex.y*x}; const p1={x:pBase.x+perp.x*y,y:pBase.y+perp.y*y}; const p2={x:pBase.x-perp.x*y,y:pBase.y-perp.y*y}; return (p1.y>p2.y)?p1:p2; }
+  function computeEqS(){ const rangeTemp=getSRangeRaw(); let best=(rangeTemp.min+rangeTemp.max)/2, bestY=-Infinity; for(let i=0;i<=800;i++){ const s=rangeTemp.min+(rangeTemp.max-rangeTemp.min)*(i/800); const p=pointFromS(s); if(p && p.y>bestY){ bestY=p.y; best=s; } } return best; }
+  function getSRangeRaw(){ const d=len(sub(phys.B,phys.A)); const L=state.ropeLength; return {min:(L-d)/2+.5,max:(L+d)/2-.5}; }
+  function currentPoint(){ return pointFromS(state.s); }
+  function equilibriumPoint(){ return pointFromS(state.sEq); }
+  function computeDerivativeY(s){ const range=getSRange(); const e=1; const p1=pointFromS(clamp(s-e,range.min,range.max)); const p2=pointFromS(clamp(s+e,range.min,range.max)); if(!p1||!p2) return 0; return (p2.y-p1.y)/(2*e); }
+  function tangentAtS(s){ const range=getSRange(); const e=1; const p1=pointFromS(clamp(s-e,range.min,range.max)); const p2=pointFromS(clamp(s+e,range.min,range.max)); if(!p1||!p2) return {x:1,y:0}; return norm(sub(p2,p1)); }
+
+  function update(dt){
+    dt=Math.min(dt,.035)*state.speed;
+    if(state.dragMode==='hanger' || state.dragMode==='height' || state.dragMode==='distance'){ render(); return; }
+    const range=getSRange();
+    const dy=computeDerivativeY(state.s);
+    const accel=state.springK*dy - state.damping*state.v;
+    state.v += accel*dt; state.v = clamp(state.v,-460,460); state.s += state.v*dt;
+    if(state.s<=range.min){ state.s=range.min; state.v*=-.15; }
+    if(state.s>=range.max){ state.s=range.max; state.v*=-.15; }
+    if(Math.abs(state.s-state.sEq)<.25 && Math.abs(state.v)<4){ state.s=state.sEq; state.v*=.55; if(Math.abs(state.v)<.4) state.v=0; }
+    if(toggleTrace.checked){ const p=currentPoint(); if(p){ state.trace.push({x:p.x,y:p.y,life:1}); if(state.trace.length>140) state.trace.shift(); } }
+    state.trace.forEach(t=>t.life -= dt*.45); state.trace = state.trace.filter(t=>t.life>0);
+    playSlideSound(Math.abs(state.v));
+    render();
+  }
+  function stepOnce(){ update(1/60); }
+  function setRunning(val){ state.running=!!val; syncPlayUI(); syncPauseIndicator(); playBlip(val?480:420,val?600:360,.07,.02,'triangle'); }
+  function syncPlayUI(){ btnPlay.innerHTML = state.running ? ICONS.pause : ICONS.play; btnPlay.setAttribute('aria-label',state.running?'暂停演示':'开始演示'); btnPlay.setAttribute('title',state.running?'暂停演示':'开始演示'); }
+  function syncPauseIndicator(){ pauseIndicator.classList.toggle('visible', !state.running); }
+  function syncFullscreenUI(){ btnFullscreen.innerHTML = document.fullscreenElement ? ICONS.fullscreenExit : ICONS.fullscreen; btnFullscreen.setAttribute('aria-label', document.fullscreenElement?'退出全屏':'进入全屏'); btnFullscreen.setAttribute('title', document.fullscreenElement?'退出全屏':'进入全屏'); }
+  async function toggleFullscreen(){ try{ if(!document.fullscreenElement){ const req=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen; if(req) await req.call(document.documentElement); } else { const exit=document.exitFullscreen||document.webkitExitFullscreen; if(exit) await exit.call(document); } }catch(e){} }
+
+  function nearestSFromWorldPoint(world){ const range=getSRange(); let bestS=state.s,bestD=Infinity; for(let i=0;i<=260;i++){ const s=range.min+(range.max-range.min)*(i/260); const p=pointFromS(s); const d=p?Math.hypot(p.x-world.x,p.y-world.y):Infinity; if(d<bestD){bestD=d;bestS=s;} } let low=Math.max(range.min,bestS-(range.max-range.min)/130*2), high=Math.min(range.max,bestS+(range.max-range.min)/130*2); for(let k=0;k<16;k++){ const m1=low+(high-low)/3,m2=high-(high-low)/3; const p1=pointFromS(m1), p2=pointFromS(m2); const d1=p1?Math.hypot(p1.x-world.x,p1.y-world.y):Infinity; const d2=p2?Math.hypot(p2.x-world.x,p2.y-world.y):Infinity; if(d1<d2) high=m2; else low=m1; } return (low+high)/2; }
+  function pointInHandle(screenPoint, handle){ const hp=worldToScreen(handle); return Math.hypot(screenPoint.x-hp.x, screenPoint.y-hp.y) <= (handle.r+18)*state.view.zoom; }
+  function hitHanger(screenPoint){
+    const p=currentPoint();
+    if(!p) return false;
+    const sp=worldToScreen(p);
+    const dx = Math.abs(sp.x-screenPoint.x);
+    const dy = screenPoint.y-sp.y;
+    if(Math.hypot(sp.x-screenPoint.x, sp.y-screenPoint.y) <= 48) return true; // ring area
+    if(dx <= 22 && dy >= 0 && dy <= 72) return true; // hanging rope area
+    if(dx <= 40 && dy >= 58 && dy <= 150) return true; // shirt area for easier dragging
+    return false;
+  }
+  function pointerPos(ev){ return {x:ev.clientX, y:ev.clientY}; }
+
+  function onPointerDown(ev){
+    if(ev.target.closest('#controls,#title-bar,#about-overlay')) return;
+    const p=pointerPos(ev);
+    if(pointInHandle(p, handles.height)){
+      state.dragMode='height'; state.dragPointerId=ev.pointerId; scene.setPointerCapture(ev.pointerId); scene.classList.add('dragging-handle'); playBlip(470,560,.06,.015,'triangle'); return;
+    }
+    if(pointInHandle(p, handles.distance)){
+      state.dragMode='distance'; state.dragPointerId=ev.pointerId; scene.setPointerCapture(ev.pointerId); scene.classList.add('dragging-handle'); playBlip(390,470,.06,.015,'triangle'); return;
+    }
+    if(hitHanger(p)){
+      state.dragMode='hanger'; state.dragPointerId=ev.pointerId; state.v=0; scene.setPointerCapture(ev.pointerId); scene.classList.add('dragging-hanger'); playBlip(340,300,.05,.012,'sine'); const world=screenToWorld(p); state.s=nearestSFromWorldPoint(world); render(); return;
+    }
+    state.panPointers.set(ev.pointerId,p); scene.setPointerCapture(ev.pointerId);
+    if(state.panPointers.size===1){ state.dragMode='pan'; state.dragStart=p; state.viewStart={x:state.view.x,y:state.view.y}; scene.classList.add('dragging'); }
+    else if(state.panPointers.size===2){ state.dragMode='pinch'; const arr=[...state.panPointers.values()]; state.pinchStartDist=Math.hypot(arr[1].x-arr[0].x,arr[1].y-arr[0].y); state.pinchStartZoom=state.view.zoom; const center={x:(arr[0].x+arr[1].x)/2,y:(arr[0].y+arr[1].y)/2}; state.pinchStartCenterWorld=screenToWorld(center); }
+  }
+  function onPointerMove(ev){
+    const p=pointerPos(ev);
+    if(state.dragMode==='hanger' && ev.pointerId===state.dragPointerId){ const world=screenToWorld(p); state.s=nearestSFromWorldPoint(world); if(toggleTrace.checked){ const cur=currentPoint(); if(cur){ state.trace.push({x:cur.x,y:cur.y,life:1}); if(state.trace.length>140) state.trace.shift(); } } render(); return; }
+    if(state.dragMode==='height' && ev.pointerId===state.dragPointerId){ const w=screenToWorld(p); state.heightDiff = clamp(-w.y, -60, 170); updateGeometry(); state.v += (state.sEq - state.s)*.10; playSlideSound(Math.abs(state.heightDiff)*.6); render(); return; }
+    if(state.dragMode==='distance' && ev.pointerId===state.dragPointerId){ const w=screenToWorld(p); state.rodDistance = clamp(w.x, 330, 560); updateGeometry(); state.v += (state.sEq - state.s)*.10; playSlideSound(Math.abs(state.rodDistance)*.1); render(); return; }
+    if(state.panPointers.has(ev.pointerId)) state.panPointers.set(ev.pointerId,p);
+    if(state.dragMode==='pan' && state.panPointers.size===1){ state.view.x = state.viewStart.x + (p.x-state.dragStart.x); state.view.y = state.viewStart.y + (p.y-state.dragStart.y); render(); }
+    else if(state.dragMode==='pinch' && state.panPointers.size>=2){ const arr=[...state.panPointers.values()].slice(0,2); const dist=Math.hypot(arr[1].x-arr[0].x,arr[1].y-arr[0].y)||1; const center={x:(arr[0].x+arr[1].x)/2,y:(arr[0].y+arr[1].y)/2}; const newZoom=clamp(state.pinchStartZoom*(dist/state.pinchStartDist), .25, 6); state.view.zoom=newZoom; state.view.x = center.x - state.pinchStartCenterWorld.x*newZoom; state.view.y = center.y - state.pinchStartCenterWorld.y*newZoom; render(); }
+  }
+  function clearPointer(ev){
+    state.panPointers.delete(ev.pointerId);
+    if(ev.pointerId===state.dragPointerId){ if(state.dragMode==='height' || state.dragMode==='distance' || state.dragMode==='hanger') playBlip(300,380,.05,.012,'sine'); state.dragPointerId=null; state.dragMode=null; scene.classList.remove('dragging-hanger','dragging-handle'); }
+    if(state.panPointers.size===0 && (state.dragMode==='pan' || state.dragMode==='pinch' || state.dragMode===null)){ state.dragMode=null; scene.classList.remove('dragging'); }
+    if(state.panPointers.size===1 && state.dragMode==='pinch'){ const remaining=[...state.panPointers.values()][0]; state.dragMode='pan'; state.dragStart=remaining; state.viewStart={x:state.view.x,y:state.view.y}; }
+  }
+  function onWheel(ev){ if(ev.target.closest('#controls,#title-bar,#about-overlay')) return; ev.preventDefault(); const sx=ev.clientX, sy=ev.clientY; const worldBefore=screenToWorld({x:sx,y:sy}); const scale=Math.exp(-ev.deltaY*0.0012); state.view.zoom=clamp(state.view.zoom*scale,.25,6); state.view.x = sx - worldBefore.x*state.view.zoom; state.view.y = sy - worldBefore.y*state.view.zoom; render(); }
+
+  const VECTOR_COLORS = {tension:'#ff4d6d', weight:'#00b894', resultant:'#ff9f1c'};
+  function drawLabel(text,p,opts={}){ const fill=opts.fill||'rgba(255,255,255,.88)', ink=opts.ink||'#2c2a26', font=opts.font||'600 14px system-ui, sans-serif', padX=opts.padX||8, padY=opts.padY||5; ctx.save(); ctx.font=font; ctx.textAlign='center'; ctx.textBaseline='middle'; const w=ctx.measureText(text).width; ctx.fillStyle=fill; ctx.beginPath(); roundRect(ctx,p.x-w/2-padX,p.y-10-padY,w+padX*2,20+padY*2,10); ctx.fill(); ctx.fillStyle=ink; ctx.fillText(text,p.x,p.y+1); ctx.restore(); }
+  function drawArrow(from,to,color,label,lineWidth=3){ const dx=to.x-from.x, dy=to.y-from.y; const ang=Math.atan2(dy,dx); ctx.save(); ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=lineWidth; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.shadowColor=color; ctx.shadowBlur=6; ctx.beginPath(); ctx.moveTo(from.x,from.y); ctx.lineTo(to.x,to.y); ctx.stroke(); ctx.shadowBlur=0; const ah=14, aw=8; ctx.beginPath(); ctx.moveTo(to.x,to.y); ctx.lineTo(to.x-ah*Math.cos(ang)+aw*Math.sin(ang), to.y-ah*Math.sin(ang)-aw*Math.cos(ang)); ctx.lineTo(to.x-ah*Math.cos(ang)-aw*Math.sin(ang), to.y-ah*Math.sin(ang)+aw*Math.cos(ang)); ctx.closePath(); ctx.fill(); if(label){ const mx=(from.x+to.x)/2, my=(from.y+to.y)/2; drawLabel(label,{x:mx,y:my-16},{fill:'rgba(255,255,255,.94)',ink:color,font:'700 12px system-ui, sans-serif'}); } ctx.restore(); }
+  function drawGround(){ ctx.save(); ctx.setTransform(state.dpr,0,0,state.dpr,0,0); const y=state.view.y + phys.groundY*state.view.zoom + 20; const grd=ctx.createLinearGradient(0,y-20,0,y+30); grd.addColorStop(0,'rgba(155,148,140,.14)'); grd.addColorStop(1,'rgba(155,148,140,0)'); ctx.fillStyle=grd; ctx.fillRect(0,y-20,state.cssW,50); ctx.restore(); }
+  function drawRod(baseX, baseTopY, labelTop){ ctx.save(); const rodW=16, rodH=phys.groundY-baseTopY+26, x=baseX-rodW/2, y=baseTopY; const g=ctx.createLinearGradient(x,y,x+rodW,y); g.addColorStop(0,'#d2d2d6'); g.addColorStop(.5,'#f4f4f6'); g.addColorStop(1,'#bebec4'); ctx.fillStyle=g; ctx.beginPath(); roundRect(ctx,x,y,rodW,rodH,8); ctx.fill(); ctx.fillStyle='rgba(0,0,0,.09)'; ctx.beginPath(); ctx.ellipse(baseX, phys.groundY+24, 26, 8, 0, 0, Math.PI*2); ctx.fill(); ctx.fillStyle='#8b837b'; ctx.fillRect(baseX-28, phys.groundY+8, 56, 7); ctx.strokeStyle='#8b837b'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(baseX-18, phys.groundY+16); ctx.lineTo(baseX-10, phys.groundY+8); ctx.moveTo(baseX, phys.groundY+16); ctx.lineTo(baseX+8, phys.groundY+8); ctx.moveTo(baseX+18, phys.groundY+16); ctx.lineTo(baseX+26, phys.groundY+8); ctx.stroke(); ctx.fillStyle='#2c2a26'; ctx.font='700 18px "Noto Serif SC","Songti SC",serif'; ctx.textAlign='center'; ctx.fillText(labelTop, baseX, y-20); ctx.restore(); }
+  function drawRope(A,B,O){ ctx.save(); ctx.lineCap='round'; const gradL=ctx.createLinearGradient(A.x,A.y,O.x,O.y); gradL.addColorStop(0,'#6d655d'); gradL.addColorStop(1,'#8f867c'); ctx.strokeStyle=gradL; ctx.lineWidth=5.5; ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(O.x,O.y); ctx.stroke(); const gradR=ctx.createLinearGradient(O.x,O.y,B.x,B.y); gradR.addColorStop(0,'#8f867c'); gradR.addColorStop(1,'#6d655d'); ctx.strokeStyle=gradR; ctx.beginPath(); ctx.moveTo(O.x,O.y); ctx.lineTo(B.x,B.y); ctx.stroke(); ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=1.1; ctx.beginPath(); ctx.moveTo(A.x-0.4,A.y-0.8); ctx.lineTo(O.x-0.4,O.y-0.8); ctx.stroke(); ctx.beginPath(); ctx.moveTo(O.x-0.4,O.y-0.8); ctx.lineTo(B.x-0.4,B.y-0.8); ctx.stroke(); ctx.restore(); }
+  function drawHangerAndShirt(O){
+    ctx.save();
+    // tiny smooth ring threaded on rope
+    const ringOuter = 6.2;
+    const ringInner = 3.1;
+    const ringY = O.y;
+    ctx.fillStyle='rgba(61,90,128,.08)';
+    ctx.beginPath(); ctx.ellipse(O.x, O.y+118, 34, 9, 0, 0, Math.PI*2); ctx.fill();
+
+    const ringGrad=ctx.createLinearGradient(O.x-ringOuter,O.y-ringOuter,O.x+ringOuter,O.y+ringOuter);
+    ringGrad.addColorStop(0,'#f8fafc'); ringGrad.addColorStop(.55,'#d6dde8'); ringGrad.addColorStop(1,'#95a2b8');
+    ctx.fillStyle=ringGrad;
+    ctx.beginPath(); ctx.arc(O.x, ringY, ringOuter, 0, Math.PI*2); ctx.fill();
+    ctx.globalCompositeOperation='destination-out';
+    ctx.beginPath(); ctx.arc(O.x, ringY, ringInner, 0, Math.PI*2); ctx.fill();
+    ctx.globalCompositeOperation='source-over';
+    ctx.strokeStyle='rgba(89,103,125,.78)'; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.arc(O.x, ringY, ringOuter, 0, Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(O.x, ringY, ringInner, 0, Math.PI*2); ctx.stroke();
+
+    // long hanging string under the ring
+    const ropeTopY = ringY + ringOuter + 1.5;
+    const shirtAttachY = ropeTopY + 48;
+    ctx.strokeStyle='#7b7369'; ctx.lineWidth=3.2; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(O.x, ropeTopY); ctx.lineTo(O.x, shirtAttachY); ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,.28)'; ctx.lineWidth=0.9;
+    ctx.beginPath(); ctx.moveTo(O.x-0.35, ropeTopY); ctx.lineTo(O.x-0.35, shirtAttachY); ctx.stroke();
+
+    // shirt lower and separated from ring
+    const x=O.x, y=shirtAttachY+10;
+    const shirtGrad=ctx.createLinearGradient(x-40,y-10,x+40,y+72);
+    shirtGrad.addColorStop(0,'#ffffff'); shirtGrad.addColorStop(.6,'#eef2fb'); shirtGrad.addColorStop(1,'#d4ddee');
+    ctx.fillStyle=shirtGrad; ctx.strokeStyle='rgba(75,88,113,.33)'; ctx.lineWidth=1.2;
+    ctx.beginPath();
+    ctx.moveTo(x-14,y);
+    ctx.lineTo(x-24,y+6);
+    ctx.lineTo(x-38,y+20);
+    ctx.lineTo(x-30,y+32);
+    ctx.lineTo(x-20,y+26);
+    ctx.lineTo(x-20,y+66);
+    ctx.quadraticCurveTo(x,y+76,x+20,y+66);
+    ctx.lineTo(x+20,y+26);
+    ctx.lineTo(x+30,y+32);
+    ctx.lineTo(x+38,y+20);
+    ctx.lineTo(x+24,y+6);
+    ctx.lineTo(x+14,y);
+    ctx.quadraticCurveTo(x,y+9,x-14,y);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#2f3645'; ctx.beginPath(); ctx.moveTo(x-8,y+1); ctx.quadraticCurveTo(x,y+8,x+8,y+1); ctx.lineTo(x+6,y-2); ctx.quadraticCurveTo(x,y+4,x-6,y-2); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(61,90,128,.20)'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(x,y+10); ctx.lineTo(x,y+56); ctx.stroke();
+    for(let i=0;i<3;i++){ ctx.fillStyle='#22344d'; ctx.beginPath(); ctx.arc(x,y+18+i*12,1.7,0,Math.PI*2); ctx.fill(); }
+    ctx.restore();
+  }
+  function drawForceParallelogram(origin,leftEnd,rightEnd,resultantEnd){
+    ctx.save();
+    ctx.fillStyle='rgba(255,159,28,.10)';
+    ctx.beginPath();
+    ctx.moveTo(origin.x,origin.y);
+    ctx.lineTo(leftEnd.x,leftEnd.y);
+    ctx.lineTo(resultantEnd.x,resultantEnd.y);
+    ctx.lineTo(rightEnd.x,rightEnd.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle='rgba(255,159,28,.78)';
+    ctx.lineWidth=2.4;
+    ctx.setLineDash([8,6]);
+    ctx.beginPath();
+    ctx.moveTo(leftEnd.x,leftEnd.y);
+    ctx.lineTo(resultantEnd.x,resultantEnd.y);
+    ctx.moveTo(rightEnd.x,rightEnd.y);
+    ctx.lineTo(resultantEnd.x,resultantEnd.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function drawForceVectors(A,B,O){
+    const uL=norm(sub(A,O)), uR=norm(sub(B,O));
+    const upSum=clamp(-(uL.y + uR.y), .35, 1.95);
+    let T=state.mass*state.g/upSum; T += Math.abs(state.v)*1.35;
+    const lenT=clamp(T*.075, 42, 106)*1.5;
+    const commonOrigin=toggleResultant.checked ? O : null;
+    const leftStart=commonOrigin || add(O, mul(uL, 10));
+    const rightStart=commonOrigin || add(O, mul(uR, 10));
+    const leftEnd=add(leftStart, mul(uL, lenT));
+    const rightEnd=add(rightStart, mul(uR, lenT));
+    const resultantEnd=commonOrigin ? add(commonOrigin, mul(add(uL,uR), lenT)) : null;
+    ctx.save(); ctx.fillStyle='rgba(255,77,109,.22)'; ctx.beginPath(); ctx.arc(leftStart.x,leftStart.y,7,0,Math.PI*2); ctx.arc(rightStart.x,rightStart.y,7,0,Math.PI*2); ctx.fill(); ctx.restore();
+    if(commonOrigin) drawForceParallelogram(commonOrigin,leftEnd,rightEnd,resultantEnd);
+    drawArrow(leftStart,leftEnd,VECTOR_COLORS.tension,null,3.4);
+    drawArrow(rightStart,rightEnd,VECTOR_COLORS.tension,null,3.4);
+    const wStart={x:O.x, y:O.y+10}; const wEnd={x:O.x, y:O.y+124};
+    drawArrow(wStart,wEnd,VECTOR_COLORS.weight,null,3.4);
+    if(resultantEnd) drawArrow(commonOrigin,resultantEnd,VECTOR_COLORS.resultant,'T合',3.8);
+  }
+  function drawTrace(){ if(!toggleTrace.checked || state.trace.length<2) return; ctx.save(); for(let i=1;i<state.trace.length;i++){ const p1=worldToScreen(state.trace[i-1]), p2=worldToScreen(state.trace[i]); const a=Math.min(state.trace[i].life,state.trace[i-1].life)*.28; ctx.strokeStyle=`rgba(74,111,160,${a.toFixed(3)})`; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.stroke(); } ctx.restore(); }
+  function drawHandle(handle,color,label,dir='vertical'){
+    ctx.save();
+    const p=handle;
+    const r=handle.r;
+    const g=ctx.createLinearGradient(p.x-r,p.y-r,p.x+r,p.y+r); g.addColorStop(0,'rgba(255,255,255,.96)'); g.addColorStop(1,color);
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(p.x,p.y,r,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.82)'; ctx.lineWidth=2; ctx.stroke();
+    ctx.fillStyle='rgba(61,90,128,.12)'; ctx.beginPath(); ctx.arc(p.x,p.y,r+14,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=2.2;
+    if(dir==='vertical'){ ctx.beginPath(); ctx.moveTo(p.x,p.y-10); ctx.lineTo(p.x,p.y+10); ctx.moveTo(p.x-5,p.y-5); ctx.lineTo(p.x,p.y-10); ctx.lineTo(p.x+5,p.y-5); ctx.moveTo(p.x-5,p.y+5); ctx.lineTo(p.x,p.y+10); ctx.lineTo(p.x+5,p.y+5); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.moveTo(p.x-10,p.y); ctx.lineTo(p.x+10,p.y); ctx.moveTo(p.x-5,p.y-5); ctx.lineTo(p.x-10,p.y); ctx.lineTo(p.x-5,p.y+5); ctx.moveTo(p.x+5,p.y-5); ctx.lineTo(p.x+10,p.y); ctx.lineTo(p.x+5,p.y+5); ctx.stroke(); }
+    ctx.restore();
+  }
+
+  function render(){
+    ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,scene.width,scene.height);
+    ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,scene.width,scene.height);
+    drawGround();
+    ctx.setTransform(state.view.zoom*state.dpr,0,0,state.view.zoom*state.dpr,state.view.x*state.dpr,state.view.y*state.dpr);
+    const A=phys.A,B=phys.B,O=currentPoint(),Oeq=equilibriumPoint(); if(!O) return;
+    ctx.save(); ctx.strokeStyle='rgba(44,42,38,.07)'; ctx.lineWidth=1.2/state.view.zoom; ctx.setLineDash([6/state.view.zoom,8/state.view.zoom]); ctx.beginPath(); const range=getSRange(); for(let i=0;i<=140;i++){ const s=range.min+(range.max-range.min)*(i/140); const p=pointFromS(s); if(!p) continue; if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);} ctx.stroke(); ctx.restore();
+
+    if(toggleEq.checked && Oeq){ ctx.save(); ctx.strokeStyle='rgba(129,178,154,.8)'; ctx.fillStyle='rgba(129,178,154,.12)'; ctx.lineWidth=2.2/state.view.zoom; ctx.setLineDash([4/state.view.zoom,4/state.view.zoom]); ctx.beginPath(); ctx.arc(Oeq.x,Oeq.y,18/state.view.zoom,0,Math.PI*2); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    drawRod(A.x,-30,'M'); drawRod(B.x,B.y-30,'N');
+    ctx.save(); ctx.fillStyle='#3d5a80'; ctx.beginPath(); ctx.arc(A.x,A.y,5,0,Math.PI*2); ctx.arc(B.x,B.y,5,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#2c2a26'; ctx.font='italic 16px "Times New Roman", serif'; ctx.textAlign='center'; ctx.fillText('a',A.x-18,A.y-8); ctx.fillText('b',B.x+16,B.y-8); ctx.restore();
+    drawRope(A,B,O); drawHangerAndShirt(O);
+    if(toggleForces.checked) drawForceVectors(A,B,O);
+    drawHandle(handles.height,'rgba(74,111,160,.95)','', 'vertical');
+    drawHandle(handles.distance,'rgba(242,204,143,.95)','', 'horizontal');
+
+    ctx.setTransform(1,0,0,1,0,0); drawTrace();
+    const alphaL=Math.atan2(A.y-O.y,O.x-A.x), alphaR=Math.atan2(B.y-O.y,B.x-O.x); const diff=Math.abs(state.s-state.sEq); progressFill.style.width=`${clamp(100-diff*.9,0,100)}%`;
+  }
+
+  function saveConfig(){ const config={title:'晾衣架平衡问题',savedAt:new Date().toISOString(),params:{heightDiff:state.heightDiff,rodDistance:state.rodDistance,ropeLength:state.ropeLength},display:{forces:toggleForces.checked,resultant:toggleResultant.checked,equilibrium:toggleEq.checked,trace:toggleTrace.checked},view:{zoom:Number(state.view.zoom.toFixed(4)),x:Number(state.view.x.toFixed(2)),y:Number(state.view.y.toFixed(2))},runtime:{s:Number(state.s.toFixed(3)),speed:state.speed,running:state.running}}; const blob=new Blob([JSON.stringify(config,null,2)],{type:'application/json'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='clothesline_hanger_state.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); playBlip(430,560,.09,.02,'triangle'); showToast('已导出当前设置 JSON'); }
+  function resetAll(){ state.heightDiff=40; state.rodDistance=430; toggleForces.checked=true; toggleResultant.checked=false; toggleEq.checked=true; toggleTrace.checked=true; state.trace=[]; state.v=0; state.running=false; setSpeed(1,false); updateGeometry(); state.s=state.sEq; syncPlayUI(); syncPauseIndicator(); render(); playBlip(370,280,.08,.02,'triangle'); showToast('已重置场景'); }
+  function resetView(){ state.view={zoom:state.defaultView.zoom,x:state.defaultView.x,y:state.defaultView.y}; render(); playBlip(420,470,.06,.016,'triangle'); showToast('视角已复位'); }
+  function setSpeed(rate, withSound=true){ state.speed=rate; document.querySelectorAll('.speed-group button').forEach(btn=>btn.setAttribute('aria-pressed', String(Number(btn.dataset.rate)===rate))); if(withSound) playBlip(420+rate*80,520+rate*110,.06,.018,'triangle'); }
+  function openAbout(){ aboutOverlay.classList.add('open'); aboutOverlay.setAttribute('aria-hidden','false'); playBlip(500,620,.08,.018,'triangle'); }
+  function closeAbout(){ aboutOverlay.classList.remove('open'); aboutOverlay.setAttribute('aria-hidden','true'); playBlip(460,340,.08,.018,'triangle'); }
+  function loop(now){ if(!state.lastNow) state.lastNow=now; const dt=(now-state.lastNow)/1000; state.lastNow=now; if(state.running) update(dt); else render(); requestAnimationFrame(loop); }
+
+  window.addEventListener('resize',resizeCanvas); scene.addEventListener('pointerdown',onPointerDown); scene.addEventListener('pointermove',onPointerMove); scene.addEventListener('pointerup',clearPointer); scene.addEventListener('pointercancel',clearPointer); scene.addEventListener('lostpointercapture',()=>{ state.dragMode=null; state.dragPointerId=null; state.panPointers.clear(); scene.classList.remove('dragging','dragging-hanger','dragging-handle'); }); window.addEventListener('blur',()=>{ state.panPointers.clear(); state.dragMode=null; state.dragPointerId=null; if(state.running){ state.running=false; syncPlayUI(); syncPauseIndicator(); } }); scene.addEventListener('wheel',onWheel,{passive:false});
+  [toggleForces,toggleResultant,toggleEq,toggleTrace].forEach(t=>t.addEventListener('change',()=>{ render(); playBlip(t.checked?520:460,t.checked?650:360,.07,.015,'triangle'); }));
+  btnPlay.addEventListener('click',()=>setRunning(!state.running)); btnReset.addEventListener('click',resetAll); btnStep.addEventListener('click',()=>{ if(state.running) setRunning(false); stepOnce(); playBlip(420,520,.05,.015,'triangle'); }); document.querySelectorAll('.speed-group button').forEach(btn=>btn.addEventListener('click',()=>setSpeed(Number(btn.dataset.rate))));
+  btnFullscreen.addEventListener('click',toggleFullscreen); document.addEventListener('fullscreenchange',syncFullscreenUI); btnAbout.addEventListener('click',openAbout); btnAboutRow.addEventListener('click',openAbout); brand.addEventListener('click',openAbout); btnAboutClose.addEventListener('click',closeAbout); aboutOverlay.addEventListener('click',ev=>{ if(ev.target===aboutOverlay) closeAbout(); }); btnSave.addEventListener('click',saveConfig); btnResetView.addEventListener('click',resetView); document.querySelectorAll('.action-row').forEach(row=>row.addEventListener('keydown',ev=>{ if(ev.key==='Enter') row.click(); }));
+  document.addEventListener('keydown',ev=>{ const tag=document.activeElement?.tagName; if(['INPUT','TEXTAREA','SELECT'].includes(tag)) return; if(ev.key===' '){ ev.preventDefault(); setRunning(!state.running); } else if(ev.key==='ArrowRight'){ ev.preventDefault(); if(state.running) setRunning(false); stepOnce(); } else if(ev.key.toLowerCase()==='r'){ ev.preventDefault(); resetAll(); } else if(ev.key.toLowerCase()==='f'){ ev.preventDefault(); toggleFullscreen(); } else if(ev.key==='Escape'){ if(aboutOverlay.classList.contains('open')) closeAbout(); } });
+
+  resizeCanvas(); updateGeometry(); state.s=state.sEq; syncPlayUI(); syncPauseIndicator(); syncFullscreenUI(); render(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

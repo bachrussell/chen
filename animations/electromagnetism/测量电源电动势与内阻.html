@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实验：测电源电动势和内阻</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f5f3ec;
+  --sheet: #fffefa;
+  --ink: #152c3b;
+  --muted: #536776;
+  --line: #dce1db;
+  --teal: #07695d;
+  --tint: #e6f1eb;
+  --raw: #a05216;
+  --trace: #087969;
+}
+* { box-sizing: border-box; }
+body { display: grid; place-items: center; min-height: 100dvh; margin: 0; background: var(--paper); color: var(--ink); font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, .point:focus-visible { outline: 3px solid #327fa5; outline-offset: 3px; }
+button:disabled { cursor: default; opacity: .48; }
+[hidden] { display: none !important; }
+.screen { width: min(100%, 177.7778dvh); aspect-ratio: 16/9; container-type: inline-size; }
+.shell {
+  display: grid; grid-template-columns: minmax(0, 1fr) 19cqw; align-items: start; gap: 2.15cqw;
+  height: 100%; padding: 1.55cqw 2.65cqw 1.3cqw max(112px, 6.5cqw);
+  font-size: max(8.5px, 1.05cqw);
+}
+.teaching { display: flex; flex-direction: column; min-width: 0; gap: 1.25cqw; }
+.kicker { margin: 0; color: var(--teal); font-weight: 750; letter-spacing: .1em; }
+h1 { margin: .28cqw 0 0; font-size: 2.86cqw; line-height: 1.12; letter-spacing: -.025em; }
+h2, h3, p { margin: 0; }
+h2 { font-size: 1.63cqw; line-height: 1.38; }
+h3 { font-size: 1.22cqw; }
+.control-panel { display: grid; gap: 1.05cqw; margin-top: 8.8cqw; }
+.control-panel h2 { margin-bottom: .38cqw; color: var(--muted); font-size: 1.02em; font-weight: 720; }
+.buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .36cqw; }
+.buttons.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.buttons.one { grid-template-columns: 1fr; }
+.control-panel button {
+  min-height: 2.62cqw; padding: .37cqw .22cqw; border: 1px solid #cbd7ce; border-radius: .55cqw;
+  background: var(--sheet); color: var(--ink); font-weight: 680; line-height: 1.2;
+}
+.control-panel .primary, .control-panel .nav button[aria-pressed="true"] {
+  background: var(--teal); border-color: var(--teal); color: white;
+}
+.control-panel .options button[aria-pressed="true"], #toggle-guide[aria-expanded="true"] {
+  color: var(--teal); background: var(--tint); border-color: #89b3a3;
+}
+#guided-steps { margin-top: .36cqw; }
+.question-box { background: var(--tint); border-radius: .64cqw; padding: .61cqw .91cqw; }
+.progress { margin-bottom: .18cqw; color: var(--teal); font-weight: 750; }
+.answer { margin-top: .42cqw; color: var(--teal); font-size: 1.13em; line-height: 1.48; }
+.math, .frac { font-family: Georgia, "Times New Roman", serif; font-style: italic; white-space: nowrap; }
+.math { display: inline-block; font-size: 1.13em; }
+.frac { display: inline-flex; flex-direction: column; align-items: stretch; text-align: center; vertical-align: middle; line-height: 1.05; }
+.frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 .13em .06em; }
+.frac > span:last-child { padding-top: .05em; }
+sub { font-size: .65em; }
+.grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr); gap: 1.8cqw; align-items: start; }
+.experiment, .plot-section { min-width: 0; }
+.section-title { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; column-gap: .55cqw; }
+.section-title span, .note { color: var(--muted); font-size: .92em; }
+.note { line-height: 1.4; }
+.circuit { display: block; width: 100%; height: auto; max-width: 26cqw; margin: 0 auto; overflow: hidden; }
+#equivalent-circuit { max-width: 30.8cqw; }
+.wire, .symbol { stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.wire { fill: none; }
+.symbol { fill: var(--paper); }
+.rheostat-wiper {
+  transform: translateX(var(--wiper-offset)); transition: transform 180ms ease-out;
+}
+.rheostat-active {
+  fill: none; stroke: var(--trace); stroke-width: 3;
+  stroke-dasharray: var(--wire-fraction) 1; transition: stroke-dasharray 180ms ease-out;
+}
+.rheostat-wiper .wire { stroke: var(--trace); }
+.junction { fill: var(--ink); }
+.eq-label, .meter, .circuit-note { fill: var(--ink); font: italic 22px Georgia, "Times New Roman", serif; text-anchor: middle; }
+.meter { font-size: 24px; font-style: normal; dominant-baseline: central; }
+.circuit-note { fill: var(--teal); font-size: 20px; }
+.selection { fill: var(--tint); fill-opacity: .72; stroke: var(--trace); stroke-width: 1.7; }
+.port { fill: var(--paper); stroke: var(--teal); stroke-width: 2.5; }
+.port-label { fill: var(--teal); font: italic 20px Georgia, "Times New Roman", serif; }
+.source-piece { transition: transform 620ms cubic-bezier(.22,.72,.24,1); }
+.split .source-piece { transform: translateY(92px); }
+.open-readout { opacity: 0; transition: opacity 180ms ease; }
+.split .open-readout { opacity: 1; transition-delay: 505ms; }
+.flow { fill: none; stroke: var(--trace); stroke-width: 2; }
+.setting { display: grid; gap: .45cqw; margin-bottom: .5cqw; }
+.setting label { font-weight: 700; }
+.setting input { display: block; width: 100%; accent-color: var(--teal); margin: 0; }
+.readings { color: var(--teal); font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.5; margin: 0 0 .34cqw; }
+.table-slot { max-height: 11.5cqw; overflow: auto; }
+table { width: 100%; border-collapse: collapse; text-align: center; font-size: .94em; font-variant-numeric: tabular-nums; }
+th, td { padding: .2cqw .24cqw; border-bottom: 1px solid var(--line); }
+th { position: sticky; top: 0; background: var(--paper); color: var(--muted); font-weight: 650; }
+.chart { display: block; width: 100%; height: auto; margin: 0 auto; }
+.chart-grid { fill: none; stroke: #e1e8e3; stroke-width: 1; }
+.axes { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.tick { fill: var(--muted); font: 14px system-ui, sans-serif; }
+.axis-name { fill: var(--ink); font: 19px Georgia, "Times New Roman", serif; }
+.fit { stroke: var(--trace); stroke-width: 2.4; }
+.fit.raw-fit { stroke: var(--raw); stroke-dasharray: 7 5; }
+.triangle { fill: none; stroke: var(--teal); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.triangle-label { fill: var(--teal); font: 15px Georgia, "Times New Roman", serif; }
+.point { cursor: pointer; outline: none; }
+.point-visible, .ideal-point, .corrected-point { stroke: var(--paper); stroke-width: 1.4; }
+.point-visible { fill: var(--raw); }
+.ideal-point, .corrected-point { fill: var(--trace); }
+.corrected-point.fixed { fill: none; stroke: var(--trace); stroke-width: 2.1; }
+.point-halo { fill: none; stroke: var(--raw); stroke-width: 1.5; opacity: 0; }
+.point:hover .point-halo, .point:focus-visible .point-halo, .point.selected .point-halo { opacity: .77; }
+.vector { stroke: var(--trace); stroke-width: 2.2; }
+.legend { display: flex; gap: .25cqw .7cqw; flex-wrap: wrap; margin: .15cqw 0 .46cqw; font-size: .88em; }
+.legend span { display: inline-flex; align-items: center; gap: .25cqw; }
+.legend i { width: .65cqw; height: .65cqw; border-radius: 50%; background: var(--trace); }
+.legend .raw { background: var(--raw); }
+.legend .fixed { background: transparent; border: 2px solid var(--trace); }
+.legend .raw-line, .legend .true-line { width: 1.2cqw; height: 0; border-radius: 0; border-top: 2px solid var(--trace); }
+.legend .raw-line { border-top: 2px dashed var(--raw); }
+.chart-caption { font-size: .96em; line-height: 1.45; }
+#plot-result { margin-top: .55cqw; color: var(--teal); font-weight: 650; }
+#circuit-note, #point-detail, #equivalent-status { margin-top: .45cqw; }
+#equivalent-status { text-align: center; }
+.seal { position: fixed; width: 88px; height: 96px; bottom: 16px; left: 16px; pointer-events: none; }
+.seal svg { display: block; width: 100%; height: 100%; }
+@media (max-width: 600px) {
+  .shell { padding-left: 86px; }
+  .seal { width: 68px; height: 74px; bottom: 12px; left: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .source-piece, .open-readout, .split .open-readout, .rheostat-wiper, .rheostat-active { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="screen">
+<main class="shell">
+  <div class="teaching">
+    <header>
+      <p class="kicker">高中物理 · 恒定电流</p>
+      <h1>实验：测电源电动势和内阻</h1>
+    </header>
+
+    <section id="guide-section" aria-labelledby="question" hidden>
+      <div class="question-box" aria-live="polite" aria-atomic="true">
+        <p id="progress" class="progress"></p>
+        <h2 id="question"></h2>
+      </div>
+      <div id="answer" class="answer" aria-live="polite"></div>
+    </section>
+
+    <div id="graph-layout" class="grid">
+      <section class="experiment" aria-labelledby="circuit-heading">
+        <div class="section-title">
+          <h3 id="circuit-heading">实验电路</h3>
+          <span id="circuit-meta"></span>
+        </div>
+        <svg id="circuit" class="circuit" role="img" viewBox="55 22 350 249"></svg>
+        <p id="readings" class="readings"></p>
+        <div id="table-by-circuit" class="table-slot">
+          <table id="data-table" aria-label="实验数据" hidden>
+            <thead id="table-head"></thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+        <p id="circuit-note" class="note" hidden></p>
+      </section>
+      <section class="plot-section" aria-labelledby="plot-heading">
+        <div class="section-title">
+          <h3 id="plot-heading"></h3>
+          <span id="plot-meta"></span>
+        </div>
+        <div id="table-by-plot" class="table-slot"></div>
+        <svg id="plot" class="chart" viewBox="0 0 580 330"></svg>
+        <div id="legend" class="legend" hidden>
+          <span><i class="raw"></i>测量点</span>
+          <span><i></i>修正点与修正箭头</span>
+          <span id="fixed-key" hidden><i class="fixed"></i>修正量为零</span>
+          <span id="raw-fit-key" hidden><i class="raw-line"></i>测量图线</span>
+          <span id="true-fit-key" hidden><i class="true-line"></i>修正图线</span>
+        </div>
+        <p id="point-detail" class="chart-caption" role="status"></p>
+        <p id="plot-result" class="chart-caption" role="status" hidden></p>
+      </section>
+    </div>
+
+    <section id="equivalent-layout" aria-labelledby="equivalent-heading" hidden>
+      <h3 id="equivalent-heading">等效电源电路</h3>
+      <svg id="equivalent-circuit" class="circuit" role="img" viewBox="48 22 364 252"></svg>
+      <p id="equivalent-status" class="note" role="status"></p>
+    </section>
+  </div>
+
+  <aside class="control-panel" aria-label="控制面板">
+    <section aria-labelledby="lesson-controls">
+      <h2 id="lesson-controls">教学内容</h2>
+      <nav class="buttons nav" aria-labelledby="lesson-controls">
+        <button type="button" data-lesson="basic" aria-pressed="true">图像法原理</button>
+        <button type="button" data-lesson="error" aria-pressed="false">伏安法误差</button>
+        <button type="button" data-lesson="vr" aria-pressed="false">伏阻法</button>
+        <button type="button" data-lesson="ar" aria-pressed="false">安阻法</button>
+      </nav>
+    </section>
+
+    <section id="method-controls" aria-labelledby="method-heading" hidden>
+      <h2 id="method-heading">误差分析方法</h2>
+      <div class="buttons options">
+        <button type="button" data-method="points" aria-pressed="true">图像数据点修正法</button>
+        <button type="button" data-method="equivalent" aria-pressed="false">等效电源法</button>
+      </div>
+    </section>
+    <section id="topology-controls" aria-labelledby="topology-heading" hidden>
+      <h2 id="topology-heading">伏安法接法</h2>
+      <div class="buttons options">
+        <button type="button" data-topology="outer" aria-pressed="true">电流表外接</button>
+        <button type="button" data-topology="inner" aria-pressed="false">电流表内接</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="guide-controls">
+      <h2 id="guide-controls">问题引导</h2>
+      <div class="buttons one">
+        <button type="button" id="toggle-guide" aria-controls="guide-section guided-steps" aria-expanded="false">显示引导问题</button>
+      </div>
+      <div id="guided-steps" class="buttons three" hidden>
+        <button type="button" id="previous">上一问</button>
+        <button type="button" id="reveal" aria-controls="answer" aria-expanded="false">显示解析</button>
+        <button type="button" id="next" class="primary">下一问</button>
+      </div>
+    </section>
+
+    <section id="samples" aria-labelledby="sampling-controls">
+      <h2 id="sampling-controls">数据采集</h2>
+      <div class="setting">
+        <label for="resistance"><span id="resistor-type">滑动变阻器</span> <i>R</i> = <output id="resistance-value" for="resistance"></output></label>
+        <input id="resistance" type="range" min="1" max="10" step=".5" value="3">
+      </div>
+      <div class="buttons">
+        <button type="button" id="record" class="primary">记录当前数据</button>
+        <button type="button" id="example">载入 5 组示例</button>
+        <button type="button" id="clear-samples">清空数据</button>
+        <button type="button" id="draw-plot" disabled>绘制图像</button>
+      </div>
+    </section>
+
+    <section id="correction-controls" aria-labelledby="correction-heading" hidden>
+      <h2 id="correction-heading">数据点修正</h2>
+      <div class="buttons one">
+        <button type="button" id="draw-corrected" class="primary" disabled>绘制修正后图线</button>
+        <button type="button" id="clear-corrections">重置修正</button>
+      </div>
+    </section>
+
+    <section id="source-controls" aria-labelledby="source-heading" hidden>
+      <h2 id="source-heading">电路演示</h2>
+      <div class="buttons">
+        <button type="button" id="switch">闭合 S</button>
+        <button type="button" id="outline" class="primary">圈定等效电源</button>
+        <button type="button" id="show-source" aria-pressed="false" disabled>查看等效电源</button>
+        <button type="button" id="reset-source">重置电路</button>
+      </div>
+    </section>
+  </aside>
+</main>
+</div>
+<div class="seal">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 150" role="img" aria-label="陈字印章"><title>陈字篆书风格印章</title><g fill="none" stroke="#a14235" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 8L130 6L132 142L8 144Z" stroke-width="4.2"/><path d="M13 14L124 13L125 137L14 138Z" stroke-width="1.3"/><g stroke-width="3.8"><path d="M23 127V26H54L23 52H54L23 78H54L23 105H51"/><path d="M93 24V128M69 26L93 48L117 25M70 126L93 105L117 126"/><ellipse cx="93" cy="77" rx="26" ry="28"/><path d="M67 77H119"/></g></g></svg></div>
+<script>
+const el = id => document.getElementById(id);
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const math = content => `<span class="math">${content}</span>`;
+const frac = (top, bottom) => `<span class="frac"><span>${top}</span><span>${bottom}</span></span>`;
+const U = 'U<sub>V</sub>';
+const I = 'I<sub>A</sub>';
+const RV = 'R<sub>V</sub>';
+const RA = 'R<sub>A</sub>';
+const fmt = (value, digits = 3) => value.toFixed(digits);
+const axisNumber = value => String(Math.round(value * 1000) / 1000);
+const model = { E: 3, r: 2, voltmeter: 12, ammeter: 0.6 };
+const minimumSamples = 5;
+const exampleLoads = [1, 2, 3.5, 5.5, 9];
+const maximumResistance = Number(el('resistance').max);
+const experiments = {
+  basic: {
+    title: 'U–I 图像', xLabel: 'I / A', yLabel: 'U / V', xStep: .3, yStep: .6,
+    axes: ({ current, voltage }) => ({ x: current, y: voltage }),
+    columns: ['R / Ω', 'I / A', 'U / V'], row: p => [p.R, p.current, p.voltage],
+    parameters: (k, b) => ({ E: b, r: -k })
+  },
+  vr: {
+    title: '1/U–1/R 图像', xLabel: '1/R (Ω⁻¹)', yLabel: '1/U (V⁻¹)', xStep: .2, yStep: .25,
+    axes: ({ R, voltage }) => ({ x: 1 / R, y: 1 / voltage }),
+    columns: ['R / Ω', 'U / V', '1/R (Ω⁻¹)', '1/U (V⁻¹)'], row: p => [p.R, p.voltage, p.x, p.y],
+    parameters: (k, b) => ({ E: 1 / b, r: k / b })
+  },
+  ar: {
+    title: '1/I–R 图像', xLabel: 'R / Ω', yLabel: '1/I (A⁻¹)', xStep: 2, yStep: 1,
+    axes: ({ R, current }) => ({ x: R, y: 1 / current }),
+    columns: ['R / Ω', 'I / A', '1/I (A⁻¹)'], row: p => [p.R, p.current, p.y],
+    parameters: (k, b) => ({ E: 1 / k, r: b / k })
+  }
+};
+
+const graphQuestions = {
+  basic: [
+    ['路端电压 U 随电源总电流 I 怎样变化？',
+      `由闭合电路欧姆定律得 ${math('E = U + Ir')}，所以 ${math('U = E − Ir')}。滑动变阻器改变接入电路的阻值，可得到不同的 ${math('(I, U)')}。`],
+    ['怎样用多组电流和电压数据画图？',
+      '调节滑片，记录至少五组读数，再点击「绘制图像」。横轴取总电流 I，纵轴取路端电压 U。读数有偶然误差，用直线拟合散点。'],
+    ['从 U–I 图线的哪里读出 E 和 r？',
+      `纵截距 ${math('b = E')}。用拟合线上相隔较远的两点求斜率 ${math(`k = ${frac('ΔU', 'ΔI')} = −r`)}，所以 ${math('r = −k')}。`]
+  ],
+  vr: [
+    ['只测 U 和 R，怎样列出含 E、r 的关系式？',
+      `由闭合电路欧姆定律写出 ${math('E = U + Ir')}，再用外电阻上的 ${math(`I = ${frac('U', 'R')}`)} 消去 I，得到 ${math(`E = U + ${frac('U', 'R')}r`)}。`],
+    ['多次测量后，选什么量作横轴和纵轴能得到直线？',
+      `整理得 ${math(`${frac('1', 'U')} = ${frac('r', 'E')} · ${frac('1', 'R')} + ${frac('1', 'E')}`)}。横轴取 1/R，纵轴取 1/U。调节 R，记录并转换各组测量值，再拟合直线。`],
+    ['怎样用斜率和纵截距求出 E、r？',
+      `斜率 ${math('k = r/E')}，纵截距 ${math('b = 1/E')}，所以 ${math(`E = ${frac('1', 'b')}`)}，${math(`r = ${frac('k', 'b')}`)}。`]
+  ],
+  ar: [
+    ['只测 I 和 R，怎样列出含 E、r 的关系式？',
+      `由闭合电路欧姆定律写出 ${math('E = I(R + r)')}，即 ${math(`I = ${frac('E', 'R + r')}`)}。`],
+    ['多次测量后，选什么量作横轴和纵轴能得到直线？',
+      `整理得 ${math(`${frac('1', 'I')} = ${frac('1', 'E')} · R + ${frac('r', 'E')}`)}。横轴取 R，纵轴取 1/I。调节 R，记录并转换各组测量值，再拟合直线。`],
+    ['怎样用斜率和纵截距求出 E、r？',
+      `斜率 ${math('k = 1/E')}，纵截距 ${math('b = r/E')}，所以 ${math(`E = ${frac('1', 'k')}`)}，${math(`r = ${frac('b', 'k')}`)}。`]
+  ]
+};
+
+function errorQuestions() {
+  const outer = topology === 'outer';
+  const first = ['在 U = E − Ir 中，哪个量没有被准确测量？电表实际测到了什么？', outer
+    ? `${math('U')} 是原电源的路端电压，电压表直接测得 ${math(`U = ${U}`)}。电流表只测到负载支路的电流，原电源还向电压表支路供电，因此 ${math(`${I} < I`)}。`
+    : `${math('U')} 是原电源的路端电压。电压表跨接在负载两端，少计了串入电源支路的电流表分压，因此 ${math(`${U} < U`)}。电流表测得原电源总电流 ${math(`${I} = I`)}。`];
+
+  if (method === 'points') {
+    return [
+      first,
+      ['真实值和仪表示数相差多少？', outer
+        ? `横坐标应补上流过电压表的电流 ${math(`ΔI = I − ${I} = ${frac(U, RV)}`)}，纵坐标保持 ${math(U)}。`
+        : `纵坐标应补上电流表两端的电压 ${math(`ΔU = U − ${U} = ${I}${RA}`)}，横坐标保持 ${math(I)}。`],
+      ['点击测量点。它朝哪边移动？何时修正量为零？', outer
+        ? `点水平向右移，${math(U)} 越大，右移越多。只考虑电表内阻时，两条线在 ${math('U = 0')} 处相交，此时电压表分流为零。`
+        : `点竖直向上移，${math(I)} 越大，上移越多。只考虑电表内阻时，两条线在 ${math('I = 0')} 处相交，此时电流表分压为零。`],
+      ['绘制修正后图线。对比两条线，E 和 r 的测量值有何偏差？', outer
+        ? `只考虑电表内阻，测量图线的纵截距更低，斜率绝对值更小，所以 ${math('E<sub>测</sub> < E')}、${math('r<sub>测</sub> < r')}。`
+        : `只考虑电表内阻，两条图线的纵截距相同，测量图线的斜率绝对值更大，所以 ${math('E<sub>测</sub> = E')}、${math('r<sub>测</sub> > r')}。`]
+    ];
+  }
+  return [
+    first,
+    ['保持接线不变，怎样划定一个让两只表都测得准确的等效电源？', outer
+      ? `把电压表并入电源部分。电流表所在的负载支路成为等效电源的干路，${math(I)} 就是等效电源的总电流；电压表仍跨在 a、b 两端。`
+      : `把电流表串入电源部分。电压表直接跨接在新的 a、b 端口，${math(U)} 就是等效电源的路端电压；电流表在总电流经过的支路上。`],
+    ['a、b 端口开路时，等效电动势 E′ 是多少？等效内阻 r′ 呢？', outer
+      ? `端口开路时，电压表和原电源仍组成回路，开路电压 ${math(`E′ = ${frac(`E${RV}`, `r + ${RV}`)}`)}。<br>令理想电动势为零后，从 a、b 看进去，r 与 ${math(RV)} 并联，${math(`r′ = ${frac(`r${RV}`, `r + ${RV}`)}`)}。`
+      : `端口开路时 ${math(`${I} = 0`)}，电流表没有分压，所以 ${math('E′ = E')}。从 a、b 看进去，r 与 ${math(RA)} 串联，${math(`r′ = r + ${RA}`)}。`],
+    ['用两只表的示数拟合直线，测得的是谁的 E 和 r？', outer
+      ? `由 ${math(`${U} = E′ − ${I}r′`)} 拟合得到等效电源的 ${math('E′')}、${math('r′')}。与原电源相比，${math('E′ < E')}、${math('r′ < r')}。`
+      : `由 ${math(`${U} = E′ − ${I}r′`)} 拟合得到等效电源的 ${math('E′')}、${math('r′')}。与原电源相比，${math('E′ = E')}、${math('r′ > r')}。`]
+  ];
+}
+
+let lesson = 'basic';
+let method = 'points';
+let topology = 'outer';
+let guideVisible = false;
+const guideStates = new Map();
+const measurementStates = Object.fromEntries(
+  ['basic', 'vr', 'ar', 'outer', 'inner'].map(key => [key, {
+    R: 3, preview: null, samples: new Map(), plotted: []
+  }])
+);
+const correctionStates = {
+  outer: { completed: new Set(), selected: null, fitted: [] },
+  inner: { completed: new Set(), selected: null, fitted: [] }
+};
+const sourceStates = {
+  outer: { closed: false, outlined: false, split: false },
+  inner: { closed: false, outlined: false, split: false }
+};
+const isError = () => lesson === 'error';
+const isEquivalent = () => isError() && method === 'equivalent';
+const isCorrection = () => isError() && method === 'points';
+const activeExperiment = () => experiments[lesson === 'error' ? 'basic' : lesson];
+const measurements = () => measurementStates[isError() ? topology : lesson];
+const usesRheostat = () => lesson === 'basic' || isError();
+const correction = () => correctionStates[topology];
+const source = () => sourceStates[topology];
+const guideKey = () => isError() ? `${method}-${topology}` : lesson;
+const canInspectFixedPoint = () => !guideVisible || guide().index >= 2;
+function guide() {
+  const key = guideKey();
+  if (!guideStates.has(key)) guideStates.set(key, { index: 0, shown: new Set() });
+  return guideStates.get(key);
+}
+function questions() {
+  return isError() ? errorQuestions() : graphQuestions[lesson];
+}
+
+function renderGuide() {
+  el('guide-section').hidden = !guideVisible;
+  el('guided-steps').hidden = !guideVisible;
+  el('toggle-guide').textContent = guideVisible ? '隐藏引导问题' : '显示引导问题';
+  el('toggle-guide').setAttribute('aria-expanded', guideVisible);
+  if (!guideVisible) return;
+
+  const state = guide();
+  const list = questions();
+  const [question, answer] = list[state.index];
+  const visible = state.shown.has(state.index);
+  el('progress').textContent = `问题 ${state.index + 1} / ${list.length}`;
+  el('question').textContent = question;
+  el('answer').innerHTML = visible ? answer : '';
+  el('answer').hidden = !visible;
+  el('reveal').textContent = visible ? '收起解析' : '显示解析';
+  el('reveal').setAttribute('aria-expanded', visible);
+  el('previous').disabled = state.index === 0;
+  el('next').disabled = state.index === list.length - 1;
+}
+
+const wire = d => `<path class="wire" d="${d}"/>`;
+const dot = (x, y) => `<circle class="junction" cx="${x}" cy="${y}" r="3.6"/>`;
+const label = (x, y, text) => `<text class="eq-label" x="${x}" y="${y}">${text}</text>`;
+const meter = (x, y, name) =>
+  `<circle class="symbol" cx="${x}" cy="${y}" r="18"/><text class="meter" x="${x}" y="${y}">${name}</text>`;
+const resistor = (x, y, width) => `<rect class="symbol" x="${x}" y="${y - 8}" width="${width}" height="16" />`;
+const rails = (start, end) => wire(`M90 ${start}V${end} M370 ${start}V${end}`);
+const volts = () => wire('M90 136H212 M248 136H370') + meter(230, 136, 'V') + dot(90, 136) + dot(370, 136);
+
+function setRheostatPosition(group, resistance) {
+  const fraction = resistance / maximumResistance;
+  group.style.setProperty('--wiper-offset', `${72 * fraction}px`);
+  group.style.setProperty('--wire-fraction', fraction);
+}
+function topBranch(ammeter) {
+  const right = ammeter ? wire('M282 62H309 M345 62H370') + meter(327, 62, 'A') : wire('M282 62H370');
+  if (!usesRheostat()) {
+    return wire('M90 62H188 M250 62H282') + resistor(188, 62, 62) + label(219, 45, 'R') + right;
+  }
+
+  return `<g class="rheostat">
+    ${wire('M90 62H176 M248 62H259 M183 31H282V62')}
+    ${resistor(176, 62, 72)}
+    <path class="rheostat-active" d="M176 62H248" pathLength="1"/>
+    <circle class="symbol" cx="259" cy="62" r="3"/>
+    <g class="rheostat-wiper">
+      ${wire('M176 31V53 M172 48L176 53L180 48')}
+      <circle cx="176" cy="31" r="3.4" fill="var(--trace)"/>
+    </g>
+    ${label(158, 51, 'R')}
+  </g>` + right;
+}
+function sourceBranch(ammeter, closed) {
+  return wire('M90 238H134 M134 224V252 M146 230V246 M146 238H170 M222 238H247')
+    + label(137, 214, 'E') + resistor(170, 238, 52) + label(196, 221, 'r') + label(261, 214, 'S')
+    + wire(closed ? 'M250 238H279' : 'M250 238L274 224') + dot(250, 238) + dot(279, 238)
+    + (ammeter ? wire('M279 238H309 M345 238H370') + meter(327, 238, 'A') : wire('M279 238H370'));
+}
+function renderCircuit() {
+  const outer = topology === 'outer';
+  const correctionView = isCorrection();
+  const topMeter = correctionView ? outer : lesson !== 'vr';
+  const bottomMeter = correctionView && !outer;
+  const voltmeter = correctionView || lesson !== 'ar';
+  const svg = el('circuit');
+  svg.innerHTML = rails(62, 238) + topBranch(topMeter) + (voltmeter ? volts() : '') + sourceBranch(bottomMeter, true);
+  if (usesRheostat()) setRheostatPosition(svg.querySelector('.rheostat'), measurements().R);
+  el('circuit-heading').textContent = correctionView ? '伏安法电路' : ({basic: '伏安法电路', vr: '伏阻法电路', ar: '安阻法电路'})[lesson];
+  svg.setAttribute('aria-label', correctionView ? (outer ? '电流表外接的伏安法电路' : '电流表内接的伏安法电路') : el('circuit-heading').textContent);
+  el('circuit-meta').textContent = correctionView ? (outer ? '电流表外接' : '电流表内接') : '忽略电表内阻';
+  el('circuit-note').hidden = !correctionView;
+  el('circuit-note').innerHTML = correctionView
+    ? (outer ? `示例电压表内阻 ${math(`${RV} = ${model.voltmeter} Ω`)}。` : `示例电流表内阻 ${math(`${RA} = ${model.ammeter} Ω`)}。`)
+    : '';
+}
+
+function ports(y, names = false) {
+  return `<circle class="port" cx="90" cy="${y}" r="4.5"/><circle class="port" cx="370" cy="${y}" r="4.5"/>`
+    + (names ? `<text class="port-label" x="73" y="${y + 6}">a</text><text class="port-label" x="382" y="${y + 6}">b</text>` : '');
+}
+function renderEquivalent() {
+  const state = source();
+  const outer = topology === 'outer';
+  const svg = el('equivalent-circuit');
+  const cut = outer ? 99 : 186;
+  const selection = `<rect class="selection" x="62" y="${cut - 10}" width="336" height="${272 - cut}"/>`;
+  const currentArrows = '<path class="flow" d="M154 125h32m-6-4l6 4-6 4M380 164v28m-4-6l4 6 4-6M130 249h-27m6-4l-6 4 6 4"/>';
+  const readout = outer ? 'U<tspan baseline-shift="sub" font-size="13">ab</tspan>（开路）= E′'
+    : 'I<tspan baseline-shift="sub" font-size="13">A</tspan> = 0，U<tspan baseline-shift="sub" font-size="13">ab</tspan> = E′';
+  const upper = rails(62, cut) + topBranch(outer) + (outer ? '' : volts());
+  svg.innerHTML = upper
+    + `<g class="source-piece">${state.outlined ? selection : ''}${rails(cut, 238)}${outer ? volts() : ''}${sourceBranch(!outer, state.closed)}
+      ${state.outlined ? ports(cut, true) : ''}<g class="open-readout">${outer ? currentArrows : ''}</g>
+    </g>`
+    + `<g class="open-readout">${ports(cut)}<text class="circuit-note" x="230" y="${cut + 52}">${readout}</text></g>`;
+  setRheostatPosition(svg.querySelector('.rheostat'), measurements().R);
+  syncEquivalentView();
+}
+function syncEquivalentView(animate = false) {
+  const svg = el('equivalent-circuit');
+  const { split } = source();
+  if (!animate || split || reducedMotion.matches) {
+    svg.setAttribute('viewBox', `48 22 364 ${split ? 344 : 252}`);
+  }
+  svg.classList.toggle('split', split);
+  svg.setAttribute('aria-label', split ? '等效电源已向下分离，a、b 端口开路' : '伏安法原电路');
+  syncEquivalentControls();
+}
+function syncEquivalentControls() {
+  const state = source();
+  el('switch').textContent = state.closed ? '断开 S' : '闭合 S';
+  el('switch').disabled = state.outlined;
+  el('outline').disabled = state.outlined;
+  el('outline').classList.toggle('primary', !state.outlined);
+  el('show-source').disabled = !state.outlined;
+  el('show-source').textContent = state.split ? '合回原电路' : '查看等效电源';
+  el('show-source').classList.toggle('primary', state.outlined);
+  el('show-source').setAttribute('aria-pressed', state.split);
+  el('equivalent-status').textContent = state.split ? 'a、b 端口开路' : state.outlined ? '已圈定等效电源，原电路仍相连' : state.closed ? 'S 已闭合' : 'S 已断开';
+}
+
+function measure(R) {
+  const { E, r, voltmeter, ammeter } = model;
+  let current = E / (R + r);
+  let voltage = R * current;
+  if (isCorrection()) {
+    if (topology === 'outer') {
+      const load = R * voltmeter / (R + voltmeter);
+      voltage = E * load / (r + load);
+      current = voltage / R;
+    } else {
+      current = E / (r + ammeter + R);
+      voltage = R * current;
+    }
+  }
+
+  const withError = (value, amplitude) => Number(fmt(value + (Math.random() * 2 - 1) * amplitude));
+  const reading = { R, current: withError(current, .016), voltage: withError(voltage, .07) };
+  return { ...reading, ...activeExperiment().axes(reading) };
+}
+function correctionData(samples) {
+  const { E, r, voltmeter, ammeter } = model;
+  const outer = topology === 'outer';
+  const data = samples.map((point, index) => ({
+    ...point, index,
+    trueX: outer ? point.x + point.y / voltmeter : point.x,
+    trueY: outer ? point.y : point.y + point.x * ammeter
+  }));
+  const x = outer ? E / r : 0;
+  const y = outer ? 0 : E;
+  data.push({ index: data.length, x, y, trueX: x, trueY: y, fixed: true });
+  return data;
+}
+function fit(points) {
+  if (points.length < 2) return null;
+  const mean = key => points.reduce((sum, point) => sum + point[key], 0) / points.length;
+  const x = mean('x');
+  const y = mean('y');
+  const variance = points.reduce((sum, point) => sum + (point.x - x) ** 2, 0);
+  if (variance === 0) return null;
+  const k = points.reduce((sum, point) => sum + (point.x - x) * (point.y - y), 0) / variance;
+  return { k, b: y - k * x };
+}
+
+const chart = { left: 70, right: 529, top: 24, bottom: 270 };
+function coordinates(config) {
+  const { left, right, top, bottom } = chart;
+  return {
+    x: value => left + value * (right - left) / (config.xStep * 5),
+    y: value => bottom - value * (bottom - top) / (config.yStep * 5)
+  };
+}
+function plotFrame(config, coords) {
+  const { left, right, top, bottom } = chart;
+  let grid = '';
+  let ticks = '';
+  for (let i = 1; i <= 5; i++) {
+    const x = coords.x(i * config.xStep);
+    const y = coords.y(i * config.yStep);
+    grid += `<path class="chart-grid" d="M${x} ${top}V${bottom} M${left} ${y}H${right}"/>`;
+    ticks += `<text class="tick" x="${x}" y="${bottom + 20}" text-anchor="middle">${axisNumber(i * config.xStep)}</text>
+      <text class="tick" x="${left - 11}" y="${y + 5}" text-anchor="end">${axisNumber(i * config.yStep)}</text>`;
+  }
+  return `${grid}${ticks}
+    <path class="axes" d="M${left} ${top - 7}V${bottom}H${right + 10}m-7-4 7 4-7 4 M${left - 4} ${top}l4-7 4 7"/>
+    <text class="tick" x="${left - 8}" y="${bottom + 19}" text-anchor="end">0</text>
+    <text class="axis-name" x="15" y="16">${config.yLabel}</text>
+    <text class="axis-name" x="${right + 20}" y="314" text-anchor="end">${config.xLabel}</text>`;
+}
+function lineMarkup(line, config, coords, raw = false) {
+  if (!line) return '';
+  return `<line class="fit${raw ? ' raw-fit' : ''}" x1="${coords.x(0)}" y1="${coords.y(line.b)}" x2="${coords.x(config.xStep * 5)}" y2="${coords.y(line.b + line.k * config.xStep * 5)}"/>`;
+}
+function slopeMarkup(line, data, coords, config) {
+  const values = data.map(point => point.x);
+  const x1 = Math.min(...values);
+  const x2 = Math.max(...values);
+  const left = coords.x(x1);
+  const right = coords.x(x2);
+  const y1 = coords.y(line.b + line.k * x1);
+  const y2 = coords.y(line.b + line.k * x2);
+  const change = label => {
+    const variable = label.split(' ')[0];
+    return variable.includes('/') ? `Δ(${variable})` : `Δ${variable}`;
+  };
+  return `<path class="triangle" d="M${left} ${y1}H${right}V${y2}"/>
+    <text class="triangle-label" x="${(left + right) / 2}" y="${y1 + (line.k < 0 ? -8 : 17)}" text-anchor="middle">${change(config.xLabel)}</text>
+    <text class="triangle-label" x="${right + 7}" y="${(y1 + y2) / 2 + 4}">${change(config.yLabel)}</text>`;
+}
+
+let frame = 0;
+let plotData = [];
+let activeVectors = new Map();
+function renderPlot() {
+  activeVectors.clear();
+  cancelAnimationFrame(frame);
+  frame = 0;
+  const config = activeExperiment();
+  const coords = coordinates(config);
+  const svg = el('plot');
+  const correcting = isCorrection();
+  const plotted = measurements().plotted;
+  const hasPlot = plotted.length > 0;
+  el('plot-heading').textContent = hasPlot ? (correcting ? 'U–I 图像 · 数据点修正' : config.title) : '实验数据';
+  svg.setAttribute('role', correcting ? 'group' : 'img');
+  svg.setAttribute('aria-label', el('plot-heading').textContent);
+  svg.toggleAttribute('hidden', !hasPlot);
+  el('legend').hidden = !correcting || !hasPlot;
+  plotData = correcting && hasPlot ? correctionData(plotted) : plotted;
+  svg.innerHTML = hasPlot ? `<defs>
+    <marker id="vector-tip" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 8 4 0 8Z" fill="var(--trace)"/></marker>
+    <clipPath id="plot-clip"><rect x="${chart.left - 1}" y="${chart.top - 1}" width="${chart.right - chart.left + 2}" height="${chart.bottom - chart.top + 2}"/></clipPath>
+    </defs>${plotFrame(config, coords)}
+    <g id="plot-lines" clip-path="url(#plot-clip)"></g>
+    <g id="plot-triangle"></g>
+    <g id="plot-points">${plotData.map(point => plotPoint(point, coords, correcting)).join('')}</g>` : '';
+  refreshSampleData();
+  if (correcting) {
+    for (const index of correction().completed) drawVector(index, 1);
+  }
+}
+function plotPoint(point, coords, correcting) {
+  const x = coords.x(point.x);
+  const y = coords.y(point.y);
+  if (!correcting) return `<circle class="ideal-point" cx="${x}" cy="${y}" r="4.8"/>`;
+  const label = point.fixed ? '理想外推点，检查修正量'
+    : `第 ${point.index + 1} 个测量点，${fmt(point.x)} 安，${fmt(point.y)} 伏，点击修正`;
+  return `<g id="vector-group-${point.index}" aria-hidden="true" hidden>
+      <line class="vector" x1="${x}" y1="${y}" x2="${x}" y2="${y}" marker-end="url(#vector-tip)"/>
+      <circle class="corrected-point${point.fixed ? ' fixed' : ''}" cx="${coords.x(point.trueX)}" cy="${coords.y(point.trueY)}" r="${point.fixed ? 8.5 : 5.6}" hidden/>
+    </g>
+    <g class="point${point.index === correction().selected ? ' selected' : ''}" data-point="${point.index}" role="button" tabindex="0" aria-label="${label}"${point.fixed ? ' hidden' : ''}>
+      <circle cx="${x}" cy="${y}" r="17" fill="transparent"/>
+      <circle class="point-halo" cx="${x}" cy="${y}" r="10"/>
+      <circle class="point-visible" cx="${x}" cy="${y}" r="${point.fixed ? 4.5 : 6}"/>
+    </g>`;
+}
+function updateGraphStep() {
+  const state = guide();
+  const config = activeExperiment();
+  const coords = coordinates(config);
+  const recorded = measurements().samples.size;
+  const remaining = minimumSamples - recorded;
+  if (!plotData.length) {
+    el('plot-meta').textContent = `已记录 ${recorded} 组`;
+    el('point-detail').textContent = remaining > 0
+      ? `再记录 ${remaining} 组不同阻值的读数，即可绘制图像。`
+      : '已记录至少五组读数。点击「绘制图像」，显示测量点与拟合线。';
+    el('plot-result').hidden = true;
+    el('clear-corrections').disabled = true;
+    return;
+  }
+
+  if (isCorrection()) {
+    const fixed = plotData.at(-1);
+    const visible = canInspectFixedPoint();
+    el('plot').querySelector('[data-point="' + fixed.index + '"]').toggleAttribute('hidden', !visible);
+    el('vector-group-' + fixed.index).toggleAttribute('hidden', !visible || !correction().completed.has(fixed.index));
+    el('fixed-key').hidden = !visible;
+    paintCorrectionLines(config, coords);
+    updatePointDetail();
+    return;
+  }
+  const line = fit(plotData);
+  const showTriangle = line && (!guideVisible || (state.index === 2 && state.shown.has(2)));
+  el('plot-lines').innerHTML = lineMarkup(line, config, coords);
+  el('plot-triangle').innerHTML = showTriangle ? slopeMarkup(line, plotData, coords, config) : '';
+  el('plot-meta').textContent = `图中 ${plotData.length} 组 / 已记录 ${recorded} 组`;
+  el('point-detail').textContent = recorded > plotData.length
+    ? '已记录新数据，点击「绘制图像」更新拟合线。'
+    : '读数因偶然误差分布在拟合线附近。';
+  const result = el('plot-result');
+  result.hidden = !showTriangle;
+  if (showTriangle) {
+    const { E, r } = config.parameters(line.k, line.b);
+    result.innerHTML = `${math(`k = ${fmt(line.k)}`)}，${math(`b = ${fmt(line.b)}`)}。${math(`E = ${fmt(E, 2)} V`)}，${math(`r = ${fmt(r, 2)} Ω`)}`;
+  }
+}
+function paintCorrectionLines(config, coords) {
+  const comparing = !guideVisible || guide().index === 3;
+  const measured = plotData.filter(point => !point.fixed);
+  const rawLine = fit(measured);
+  const correctedLine = fit(correction().fitted);
+  el('plot-lines').innerHTML = lineMarkup(rawLine, config, coords, true) + lineMarkup(correctedLine, config, coords);
+  el('raw-fit-key').hidden = !rawLine;
+  el('true-fit-key').hidden = !correctedLine;
+  const result = el('plot-result');
+  result.hidden = !comparing || (guideVisible ? !guide().shown.has(3) : !correctedLine);
+  result.textContent = correctedLine
+    ? `测量线：E = ${fmt(rawLine.b, 2)} V，r = ${fmt(-rawLine.k, 2)} Ω。修正线：E = ${fmt(correctedLine.b, 2)} V，r = ${fmt(-correctedLine.k, 2)} Ω。`
+    : '至少修正两个测量点，再点击「绘制修正后图线」。';
+}
+function drawVector(index, progress) {
+  const point = plotData[index];
+  const coords = coordinates(activeExperiment());
+  const group = el('vector-group-' + index);
+  const line = group.querySelector('line');
+  const after = group.querySelector('circle');
+  group.toggleAttribute('hidden', point.fixed === true && !canInspectFixedPoint());
+  line.toggleAttribute('hidden', point.fixed === true || progress === 0);
+  line.setAttribute('x2', coords.x(point.x + progress * (point.trueX - point.x)));
+  line.setAttribute('y2', coords.y(point.y + progress * (point.trueY - point.y)));
+  after.toggleAttribute('hidden', progress < 1);
+}
+function updatePointDetail() {
+  const state = correction();
+  const index = state.selected;
+  const point = plotData[index];
+  const visible = point && (!point.fixed || canInspectFixedPoint());
+  const count = plotData.filter(item => !item.fixed && state.completed.has(item.index)).length;
+  const plotted = plotData.length - 1;
+  el('plot-meta').textContent = `示例数据 · 已修正 ${count} / ${plotted} 点`;
+  el('draw-corrected').disabled = count < 2 || count === state.fitted.length;
+  el('clear-corrections').disabled = !state.completed.size && !activeVectors.size;
+  const detail = el('point-detail');
+  const outer = topology === 'outer';
+  if (!visible) {
+    detail.textContent = '点击橙色测量点，观察修正箭头和修正后的点。';
+    return;
+  }
+  if (point.fixed) {
+    detail.textContent = outer ? '理想外推点 U = 0，ΔI = 0 A，修正前后位置相同。' : '理想外推点 I = 0，ΔU = 0 V，修正前后位置相同。';
+    return;
+  }
+  const adjusted = outer ? `ΔI = +${fmt(point.trueX - point.x)} A` : `ΔU = +${fmt(point.trueY - point.y)} V`;
+  detail.textContent = activeVectors.has(index)
+    ? `第 ${index + 1} 点：${adjusted}`
+    : `第 ${index + 1} 点：${adjusted}。由 (${fmt(point.x)} A, ${fmt(point.y)} V) 修正到 (${fmt(point.trueX)} A, ${fmt(point.trueY)} V)。`;
+}
+function animateVectors(now) {
+  let finished = false;
+  for (const [index, start] of activeVectors) {
+    const progress = Math.min(Math.max((now - start) / 610, 0), 1);
+    drawVector(index, progress);
+    if (progress === 1) {
+      activeVectors.delete(index);
+      correction().completed.add(index);
+      finished = true;
+    }
+  }
+  if (finished) updateGraphStep();
+  frame = activeVectors.size ? requestAnimationFrame(animateVectors) : 0;
+}
+function selectPoint(index) {
+  const state = correction();
+  state.selected = index;
+  el('plot').querySelectorAll('[data-point]').forEach(node => node.classList.toggle('selected', Number(node.dataset.point) === index));
+  if (reducedMotion.matches || plotData[index].fixed) {
+    state.completed.add(index);
+    drawVector(index, 1);
+    updateGraphStep();
+  } else {
+    activeVectors.set(index, performance.now());
+    drawVector(index, 0);
+    if (!frame) frame = requestAnimationFrame(animateVectors);
+    updatePointDetail();
+  }
+}
+
+function updateSamples() {
+  const state = measurements();
+  const point = state.samples.get(state.R) ?? (state.preview ??= measure(state.R));
+  const readings = lesson === 'vr' ? `U = ${fmt(point.voltage)} V`
+    : lesson === 'ar' ? `I = ${fmt(point.current)} A`
+    : `I = ${fmt(point.current)} A　 U = ${fmt(point.voltage)} V`;
+  el('resistor-type').textContent = usesRheostat() ? '滑动变阻器' : '电阻箱';
+  el('resistance').value = state.R;
+  el('resistance-value').textContent = `${state.R} Ω`;
+  el('readings').textContent = readings;
+  el('record').disabled = state.samples.has(state.R);
+  el('example').disabled = exampleLoads.every(R => state.samples.has(R));
+  el('clear-samples').disabled = state.samples.size === 0;
+  const canDraw = state.samples.size >= minimumSamples && state.samples.size > state.plotted.length;
+  el('draw-plot').disabled = !canDraw;
+  el('draw-plot').classList.toggle('primary', canDraw);
+  el('record').classList.toggle('primary', !canDraw);
+}
+function updateSampleTable() {
+  const config = activeExperiment();
+  const data = measurements().samples;
+  const plotted = measurements().plotted.length > 0;
+  const columns = plotted || usesRheostat() ? config.columns : config.columns.slice(0, 2);
+  const table = el('data-table');
+  const tableHost = el(plotted ? 'table-by-circuit' : 'table-by-plot');
+  if (table.parentElement !== tableHost) tableHost.append(table);
+  table.hidden = data.size === 0;
+  el('table-head').innerHTML = `<tr>${columns.map(title => `<th scope="col">${title}</th>`).join('')}</tr>`;
+  el('table-body').innerHTML = [...data.values()].map(p => `<tr>${config.row(p).slice(0, columns.length).map(value => `<td>${fmt(value)}</td>`).join('')}</tr>`).join('');
+}
+function refreshSampleData() {
+  if (isCorrection()) {
+    el('data-table').hidden = true;
+  } else {
+    updateSamples();
+    updateSampleTable();
+  }
+  updateGraphStep();
+}
+function resetCorrections() {
+  if (isCorrection()) {
+    correction().completed.clear();
+    correction().selected = null;
+    correction().fitted = [];
+  }
+}
+
+function loadExampleSamples(state) {
+  for (const R of exampleLoads) {
+    if (state.samples.has(R)) continue;
+    const preview = R === state.R ? state.preview : null;
+    state.samples.set(R, preview ?? measure(R));
+  }
+}
+
+function renderLesson() {
+  document.querySelectorAll('[data-lesson], [data-method], [data-topology]').forEach(button => {
+    const { lesson: section, method: approach, topology: wiring } = button.dataset;
+    button.setAttribute('aria-pressed', section === lesson || approach === method || wiring === topology);
+  });
+  el('method-controls').hidden = !isError();
+  el('topology-controls').hidden = !isError();
+  el('graph-layout').hidden = isEquivalent();
+  el('samples').hidden = isError();
+  el('readings').hidden = isError();
+  el('correction-controls').hidden = !isCorrection();
+  el('source-controls').hidden = !isEquivalent();
+  el('equivalent-layout').hidden = !isEquivalent();
+  renderGuide();
+  if (isEquivalent()) {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    renderEquivalent();
+  } else {
+    if (isCorrection() && !measurements().plotted.length) {
+      measurements().plotted = exampleLoads.map(measure);
+    }
+    renderCircuit();
+    renderPlot();
+  }
+}
+function changeGuide(index) {
+  guide().index = index;
+  renderGuide();
+  if (!isEquivalent()) updateGraphStep();
+}
+
+document.querySelectorAll('[data-lesson], [data-method], [data-topology]').forEach(button => {
+  button.addEventListener('click', () => {
+    if (button.getAttribute('aria-pressed') === 'true') return;
+    if (button.dataset.lesson) lesson = button.dataset.lesson;
+    if (button.dataset.method) method = button.dataset.method;
+    if (button.dataset.topology) topology = button.dataset.topology;
+    renderLesson();
+  });
+});
+el('toggle-guide').addEventListener('click', () => {
+  guideVisible = !guideVisible;
+  renderGuide();
+  if (!isEquivalent()) updateGraphStep();
+});
+el('previous').addEventListener('click', () => changeGuide(guide().index - 1));
+el('next').addEventListener('click', () => changeGuide(guide().index + 1));
+el('reveal').addEventListener('click', () => {
+  const { index, shown } = guide();
+  if (shown.has(index)) shown.delete(index);
+  else shown.add(index);
+  changeGuide(index);
+});
+el('switch').addEventListener('click', () => {
+  source().closed = !source().closed;
+  renderEquivalent();
+});
+el('outline').addEventListener('click', () => {
+  Object.assign(source(), { closed: true, outlined: true });
+  renderEquivalent();
+});
+el('show-source').addEventListener('click', () => {
+  const state = source();
+  state.split = !state.split;
+  syncEquivalentView(true);
+});
+el('equivalent-circuit').addEventListener('transitionend', event => {
+  if (event.propertyName === 'transform' && !source().split) syncEquivalentView();
+});
+el('reset-source').addEventListener('click', () => {
+  Object.assign(source(), { closed: false, outlined: false, split: false });
+  renderEquivalent();
+});
+el('resistance').addEventListener('input', event => {
+  const state = measurements();
+  const resistance = Number(event.target.value);
+  if (resistance === state.R) return;
+  state.R = resistance;
+  state.preview = null;
+  if (usesRheostat()) setRheostatPosition(el('circuit').querySelector('.rheostat'), resistance);
+  updateSamples();
+});
+el('record').addEventListener('click', () => {
+  const state = measurements();
+  state.samples.set(state.R, state.preview);
+  refreshSampleData();
+});
+el('example').addEventListener('click', () => {
+  loadExampleSamples(measurements());
+  refreshSampleData();
+});
+el('draw-plot').addEventListener('click', () => {
+  const state = measurements();
+  state.plotted = [...state.samples.values()];
+  resetCorrections();
+  renderPlot();
+});
+el('clear-samples').addEventListener('click', () => {
+  const state = measurements();
+  state.samples.clear();
+  state.plotted = [];
+  state.preview = null;
+  resetCorrections();
+  renderPlot();
+});
+el('plot').addEventListener('click', event => {
+  const point = event.target.closest('[data-point]');
+  if (point) selectPoint(Number(point.dataset.point));
+});
+el('plot').addEventListener('keydown', event => {
+  if (!event.target.matches('[data-point]') || !['Enter', ' '].includes(event.key)) return;
+  event.preventDefault();
+  selectPoint(Number(event.target.dataset.point));
+});
+el('draw-corrected').addEventListener('click', () => {
+  const state = correction();
+  state.fitted = plotData.filter(point => !point.fixed && state.completed.has(point.index))
+    .map(point => ({ x: point.trueX, y: point.trueY }));
+  updateGraphStep();
+});
+el('clear-corrections').addEventListener('click', () => {
+  resetCorrections();
+  renderPlot();
+});
+renderLesson();
+</script>
+</body>
+</html>

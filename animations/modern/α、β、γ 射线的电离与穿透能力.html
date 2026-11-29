@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>辐射粒子电离能力与穿透力对比</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet"></noscript>
+    <style>
+        :root {
+            --bg: #060a12;
+            --bg-panel: #0a0f1c;
+            --fg: #dfe3f0;
+            --muted: #5a6488;
+            --card: rgba(12,18,36,0.92);
+            --border: rgba(80,100,160,0.16);
+            --alpha: #ff6b35;
+            --beta: #00e5a0;
+            --gamma: #ffd700;
+        }
+        *{margin:0;padding:0;box-sizing:border-box}
+        html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:'Noto Sans SC',sans-serif}
+        .app{width:100vw;height:100vh;display:flex}
+        .canvas-wrap{flex:1;position:relative;overflow:hidden;background:var(--bg)}
+        #simCanvas{display:block;width:100%;height:100%}
+        .overlay-info{position:absolute;top:18px;left:22px;pointer-events:none;z-index:2}
+        .overlay-info h1{font-size:26px;font-weight:900;letter-spacing:1.5px;color:var(--fg);text-shadow:0 0 20px rgba(255,255,255,0.06)}
+        .overlay-info .hint{font-size:15px;color:var(--muted);margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+        .kbd{display:inline-block;padding:2px 7px;font-size:13px;font-family:'Orbitron',monospace;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:4px;color:var(--muted);line-height:1.7}
+        .panel{width:340px;min-width:300px;background:var(--bg-panel);border-left:1px solid var(--border);display:flex;flex-direction:column;gap:12px;padding:18px 16px;overflow-y:auto}
+        .panel::-webkit-scrollbar{width:4px}
+        .panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.07);border-radius:2px}
+        .panel-title{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;color:var(--fg);letter-spacing:2px;text-transform:uppercase;padding-bottom:10px;border-bottom:1px solid var(--border)}
+        .counters{display:flex;flex-direction:column;gap:7px}
+        .counter-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:8px;background:var(--card);border:1px solid var(--border)}
+        .counter-label{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:500}
+        .counter-dot{width:10px;height:10px;border-radius:50%}
+        .counter-value{font-family:'Orbitron',sans-serif;font-size:26px;font-weight:900}
+        .btn-group{display:flex;flex-direction:column;gap:7px}
+        .btn{padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);font-family:'Noto Sans SC',sans-serif;font-size:16px;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px;outline:none}
+        .btn:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,0.35)}
+        .btn:active{transform:translateY(0)}
+        .btn:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,0.2)}
+        .marker{width:12px;height:12px;border-radius:4px;display:inline-block;flex-shrink:0}
+        .btn-alpha{border-color:rgba(255,107,53,0.3)}
+        .btn-alpha:hover{background:rgba(255,107,53,0.1);border-color:var(--alpha)}
+        .btn-beta{border-color:rgba(0,229,160,0.3)}
+        .btn-beta:hover{background:rgba(0,229,160,0.1);border-color:var(--beta)}
+        .btn-gamma{border-color:rgba(255,215,0,0.3)}
+        .btn-gamma:hover{background:rgba(255,215,0,0.1);border-color:var(--gamma)}
+        .btn-all{background:linear-gradient(135deg,rgba(255,107,53,0.06),rgba(0,229,160,0.06),rgba(255,215,0,0.06));border-color:rgba(255,255,255,0.15)}
+        .btn-all:hover{background:linear-gradient(135deg,rgba(255,107,53,0.14),rgba(0,229,160,0.14),rgba(255,215,0,0.14));border-color:rgba(255,255,255,0.3)}
+        .btn-reset{border-color:rgba(255,80,80,0.2);color:#ff6b6b}
+        .btn-reset:hover{background:rgba(255,80,80,0.06);border-color:#ff6b6b}
+        .speed-control{padding:10px 14px;border-radius:8px;background:var(--card);border:1px solid var(--border)}
+        .speed-label{font-size:14px;color:var(--muted);margin-bottom:7px;display:flex;justify-content:space-between}
+        .speed-val{color:var(--fg);font-weight:700;font-size:15px}
+        input[type="range"]{width:100%;-webkit-appearance:none;height:5px;border-radius:3px;background:rgba(255,255,255,0.08);outline:none}
+        input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--fg);cursor:pointer;box-shadow:0 0 6px rgba(255,255,255,0.2)}
+        .info-cards{display:flex;flex-direction:column;gap:7px}
+        .info-card{padding:12px 14px;border-radius:8px;background:var(--card);border:1px solid var(--border)}
+        .info-card-header{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+        .info-card-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:14px;font-weight:900}
+        .info-card-title{font-size:16px;font-weight:700}
+        .info-card-sub{font-size:13px;color:var(--muted)}
+        .info-card-list{list-style:none;font-size:14px;line-height:2;color:rgba(224,228,240,0.82)}
+        .sa{color:var(--alpha);font-weight:700}
+        .sb{color:var(--beta);font-weight:700}
+        .sg{color:var(--gamma);font-weight:700}
+        .toast-area{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:10;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+        .toast{padding:7px 18px;border-radius:6px;background:rgba(16,24,44,0.92);border:1px solid var(--border);font-size:14px;color:var(--fg);animation:toastIn .25s ease-out,toastOut .25s ease-in 1s forwards;white-space:nowrap}
+        @keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes toastOut{from{opacity:1}to{opacity:0;transform:translateY(-4px)}}
+        @media(prefers-reduced-motion:reduce){.btn{transition:none}.toast{animation:none}}
+    </style>
+</head>
+<body>
+<div class="app">
+    <main class="canvas-wrap" id="canvasArea">
+        <canvas id="simCanvas"></canvas>
+        <div class="overlay-info">
+            <h1>辐射粒子电离能力与穿透力对比</h1>
+            <div class="hint">
+                高中物理 · 交互式课堂演示 · 键盘
+                <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span> 发射 ·
+                <span class="kbd">Space</span> 同时发射
+            </div>
+        </div>
+        <div class="toast-area" id="toastArea"></div>
+    </main>
+    <aside class="panel" role="complementary" aria-label="控制面板">
+        <div class="panel-title">控制面板</div>
+        <section class="counters" aria-label="电离计数">
+            <div class="counter-item">
+                <span class="counter-label"><span class="counter-dot" style="background:var(--alpha)"></span>α 粒子电离次数</span>
+                <span class="counter-value" id="cntA" style="color:var(--alpha)">0</span>
+            </div>
+            <div class="counter-item">
+                <span class="counter-label"><span class="counter-dot" style="background:var(--beta)"></span>β 粒子电离次数</span>
+                <span class="counter-value" id="cntB" style="color:var(--beta)">0</span>
+            </div>
+            <div class="counter-item">
+                <span class="counter-label"><span class="counter-dot" style="background:var(--gamma)"></span>γ 射线电离次数</span>
+                <span class="counter-value" id="cntG" style="color:var(--gamma)">0</span>
+            </div>
+        </section>
+        <section class="btn-group" aria-label="发射控制">
+            <button class="btn btn-alpha" id="btnA"><span class="marker" style="background:var(--alpha)"></span>发射 α <span class="kbd">1</span></button>
+            <button class="btn btn-beta" id="btnB"><span class="marker" style="background:var(--beta)"></span>发射 β <span class="kbd">2</span></button>
+            <button class="btn btn-gamma" id="btnG"><span class="marker" style="background:var(--gamma)"></span>发射 γ <span class="kbd">3</span></button>
+            <button class="btn btn-all" id="btnAll"><span class="marker" style="background:linear-gradient(135deg,var(--alpha),var(--beta),var(--gamma))"></span>同时对比发射 <span class="kbd">Space</span></button>
+            <button class="btn btn-reset" id="btnRst"><span class="marker" style="background:#ff6b6b"></span>重置</button>
+        </section>
+        <section class="speed-control" aria-label="速度控制">
+            <div class="speed-label"><span>速度</span><span class="speed-val" id="spdDisp">1.0x</span></div>
+            <input type="range" id="spdSlider" min="0.2" max="3" step="0.1" value="1" aria-label="粒子速度">
+        </section>
+        <section class="info-cards" aria-label="粒子信息">
+            <div class="info-card" style="border-left:4px solid var(--alpha)">
+                <div class="info-card-header">
+                    <span class="info-card-icon" style="background:rgba(255,107,53,0.15);color:var(--alpha)">α</span>
+                    <div><div class="info-card-title" style="color:var(--alpha)">α 粒子</div><div class="info-card-sub">氦核 ⁴He²⁺</div></div>
+                </div>
+                <ul class="info-card-list">
+                    <li>质量大、带 +2 电荷</li>
+                    <li>电离能力：<span class="sa">最强</span></li>
+                    <li>穿透能力：<span class="sa">最弱</span></li>
+                    <li>一张纸即可挡住</li>
+                </ul>
+            </div>
+            <div class="info-card" style="border-left:4px solid var(--beta)">
+                <div class="info-card-header">
+                    <span class="info-card-icon" style="background:rgba(0,229,160,0.15);color:var(--beta)">β</span>
+                    <div><div class="info-card-title" style="color:var(--beta)">β 粒子</div><div class="info-card-sub">高速电子 e⁻</div></div>
+                </div>
+                <ul class="info-card-list">
+                    <li>质量小、带 -1 电荷</li>
+                    <li>电离能力：<span class="sb">居中</span></li>
+                    <li>穿透能力：<span class="sb">居中</span></li>
+                    <li>几毫米铝板可挡住</li>
+                </ul>
+            </div>
+            <div class="info-card" style="border-left:4px solid var(--gamma)">
+                <div class="info-card-header">
+                    <span class="info-card-icon" style="background:rgba(255,215,0,0.15);color:var(--gamma)">γ</span>
+                    <div><div class="info-card-title" style="color:var(--gamma)">γ 射线</div><div class="info-card-sub">高能光子</div></div>
+                </div>
+                <ul class="info-card-list">
+                    <li>无静止质量、不带电</li>
+                    <li>电离能力：<span class="sg">最弱</span></li>
+                    <li>穿透能力：<span class="sg">最强</span></li>
+                    <li>需几厘米铅或厚水泥墙</li>
+                </ul>
+            </div>
+        </section>
+    </aside>
+</div>
+
+<script>
+/* ============ 工具函数 ============ */
+function hexRgba(hex, a) {
+    const r = parseInt(hex.slice(1,3),16);
+    const g = parseInt(hex.slice(3,5),16);
+    const b = parseInt(hex.slice(5,7),16);
+    return 'rgba('+r+','+g+','+b+','+a+')';
+}
+function rrect(ctx,x,y,w,h,rad) {
+    const rr=Math.min(rad,w/2,h/2);
+    ctx.beginPath();
+    ctx.moveTo(x+rr,y);ctx.lineTo(x+w-rr,y);
+    ctx.quadraticCurveTo(x+w,y,x+w,y+rr);
+    ctx.lineTo(x+w,y+h-rr);
+    ctx.quadraticCurveTo(x+w,y+h,x+w-rr,y+h);
+    ctx.lineTo(x+rr,y+h);
+    ctx.quadraticCurveTo(x,y+h,x,y+h-rr);
+    ctx.lineTo(x,y+rr);
+    ctx.quadraticCurveTo(x,y,x+rr,y);
+    ctx.closePath();
+}
+
+/* ============ 画布与全局状态 ============ */
+const canvasArea = document.getElementById('canvasArea');
+const canvas = document.getElementById('simCanvas');
+const ctx = canvas.getContext('2d');
+let W = 0, H = 0;
+
+const S = {
+    particles: [],
+    ionEvents: [],
+    impacts: [],
+    pulses: [],
+    bgDots: [],
+    counts: { alpha:0, beta:0, gamma:0 },
+    speed: 1,
+    t: 0
+};
+
+/* ============ 布局 ============ */
+let L = {};
+function calcLayout() {
+    const tH = H * 0.26;
+    const gap = (H - tH*3) / 4;
+    L = {
+        tracks: [
+            { y: gap + tH/2,       h: tH, label:'α', color:'#ff6b35', bg:'rgba(255,107,53,0.03)' },
+            { y: gap*2 + tH + tH/2, h: tH, label:'β', color:'#00e5a0', bg:'rgba(0,229,160,0.03)' },
+            { y: gap*3 + tH*2 + tH/2, h: tH, label:'γ', color:'#ffd700', bg:'rgba(255,215,0,0.03)' }
+        ],
+        srcX: W * 0.10,
+        barriers: [
+            { x: W*0.36, w: Math.max(W*0.022,14), label:'纸', fill:'rgba(245,230,202,0.14)', stroke:'rgba(245,230,202,0.35)', hatch:'rgba(245,230,202,0.07)' },
+            { x: W*0.54, w: Math.max(W*0.032,20), label:'铝板', fill:'rgba(170,195,220,0.14)', stroke:'rgba(170,195,220,0.35)', hatch:'rgba(170,195,220,0.07)' },
+            { x: W*0.72, w: Math.max(W*0.048,30), label:'铅', fill:'rgba(80,80,100,0.24)', stroke:'rgba(100,100,120,0.4)', hatch:'rgba(100,100,120,0.09)' }
+        ]
+    };
+}
+
+/* ============ 背景微粒 ============ */
+function initBgDots() {
+    S.bgDots = [];
+    for (let i=0;i<40;i++) {
+        S.bgDots.push({ x:Math.random()*W, y:Math.random()*H, r:Math.random()*1.2+0.4, vx:(Math.random()-0.5)*0.08, vy:(Math.random()-0.5)*0.08, a:Math.random()*0.15+0.03 });
+    }
+}
+
+/* ============ 画布尺寸 ============ */
+function resize() {
+    const rect = canvasArea.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    W = rect.width; H = rect.height;
+    canvas.width = W*dpr; canvas.height = H*dpr;
+    canvas.style.width = W+'px'; canvas.style.height = H+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    calcLayout();
+    initBgDots();
+}
+window.addEventListener('resize', resize);
+
+/* ============ Toast ============ */
+function toast(msg) {
+    const area = document.getElementById('toastArea');
+    const el = document.createElement('div');
+    el.className = 'toast'; el.textContent = msg;
+    area.appendChild(el);
+    setTimeout(()=> el.remove(), 1400);
+}
+
+/* ============ 发射 ============ */
+function emit(type) {
+    const idx = type==='alpha'?0 : type==='beta'?1 : 2;
+    const track = L.tracks[idx];
+    const baseSpd = type==='alpha'? 3.2 : type==='beta'? 5.0 : 7.5;
+    S.particles.push({
+        type, idx,
+        x: L.srcX, y: track.y,
+        baseSpeed: baseSpd,
+        phase: 'fly',
+        ionCnt: 0,
+        trail: [],
+        stopT: 0,
+        waveOff: Math.random() * Math.PI * 2
+    });
+    S.pulses.push({ x:L.srcX, y:track.y, r:6, a:1, color:track.color });
+}
+function emitAll() { emit('alpha'); emit('beta'); emit('gamma'); toast('同时发射 α / β / γ'); }
+function resetSim() {
+    S.particles=[]; S.ionEvents=[]; S.impacts=[]; S.pulses=[];
+    S.counts={alpha:0,beta:0,gamma:0};
+    updCounters(); toast('已重置');
+}
+function updCounters() {
+    document.getElementById('cntA').textContent = S.counts.alpha;
+    document.getElementById('cntB').textContent = S.counts.beta;
+    document.getElementById('cntG').textContent = S.counts.gamma;
+}
+
+/* ============ 电离事件 ============ */
+function createIonEvent(x, y, color, pType) {
+    const side = Math.random() > 0.5 ? 1 : -1;
+    const angle = side * (Math.PI*0.2 + Math.random()*Math.PI*0.6);
+    const eSpd = 1.5 + Math.random()*2.2;
+    S.ionEvents.push({
+        x, y, color, pType, age: 0,
+        flash: { r: 2, a: 1 },
+        electron: {
+            x, y,
+            vx: Math.cos(angle)*eSpd,
+            vy: Math.sin(angle)*eSpd,
+            a: 1,
+            trail: [{x, y}]
+        },
+        positiveIon: { a: 0 }
+    });
+}
+
+/* ============ 撞击效果 ============ */
+function spawnImpact(x, y, color) {
+    const frags = [];
+    for (let i=0;i<22;i++) {
+        const ang = Math.PI*2/22*i + Math.random()*0.3;
+        const spd = 2 + Math.random()*4;
+        frags.push({ x, y, vx:Math.cos(ang)*spd, vy:Math.sin(ang)*spd, r:Math.random()*3+1 });
+    }
+    S.impacts.push({ x, y, rings:[{r:4,a:1},{r:2,a:0.8},{r:1,a:0.5}], frags, color });
+    // 撞击点额外电离
+    const track = L.tracks.find(t=>t.color===color);
+    const tH = track ? track.h : 60;
+    for (let i=0;i<8;i++) {
+        createIonEvent(x+(Math.random()-0.5)*12, y+(Math.random()-0.5)*tH*0.4, color, 'impact');
+    }
+}
+
+/* ============ 更新 ============ */
+function update() {
+    S.t++;
+    const spd = S.speed;
+
+    S.bgDots.forEach(p => {
+        p.x+=p.vx; p.y+=p.vy;
+        if(p.x<0)p.x=W; if(p.x>W)p.x=0;
+        if(p.y<0)p.y=H; if(p.y>H)p.y=0;
+    });
+
+    S.pulses.forEach(p => { p.r+=2.5; p.a-=0.025; });
+    S.pulses = S.pulses.filter(p => p.a>0);
+
+    S.particles.forEach(p => {
+        if (p.phase==='stop') {
+            p.stopT++;
+            if (p.stopT>100) p.phase='done';
+            if (p.trail.length>0 && S.t%3===0) p.trail.shift();
+            return;
+        }
+        if (p.phase==='done') {
+            if (p.trail.length>0) p.trail.shift();
+            return;
+        }
+
+        const track = L.tracks[p.idx];
+        // 匀速飞行
+        const v = p.baseSpeed * spd;
+        p.trail.push({ x:p.x, y:p.y });
+        if (p.trail.length>65) p.trail.shift();
+        p.x += v;
+
+        let inBarrier = false;
+        L.barriers.forEach(b => { if(p.x>=b.x && p.x<=b.x+b.w) inBarrier=true; });
+
+        let baseP = p.type==='alpha'? 0.22 : p.type==='beta'? 0.07 : 0.012;
+        if (inBarrier) baseP *= 3;
+        // 布拉格峰效应
+        if (p.type==='alpha') {
+            const dist = L.barriers[0].x - p.x;
+            if (dist>0 && dist<90) baseP *= 1 + (90-dist)/35;
+        }
+        if (p.type==='beta') {
+            const dist = L.barriers[1].x - p.x;
+            if (dist>0 && dist<70) baseP *= 1 + (70-dist)/50;
+        }
+
+        if (Math.random() < baseP) {
+            const offY = (Math.random()-0.5)*track.h*0.45;
+            createIonEvent(p.x, track.y+offY, track.color, p.type);
+            p.ionCnt++;
+            S.counts[p.type]++;
+        }
+
+        if (p.type==='alpha' && p.x>=L.barriers[0].x) {
+            p.x=L.barriers[0].x; p.phase='stop'; p.stopT=0;
+            spawnImpact(p.x, p.y, track.color);
+        } else if (p.type==='beta' && p.x>=L.barriers[1].x) {
+            p.x=L.barriers[1].x; p.phase='stop'; p.stopT=0;
+            spawnImpact(p.x, p.y, track.color);
+        } else if (p.type==='gamma' && p.x>W-10) {
+            p.phase='done';
+        }
+    });
+    S.particles = S.particles.filter(p => !(p.phase==='done' && p.trail.length===0));
+
+    // 电离事件
+    S.ionEvents.forEach(evt => {
+        evt.age++;
+        evt.flash.r += 1.8;
+        evt.flash.a -= 0.06;
+        if (evt.flash.a<0) evt.flash.a=0;
+        if (evt.electron.a>0) {
+            evt.electron.x += evt.electron.vx;
+            evt.electron.y += evt.electron.vy;
+            evt.electron.vx *= 0.96;
+            evt.electron.vy *= 0.96;
+            evt.electron.a -= 0.018;
+            evt.electron.trail.push({x:evt.electron.x,y:evt.electron.y});
+            if (evt.electron.trail.length>12) evt.electron.trail.shift();
+        }
+        if (evt.flash.a<=0.1) {
+            evt.positiveIon.a += 0.06;
+            if (evt.positiveIon.a>1) evt.positiveIon.a=1;
+        }
+        if (evt.age>45) evt.positiveIon.a -= 0.01;
+    });
+    S.ionEvents = S.ionEvents.filter(evt => evt.flash.a>0 || evt.electron.a>0 || evt.positiveIon.a>0);
+    if (S.ionEvents.length>350) S.ionEvents.splice(0, S.ionEvents.length-350);
+
+    // 撞击
+    S.impacts.forEach(ie => {
+        ie.rings.forEach(ring => { ring.r+=3; ring.a-=0.018; });
+        ie.rings = ie.rings.filter(ring => ring.a>0);
+        ie.frags.forEach(f => { f.x+=f.vx; f.y+=f.vy; f.vx*=0.94; f.vy*=0.94; });
+    });
+    S.impacts = S.impacts.filter(ie => ie.rings.length>0);
+
+    updCounters();
+}
+
+/* ============ 绘制 ============ */
+
+function drawBg() {
+    const g = ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#060a14');
+    g.addColorStop(0.5,'#080e1a');
+    g.addColorStop(1,'#060a14');
+    ctx.fillStyle=g;
+    ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(50,70,110,0.04)';
+    ctx.lineWidth=1;
+    const gs=60;
+    for(let x=0;x<W;x+=gs){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+    for(let y=0;y<H;y+=gs){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    S.bgDots.forEach(p=>{
+        ctx.fillStyle='rgba(140,160,200,'+p.a+')';
+        ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
+    });
+}
+
+function drawTracks() {
+    L.tracks.forEach(track=>{
+        const yt=track.y-track.h/2;
+        ctx.fillStyle=track.bg;
+        rrect(ctx,16,yt,W-32,track.h,8);ctx.fill();
+        ctx.strokeStyle='rgba(255,255,255,0.03)';
+        ctx.lineWidth=1;
+        rrect(ctx,16,yt,W-32,track.h,8);ctx.stroke();
+        ctx.setLineDash([4,10]);
+        ctx.strokeStyle=hexRgba(track.color,0.07);
+        ctx.beginPath();ctx.moveTo(L.srcX+24,track.y);ctx.lineTo(W-24,track.y);ctx.stroke();
+        ctx.setLineDash([]);
+        // 轨道标签——大号
+        ctx.font='900 30px Orbitron';
+        ctx.fillStyle=hexRgba(track.color,0.65);
+        ctx.textAlign='center';
+        ctx.textBaseline='middle';
+        ctx.fillText(track.label,48,track.y);
+    });
+}
+
+function drawSource() {
+    L.tracks.forEach((track,i)=>{
+        const sx=L.srcX,sy=track.y;
+        const pulse=Math.sin(S.t*0.04+i)*0.2+0.8;
+        const g=ctx.createRadialGradient(sx,sy,0,sx,sy,36);
+        g.addColorStop(0,hexRgba(track.color,0.22));
+        g.addColorStop(1,hexRgba(track.color,0));
+        ctx.fillStyle=g;
+        ctx.beginPath();ctx.arc(sx,sy,36*pulse,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle=hexRgba(track.color,0.3);
+        ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.arc(sx,sy,16*pulse,0,Math.PI*2);ctx.stroke();
+        ctx.fillStyle=track.color;
+        ctx.beginPath();ctx.arc(sx,sy,7,0,Math.PI*2);ctx.fill();
+    });
+}
+
+function drawPulses() {
+    S.pulses.forEach(p=>{
+        ctx.strokeStyle=hexRgba(p.color,p.a*0.6);
+        ctx.lineWidth=2.5*p.a;
+        ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.stroke();
+    });
+}
+
+function drawBarriers() {
+    L.barriers.forEach(b=>{
+        ctx.fillStyle=b.fill;
+        ctx.fillRect(b.x,8,b.w,H-16);
+        ctx.save();
+        ctx.beginPath();ctx.rect(b.x,8,b.w,H-16);ctx.clip();
+        ctx.strokeStyle=b.hatch;
+        ctx.lineWidth=0.7;
+        const step=10;
+        for(let y=-H;y<H*2;y+=step){ctx.beginPath();ctx.moveTo(b.x,y);ctx.lineTo(b.x+b.w,y+b.w);ctx.stroke();}
+        ctx.restore();
+        ctx.strokeStyle=b.stroke;
+        ctx.lineWidth=1.5;
+        ctx.strokeRect(b.x,8,b.w,H-16);
+        // 阻挡层标签——大号
+        ctx.font='700 18px "Noto Sans SC"';
+        ctx.fillStyle=b.stroke;
+        ctx.textAlign='center';
+        ctx.textBaseline='top';
+        ctx.fillText(b.label,b.x+b.w/2,14);
+    });
+}
+
+function drawIonEvents() {
+    S.ionEvents.forEach(evt=>{
+        // 1. 闪光爆发
+        if (evt.flash.a>0) {
+            const fg=ctx.createRadialGradient(evt.x,evt.y,0,evt.x,evt.y,evt.flash.r);
+            fg.addColorStop(0,'rgba(255,255,255,'+evt.flash.a*0.75+')');
+            fg.addColorStop(0.4,hexRgba(evt.color,evt.flash.a*0.4));
+            fg.addColorStop(1,hexRgba(evt.color,0));
+            ctx.fillStyle=fg;
+            ctx.beginPath();ctx.arc(evt.x,evt.y,evt.flash.r,0,Math.PI*2);ctx.fill();
+        }
+        // 2. 弹出电子 e⁻
+        const el=evt.electron;
+        if (el.a>0) {
+            // 尾迹
+            if (el.trail.length>1) {
+                for(let i=1;i<el.trail.length;i++){
+                    const a=(i/el.trail.length)*el.a*0.4;
+                    ctx.strokeStyle='rgba(130,190,255,'+a+')';
+                    ctx.lineWidth=1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(el.trail[i-1].x,el.trail[i-1].y);
+                    ctx.lineTo(el.trail[i].x,el.trail[i].y);
+                    ctx.stroke();
+                }
+            }
+            // 发光
+            const eg=ctx.createRadialGradient(el.x,el.y,0,el.x,el.y,10);
+            eg.addColorStop(0,'rgba(130,190,255,'+el.a*0.45+')');
+            eg.addColorStop(1,'rgba(130,190,255,0)');
+            ctx.fillStyle=eg;
+            ctx.beginPath();ctx.arc(el.x,el.y,10,0,Math.PI*2);ctx.fill();
+            // 本体
+            ctx.fillStyle='rgba(180,220,255,'+el.a+')';
+            ctx.beginPath();ctx.arc(el.x,el.y,3,0,Math.PI*2);ctx.fill();
+            // "−" 号
+            ctx.strokeStyle='rgba(100,180,255,'+el.a*0.75+')';
+            ctx.lineWidth=1.8;
+            ctx.beginPath();
+            ctx.moveTo(el.x-4.5,el.y);ctx.lineTo(el.x+4.5,el.y);
+            ctx.stroke();
+        }
+        // 3. 正离子
+        const pi=evt.positiveIon;
+        if (pi.a>0) {
+            const pg=ctx.createRadialGradient(evt.x,evt.y,0,evt.x,evt.y,10);
+            pg.addColorStop(0,hexRgba(evt.color,pi.a*0.3));
+            pg.addColorStop(1,hexRgba(evt.color,0));
+            ctx.fillStyle=pg;
+            ctx.beginPath();ctx.arc(evt.x,evt.y,10,0,Math.PI*2);ctx.fill();
+            // "+" 号
+            ctx.strokeStyle=hexRgba(evt.color,pi.a*0.85);
+            ctx.lineWidth=2;
+            ctx.beginPath();
+            ctx.moveTo(evt.x-4.5,evt.y);ctx.lineTo(evt.x+4.5,evt.y);
+            ctx.moveTo(evt.x,evt.y-4.5);ctx.lineTo(evt.x,evt.y+4.5);
+            ctx.stroke();
+        }
+    });
+}
+
+function drawImpacts() {
+    S.impacts.forEach(ie=>{
+        ie.rings.forEach(ring=>{
+            if(ring.a<=0)return;
+            ctx.strokeStyle=hexRgba(ie.color,ring.a*0.55);
+            ctx.lineWidth=3*ring.a;
+            ctx.beginPath();ctx.arc(ie.x,ie.y,ring.r,0,Math.PI*2);ctx.stroke();
+        });
+        ie.frags.forEach(f=>{
+            ctx.fillStyle=hexRgba(ie.color,0.55);
+            ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();
+        });
+    });
+}
+
+function drawParticles() {
+    S.particles.forEach(p=>{
+        const track=L.tracks[p.idx];
+        // 尾迹
+        if (p.trail.length>1) {
+            if (p.type==='gamma') {
+                ctx.strokeStyle=hexRgba(track.color,0.35);
+                ctx.lineWidth=2.5;
+                ctx.beginPath();
+                for(let i=0;i<p.trail.length;i++){
+                    const pt=p.trail[i];
+                    const wave=Math.sin(pt.x*0.05+p.waveOff+S.t*0.08)*10;
+                    if(i===0)ctx.moveTo(pt.x,pt.y+wave);
+                    else ctx.lineTo(pt.x,pt.y+wave);
+                }
+                ctx.stroke();
+            } else {
+                for(let i=1;i<p.trail.length;i++){
+                    const a=(i/p.trail.length)*0.5;
+                    ctx.strokeStyle=hexRgba(track.color,a);
+                    ctx.lineWidth=(i/p.trail.length)*(p.type==='alpha'?7:4);
+                    ctx.beginPath();
+                    ctx.moveTo(p.trail[i-1].x,p.trail[i-1].y);
+                    ctx.lineTo(p.trail[i].x,p.trail[i].y);
+                    ctx.stroke();
+                }
+            }
+        }
+        // 粒子本体
+        if (p.phase==='fly') {
+            let drawY=p.y;
+            if(p.type==='gamma') drawY=p.y+Math.sin(p.x*0.05+p.waveOff+S.t*0.08)*10;
+
+            // 外发光
+            const pg=ctx.createRadialGradient(p.x,drawY,0,p.x,drawY,30);
+            pg.addColorStop(0,hexRgba(track.color,0.3));
+            pg.addColorStop(1,hexRgba(track.color,0));
+            ctx.fillStyle=pg;
+            ctx.beginPath();ctx.arc(p.x,drawY,30,0,Math.PI*2);ctx.fill();
+
+            // 核心圆
+            ctx.fillStyle=track.color;
+            const coreR=p.type==='alpha'?8:p.type==='beta'?5:3.5;
+            ctx.beginPath();ctx.arc(p.x,drawY,coreR,0,Math.PI*2);ctx.fill();
+
+            // α +2
+            if(p.type==='alpha'){
+                ctx.font='900 10px Orbitron';
+                ctx.fillStyle='#fff';
+                ctx.textAlign='center';ctx.textBaseline='middle';
+                ctx.fillText('+2',p.x,drawY+0.5);
+            }
+            // β -1
+            if(p.type==='beta'){
+                ctx.font='900 8px Orbitron';
+                ctx.fillStyle='#fff';
+                ctx.textAlign='center';ctx.textBaseline='middle';
+                ctx.fillText('-1',p.x,drawY+0.5);
+            }
+        } else if (p.phase==='stop') {
+            const fadeA=Math.max(0,1-p.stopT/70);
+            if(fadeA>0){
+                ctx.globalAlpha=fadeA;
+                const rg=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,20);
+                rg.addColorStop(0,hexRgba(track.color,0.3));
+                rg.addColorStop(1,hexRgba(track.color,0));
+                ctx.fillStyle=rg;
+                ctx.beginPath();ctx.arc(p.x,p.y,20,0,Math.PI*2);ctx.fill();
+                ctx.strokeStyle=hexRgba(track.color,0.9);
+                ctx.lineWidth=2.8;
+                const s=9;
+                ctx.beginPath();
+                ctx.moveTo(p.x-s,p.y-s);ctx.lineTo(p.x+s,p.y+s);
+                ctx.moveTo(p.x+s,p.y-s);ctx.lineTo(p.x-s,p.y+s);
+                ctx.stroke();
+                ctx.globalAlpha=1;
+            }
+        }
+    });
+}
+
+/** 穿透距离指示条 */
+function drawPenetrationIndicators() {
+    const startX=L.srcX+30;
+    const endX=W-24;
+    const totalLen=endX-startX;
+    L.tracks.forEach((track,i)=>{
+        const y=track.y+track.h/2+14;
+        ctx.strokeStyle=hexRgba(track.color,0.08);
+        ctx.lineWidth=3;
+        ctx.beginPath();ctx.moveTo(startX,y);ctx.lineTo(endX,y);ctx.stroke();
+        let penX;
+        if(i===0) penX=L.barriers[0].x;
+        else if(i===1) penX=L.barriers[1].x;
+        else penX=endX;
+        const grad=ctx.createLinearGradient(startX,y,penX,y);
+        grad.addColorStop(0,hexRgba(track.color,0.5));
+        grad.addColorStop(1,hexRgba(track.color,0.12));
+        ctx.strokeStyle=grad;
+        ctx.lineWidth=4;
+        ctx.beginPath();ctx.moveTo(startX,y);ctx.lineTo(penX,y);ctx.stroke();
+        ctx.fillStyle=track.color;
+        ctx.beginPath();ctx.arc(penX,y,4,0,Math.PI*2);ctx.fill();
+        const pct=Math.round(((penX-startX)/totalLen)*100);
+        ctx.font='600 13px "Noto Sans SC"';
+        ctx.fillStyle=hexRgba(track.color,0.6);
+        ctx.textAlign='right';ctx.textBaseline='middle';
+        ctx.fillText(pct+'%',penX-8,y-8);
+    });
+}
+
+/* ============ 主渲染 ============ */
+function render() {
+    drawBg();
+    drawTracks();
+    drawBarriers();
+    drawPenetrationIndicators();
+    drawSource();
+    drawPulses();
+    drawIonEvents();
+    drawImpacts();
+    drawParticles();
+}
+
+/* ============ 主循环 ============ */
+function loop() {
+    update();
+    render();
+    requestAnimationFrame(loop);
+}
+
+/* ============ 事件绑定 ============ */
+document.getElementById('btnA').addEventListener('click',()=>emit('alpha'));
+document.getElementById('btnB').addEventListener('click',()=>emit('beta'));
+document.getElementById('btnG').addEventListener('click',()=>emit('gamma'));
+document.getElementById('btnAll').addEventListener('click',emitAll);
+document.getElementById('btnRst').addEventListener('click',resetSim);
+document.getElementById('spdSlider').addEventListener('input',function(){
+    S.speed=parseFloat(this.value);
+    document.getElementById('spdDisp').textContent=S.speed.toFixed(1)+'x';
+});
+document.addEventListener('keydown',e=>{
+    if(e.key==='1'){emit('alpha');e.preventDefault();}
+    else if(e.key==='2'){emit('beta');e.preventDefault();}
+    else if(e.key==='3'){emit('gamma');e.preventDefault();}
+    else if(e.key===' '){emitAll();e.preventDefault();}
+});
+
+/* ============ 启动 ============ */
+resize();
+loop();
+</script>
+</body>
+</html>

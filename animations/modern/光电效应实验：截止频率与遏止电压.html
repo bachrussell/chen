@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>光电效应 · 陈老师课堂</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet"></noscript>
+<style>
+/* ===== 陈老师课堂 液态玻璃风 UI 模板 ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { overflow: hidden; background: #f8f5f0; font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif; color: #2c2a26; }
+#scene { position: fixed; top: 0; left: 0; width: 100%; height: 100%; cursor: default; display: block; }
+
+/* === Apple Liquid Glass 液态玻璃风 === */
+.liquid-glass {
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: url(#liquidGlassFilter) blur(2px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.35);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12), inset 0 1px 1px rgba(255,255,255,0.5), inset 0 -1px 1px rgba(255,255,255,0.1);
+    border-radius: 18px;
+    position: relative;
+    overflow: hidden;
+}
+.liquid-glass::before {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%, rgba(255,255,255,0.15) 100%);
+    mix-blend-mode: overlay;
+}
+
+#title-bar {
+    position: fixed; top: 0; left: 0; right: 0; height: 48px;
+    background: rgba(255,255,255,0.55);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    display: flex; align-items: center; padding: 0 20px; z-index: 10;
+    border-bottom: 1px solid rgba(255,255,255,0.4);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.5) inset, 0 4px 16px rgba(0,0,0,0.06);
+}
+#title-bar h1 { font-family: "Noto Serif SC", "Songti SC", serif; font-size: 18px; font-weight: 700; color: #2c2a26; letter-spacing: 2px; }
+/* 艺术LOGO: 右上角 圆形渐变徽章 + 衬线竖排校名 */
+#brand-logo {
+    margin-left: auto; display: flex; align-items: center; gap: 10px;
+    padding: 4px 14px 4px 6px; position: relative; cursor: default;
+    border-radius: 22px;
+    background: linear-gradient(135deg, rgba(61,90,128,0.12), rgba(224,122,95,0.10));
+    border: 1px solid rgba(255,255,255,0.5);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08), inset 0 1px 1px rgba(255,255,255,0.6);
+}
+#brand-logo .seal {
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; position: relative;
+    background: radial-gradient(circle at 35% 30%, #6b8db8, #3d5a80 60%, #2c4a6b);
+    box-shadow: 0 2px 6px rgba(61,90,128,0.45), inset 0 1px 2px rgba(255,255,255,0.5), inset 0 -2px 3px rgba(0,0,0,0.25);
+    display: flex; align-items: center; justify-content: center;
+}
+#brand-logo .seal::after {
+    content: '陈'; position: absolute; font-family: "Noto Serif SC", serif; font-weight: 700;
+    font-size: 16px; color: #f8f5f0; text-shadow: 0 1px 1px rgba(0,0,0,0.4);
+}
+#brand-logo .brand-text {
+    display: flex; flex-direction: column; line-height: 1.15;
+}
+#brand-logo .brand-text .school {
+    font-family: "Noto Serif SC", serif; font-size: 13px; font-weight: 700; color: #2c2a26; letter-spacing: 2px;
+}
+#brand-logo .brand-text .teacher {
+    font-size: 10px; color: #5c5852; letter-spacing: 1px; margin-top: 1px;
+}
+
+#controls {
+    position: fixed; top: 60px; right: 16px; width: 260px; z-index: 10;
+    padding: 16px; max-height: calc(100vh - 100px); overflow-y: auto;
+}
+#controls.liquid-glass { background: rgba(255,255,255,0.25); }
+#controls::-webkit-scrollbar { width: 4px; }
+#controls::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.4); border-radius: 2px; }
+.ctrl-section { margin-bottom: 12px; position: relative; z-index: 1; }
+.ctrl-section:last-child { margin-bottom: 0; }
+.ctrl-label { font-size: 12px; color: #2c2a26; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+.ctrl-label span.val { color: #3d5a80; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ctrl-divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(0,0,0,0.12), transparent); margin: 10px 0; }
+.toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-size: 13px; color: #2c2a26; }
+.toggle-row .dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; flex-shrink: 0; }
+.toggle-row .label-text { flex: 1; display: flex; align-items: center; }
+
+/* 液态玻璃开关: Lip 曲面 */
+.toggle-switch { position: relative; width: 44px; height: 26px; cursor: pointer; flex-shrink: 0; }
+.toggle-switch input { display: none; }
+.toggle-track {
+    position: absolute; inset: 0; background: rgba(255,255,255,0.25);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-radius: 13px; transition: background 0.3s;
+    border: 1px solid rgba(255,255,255,0.4);
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.08);
+}
+.toggle-switch input:checked + .toggle-track { background: rgba(61,90,128,0.6); }
+.toggle-knob {
+    position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+    background: linear-gradient(145deg, #ffffff, #f0f0f0);
+    border-radius: 50%; transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25), inset 0 1px 1px rgba(255,255,255,0.8);
+}
+.toggle-switch input:checked ~ .toggle-knob { left: 21px; }
+
+.btn-row { display: flex; gap: 6px; margin-top: 4px; }
+/* 液态玻璃按钮: 凸面玻璃 */
+.ctrl-btn {
+    flex: 1; padding: 7px 0;
+    border: 1px solid rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    color: #2c2a26; border-radius: 12px;
+    cursor: pointer; font-size: 12px; font-weight: 600;
+    transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+    font-family: inherit; white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06), inset 0 1px 1px rgba(255,255,255,0.5);
+    position: relative; overflow: hidden;
+}
+.ctrl-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0.3) 0%, transparent 50%); pointer-events: none; }
+.ctrl-btn:hover { background: rgba(255,255,255,0.35); box-shadow: 0 4px 16px rgba(0,0,0,0.12), inset 0 1px 1px rgba(255,255,255,0.6); }
+.ctrl-btn:active { transform: translateY(1px); box-shadow: 0 1px 4px rgba(0,0,0,0.08), inset 0 1px 1px rgba(255,255,255,0.4); }
+.ctrl-btn.active { background: rgba(61,90,128,0.7); border-color: rgba(255,255,255,0.5); color: #fffef9; box-shadow: 0 4px 16px rgba(61,90,128,0.4), inset 0 1px 1px rgba(255,255,255,0.4); }
+
+#info-panel {
+    position: fixed; bottom: 16px; left: 16px; z-index: 10;
+    padding: 14px 18px;
+    min-width: 230px; max-width: 300px; max-height: calc(100vh - 120px); overflow-y: auto;
+}
+#info-panel.liquid-glass { background: rgba(255,255,255,0.25); }
+#info-panel h3 { font-family: "Noto Serif SC", "Songti SC", serif; font-size: 13px; color: #2c2a26; margin-bottom: 8px; font-weight: 700; position: relative; z-index: 1; }
+.info-row { display: flex; justify-content: space-between; padding: 2px 0; font-size: 12px; position: relative; z-index: 1; }
+.info-row .info-label { color: #5c5852; font-weight: 600; }
+.info-row .info-val { color: #3d5a80; font-weight: 700; font-variant-numeric: tabular-nums; }
+#status-text { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(0,0,0,0.08); font-size: 12px; line-height: 1.6; color: #2c2a26; position: relative; z-index: 1; }
+#status-text b { color: #e07a5f; }
+
+#preset-bar {
+    position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 10;
+    padding: 6px 8px; display: flex; gap: 4px; flex-wrap: wrap; max-width: 90vw;
+}
+#preset-bar.liquid-glass { background: rgba(255,255,255,0.25); }
+#preset-bar .preset-btn {
+    padding: 5px 9px; border: 1px solid rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    color: #2c2a26; border-radius: 12px;
+    cursor: pointer; font-size: 11px; font-weight: 600; font-family: inherit; white-space: nowrap;
+    transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05), inset 0 1px 1px rgba(255,255,255,0.5);
+    position: relative; overflow: hidden;
+}
+#preset-bar .preset-btn:hover { background: rgba(255,255,255,0.35); box-shadow: 0 4px 12px rgba(0,0,0,0.1), inset 0 1px 1px rgba(255,255,255,0.6); }
+#preset-bar .preset-btn.active { background: rgba(61,90,128,0.7); border-color: rgba(255,255,255,0.5); color: #fffef9; box-shadow: 0 4px 12px rgba(61,90,128,0.4), inset 0 1px 1px rgba(255,255,255,0.4); }
+
+#playback-bar {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 10;
+    padding: 7px 12px; display: flex; align-items: center; gap: 6px;
+}
+#playback-bar.liquid-glass { background: rgba(255,255,255,0.25); }
+#playback-bar .ctrl-btn { padding: 6px 9px; flex: none; min-width: 36px; }
+.speed-group { display: flex; gap: 3px; margin-left: 4px; }
+
+/* 滑块 */
+.slider-row { margin-bottom: 10px; position: relative; z-index: 1; }
+.slider-row .ctrl-label { margin-bottom: 5px; }
+.ctrl-slider {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 6px;
+    background: rgba(0,0,0,0.1); border-radius: 3px;
+    outline: none; cursor: pointer;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+}
+.ctrl-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 18px; height: 18px;
+    background: linear-gradient(145deg, #ffffff, #e8e8e8);
+    border: 1px solid rgba(255,255,255,0.6); border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25), inset 0 1px 1px rgba(255,255,255,0.8);
+    transition: transform 0.1s;
+}
+.ctrl-slider::-webkit-slider-thumb:hover { transform: scale(1.1); }
+.ctrl-slider::-moz-range-thumb {
+    width: 18px; height: 18px;
+    background: linear-gradient(145deg, #ffffff, #e8e8e8);
+    border: 1px solid rgba(255,255,255,0.6); border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25), inset 0 1px 1px rgba(255,255,255,0.8);
+}
+
+/* 下拉选择 */
+.ctrl-select {
+    width: 100%; padding: 7px 10px;
+    background: rgba(255,255,255,0.25);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    color: #2c2a26;
+    border: 1px solid rgba(255,255,255,0.4); border-radius: 10px;
+    font-size: 13px; cursor: pointer; font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.3);
+}
+.ctrl-select:hover { border-color: rgba(61,90,128,0.5); background: rgba(255,255,255,0.35); }
+.ctrl-select:focus { outline: none; border-color: #3d5a80; box-shadow: 0 0 0 3px rgba(61,90,128,0.15), inset 0 1px 1px rgba(255,255,255,0.4); }
+
+/* 加载遮罩 */
+#loading-overlay { position: fixed; inset: 0; z-index: 9999; background: #f8f5f0; display: flex; align-items: center; justify-content: center; transition: opacity 0.5s; }
+#loading-overlay.hidden { opacity: 0; pointer-events: none; }
+.loader-box { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.loader-box span { font-family: "Noto Serif SC", serif; font-size: 14px; color: #5c5852; letter-spacing: 2px; }
+.loader-bar { width: 220px; height: 4px; background: rgba(44,42,38,0.15); border-radius: 2px; overflow: hidden; }
+.loader-fill { height: 100%; width: 0%; background: #3d5a80; border-radius: 2px; transition: width 0.3s; }
+
+@media (max-width: 600px) {
+    #controls { width: 200px; }
+    #info-panel { min-width: 160px; max-width: 200px; }
+}
+</style>
+</head>
+<body>
+
+<!-- SVG displacement filter: Liquid Glass 折射效果 (仅 Chromium 支持) -->
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+  <filter id="liquidGlassFilter" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="3" result="noise"/>
+    <feGaussianBlur in="noise" stdDeviation="2" result="blurred"/>
+    <feDisplacementMap in="SourceGraphic" in2="blurred" scale="35" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<div id="loading-overlay">
+    <div class="loader-box">
+        <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
+        <span>加载中…</span>
+    </div>
+</div>
+
+<canvas id="scene"></canvas>
+
+<div id="title-bar">
+    <h1>光 电 效 应 · 演示实验</h1>
+    <div id="brand-logo" title="宜兴一中 陈老师">
+        <div class="seal"></div>
+        <div class="brand-text">
+            <span class="school">宜 兴 一 中</span>
+            <span class="teacher">陈 老 师 课 堂</span>
+        </div>
+    </div>
+</div>
+
+<div id="preset-bar" class="liquid-glass">
+    <button class="preset-btn" data-preset="stop">遏制电压</button>
+    <button class="preset-btn" data-preset="saturate">饱和电流</button>
+    <button class="preset-btn" data-preset="cutoff">截止频率</button>
+    <button class="preset-btn" data-preset="reset">复 位</button>
+</div>
+
+<div id="controls" class="liquid-glass">
+    <div class="ctrl-section">
+        <div class="ctrl-label">入射光参数 <span class="val">频率·强度</span></div>
+        <div class="slider-row">
+            <div class="ctrl-label">光的频率 ν <span class="val" id="v-freq">7.0 ×10¹⁴ Hz</span></div>
+            <input type="range" class="ctrl-slider" id="slider-freq" min="3" max="10" step="0.1" value="7">
+        </div>
+        <div class="slider-row">
+            <div class="ctrl-label">光的强度 I <span class="val" id="v-intensity">2.0</span></div>
+            <input type="range" class="ctrl-slider" id="slider-intensity" min="0.2" max="10" step="0.1" value="2">
+        </div>
+    </div>
+    <div class="ctrl-divider"></div>
+    <div class="ctrl-section">
+        <div class="ctrl-label">外加电压 <span class="val">A→K</span></div>
+        <div class="slider-row">
+            <div class="ctrl-label">电压 U <span class="val" id="v-voltage">0.0 V</span></div>
+            <input type="range" class="ctrl-slider" id="slider-voltage" min="-5" max="10" step="0.1" value="0">
+        </div>
+    </div>
+    <div class="ctrl-divider"></div>
+    <div class="ctrl-section">
+        <div class="ctrl-label">阴极(K)金属材料 <span class="val" id="v-metal">铯 W=1.90eV</span></div>
+        <select id="select-metal" class="ctrl-select">
+            <option value="0">铯 Cs (逸出功 1.90 eV)</option>
+            <option value="1">钾 K (逸出功 2.25 eV)</option>
+            <option value="2">钠 Na (逸出功 2.28 eV)</option>
+            <option value="3">锌 Zn (逸出功 3.63 eV)</option>
+        </select>
+    </div>
+    <div class="ctrl-divider"></div>
+    <div class="ctrl-section">
+        <div class="ctrl-label">显示选项 <span class="val">轨迹</span></div>
+        <div class="toggle-row">
+            <span class="label-text"><span class="dot" style="background:#3d5a80"></span>显示电子轨迹</span>
+            <label class="toggle-switch">
+                <input type="checkbox" id="tog-trail">
+                <span class="toggle-track"></span>
+                <span class="toggle-knob"></span>
+            </label>
+        </div>
+    </div>
+    <div class="ctrl-divider"></div>
+    <div class="ctrl-section">
+        <div class="ctrl-label">教学演示 <span class="val">一键场景</span></div>
+        <div class="btn-row">
+            <button class="ctrl-btn" data-preset="stop">遏制电压</button>
+            <button class="ctrl-btn" data-preset="saturate">饱和电流</button>
+        </div>
+        <div class="btn-row">
+            <button class="ctrl-btn" data-preset="cutoff">截止频率</button>
+            <button class="ctrl-btn" data-preset="reset">复 位</button>
+        </div>
+    </div>
+    <div class="ctrl-divider"></div>
+    <div class="ctrl-section">
+        <div class="ctrl-label">参数存档 <span class="val">本地文件</span></div>
+        <div class="btn-row">
+            <button class="ctrl-btn" id="btn-save">💾 保存</button>
+            <button class="ctrl-btn" id="btn-load">📂 加载</button>
+        </div>
+        <div class="btn-row">
+            <button class="ctrl-btn" id="btn-reset-view">重置视图</button>
+            <button class="ctrl-btn" id="btn-fullscreen">⛶ 全屏</button>
+        </div>
+    </div>
+</div>
+
+<div id="info-panel" class="liquid-glass">
+    <h3>实时参数</h3>
+    <div class="info-row"><span class="info-label">频率 ν</span><span class="info-val" id="i-freq">7.0 ×10¹⁴Hz</span></div>
+    <div class="info-row"><span class="info-label">光强 I</span><span class="info-val" id="i-intensity">2.0</span></div>
+    <div class="info-row"><span class="info-label">电压 U</span><span class="info-val" id="i-voltage">0.0 V</span></div>
+    <div class="info-row"><span class="info-label">金属 W</span><span class="info-val" id="i-metal">铯 1.90eV</span></div>
+    <div class="info-row"><span class="info-label">截止频率 ν₀</span><span class="info-val" id="i-cutoff">4.59 ×10¹⁴Hz</span></div>
+    <div class="info-row"><span class="info-label">最大动能 Ek</span><span class="info-val" id="i-ek">0.00 eV</span></div>
+    <div class="info-row"><span class="info-label">遏制电压 Uc</span><span class="info-val" id="i-uc">0.00 V</span></div>
+    <div class="info-row"><span class="info-label">饱和电压 Usat</span><span class="info-val" id="i-usat">0.00 V</span></div>
+    <div class="info-row"><span class="info-label">电流 I</span><span class="info-val" id="i-current">0.00</span></div>
+    <div id="status-text">调节参数观察光电效应现象 →</div>
+</div>
+
+<div id="playback-bar" class="liquid-glass">
+    <button class="ctrl-btn active" id="btn-play">⏸ 暂停</button>
+    <button class="ctrl-btn" id="btn-reset">↺ 重置</button>
+    <div class="speed-group">
+        <button class="ctrl-btn" data-speed="0.5">0.5×</button>
+        <button class="ctrl-btn active" data-speed="1">1×</button>
+        <button class="ctrl-btn" data-speed="2">2×</button>
+    </div>
+</div>
+
+<script>
+// ============= 状态 =============
+let params = { freq: 7.0, intensity: 2.0, voltage: 0.0, cutoff: 4.59 };
+let metalIndex = 0;
+let showTrail = false;
+let playing = true;
+let speed = 1;
+
+const metals = [
+  { name: '铯 Cs', W: 1.90, cutoff: 4.59 },
+  { name: '钾 K',  W: 2.25, cutoff: 5.43 },
+  { name: '钠 Na', W: 2.28, cutoff: 5.51 },
+  { name: '锌 Zn', W: 3.63, cutoff: 8.77 }
+];
+
+const scene = document.getElementById('scene');
+const ctx = scene.getContext('2d');
+
+// ============= Canvas 全屏自适应 =============
+function resizeCanvas() {
+    scene.width = window.innerWidth;
+    scene.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+// ============= UI 绑定 =============
+function bindSlider(sliderId, key, fmt, infoId) {
+    const slider = document.getElementById(sliderId);
+    slider.addEventListener('input', () => {
+        params[key] = parseFloat(slider.value);
+        document.getElementById('v-' + key).textContent = fmt(params[key]);
+        if (infoId) document.getElementById(infoId).textContent = fmt(params[key]);
+        updateInfo();
+    });
+}
+bindSlider('slider-freq', 'freq', v => v.toFixed(1) + ' ×10¹⁴ Hz', 'i-freq');
+bindSlider('slider-intensity', 'intensity', v => v.toFixed(1), 'i-intensity');
+bindSlider('slider-voltage', 'voltage', v => (v >= 0 ? '+' : '') + v.toFixed(1) + ' V', 'i-voltage');
+
+document.getElementById('select-metal').addEventListener('change', function() {
+    metalIndex = parseInt(this.value);
+    const m = metals[metalIndex];
+    params.cutoff = m.cutoff;
+    document.getElementById('v-metal').textContent = m.name + ' W=' + m.W.toFixed(2) + 'eV';
+    document.getElementById('i-metal').textContent = m.name + ' ' + m.W.toFixed(2) + 'eV';
+    updateInfo();
+});
+
+document.getElementById('tog-trail').addEventListener('change', function() {
+    showTrail = this.checked;
+});
+
+// 预设按钮（preset-bar + controls 内）
+document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => setPreset(btn.dataset.preset));
+});
+
+function syncUI(key, val, fmt) {
+    document.getElementById('slider-' + key).value = val;
+    document.getElementById('v-' + key).textContent = fmt(val);
+}
+
+function setPreset(p) {
+    photons = []; electrons = [];
+    if (p === 'stop') {
+        const Ek = maxKineticEnergy();
+        params.voltage = -Ek;
+        params.voltage = Math.max(-5, Math.min(10, params.voltage));
+        syncUI('voltage', params.voltage, v => (v >= 0 ? '+' : '') + v.toFixed(1) + ' V');
+    } else if (p === 'saturate') {
+        params.voltage = calculateSaturateVoltage();
+        params.voltage = Math.max(-5, Math.min(10, params.voltage));
+        syncUI('voltage', params.voltage, v => (v >= 0 ? '+' : '') + v.toFixed(1) + ' V');
+    } else if (p === 'cutoff') {
+        params.freq = params.cutoff;
+        params.freq = Math.max(3, Math.min(10, params.freq));
+        syncUI('freq', params.freq, v => v.toFixed(1) + ' ×10¹⁴ Hz');
+    } else if (p === 'reset') {
+        params.freq = 7.0; params.intensity = 2.0; params.voltage = 0.0;
+        metalIndex = 0; params.cutoff = metals[0].cutoff;
+        document.getElementById('select-metal').value = 0;
+        document.getElementById('v-metal').textContent = metals[0].name + ' W=' + metals[0].W.toFixed(2) + 'eV';
+        document.getElementById('i-metal').textContent = metals[0].name + ' ' + metals[0].W.toFixed(2) + 'eV';
+        syncUI('freq', 7.0, v => v.toFixed(1) + ' ×10¹⁴ Hz');
+        syncUI('intensity', 2.0, v => v.toFixed(1));
+        syncUI('voltage', 0.0, v => (v >= 0 ? '+' : '') + v.toFixed(1) + ' V');
+    }
+    updateInfo();
+}
+
+function updateInfo() {
+    document.getElementById('i-cutoff').textContent = params.cutoff.toFixed(2) + ' ×10¹⁴Hz';
+    const Ek = maxKineticEnergy();
+    document.getElementById('i-ek').textContent = Ek.toFixed(3) + ' eV';
+    document.getElementById('i-uc').textContent = (-Ek).toFixed(2) + ' V';
+    const Usat = calculateSaturateVoltage();
+    document.getElementById('i-usat').textContent = Usat.toFixed(2) + ' V';
+    document.getElementById('i-current').textContent = computeCurrent().toFixed(2);
+
+    let msg = '';
+    if (params.freq < params.cutoff) {
+        msg = `<b>⚠ 频率不足</b><br>ν=${params.freq.toFixed(1)}×10¹⁴Hz &lt; ν₀=${params.cutoff.toFixed(2)}×10¹⁴Hz，即使光再强也<b>不会产生光电子</b>。这就是<b>截止频率</b>的含义。`;
+    } else {
+        const Uc = -Ek;
+        if (params.voltage < Uc) {
+            msg = `<b>U &lt; U_c</b>，光电子被反向电场完全阻挡，<b>电流为零</b>。<br>遏制电压 U_c = ${Uc.toFixed(2)} V`;
+        } else if (params.voltage < 0) {
+            msg = `<b>减速电场</b>：部分慢电子被推回K极，只有动能足够的电子能到达A极。<br>遏制电压 U_c = ${Uc.toFixed(2)} V`;
+        } else if (params.voltage < Usat) {
+            msg = `<b>正向电压较小</b>：部分发散方向的光电子未能到达A极。<br>加大电压可使电子轨迹更"汇聚"。`;
+        } else {
+            msg = `<b>饱和电流</b>：加速电压足够大，所有逸出的光电子都到达A极，电流不再增加。<br>I_s ∝ 光强。`;
+        }
+    }
+    document.getElementById('status-text').innerHTML = msg;
+}
+
+// 播放控制
+document.getElementById('btn-play').addEventListener('click', function() {
+    playing = !playing;
+    this.textContent = playing ? '⏸ 暂停' : '▶ 播放';
+    this.classList.toggle('active', playing);
+});
+document.getElementById('btn-reset').addEventListener('click', () => {
+    photons = []; electrons = [];
+});
+
+// 速度组
+document.querySelectorAll('.speed-group .ctrl-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.speed-group .ctrl-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        speed = parseFloat(btn.dataset.speed);
+    });
+});
+
+// 全屏
+function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+        const el = document.documentElement;
+        const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+        if (req) req.call(el).catch(err => console.error(err));
+    } else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+        if (exit) exit.call(document);
+    }
+}
+function updateFullscreenBtn() {
+    const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    const btn = document.getElementById('btn-fullscreen');
+    btn.textContent = isFs ? '⛶ 退出全屏' : '⛶ 全屏';
+    btn.classList.toggle('active', isFs);
+}
+document.getElementById('btn-fullscreen').addEventListener('click', toggleFullscreen);
+document.addEventListener('fullscreenchange', updateFullscreenBtn);
+document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+
+document.getElementById('btn-reset-view').addEventListener('click', () => {
+    resizeCanvas();
+});
+
+// 保存/加载
+async function saveParams() {
+    const data = {
+        version: 1,
+        params: { freq: params.freq, intensity: params.intensity, voltage: params.voltage },
+        metalIndex: metalIndex,
+        showTrail: showTrail,
+        savedAt: new Date().toISOString()
+    };
+    if (!('showSaveFilePicker' in window)) { alert('请使用 Chrome/Edge 86+ 浏览器。'); return; }
+    try {
+        const dateStr = new Date().toISOString().slice(0, 10);
+        const handle = await window.showSaveFilePicker({
+            suggestedName: `光电效应_${dateStr}.json`,
+            types: [{ description: 'JSON 参数文件', accept: { 'application/json': ['.json'] } }]
+        });
+        const writable = await handle.createWritable();
+        await writable.write(JSON.stringify(data, null, 2));
+        await writable.close();
+    } catch (err) { if (err.name !== 'AbortError') console.error(err); }
+}
+async function loadParams() {
+    if (!('showOpenFilePicker' in window)) { alert('请使用 Chrome/Edge 86+ 浏览器。'); return; }
+    try {
+        const [handle] = await window.showOpenFilePicker({
+            types: [{ description: 'JSON 参数文件', accept: { 'application/json': ['.json'] } }],
+            multiple: false
+        });
+        const file = await handle.getFile();
+        const data = JSON.parse(await file.text());
+        if (!data.params || typeof data.metalIndex !== 'number') throw new Error('文件格式不正确');
+        params.freq = data.params.freq ?? 7.0;
+        params.intensity = data.params.intensity ?? 2.0;
+        params.voltage = data.params.voltage ?? 0.0;
+        metalIndex = data.metalIndex ?? 0;
+        params.cutoff = metals[metalIndex].cutoff;
+        showTrail = !!data.showTrail;
+        document.getElementById('slider-freq').value = params.freq;
+        document.getElementById('slider-intensity').value = params.intensity;
+        document.getElementById('slider-voltage').value = params.voltage;
+        document.getElementById('select-metal').value = metalIndex;
+        document.getElementById('v-freq').textContent = params.freq.toFixed(1) + ' ×10¹⁴ Hz';
+        document.getElementById('v-intensity').textContent = params.intensity.toFixed(1);
+        document.getElementById('v-voltage').textContent = (params.voltage >= 0 ? '+' : '') + params.voltage.toFixed(1) + ' V';
+        document.getElementById('v-metal').textContent = metals[metalIndex].name + ' W=' + metals[metalIndex].W.toFixed(2) + 'eV';
+        document.getElementById('i-metal').textContent = metals[metalIndex].name + ' ' + metals[metalIndex].W.toFixed(2) + 'eV';
+        document.getElementById('tog-trail').checked = showTrail;
+        updateInfo();
+    } catch (err) { if (err.name !== 'AbortError') console.error(err); }
+}
+document.getElementById('btn-save').addEventListener('click', saveParams);
+document.getElementById('btn-load').addEventListener('click', loadParams);
+
+// ============= 物理模型 =============
+const C_energy = 5.0;
+
+function maxKineticEnergy() {
+    if (params.freq <= params.cutoff) return 0;
+    return (params.freq - params.cutoff) * 0.414;
+}
+function stoppingVoltage() { return -maxKineticEnergy(); }
+
+function calculateSaturateVoltage() {
+    const Ek = maxKineticEnergy();
+    const V_max = Math.sqrt(2 * Ek * C_energy);
+    if (V_max < 0.01) return 0;
+    const theta_max = Math.PI * 0.78 / 2;
+    const V_min = 0.2 * V_max;
+    const vx = V_min * Math.cos(theta_max);
+    const vy = V_min * Math.sin(theta_max);
+    const D_eff = Math.max(1, layout.Ax - layout.Kx - 16);
+    const Y_max = layout.Kh * 0.48;
+    if (vy < 0.001) return 0;
+    const t_limit = Y_max / vy;
+    const a_x = 2 * (D_eff - vx * t_limit) / (t_limit * t_limit);
+    let voltage = a_x * D_eff / C_energy;
+    if (voltage < 0) voltage = 0;
+    return voltage;
+}
+
+function computeCurrent() {
+    if (params.freq <= params.cutoff) return 0;
+    const Uc = stoppingVoltage();
+    if (params.voltage <= Uc) return 0;
+    const Isat = params.intensity * 1.2;
+    const Usat = calculateSaturateVoltage();
+    if (Usat <= Uc || params.voltage >= Usat) return Isat;
+    const t = (params.voltage - Uc) / (Usat - Uc);
+    return Isat * Math.min(1, Math.max(0, t));
+}
+
+// ============= 装置布局 =============
+let layout = {};
+function computeLayout() {
+    const W = scene.width, H = scene.height;
+    const tubeH = H * 0.46;
+    const tubeW = W * 0.42;
+    const tubeX = (W - tubeW) / 2;
+    const tubeY = (H - tubeH) / 2 - H * 0.04;
+    const baseY = tubeY + tubeH + H * 0.06;
+    layout = {
+        W, H, baseY,
+        tubeX, tubeY, tubeW, tubeH,
+        Kx: tubeX + tubeW * 0.18,
+        Ky: tubeY + tubeH * 0.08,
+        Kw: 10, Kh: tubeH * 0.84,
+        Ax: tubeX + tubeW * 0.82,
+        Ay: tubeY + tubeH * 0.08,
+        Aw: 10, Ah: tubeH * 0.84,
+        batX: W * 0.5,
+        batY: baseY + H * 0.02
+    };
+}
+
+// ============= 粒子 =============
+let photons = [];
+let electrons = [];
+let photonTimer = 0;
+
+function freqToColor(f) {
+    if (f < 4) return '#8B0000';
+    if (f < 4.5) return '#DC143C';
+    if (f < 5) return '#FF4500';
+    if (f < 5.5) return '#FF8C00';
+    if (f < 6) return '#FFD700';
+    if (f < 6.5) return '#ADFF2F';
+    if (f < 7) return '#00CED1';
+    if (f < 7.5) return '#4169E1';
+    if (f < 8.5) return '#8A2BE2';
+    return '#9400D3';
+}
+
+function spawnPhoton() {
+    const centerY = layout.Ky + layout.Kh * 0.5;
+    const spread = layout.Kh * 0.18;
+    const targetY = centerY + (Math.random() - 0.5) * 2 * spread;
+    const speed = 2.5;
+    photons.push({
+        x: layout.tubeX - 30,
+        y: targetY,
+        vx: speed, vy: 0,
+        color: freqToColor(params.freq)
+    });
+}
+
+function spawnElectron(x, y, forceHorizontal = false) {
+    const Ek = maxKineticEnergy();
+    const V_max = Math.sqrt(2 * Ek * C_energy);
+    if (V_max < 0.01) return;
+    let angle, speedFactor;
+    if (forceHorizontal) { angle = 0; speedFactor = 1.0; }
+    else { angle = (Math.random() - 0.5) * Math.PI * 0.78; speedFactor = Math.random() * 0.9 + 0.1; }
+    const v = V_max * speedFactor;
+    electrons.push({
+        x: x, y: y,
+        vx: v * Math.cos(angle), vy: v * Math.sin(angle),
+        trail: [{ x: x, y: y }]
+    });
+}
+
+function updateParticles(dt) {
+    const s = dt;
+    const interval = Math.max(3, Math.round(50 / (params.intensity * 1.5)));
+    photonTimer += s;
+    if (photonTimer >= interval) {
+        photonTimer = 0;
+        spawnPhoton();
+    }
+    for (let i = photons.length - 1; i >= 0; i--) {
+        const p = photons[i];
+        p.x += p.vx * s;
+        p.y += p.vy * s;
+        if (p.x >= layout.Kx - 2) {
+            const hitY = p.y;
+            photons.splice(i, 1);
+            if (params.freq > params.cutoff) {
+                let hasHorizontal = false;
+                for (const e of electrons) {
+                    if (Math.abs(e.vy) < 0.1 && e.vx > 0) { hasHorizontal = true; break; }
+                }
+                if (!hasHorizontal) spawnElectron(layout.Kx + 6, hitY, true);
+                else spawnElectron(layout.Kx + 6, hitY, false);
+            }
+        }
+        if (p.x > layout.W || p.y > layout.H) photons.splice(i, 1);
+    }
+    const D_eff = Math.max(1, layout.Ax - layout.Kx - 16);
+    const a_x = params.voltage * (C_energy / D_eff);
+    for (let i = electrons.length - 1; i >= 0; i--) {
+        const e = electrons[i];
+        e.vx += a_x * s;
+        e.x += e.vx * s;
+        e.y += e.vy * s;
+        e.trail.push({ x: e.x, y: e.y });
+        let hit = false;
+        if (e.x >= layout.Ax - 3) hit = true;
+        if (e.x <= layout.Kx + 3) hit = true;
+        if (e.y < layout.tubeY + 5 || e.y > layout.tubeY + layout.tubeH - 5) hit = true;
+        if (hit) electrons.splice(i, 1);
+    }
+    if (electrons.length > 150) electrons.splice(0, electrons.length - 150);
+    if (photons.length > 80) photons.splice(0, photons.length - 80);
+}
+
+// ============= 绘制 =============
+function drawApparatus() {
+    const L = layout;
+    ctx.clearRect(0, 0, L.W, L.H);
+
+    // 地面基线
+    ctx.strokeStyle = 'rgba(44,42,38,0.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, L.baseY);
+    ctx.lineTo(L.W, L.baseY);
+    ctx.stroke();
+
+    // 真空管（浅蓝灰玻璃）
+    const grad = ctx.createLinearGradient(0, L.tubeY, 0, L.tubeY + L.tubeH);
+    grad.addColorStop(0, 'rgba(232,238,245,0.85)');
+    grad.addColorStop(1, 'rgba(191,205,222,0.85)');
+    ctx.fillStyle = grad;
+    ctx.strokeStyle = '#3d5a80';
+    ctx.lineWidth = 2.5;
+    roundRect(ctx, L.tubeX, L.tubeY, L.tubeW, L.tubeH, 20, true, true);
+
+    ctx.fillStyle = '#5c5852';
+    ctx.font = '11px "Microsoft YaHei", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('真空管', L.tubeX + 10, L.tubeY + 18);
+
+    // 电极渐变
+    const kGrad = ctx.createLinearGradient(L.Kx, 0, L.Kx + L.Kw, 0);
+    kGrad.addColorStop(0, '#5c5852');
+    kGrad.addColorStop(0.5, '#2c2a26');
+    kGrad.addColorStop(1, '#5c5852');
+    ctx.fillStyle = kGrad;
+    ctx.fillRect(L.Kx, L.Ky, L.Kw, L.Kh);
+    ctx.strokeStyle = '#2c2a26';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(L.Kx, L.Ky, L.Kw, L.Kh);
+    ctx.fillRect(L.Ax, L.Ay, L.Aw, L.Ah);
+    ctx.strokeRect(L.Ax, L.Ay, L.Aw, L.Ah);
+
+    // 电极标签
+    ctx.fillStyle = '#2c2a26';
+    ctx.font = 'bold 22px "Noto Serif SC", serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('K', L.Kx - 25, L.Ky + L.Kh / 2 + 8);
+    ctx.fillText('A', L.Ax + L.Aw + 8, L.Ay + L.Ah / 2 + 8);
+    ctx.font = '11px "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = '#5c5852';
+    ctx.fillText('(阴极)', L.Kx - 35, L.Ky + L.Kh / 2 + 25);
+    ctx.fillText('(阳极)', L.Ax + L.Aw + 2, L.Ay + L.Ah / 2 + 25);
+
+    // 入射光束背景
+    if (params.intensity > 0.05) {
+        const beamColor = freqToColor(params.freq);
+        ctx.save();
+        ctx.globalAlpha = 0.12;
+        ctx.fillStyle = beamColor;
+        const centerY = L.Ky + L.Kh * 0.5;
+        const spread = L.Kh * 0.18;
+        ctx.fillRect(L.tubeX - 5, centerY - spread, L.Kx - L.tubeX + 10, spread * 2);
+        ctx.restore();
+    }
+
+    // 电场方向箭头
+    if (Math.abs(params.voltage) > 0.05) {
+        const eDir = params.voltage > 0 ? -1 : 1;
+        const midX = (L.Kx + L.Ax) / 2;
+        const textY = L.Ky - 28;
+        const arrowY = L.Ky - 14;
+        ctx.font = 'bold 12px "Microsoft YaHei", sans-serif';
+        ctx.fillStyle = '#81b29a';
+        ctx.textAlign = 'center';
+        ctx.fillText('电场 E', midX, textY);
+        ctx.textAlign = 'left';
+        drawArrow(ctx, midX - eDir * 35, arrowY, midX + eDir * 35, arrowY, '#81b29a', 2);
+    }
+
+    drawCircuit();
+
+    // 电子轨迹
+    if (showTrail) {
+        ctx.strokeStyle = 'rgba(61,90,128,0.4)';
+        ctx.lineWidth = 1.5;
+        for (const e of electrons) {
+            if (e.trail.length < 2) continue;
+            ctx.beginPath();
+            ctx.moveTo(e.trail[0].x, e.trail[0].y);
+            for (let j = 1; j < e.trail.length; j++) {
+                ctx.lineTo(e.trail[j].x, e.trail[j].y);
+            }
+            ctx.stroke();
+        }
+    }
+
+    drawParticles();
+}
+
+function drawCircuit() {
+    const L = layout;
+    ctx.strokeStyle = '#2c2a26';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(L.Kx + L.Kw / 2, L.Ky + L.Kh);
+    ctx.lineTo(L.Kx + L.Kw / 2, L.batY);
+    ctx.lineTo(L.batX - 30, L.batY);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(L.Ax + L.Aw / 2, L.Ay + L.Ah);
+    ctx.lineTo(L.Ax + L.Aw / 2, L.batY);
+    ctx.lineTo(L.batX + 30, L.batY);
+    ctx.stroke();
+    drawBattery(L.batX, L.batY, params.voltage >= 0);
+}
+
+function drawBattery(cx, cy, positiveRight) {
+    ctx.strokeStyle = '#2c2a26';
+    ctx.lineWidth = 2;
+    const shortX = positiveRight ? cx - 8 : cx + 8;
+    ctx.beginPath();
+    ctx.moveTo(shortX, cy - 8);
+    ctx.lineTo(shortX, cy + 8);
+    ctx.stroke();
+    const longX = positiveRight ? cx + 8 : cx - 8;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(longX, cy - 14);
+    ctx.lineTo(longX, cy + 14);
+    ctx.stroke();
+    ctx.fillStyle = '#e07a5f';
+    ctx.font = 'bold 16px "Microsoft YaHei", sans-serif';
+    ctx.fillText('+', longX + (positiveRight ? 5 : -13), cy - 16);
+    ctx.fillStyle = '#3d5a80';
+    ctx.fillText('−', shortX + (positiveRight ? -10 : 5), cy - 12);
+}
+
+function drawParticles() {
+    // 光子
+    for (const p of photons) {
+        ctx.save();
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.4;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x - 12, p.y);
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+    }
+    // 电子
+    for (const e of electrons) {
+        ctx.fillStyle = '#3d5a80';
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#2c2a26';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = 'white';
+        ctx.fillRect(e.x - 1.5, e.y - 0.5, 3, 1);
+    }
+}
+
+function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    if (fill) ctx.fill();
+    if (stroke) ctx.stroke();
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color, lw) {
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lw;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 8 * Math.cos(ang - 0.4), y2 - 8 * Math.sin(ang - 0.4));
+    ctx.lineTo(x2 - 8 * Math.cos(ang + 0.4), y2 - 8 * Math.sin(ang + 0.4));
+    ctx.closePath();
+    ctx.fill();
+}
+
+// ============= 主循环 =============
+let lastTime = performance.now();
+function animate(now) {
+    const dt = playing ? Math.min(3, ((now - lastTime) / 16.67) * speed) : 0;
+    lastTime = now;
+    if (dt > 0) {
+        computeLayout();
+        updateParticles(dt);
+    }
+    drawApparatus();
+    requestAnimationFrame(animate);
+}
+
+// ============= 启动 =============
+let infoTimer = 0;
+function tickInfo() {
+    infoTimer++;
+    if (infoTimer >= 15) {
+        infoTimer = 0;
+        document.getElementById('i-current').textContent = computeCurrent().toFixed(2);
+    }
+    requestAnimationFrame(tickInfo);
+}
+
+function hideLoading() {
+    const overlay = document.getElementById('loading-overlay');
+    const fill = document.getElementById('loader-fill');
+    if (fill) fill.style.width = '100%';
+    setTimeout(() => {
+        if (overlay) overlay.classList.add('hidden');
+    }, 350);
+}
+
+computeLayout();
+updateInfo();
+requestAnimationFrame(animate);
+requestAnimationFrame(tickInfo);
+requestAnimationFrame(() => hideLoading());
+// 安全兜底：2s 后强制隐藏，防止任何意外阻塞
+setTimeout(() => {
+    const ov = document.getElementById('loading-overlay');
+    if (ov && !ov.classList.contains('hidden')) ov.classList.add('hidden');
+}, 2000);
+</script>
+
+</body>
+</html>

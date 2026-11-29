@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f9fc">
+<title>简谐运动 · 圆周运动与投影</title>
+<style>
+:root{color-scheme:light;--paper:#f7f9fc;--ink:#23334b;--muted:#8792a3;--blue:#2363b5;--orange:#ce5428;--purple:#7950a3;--line:#e1e7ef;--mono:"Cascadia Code","SFMono-Regular",Consolas,monospace;--sans:Inter,"SF Pro Display","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;min-width:0;min-height:100%}body{color:var(--ink);background:radial-gradient(ellipse at 23% 32%,#fff 0,transparent 64%),var(--paper);font-family:var(--sans);-webkit-font-smoothing:antialiased}button,input{font:inherit}button{cursor:pointer}button,output,input{-webkit-tap-highlight-color:transparent}button:focus-visible,input:focus-visible{outline:3px solid #a1bee8;outline-offset:4px}button{touch-action:manipulation}button svg{flex:none}button:disabled{cursor:wait;opacity:.6}[hidden]{display:none!important}
+.app{max-width:2240px;min-height:720px;height:100svh;margin:auto;padding:0 32px;display:flex;flex-direction:column}
+#title-bar{height:100px;flex:none;display:flex;align-items:center;border-bottom:1px solid var(--line);gap:16px;margin-bottom:24px}
+.app-mark{width:42px;height:42px;border:1px solid #d9e4f4;border-radius:13px;background:#edf3fc;display:grid;place-items:center;color:var(--blue)}.app-mark svg{width:27px;height:27px}
+.title-copy h1{font-size:24px;font-weight:650;letter-spacing:1px;margin:0 0 5px}.subtitle{font-size:12px;color:#8691a2;letter-spacing:.5px}.header-right{margin-left:auto;display:flex;align-items:center;gap:28px}
+.state-pill{display:flex;align-items:center;gap:8px;color:#77879b;font-size:11px;padding:8px 12px;border:1px solid #dfe6ef;border-radius:100px;background:#ffffff80;white-space:nowrap}.state-dot{width:6px;height:6px;border-radius:50%;background:#9aa9bd;box-shadow:0 0 0 3px #9aa9bd13}.state-pill[data-state="running"]{color:#4b7da8;border-color:#d3e1ee}.state-pill[data-state="running"] .state-dot{background:#6c9fbb;box-shadow:0 0 0 4px #6c9fbb16}
+.brand{display:flex;align-items:center;gap:10px;color:#77849a}.signature{font:24px "KaiTi","STKaiti",serif}.brand-text{font-size:12px;letter-spacing:2px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) 280px;gap:24px;flex:1;min-height:0;position:relative}
+.experiment-panel{min-width:0;min-height:0;display:flex;flex-direction:column;position:relative;z-index:1}
+.panel-heading{height:78px;flex:none;padding:7px 20px 12px}.panel-index{display:block;font:10px/1.5 var(--mono);letter-spacing:1.8px;color:#61738e;margin-bottom:9px}.panel-heading h2{font-size:17px;line-height:1.4;font-weight:600;letter-spacing:.4px;margin:0;display:flex;align-items:center;gap:9px}.panel-heading h2 i{font-family:Georgia,"Times New Roman",serif;font-weight:400}.heading-dot{height:6px;width:6px;border-radius:50%;background:var(--blue);flex:none}.heading-dot.orange{background:var(--orange)}.heading-caption{font-size:11px;color:#536983;margin-left:auto;font-weight:400;letter-spacing:0;white-space:nowrap}#graph-container .panel-heading{padding-left:43px;padding-right:24px}
+.visual-area{flex:1;min-height:280px;position:relative}#scene,#graph-canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+#scene text{font:13px var(--sans);fill:#3d526c}#scene .small{font-size:12px;fill:#5d718d}#scene .math{font:italic 19px Georgia,"Times New Roman",serif}#scene .tag{paint-order:stroke;stroke:#f9fbfe;stroke-width:5px;stroke-linejoin:round}#scene .origin-label{font:16px Georgia,serif;fill:#68778c}#scene .phase-angle-label{fill:var(--purple);font-size:17px}#scene .swept-angle-label{fill:var(--blue);font-size:17px}#scene .point-label{fill:var(--blue);font:italic 15px Georgia,serif}
+#projection-bridge{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
+.panel-footer{height:148px;flex:none;margin:0 20px;padding:17px 0 0;border-top:1px solid var(--line)}#graph-container .panel-footer{margin-left:43px;margin-right:24px}
+#angle-readouts{display:flex;align-items:center;gap:19px;font:11px/1.5 var(--mono);white-space:nowrap}.angle-item{display:flex;align-items:center;gap:7px}.angle-item::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--purple)}.angle-item:last-child::before{background:var(--blue)}#initial-phase-value{color:#9079aa}#swept-angle-value{color:#6c8ebd}
+.equation-row{display:flex;align-items:center;gap:15px;margin-top:15px}.equation{font:italic 29px/1.3 Georgia,"Times New Roman",serif;white-space:nowrap;color:#2b3d57}.equation .operator,.equation .function{font-style:normal}.equation sub{font-size:.58em}.equation-note{font-size:10px;color:#9aa3b0;line-height:1.7;max-width:56px}.formula-note{font-size:10px;color:#61748e;margin:12px 0 0;letter-spacing:.2px}.formula-note i{font:italic 12px Georgia,serif;color:#7b899e}
+.metric-grid{display:grid;grid-template-columns:1.05fr 1fr 1fr;margin:5px 0 20px}.metric{padding:0 15px;min-width:0}.metric:first-child{padding-left:0}.metric+.metric{border-left:1px solid var(--line)}.metric-label{font-size:10px;letter-spacing:.5px;color:#7b8a9f;display:block;margin-bottom:9px}.metric-reading{display:flex;gap:6px;align-items:baseline;white-space:nowrap}.metric-reading output{font:21px/1.2 var(--mono);letter-spacing:-.6px}.metric-reading small{font-size:10px;color:#8592a6}.metric:first-child output{color:var(--orange)}.metric:nth-child(2) output{color:#637c9c}.metric:last-child output{color:var(--purple)}.insight-note{font-size:11px;color:#7d8b9f;display:flex;align-items:center;gap:7px;line-height:1.7;margin:0}.insight-note::before{content:"";width:15px;border-top:1.5px dashed #dca58f;flex:none}
+#controls{position:relative;z-index:2;border:1px solid #e2e8f1;border-radius:20px;background:#ffffffdf;box-shadow:0 8px 32px #29476705,0 2px 5px #29476702;padding:22px;display:flex;flex-direction:column;min-width:0}
+.control-title{display:flex;align-items:center;justify-content:space-between;min-height:25px;margin-bottom:23px}.control-title h2{font-size:15px;font-weight:600;letter-spacing:.5px;margin:0}.control-heading{display:flex;align-items:center;gap:9px}.control-heading svg{color:#98a6bc;width:17px;height:17px}.icon-button{border:0;background:transparent;color:#92a0b4;width:28px;height:28px;border-radius:7px;display:grid;place-items:center;transition:color .18s,background .18s}.icon-button:hover{background:#f0f4f9;color:#5c7da9}.icon-button svg{width:16px;height:16px}
+.control-section{padding-bottom:22px;margin-bottom:22px;border-bottom:1px solid #edf0f5}.control-section.timeline{border:0;padding:0;margin:0}
+.ctrl-label{display:flex;justify-content:space-between;align-items:center;gap:7px;font-size:13px;color:#66758a;min-height:24px}.ctrl-label label i{font:italic 14px Georgia,serif;margin-left:4px}.ctrl-label output{font:11px var(--mono);color:var(--blue);padding:5px 7px;background:#f0f5fc;border-radius:5px;white-space:nowrap}#phi-out{color:#937aad;background:#f6f2fa}#clock{color:#b77760;background:#fcf4ef}
+input[type="range"]{--fill:0%;--range-color:var(--blue);display:block;appearance:none;-webkit-appearance:none;width:100%;height:18px;margin:13px 0 0;background:transparent;cursor:pointer;border:0;border-radius:10px;outline-offset:5px}input[type="range"]::-webkit-slider-runnable-track{height:4px;border-radius:10px;background:linear-gradient(to right,var(--range-color) 0%,var(--range-color) var(--fill),#e9eef5 var(--fill),#e9eef5 100%)}input[type="range"]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:15px;height:15px;margin-top:-5.5px;border:3px solid #fff;border-radius:50%;background:var(--range-color);box-shadow:0 0 0 1px #bac9df55,0 2px 5px #42628e20;transition:box-shadow .18s,transform .18s}input[type="range"]:hover::-webkit-slider-thumb{box-shadow:0 0 0 5px #2363b50d,0 2px 5px #42628e20}input[type="range"]:active::-webkit-slider-thumb{transform:scale(1.15)}input[type="range"]::-moz-range-track{height:4px;border-radius:10px;background:#e9eef5}input[type="range"]::-moz-range-progress{height:4px;border-radius:10px;background:var(--range-color)}input[type="range"]::-moz-range-thumb{width:10px;height:10px;border:3px solid white;border-radius:50%;background:var(--range-color);box-shadow:0 0 0 1px #bac9df55}#phi{--range-color:var(--purple)}#time{--range-color:var(--orange)}
+.presets{display:flex;padding:3px;background:#f3f5f9;border-radius:8px;margin-top:13px;gap:3px}.presets button{flex:1;min-width:0;height:29px;border:1px solid transparent;border-radius:6px;background:transparent;color:#8c96a7;font:14px Georgia,serif;transition:background .18s,color .18s,box-shadow .18s}.presets button:hover{color:#7e65a0;background:#ffffff80}.presets button[aria-pressed="true"]{color:#8a6aaa;border-color:#e9e2f0;background:#fff;box-shadow:0 1px 3px #5d426510}
+.phase-note{font-size:11px;line-height:1.6;color:#8491a4;margin:11px 0 0}.frequency-note{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:10px;color:#8593a8;margin:12px 0 0;line-height:18px}.frequency-note .math{font:italic 12px Georgia,serif}.frequency-note output{font:10px var(--mono);color:#8191a9}.time-limits{display:flex;justify-content:space-between;align-items:center;color:#8a97aa;font:9px var(--mono);margin-top:9px}.time-hint{font:10px var(--sans);color:#8a97aa}
+.control-bottom{margin-top:auto;padding-top:24px}.actions{display:grid;grid-template-columns:1.15fr 1fr;gap:9px}.button{border:1px solid #e1e7f0;border-radius:9px;background:#fff;color:#708099;min-height:42px;font-size:11px;display:flex;justify-content:center;align-items:center;gap:7px;transition:background .18s,color .18s,box-shadow .18s,transform .18s}.button:hover{background:#f7f9fc;color:#47658c}.button:active{transform:translateY(1px)}.button svg{width:15px;height:15px}.button.primary{background:#507ebd;border-color:#507ebd;color:#fff;box-shadow:0 4px 10px #507ebd1c}.button.primary:hover{background:#456faa;box-shadow:0 4px 13px #507ebd2a}.file-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.file-actions .button{min-height:32px;font-size:10px;border-color:transparent;color:#92a0b3;background:transparent}.file-actions .button:hover{background:#f5f7fb;color:#577cae}.file-actions svg{width:13px;height:13px}#notice{font-size:10px;color:#aa795b;line-height:1.7;margin:9px 0 0}#notice:empty{display:none}
+.app-footer{height:43px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 3px;font-size:10px;color:#a1abba;letter-spacing:.3px}.footer-legend{display:flex;gap:18px}.legend-item{display:flex;align-items:center;gap:6px}.legend-dot{width:5px;height:5px;border-radius:50%;background:var(--blue)}.legend-dot.orange{background:var(--orange)}.legend-dot.purple{background:var(--purple)}.shortcut{display:flex;align-items:center;gap:6px;color:#a2acba}kbd{font:9px var(--sans);border:1px solid #e0e6ef;border-radius:4px;padding:2px 6px;background:#ffffff70;box-shadow:0 1px 1px #30446304}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:1800px){.app{padding:0 48px}.workspace{grid-template-columns:minmax(0,1fr) minmax(0,1.14fr) 320px;gap:32px}#controls{padding:26px}.panel-heading h2{font-size:19px}.panel-footer{height:162px}.equation{font-size:33px}.metric-reading output{font-size:25px}.ctrl-label{font-size:13px}.ctrl-label output{font-size:12px}.button{font-size:12px;min-height:46px}}
+@media(min-width:981px) and (max-height:820px){.app{padding:0 24px;min-height:700px}#title-bar{height:80px;margin-bottom:18px}.workspace{gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 264px}.panel-heading{height:65px;padding-top:4px}.panel-index{margin-bottom:6px}.panel-footer{height:135px}#controls{padding:18px}.control-title{margin-bottom:16px}.control-section{padding-bottom:15px;margin-bottom:15px}input[type="range"]{margin-top:10px}.presets{margin-top:10px}.phase-note{margin-top:8px}.control-bottom{padding-top:18px}.file-actions{margin-top:8px}.app-footer{height:36px}.metric-reading output{font-size:19px}.metric{padding:0 10px}.heading-caption{font-size:10px}.equation{font-size:26px}.formula-note{font-size:9px}.equation-note{display:none}}
+@media(max-width:980px){.app{height:auto;min-height:100svh;padding:0 24px}#title-bar{height:90px;margin-bottom:22px}.workspace{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:24px 20px}.experiment-panel{min-height:565px}.visual-area{min-height:330px}.panel-heading{height:70px}.panel-footer{height:150px}#controls{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 26px;padding:20px 24px}.control-title{grid-column:1/-1;margin-bottom:20px}.control-section{margin:0;padding:0 24px 0 0;border-bottom:0;border-right:1px solid #edf0f5}.control-section.timeline{padding:0;border:0}.control-bottom{grid-column:1/-1;display:flex;align-items:center;gap:22px;padding-top:23px;margin-top:22px;border-top:1px solid #edf0f5}.actions{width:280px}.file-actions{width:220px;margin:0 0 0 auto}#notice{grid-column:1/-1}.app-footer{height:50px}}
+@media(max-width:650px){.app{padding:0 18px}#title-bar{height:90px;gap:11px;margin-bottom:17px}.app-mark{width:36px;height:36px;border-radius:11px}.app-mark svg{width:23px;height:23px}.title-copy h1{font-size:20px}.subtitle{font-size:10px;letter-spacing:0}.header-right{gap:0}.brand{display:none}.state-pill{font-size:9px;padding:6px 8px;gap:6px}.workspace{grid-template-columns:minmax(0,1fr);gap:22px}.experiment-panel{min-height:0}.panel-heading{height:65px;padding:4px 2px 10px}.panel-index{font-size:9px;margin-bottom:7px}.panel-heading h2{font-size:16px}.heading-caption{font-size:10px}#graph-container .panel-heading{padding-left:2px;padding-right:2px}.visual-area{min-height:330px;height:330px;flex:none}.panel-footer{height:139px;margin:0 3px;padding-top:16px}#graph-container .panel-footer{margin:0 3px;height:135px}.equation{font-size:28px}.equation-note{font-size:9px}.formula-note{font-size:10px}.metric-reading output{font-size:21px}.metric{padding:0 14px}.metric-label{font-size:10px}#controls{grid-template-columns:1fr;padding:22px;gap:0;border-radius:18px}.control-title{grid-column:auto}.control-section{border-right:0;border-bottom:1px solid #edf0f5;padding:0 0 20px;margin-bottom:20px}.control-section.timeline{padding:0;margin:0}.ctrl-label{font-size:13px}.ctrl-label output{font-size:12px}.phase-note{font-size:11px}.presets button{height:32px}.control-bottom{grid-column:auto;display:block;padding-top:0;border:0;margin-top:23px}.actions{width:auto}.button{min-height:44px;font-size:12px}.file-actions{width:auto;margin-top:12px}.file-actions .button{font-size:11px}#notice{grid-column:auto}.app-footer{height:70px;flex-wrap:wrap;justify-content:center;gap:0;padding:14px 0}.footer-legend{gap:20px}.shortcut{width:100%;justify-content:center}.insight-note{font-size:10px}}
+@media(min-width:981px) and (max-width:1250px){.app{padding:0 20px}.workspace{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) 244px;gap:16px}#controls{padding:18px}.panel-heading{padding-left:8px;padding-right:8px}.panel-heading h2{font-size:15px}.heading-caption{font-size:9px}#graph-container .panel-heading{padding-left:34px;padding-right:12px}.panel-footer{margin-left:8px;margin-right:8px}#graph-container .panel-footer{margin-left:34px;margin-right:12px}.metric{padding:0 8px}.metric-reading output{font-size:17px}.metric-reading{gap:4px}.metric-label{font-size:9px;letter-spacing:0}.equation{font-size:24px}.equation-note{font-size:9px}.formula-note{font-size:9px}.ctrl-label{font-size:12px}.ctrl-label output{font-size:10px}.phase-note{font-size:10px}.insight-note{font-size:10px}}
+@media(max-width:370px){.metric{padding:0 10px}.metric-reading{gap:4px}.metric-reading output{font-size:18px}.equation{font-size:25px}.equation-note{font-size:8px}.title-copy h1{font-size:18px}.subtitle{font-size:9px}.state-pill{font-size:8px;padding:6px}}
+@media(min-width:1800px) and (min-height:821px){.title-copy h1{font-size:28px}.subtitle{font-size:13px}.brand-text{font-size:13px}.state-pill{font-size:12px}.panel-heading h2{font-size:20px}.panel-index{font-size:11px}.heading-caption{font-size:12px}#controls{padding:28px}.control-title{margin-bottom:30px}.control-title h2{font-size:18px}.control-section{padding-bottom:26px;margin-bottom:26px}.ctrl-label{font-size:15px}.ctrl-label output{font-size:13px}.phase-note{font-size:12px;margin-top:14px}.presets{margin-top:17px}.presets button{height:35px;font-size:17px}input[type="range"]{height:22px;margin-top:17px}.frequency-note{margin-top:15px}.frequency-note .math{font-size:14px}.frequency-note output{font-size:12px}.time-limits{font-size:10px}.time-hint{font-size:11px}.button{font-size:13px;min-height:48px}.file-actions .button{font-size:12px;min-height:36px}.metric-label{font-size:12px}.insight-note{font-size:12px}#angle-readouts{font-size:12px}.formula-note{font-size:12px}.equation-note{font-size:11px}.app-footer{font-size:11px}}
+.view-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}.view-actions .button{min-height:36px;font-size:11px;gap:5px}.view-actions .button[aria-pressed="true"]{background:#edf3fc;border-color:#cbdcf3;color:#4875af}.view-actions svg{width:14px;height:14px}.workspace.scene-hidden{grid-template-columns:minmax(0,1fr) 280px}.formula-note{line-height:1.7}#scene .moon-status{font-size:13px;fill:#405671}#scene .moon-view-label{font-size:11px;fill:#61748e}#scene .earth-label{font-size:12px;fill:#2f6594}
+@media(min-width:1800px){.workspace.scene-hidden{grid-template-columns:minmax(0,1fr) 320px}.view-actions .button{font-size:12px;min-height:40px}}
+@media(min-width:981px) and (max-height:820px){.workspace.scene-hidden{grid-template-columns:minmax(0,1fr) 264px}.view-actions{margin-bottom:15px}.view-actions .button{min-height:32px}}
+@media(min-width:981px) and (max-width:1250px){.workspace.scene-hidden{grid-template-columns:minmax(0,1fr) 244px}.view-actions .button{font-size:10px}}
+@media(max-width:980px){.workspace.scene-hidden{grid-template-columns:minmax(0,1fr)}.view-actions{grid-column:1/-1;margin-bottom:22px;max-width:360px}}
+@media(max-width:650px){.view-actions{max-width:none}.view-actions .button{min-height:40px;font-size:12px}}
+.page-title{flex:none;margin:22px 0 12px;font-size:24px;line-height:1.3;font-weight:650;letter-spacing:1px}.author-credit{flex:none;padding:10px 2px 12px;text-align:right;font-size:12px;line-height:1.5;color:#7b8a9f;letter-spacing:1px}
+@media(max-width:650px){.page-title{margin:20px 0 12px;font-size:22px}.author-credit{padding:12px 2px 16px}}
+/* Emphasize the moving objects and controls while retaining quiet guides. */
+.control-heading svg,.icon-button{color:#657a96}.ctrl-label{color:#3e526d}.ctrl-label output{font-weight:600;color:#235fae;background:#eaf1fc}#phi-out{color:#7446a0;background:#f0e9f8}#clock{color:#b7451d;background:#fff0e8}
+.button{color:#405873;border-color:#b6c6da;font-weight:600}.button:hover{color:#214e86;background:#edf3fb;border-color:#8da9cd}.button.primary{background:#235fae;border-color:#235fae;color:#fff;box-shadow:0 4px 12px #235fae26}.button.primary:hover{background:#194d91;border-color:#194d91;box-shadow:0 5px 15px #235fae33}
+.view-actions #btn-scene{background:#e8f0fc;color:#235fae;border-color:#93b2dc}.view-actions #btn-scene:hover{background:#dce9fb;border-color:#5d8ac6}.view-actions #btn-scene[aria-expanded="true"]{background:#235fae;border-color:#235fae;color:#fff}.view-actions #btn-scene[aria-expanded="true"]:hover{background:#194d91}
+.view-actions #btn-moon{background:#f1eafa;color:#7446a0;border-color:#b49acb}.view-actions #btn-moon:hover{background:#e8ddf4;border-color:#9470b2}.view-actions #btn-moon[aria-pressed="true"]{background:#7950a3;border-color:#7950a3;color:#fff}.view-actions #btn-moon[aria-pressed="true"]:hover{background:#64408a}
+.presets button{color:#62738a}.presets button[aria-pressed="true"]{background:#7950a3;border-color:#7950a3;color:#fff;box-shadow:0 2px 5px #7950a329}.file-actions .button{color:#617590}.phase-note,.frequency-note,.frequency-note output,.time-limits,.time-hint{color:#667a94}#scene .small{fill:#5d718d}#scene .moon-status{fill:#405671;font-weight:600}#scene .moon-view-label{fill:#61748e}#scene .earth-label{fill:#2f6594}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <radialGradient id="moon-fill" cx="35%" cy="30%" r="85%"><stop offset="0" stop-color="#fff8df"/><stop offset="1" stop-color="#cccbbd"/></radialGradient>
+    <clipPath id="moon-lit-clip"><use href="#moon-lit-face"/></clipPath>
+    <g id="moon-craters" fill="#72786e"><ellipse cx="-8" cy="-9" rx="6" ry="5"/><circle cx="8" cy="5" r="6.5"/><circle cx="-9" cy="9" r="4"/><circle cx="4" cy="-16" r="3"/><ellipse cx="15" cy="-7" rx="3" ry="5"/><circle cx="-1" cy="17" r="2.5"/></g>
+    <g id="moon-disc">
+            <circle r="24" fill="#29394e"/><use href="#moon-craters" opacity=".18"/>
+            <path id="moon-lit-face" fill="url(#moon-fill)"/>
+            <use href="#moon-craters" opacity=".23" clip-path="url(#moon-lit-clip)"/>
+            <circle r="24" fill="none" stroke="#a4adba" stroke-width="1"/>
+    </g>
+  </defs></svg>
+  <h1 class="page-title">简谐运动</h1>
+  <div class="workspace scene-hidden" id="workspace">
+    <svg id="projection-bridge" aria-hidden="true" hidden><line id="bridge-line" stroke="#ce5428" stroke-opacity=".65" stroke-width="1.1" stroke-dasharray="3 7"/></svg>
+    <section id="scene-panel" class="experiment-panel" aria-label="圆周运动与投影" hidden>
+      <div class="visual-area" id="scene-area">
+        <svg id="scene" viewBox="30 0 535 460" role="img" aria-labelledby="svg-title svg-desc">
+          <title id="svg-title">小球 P 绕圆转动，影子在竖直墙壁上作简谐运动</title>
+          <desc id="svg-desc">水平平行光从左向右照射。小球 P 在竖直平面内逆时针匀速转动，墙上影子与小球始终等高。初相位从水平向右方向逆时针量起。</desc>
+          <defs>
+            <marker id="rotation-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#7b8fa9"/></marker>
+            <marker id="light-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ae873d"/></marker>
+            <marker id="sweep-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#2363b5"/></marker>
+            <radialGradient id="orbit-fill"><stop offset="0" stop-color="#f1f5fc" stop-opacity=".4"/><stop offset="1" stop-color="#eaf0fa" stop-opacity=".28"/></radialGradient>
+            <radialGradient id="ball-fill" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#83b4f0"/><stop offset="1" stop-color="#245faa"/></radialGradient>
+            <radialGradient id="earth-fill" cx="25%" cy="30%" r="85%"><stop offset="0" stop-color="#82bfd7"/><stop offset="1" stop-color="#356da7"/></radialGradient>
+            <clipPath id="earth-clip"><circle r="24"/></clipPath>
+          </defs>
+          <g id="parallel-light" stroke="#ae873d" stroke-width="1.6" opacity=".9" marker-end="url(#light-arrow)"><line x1="50" y1="75" x2="108" y2="75"/><line x1="50" y1="150" x2="108" y2="150"/><line x1="50" y1="225" x2="108" y2="225"/><line x1="50" y1="300" x2="108" y2="300"/><line x1="50" y1="375" x2="108" y2="375"/></g>
+          <circle cx="300" cy="225" r="150" fill="url(#orbit-fill)" stroke="#849cbb" stroke-width="1.9"/>
+          <line x1="300" y1="46" x2="300" y2="403" stroke="#dce3ed" stroke-width="1.1" stroke-dasharray="3 6"/>
+          <line x1="132" y1="225" x2="510" y2="225" stroke="#dce3ed" stroke-width="1.1" stroke-dasharray="3 6"/>
+          <g fill="#c4cfdf"><circle cx="300" cy="75" r="2.4"/><circle cx="150" cy="225" r="2.4"/><circle cx="300" cy="375" r="2.4"/><circle cx="450" cy="225" r="2.4"/></g>
+          <path d="M214 72 A175 175 0 0 0 133 169" fill="none" stroke="#7b8fa9" stroke-width="1.4" marker-end="url(#rotation-arrow)"/>
+          <rect x="496" y="30" width="8" height="395" rx="4" fill="#dce5f0"/>
+          <line x1="500" y1="30" x2="500" y2="425" stroke="#6e85a4" stroke-width="1.4"/>
+          <line x1="490" y1="225" x2="509" y2="225" stroke="#7b8faa" stroke-width="1"/>
+          <text x="485" y="245" text-anchor="end" class="small">0</text><text x="486" y="79" text-anchor="end" class="small">+A</text><text x="486" y="379" text-anchor="end" class="small">−A</text>
+          <line id="projection-line" stroke="#ce5428" stroke-width="2.1" stroke-dasharray="5 5"/>
+          <g id="phase-angle-geometry">
+            <line id="initial-radius" x1="300" y1="225" stroke="#8b62af" stroke-width="1.2" stroke-dasharray="3 5" opacity=".72"/>
+            <circle id="initial-position" r="3.6" fill="#fafbfe" stroke="#8b62af" stroke-width="1.3"/>
+            <path id="initial-phase-arc" fill="none" stroke="#7950a3" stroke-width="2.1"/>
+            <path id="swept-angle-arc" fill="none" stroke="#3478ce" stroke-width="2.1" marker-end="url(#sweep-arrow)"/>
+            <text id="initial-phase-label" class="math tag phase-angle-label">φ₀</text><text id="swept-angle-label" class="math tag swept-angle-label">ωt</text>
+          </g>
+          <line id="radius-line" x1="300" y1="225" stroke="#2363b5" stroke-width="2.8"/>
+          <circle id="origin-dot" cx="300" cy="225" r="3.1" fill="#8393a9"/>
+          <g id="earth" transform="translate(300 225)" hidden aria-label="地球">
+            <circle r="24" fill="url(#earth-fill)"/>
+            <g clip-path="url(#earth-clip)"><path d="M-22-12l10-6 8 3-3 7 7 5-6 5-8-4-5 4-6-5ZM4 2l7-6 13 6-3 9-8 2-6 9-6-9Z" fill="#9ebba2"/><path d="M0-24A24 24 0 0 1 0 24Z" fill="#1f3c61" opacity=".48"/></g>
+            <circle r="24" fill="none" stroke="#fff" stroke-width="1.5"/><text y="44" text-anchor="middle" class="earth-label tag">地球</text>
+          </g>
+          <circle id="shadow-halo" cx="500" r="15" fill="#ce5428" opacity=".18"/><circle id="point-q" cx="500" r="7" fill="#ce5428"/>
+          <g id="projection-moon" hidden aria-hidden="true"><use href="#moon-disc"/></g>
+          <circle id="ball-halo" r="19" fill="#2363b5" opacity=".07"/><circle id="point-p" r="10.5" fill="url(#ball-fill)" stroke="#fff" stroke-width="2.5"/>
+          <g id="moon" hidden role="img" aria-label="从地球看到的月相"><use href="#moon-disc"/></g>
+          <g id="moon-readout" hidden><text id="moon-status" x="300" y="22" text-anchor="middle" class="moon-status">满月 · 亮面 100%</text><text x="300" y="43" text-anchor="middle" class="moon-view-label">月盘：地球视角（北半球正立）</text></g>
+          <text id="point-p-label" class="point-label">P</text><text id="light-label" x="53" y="430" class="small">水平平行光</text><text id="origin-label" x="309" y="247" class="origin-label">O</text>
+        </svg>
+      </div>
+    </section>
+    <section id="graph-container" class="experiment-panel" aria-label="墙上影子的位移时间图">
+      <div class="visual-area" id="graph-area"><canvas id="graph-canvas" role="img" aria-label="墙上影子的位移随时间变化；橙色圆点对应当前影子的位置，振幅为1米。">y = A sin(ωt + φ₀)</canvas>
+        <svg id="projection-only" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" role="img" aria-label="竖直投影轴上的圆形投影点，与曲线当前点始终等高">
+          <rect id="projection-only-wall" x="28" width="8" rx="4" fill="#dce5f0"/>
+          <line id="projection-only-axis" x1="32" x2="32" stroke="#6e85a4" stroke-width="1.4"/>
+          <path id="projection-only-ticks" fill="none" stroke="#7b8faa" stroke-width="1"/>
+          <line id="projection-only-connector" x1="40" stroke="#ce5428" stroke-opacity=".65" stroke-width="1.1" stroke-dasharray="3 6"/>
+          <circle id="projection-only-halo" cx="32" r="15" fill="#ce5428" opacity=".18"/>
+          <circle id="projection-only-point" cx="32" r="7" fill="#ce5428"/>
+        </svg>
+        <svg id="graph-moon-overlay" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" hidden aria-hidden="true">
+          <g id="axis-moon"><use href="#moon-disc"/></g>
+          <g id="curve-moon"><use href="#moon-disc"/></g>
+        </svg>
+      </div>
+    </section>
+    <aside id="controls" aria-label="运动控制">
+      <div class="control-title"><div class="control-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M9 3v6M16 9v6M10 15v6" stroke="#fff" stroke-width="5"/><path d="M9 3v6M16 9v6M10 15v6"/></svg><h2>运动控制</h2></div><button class="icon-button" id="btn-fullscreen" type="button" aria-label="全屏" title="全屏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+      <div class="view-actions" role="group" aria-label="示意图显示与月相类比">
+        <button class="button" type="button" id="btn-scene" aria-expanded="false" aria-controls="scene-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="20" cy="12" r="2.5" fill="currentColor"/></svg><span id="scene-toggle-label">显示圆周图</span></button>
+        <button class="button" type="button" id="btn-moon" aria-pressed="false" title="开启月相类比时展开圆周图"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4c-5 4-5 12 0 16"/></svg><span id="moon-toggle-label">月相类比</span></button>
+      </div>
+      <div class="control-section">
+        <div class="ctrl-label"><label for="phi">初相位 <i>φ</i>₀</label><output id="phi-out" for="phi">0°</output></div><input id="phi" type="range" min="-180" max="180" step="1" value="0">
+        <div class="presets" role="group" aria-label="常用初相位"><button type="button" data-phi="0" aria-pressed="true">0</button><button type="button" data-phi="90" aria-pressed="false">π/2</button><button type="button" data-phi="180" aria-pressed="false">π</button><button type="button" data-phi="-90" aria-pressed="false">−π/2</button></div>
+        <p class="phase-note">水平向右为零相位，逆时针为正。</p>
+      </div>
+      <div class="control-section">
+        <div class="ctrl-label"><label for="omega">圆频率 <i>ω</i></label><output id="omega-out" for="omega">0.50π rad/s</output></div><input id="omega" type="range" min="0.25" max="1" step="0.05" value="0.5">
+        <p class="frequency-note"><span class="math">ω = 2π/T</span><output id="frequency-note">T = 4.00 s</output></p>
+      </div>
+      <div class="control-section timeline">
+        <div class="ctrl-label"><label for="time">时间 <i>t</i></label><output id="clock" for="time">0.00 s</output></div><input id="time" type="range" min="0" max="8" step="0.01" value="0" aria-label="拖动时间，暂停并观察小球与影子" title="拖动以暂停并观察">
+        <div class="time-limits"><span id="time-min">0.0 s</span><span class="time-hint">拖动以暂停观察</span><span id="time-max">8.0 s</span></div>
+      </div>
+      <div class="control-bottom">
+        <div class="actions"><button class="button primary" type="button" id="play" aria-label="开始运动"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-symbol" d="M8 5l11 7-11 7V5Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/></svg><span id="play-label">开始运动</span></button><button class="button" type="button" id="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.6 7M4 4v6h6" stroke-linecap="round" stroke-linejoin="round"/></svg>回到起点</button></div>
+        <div class="file-actions"><button class="button" type="button" id="btn-save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5" stroke-linecap="round" stroke-linejoin="round"/></svg>保存参数</button><button class="button" type="button" id="btn-load"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 16v5h16v-5" stroke-linecap="round" stroke-linejoin="round"/></svg>加载参数</button></div>
+      </div>
+      <p id="notice" role="status" aria-live="polite"></p><input id="parameter-file" type="file" accept=".json,application/json" hidden><p id="status" class="sr" aria-live="polite">先调初相位，点击开始</p>
+    </aside>
+  </div>
+  <footer class="author-credit">宜兴一中 陈萧</footer>
+</main>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),TAU=2*Math.PI,R=150,WALL=500;
+const state={phi:0,omega:Math.PI/2,t:0,playing:false,sceneVisible:false,moonMode:false};
+const graph=$('graph-canvas'),ctx=graph.getContext('2d');
+let graphW=0,graphH=0,graphMid=0,graphAmp=0,seeking=false,resizeQueued=false,bridgeLayout=null;
+const set=(id,attrs)=>{for(const key in attrs)$(id).setAttribute(key,attrs[key]);};
+const point=(r,theta)=>[300+r*Math.cos(theta),225-r*Math.sin(theta)];
+function paintSlider(input){const ratio=(Number(input.value)-Number(input.min))/(Number(input.max)-Number(input.min)||1);input.style.setProperty('--fill',Math.max(0,Math.min(100,ratio*100))+'%');}
+function scheduleResize(){if(resizeQueued)return;resizeQueued=true;requestAnimationFrame(()=>{resizeQueued=false;resizeGraph();});}
+const twoPeriods=()=>2*TAU/state.omega;
+const moonFinished=()=>state.moonMode&&state.t>=twoPeriods()-1e-9;
+function graphLeft(){return state.sceneVisible?(state.moonMode?60:43):(state.moonMode?100:92);}
+function resizeGraph(){
+  const rect=graph.getBoundingClientRect(),dpr=devicePixelRatio||1,matrix=state.sceneVisible?$('scene').getScreenCTM():null;
+  graphW=rect.width;graphH=rect.height;if(!graphW||!graphH)return;
+  graph.width=Math.max(1,Math.round(graphW*dpr));graph.height=Math.max(1,Math.round(graphH*dpr));ctx.setTransform(graph.width/graphW,0,0,graph.height/graphH,0,0);
+  const area=$('scene-area').getBoundingClientRect(),workspace=$('workspace').getBoundingClientRect(),aligned=Boolean(state.sceneVisible&&matrix&&Math.abs(area.top-rect.top)<2);
+  if(aligned){graphMid=matrix.b*300+matrix.d*225+matrix.f-rect.top;graphAmp=R*Math.hypot(matrix.c,matrix.d);}
+  else{graphMid=graphH/2-2;graphAmp=Math.min(graphH*.34,graphW*.3);}
+  bridgeLayout=aligned?{x1:matrix.a*WALL+matrix.c*225+matrix.e-workspace.left,x2:rect.left+graphLeft()-workspace.left,y:rect.top+graphMid-workspace.top,scale:matrix.d}:null;
+  $('projection-bridge').toggleAttribute('hidden',!aligned);updateBridge();drawGraph();
+}
+function updateBridge(){if(!bridgeLayout)return;const b=bridgeLayout,y=b.y-R*Math.sin(state.omega*state.t+state.phi)*b.scale;set('bridge-line',{x1:b.x1+8,x2:b.x2,y1:y,y2:y});}
+function drawGraph(){
+  if(!graphW||!graphH)return;
+  const w=graphW,h=graphH,L=graphLeft(),right=w-24,mid=graphMid,amp=graphAmp,top=mid-amp,bottom=mid+amp;
+  const T=TAU/state.omega,span=2*T,end=Math.max(span,state.t),start=Math.max(0,end-span);
+  const gx=t=>L+(t-start)/span*(right-L),gy=t=>mid-amp*Math.sin(state.omega*t+state.phi),x=gx(state.t),y=gy(state.t);
+  $('projection-only').toggleAttribute('hidden',state.sceneVisible);
+  $('graph-moon-overlay').toggleAttribute('hidden',!state.moonMode);
+  if(state.moonMode){
+    set('graph-moon-overlay',{viewBox:`0 0 ${w} ${h}`});
+    set('curve-moon',{transform:`translate(${x} ${y}) scale(.75)`});
+    set('axis-moon',{transform:`translate(32 ${y}) scale(.75)`});$('axis-moon').toggleAttribute('hidden',state.sceneVisible);
+  }
+  if(!state.sceneVisible){
+    set('projection-only',{viewBox:`0 0 ${w} ${h}`});set('projection-only-wall',{y:top-18,height:bottom-top+36});set('projection-only-axis',{y1:top-18,y2:bottom+18});
+    set('projection-only-ticks',{d:[top,mid,bottom].map(level=>`M24 ${level}H40`).join(' ')});
+    set('projection-only-connector',{x2:L,y1:y,y2:y});set('projection-only-halo',{cy:y});set('projection-only-point',{cy:y});
+  }
+  ctx.clearRect(0,0,w,h);ctx.font=(w>850?14:w>650?12:11)+'px "Cascadia Code",Consolas,"Microsoft YaHei",sans-serif';ctx.textBaseline='middle';ctx.lineWidth=1;
+  for(const value of [-1,0,1]){const level=mid-amp*value;ctx.beginPath();ctx.moveTo(L,level);ctx.lineTo(right,level);ctx.strokeStyle=value===0?'#8397b2':'#e3e9f1';ctx.stroke();ctx.fillStyle='#536983';ctx.textAlign='right';ctx.fillText(value===1?'+A':value===-1?'−A':'0',L-(state.moonMode?24:13),level);}
+  const step=T/2,first=Math.ceil((start-1e-9)/step)*step;
+  for(let t=first;t<=end+1e-8;t+=step){const tx=gx(t);if(tx<L-.01||tx>right+.01)continue;ctx.beginPath();ctx.moveTo(tx,top);ctx.lineTo(tx,bottom);ctx.strokeStyle='#e5eaf2';ctx.setLineDash([2,5]);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#61738e';ctx.textAlign=tx>right-15?'right':tx<L+15?'left':'center';ctx.fillText(String(Number(t.toFixed(2))),tx,bottom+(state.moonMode?28:23));}
+  ctx.beginPath();ctx.moveTo(L,top-11);ctx.lineTo(L,bottom+2);ctx.strokeStyle='#8b9db6';ctx.stroke();
+  ctx.fillStyle='#566b87';ctx.textAlign='left';ctx.fillText('y / m',L-15,Math.max(12,top-28));ctx.textAlign='right';ctx.fillText('t / s',right+1,mid-16);
+  ctx.save();ctx.beginPath();ctx.rect(L-10,top-14,right-L+22,bottom-top+28);ctx.clip();
+  ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(x,y);ctx.strokeStyle='#ce542880';ctx.lineWidth=1;ctx.setLineDash([3,6]);ctx.stroke();
+  if(x>L+3){ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.strokeStyle='#c4cedc75';ctx.setLineDash([2,5]);ctx.stroke();}ctx.setLineDash([]);
+  const strokeCurve=(until,color,width)=>{const count=Math.max(2,Math.ceil((right-L)*1.3));ctx.beginPath();for(let i=0;i<=count;i++){const t=start+(until-start)*i/count;if(i)ctx.lineTo(gx(t),gy(t));else ctx.moveTo(gx(t),gy(t));}ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();};
+  strokeCurve(end,'#dd6839',2.8);if(state.t>start)strokeCurve(state.t,'#ce5428',3.2);
+  if(!state.moonMode){ctx.beginPath();ctx.arc(x,y,11,0,TAU);ctx.fillStyle='#ce542815';ctx.fill();ctx.beginPath();ctx.arc(x,y,6,0,TAU);ctx.fillStyle='#ce5428';ctx.fill();ctx.strokeStyle='#f9fbfe';ctx.lineWidth=2.2;ctx.stroke();}ctx.restore();
+  const stamps=[];
+  if(state.moonMode){
+    const interval=T/8,until=Math.min(state.t,span);
+    // Stamp at elapsed-time multiples of T/8, regardless of the initial phase.
+    for(let k=0;k<=16&&k*interval<=until+1e-9;k++){
+      const t=k*interval;
+      drawMoonStamp(gx(t),gy(t),state.phi+state.omega*t);stamps.push(t);
+    }
+  }
+  graph.dataset.stampTimes=JSON.stringify(stamps);
+  graph.dataset.time=String(state.t);graph.dataset.displacement=String(Math.sin(state.omega*state.t+state.phi));graph.dataset.windowStart=String(start);graph.dataset.pointY=String(y);
+}
+function playing(value){
+  state.playing=value;const label=value?'暂停运动':moonFinished()?'重新演示':state.t>1e-8?'继续运动':'开始运动';$('play-label').textContent=label;$('play').setAttribute('aria-label',label);$('play').setAttribute('aria-pressed',String(value));
+  set('play-symbol',{d:value?'M8 6v12M16 6v12':'M8 5l11 7-11 7V5Z',fill:value?'none':'currentColor','stroke-width':value?'3':'1.5'});
+  $('status').textContent=value?(state.moonMode?'月相演示中，满两个周期后自动暂停':'运动演示中，持续循环'):moonFinished()?'已完成两个周期，自动暂停；可重新演示或拖动时间观察。':state.t>1e-8?'运动已暂停':'先调初相位，点击开始';
+}
+function render(){
+  if(state.moonMode&&state.t>=twoPeriods()){state.t=twoPeriods();if(state.playing)playing(false);}
+  const theta=state.phi+state.omega*state.t,p=point(R,theta);
+  set('point-p',{cx:p[0],cy:p[1]});set('ball-halo',{cx:p[0],cy:p[1]});set('point-p-label',{x:p[0]+15,y:p[1]-13});if(state.moonMode)renderMoon(theta,p);
+  set('projection-moon',{transform:`translate(${WALL} ${p[1]}) scale(.75)`});set('point-q',{cy:p[1]});set('shadow-halo',{cy:p[1]});set('projection-line',{x1:p[0]+(state.moonMode?25:11),x2:WALL-7,y1:p[1],y2:p[1]});set('radius-line',{x2:p[0],y2:p[1]});
+  updateAngles();updateBridge();$('clock').textContent=state.t.toFixed(2)+' s';
+  if(!seeking||state.moonMode){const span=twoPeriods();$('time').min=state.moonMode?0:Math.max(0,state.t-span);$('time').max=state.moonMode?span:Math.max(span,state.t);$('time').value=state.t;}
+  $('time').setAttribute('aria-valuetext',state.t.toFixed(2)+' 秒');paintSlider($('time'));$('time-min').textContent=Number($('time').min).toFixed(1)+' s';$('time-max').textContent=Number($('time').max).toFixed(1)+' s';drawGraph();
+}
+// Sunlight travels from left to right. The moving disk is the Earth-view phase,
+// placed on a top-down orbit as a teaching symbol (not its top-down lit hemisphere).
+function moonPhase(theta){
+  const angle=((theta%TAU)+TAU)%TAU,age=(angle+Math.PI)%TAU,c=Math.cos(angle),fraction=(1+c)/2,r=24;
+  const waxing=age<Math.PI,right=waxing,eps=1e-7;
+  let name;
+  if(Math.abs(age)<eps||TAU-age<eps)name='新月';
+  else if(Math.abs(age-Math.PI/2)<eps)name='上弦月';
+  else if(Math.abs(age-Math.PI)<eps)name='满月';
+  else if(Math.abs(age-Math.PI*1.5)<eps)name='下弦月';
+  else name=age<Math.PI/2?'蛾眉月':age<Math.PI?'盈凸月':age<Math.PI*1.5?'亏凸月':'残月';
+  // The terminator is an ellipse with horizontal radius r*|cos(theta)|.
+  let d='';
+  if(c>1-eps)d=`M0 ${-r}A${r} ${r} 0 1 1 0 ${r}A${r} ${r} 0 1 1 0 ${-r}Z`;
+  else if(c>-1+eps){
+    const outer=right?1:0,inner=right?(c>=0?1:0):(c>=0?0:1);
+    d=`M0 ${-r}A${r} ${r} 0 0 ${outer} 0 ${r}`+(Math.abs(c)<eps?`L0 ${-r}`:`A${r*Math.abs(c)} ${r} 0 0 ${inner} 0 ${-r}`)+'Z';
+  }
+  return {angle,fraction,name,right,d};
+}
+function drawMoonStamp(x,y,theta){
+  const {d}=moonPhase(theta);
+  ctx.save();ctx.translate(x,y);ctx.scale(.625,.625);
+  ctx.beginPath();ctx.arc(0,0,24,0,TAU);ctx.fillStyle='#29394e';ctx.fill();
+  if(d){ctx.fillStyle='#e8e6d2';ctx.fill(new Path2D(d));}
+  ctx.fillStyle='#72786e';ctx.globalAlpha=.2;
+  for(const [cx,cy,r] of [[-8,-9,5],[8,5,6],[-9,9,4],[4,-16,3],[15,-7,3],[-1,17,2.5]]){ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.fill();}
+  ctx.globalAlpha=1;ctx.beginPath();ctx.arc(0,0,24,0,TAU);ctx.strokeStyle='#8e9aad';ctx.lineWidth=1.4;ctx.stroke();ctx.restore();
+}
+function renderMoon(theta,p){
+  const {angle,fraction,name,right,d}=moonPhase(theta);
+  set('moon',{transform:`translate(${p[0]} ${p[1]})`,'data-phase-angle':angle,'data-illuminated-fraction':fraction,'data-phase-name':name,'data-lit-side':right?'right':'left','aria-label':`地球所见：${name}，亮面比例 ${(fraction*100).toFixed(1)}%`});
+  set('moon-lit-face',{d});$('moon-status').textContent=name+' · 亮面 '+(fraction*100).toFixed(1)+'%';
+}
+function viewSettings(){
+  const moon=state.moonMode,visible=state.sceneVisible;
+  $('scene-panel').hidden=!visible;$('workspace').classList.toggle('scene-hidden',!visible);if(!visible)$('projection-bridge').setAttribute('hidden','');
+  $('btn-scene').setAttribute('aria-expanded',String(visible));$('scene-toggle-label').textContent=visible?'隐藏圆周图':'显示圆周图';
+  $('btn-moon').setAttribute('aria-pressed',String(moon));$('moon-toggle-label').textContent=moon?'切回小球':'月相类比';
+  for(const id of ['earth','moon','moon-readout','projection-moon'])$(id).toggleAttribute('hidden',!moon);
+  for(const id of ['origin-dot','origin-label','ball-halo','point-p','point-p-label','shadow-halo','point-q','projection-only-halo','projection-only-point'])$(id).toggleAttribute('hidden',moon);
+  $('scene-panel').setAttribute('aria-label',moon?'月球轨道与地球所见月相':'圆周运动与投影');
+  $('svg-title').textContent=moon?'月球绕地球运动；放大的月盘显示从地球看到的月相':'小球 P 绕圆转动，影子在竖直墙壁上作简谐运动';
+  $('svg-desc').textContent=moon?'太阳在左侧，月球在俯视轨道上逆时针公转。月盘展示地球所见月相，北半球正立：右端满月、上端下弦、左端新月、下端上弦。轨道、大小与周期作教学简化；忽略食和地球绕太阳运动。':'水平平行光从左向右照射。小球 P 在竖直平面内逆时针匀速转动，墙上影子与小球始终等高。初相位从水平向右方向逆时针量起。';
+  $('light-label').textContent=moon?'太阳光（从左侧入射）':'水平平行光';
+  $('graph-container').setAttribute('aria-label',moon?'月球位置竖直投影的位移时间图':'墙上影子的位移时间图');
+  $('projection-only').setAttribute('aria-label',moon?'竖直投影轴上的月亮与轨道月相同步，与曲线当前月亮始终等高':'竖直投影轴上的圆形投影点，与曲线当前点始终等高');
+  graph.setAttribute('aria-label',moon?'月球位置的竖直投影随时间作正弦变化，曲线当前点为同步月相的月亮。':'墙上影子的位移随时间变化；橙色圆点对应当前影子的位置，振幅为1米。');
+  $('time').setAttribute('aria-label',moon?'拖动时间，暂停并观察月相与位置投影':'拖动时间，暂停并观察小球与影子');
+  render();playing(state.playing);scheduleResize();
+}
+$('btn-scene').addEventListener('click',()=>{state.sceneVisible=!state.sceneVisible;viewSettings();});
+$('btn-moon').addEventListener('click',()=>{state.moonMode=!state.moonMode;if(state.moonMode)state.sceneVisible=true;viewSettings();});
+// Signed angles start at +x. Initial phase is fixed; the swept angle grows with time.
+function angleArc(radius,start,delta){if(Math.abs(delta)<1e-8)return'';let d='M'+point(radius,start).join(',');const n=Math.max(1,Math.ceil(Math.abs(delta)/(Math.PI*.45)));for(let i=1;i<=n;i++)d+=' A'+radius+','+radius+' 0 0 '+(delta>0?0:1)+' '+point(radius,start+delta*i/n).join(',');return d;}
+function updateAngles(){
+  const phi=state.phi,swept=state.omega*state.t,p0=point(R,phi);set('initial-radius',{x2:p0[0],y2:p0[1]});set('initial-position',{cx:p0[0],cy:p0[1]});set('initial-phase-arc',{d:angleArc(39,0,phi),'data-start-angle':0,'data-sweep-angle':phi});
+  let part=swept%TAU;if(swept>1e-8&&part<1e-8)part=TAU;set('swept-angle-arc',{d:angleArc(69,phi,part),'data-start-angle':phi,'data-sweep-angle':swept});
+  const a=point(57,phi/2),b=point(89,phi+part/2);set('initial-phase-label',{x:a[0]-8,y:a[1]+(phi<0?15:-5)});set('swept-angle-label',{x:b[0]-11,y:b[1]+5});
+  $('initial-phase-label').toggleAttribute('hidden',Math.abs(phi)<Math.PI/22.5);$('swept-angle-label').toggleAttribute('hidden',part<Math.PI/22.5);
+}
+function parameters(){
+  $('phi-out').textContent=Math.round(state.phi*180/Math.PI)+'°';$('omega-out').textContent=(state.omega/Math.PI).toFixed(2)+'π rad/s';$('frequency-note').textContent='T = '+(TAU/state.omega).toFixed(2)+' s';
+  $('phi').setAttribute('aria-valuetext',$('phi-out').textContent);$('omega').setAttribute('aria-valuetext',$('omega-out').textContent);document.querySelectorAll('[data-phi]').forEach(b=>b.setAttribute('aria-pressed',String(Math.abs(Number(b.dataset.phi)-state.phi*180/Math.PI)<.001)));paintSlider($('phi'));paintSlider($('omega'));render();
+}
+function initial(deg){state.phi=deg*Math.PI/180;state.t=0;$('phi').value=deg;seeking=false;playing(false);parameters();}
+$('phi').addEventListener('input',e=>initial(Number(e.target.value)));document.querySelectorAll('[data-phi]').forEach(b=>b.addEventListener('click',()=>initial(Number(b.dataset.phi))));
+$('omega').addEventListener('input',e=>{state.omega=Number(e.target.value)*Math.PI;state.t=0;seeking=false;playing(false);parameters();});
+$('play').addEventListener('click',()=>{seeking=false;if(moonFinished())state.t=0;playing(!state.playing);render();});$('reset').addEventListener('click',()=>{state.t=0;seeking=false;playing(false);render();});
+$('time').addEventListener('pointerdown',()=>{seeking=true;playing(false);});$('time').addEventListener('input',e=>{seeking=true;state.t=Math.max(0,Number(e.target.value));playing(false);render();});$('time').addEventListener('change',()=>{seeking=false;render();});$('time').addEventListener('pointerup',()=>{seeking=false;render();});$('time').addEventListener('pointercancel',()=>{seeking=false;render();});
+function notify(message){$('notice').textContent=message;}
+async function saveParams(){
+  const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date()),data={version:1,phaseReference:'positive-x',presetIndex:0,params:{phiDeg:state.phi*180/Math.PI,omegaPi:state.omega/Math.PI},toggles:{sceneVisible:state.sceneVisible,moonMode:state.moonMode},savedAt:new Date().toISOString()},content=JSON.stringify(data,null,2),name='简谐运动_'+day+'.json';
+  try{
+    if(window.showSaveFilePicker){const handle=await showSaveFilePicker({suggestedName:name,types:[{description:'JSON 参数文件',accept:{'application/json':['.json']}}]}),writer=await handle.createWritable();await writer.write(content);await writer.close();}
+    else{const url=URL.createObjectURL(new Blob([content],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);}
+    notify('参数已保存。');
+  }catch(e){if(e.name!=='AbortError')notify('保存失败：'+e.message);}
+}
+function applyParams(data){
+  if(!data||data.version!==1||!data.params||typeof data.params!=='object'||Array.isArray(data.params))throw new Error('参数文件格式不正确');
+  const checked=(v,lo,hi,fallback)=>typeof v==='number'&&Number.isFinite(v)&&v>=lo&&v<=hi?v:fallback,omega=Math.round(checked(data.params.omegaPi,.25,1,.5)*20)/20;state.omega=omega*Math.PI;$('omega').value=omega;
+  let deg=checked(data.params.phiDeg,-180,180,data.phaseReference?0:-90);if(!data.phaseReference)deg=((deg+270)%360+360)%360-180;initial(Math.round(deg));state.sceneVisible=data.toggles?.sceneVisible===true;state.moonMode=data.toggles?.moonMode===true;viewSettings();notify('参数已加载，点击开始运动。');
+}
+async function loadParams(){
+  if(!window.showOpenFilePicker){$('parameter-file').value='';$('parameter-file').click();return;}
+  try{const [handle]=await showOpenFilePicker({types:[{description:'JSON 参数文件',accept:{'application/json':['.json']}}],multiple:false});applyParams(JSON.parse(await(await handle.getFile()).text()));}catch(e){if(e.name!=='AbortError')notify('加载失败：'+e.message);}
+}
+$('parameter-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{applyParams(JSON.parse(await file.text()));}catch(error){notify('加载失败：'+error.message);}});
+$('btn-save').addEventListener('click',saveParams);$('btn-load').addEventListener('click',loadParams);
+$('btn-fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(e){notify('请在浏览器中使用全屏。');}});
+document.addEventListener('fullscreenchange',()=>{const value=Boolean(document.fullscreenElement);$('btn-fullscreen').setAttribute('aria-label',value?'退出全屏':'全屏');$('btn-fullscreen').title=value?'退出全屏':'全屏';scheduleResize();});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,button,textarea,select,[contenteditable="true"]')||e.altKey||e.ctrlKey||e.metaKey)return;if(e.code==='Space'){e.preventDefault();$('play').click();}});
+window.addEventListener('resize',scheduleResize);const observer=new ResizeObserver(scheduleResize);observer.observe($('scene-area'));observer.observe($('graph-area'));if(document.fonts)document.fonts.ready.then(scheduleResize);
+let last=0;function frame(now){const dt=last?Math.min((now-last)/1000,.1):0;last=now;if(state.playing&&!document.hidden){state.t+=dt;render();}requestAnimationFrame(frame);}document.addEventListener('visibilitychange',()=>last=0);
+parameters();playing(false);viewSettings();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

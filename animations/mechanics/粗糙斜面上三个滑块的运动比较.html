@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>粗糙斜面三滑块｜三维教学动画</title>
+<style>
+  :root{
+    --bg:#f3f1eb; --panel:#ebe9e2; --card:#f7f6f1; --line:#cbc7bc; --text:#1f2428; --muted:#6d716f;
+    --blue:#2f6da5; --red:#b94a48; --green:#3f7b5a; --orange:#a9682d; --black:#22272b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+  button,input{font:inherit}
+  button{cursor:pointer}
+  #app{width:100vw;height:100vh;display:grid;grid-template-columns:minmax(0,1fr) clamp(292px,15vw,420px);background:var(--bg)}
+  #stage{position:relative;min-width:0;min-height:0;overflow:hidden;background:#f4f2ec}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  .logo{position:absolute;left:22px;top:18px;display:flex;align-items:center;gap:10px;padding:7px 11px 7px 7px;background:rgba(244,242,236,.90);border:1px solid rgba(31,36,40,.14);border-radius:12px;z-index:5;pointer-events:none}
+  .logo-mark{width:34px;height:34px;border:2px solid #333;border-right-color:transparent;border-radius:50%;display:grid;place-items:center;font-family:"STLiti","LiSu",serif;font-size:20px;line-height:1}
+  .logo-text{font-weight:650;letter-spacing:.04em;font-size:15px}
+  .view-badge{position:absolute;left:22px;bottom:18px;z-index:5;padding:7px 10px;border-radius:9px;background:rgba(244,242,236,.90);border:1px solid rgba(31,36,40,.14);font-size:13px;color:var(--muted);pointer-events:none}
+  .toast{position:absolute;left:50%;top:22px;transform:translateX(-50%);z-index:10;padding:9px 14px;border-radius:10px;background:rgba(31,36,40,.88);color:white;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+  .toast.show{opacity:1}
+  #questionPanel{position:absolute;left:22px;top:76px;z-index:8;width:min(680px,62%);max-height:70%;overflow:auto;background:rgba(247,246,241,.97);border:1px solid #c9c5ba;border-radius:14px;padding:18px 20px;display:none}
+  #questionPanel.show{display:block}
+  #questionPanel .q-title{font-size:17px;font-weight:700;margin-bottom:10px}
+  #questionPanel .q-body{font-size:15px;line-height:1.72}
+  #questionPanel .opts{margin-top:10px;display:grid;gap:6px}
+  #questionPanel .closeQ{position:absolute;right:10px;top:10px;width:36px;height:36px;border:1px solid #c8c4ba;background:#f7f6f1;border-radius:9px}
+
+  #sidebar{height:100vh;min-height:0;border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
+  .side-head{padding:15px 15px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .side-head h1{font-size:16px;margin:0;font-weight:700}
+  .head-actions{display:flex;gap:7px}
+  .icon-btn,.small-btn,.seg button,.primary-btn{border:1px solid #c7c3b9;background:#f7f6f1;color:var(--text);border-radius:9px;min-height:42px}
+  .icon-btn{width:42px;display:grid;place-items:center;font-size:18px}
+  .icon-btn:hover,.small-btn:hover,.seg button:hover,.primary-btn:hover{background:#fff}
+  .side-scroll{padding:12px 12px 18px;overflow:auto;min-height:0;flex:1}
+  .section{border-bottom:1px solid var(--line);padding:2px 0 13px;margin-bottom:12px}
+  .section:last-child{border-bottom:0}
+  .section-title{font-size:12px;font-weight:750;color:#646861;letter-spacing:.08em;margin:0 0 9px;text-transform:uppercase}
+  .row{display:flex;align-items:center;gap:8px;margin:8px 0}
+  .row.space{justify-content:space-between}
+  .small-btn{padding:0 11px;font-size:13px}
+  .primary-btn{padding:0 13px;font-weight:700}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%}
+  .seg button{font-size:13px;padding:0 6px}
+  .seg button.active{border-color:#6f8cab;background:#e8eef3;color:#214b70;font-weight:700}
+  .view-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .view-grid button:last-child{grid-column:1/-1}
+  .label{font-size:13px;color:var(--muted)}
+  .value{font-variant-numeric:tabular-nums;font-size:13px;font-weight:650;min-width:70px;text-align:right}
+  input[type="range"]{width:100%;accent-color:#52789a}
+  .slider-line{display:grid;grid-template-columns:1fr 68px;gap:8px;align-items:center}
+  .num-box{height:36px;border:1px solid #c9c5bb;background:#f8f7f3;border-radius:8px;padding:0 8px;text-align:right;width:100%;font-variant-numeric:tabular-nums}
+  .switch{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;margin:9px 0}
+  .switch input{width:38px;height:21px;accent-color:#567b9d}
+  .data-grid{display:grid;grid-template-columns:1fr;gap:7px}
+  .data-card{border:1px solid #cecac0;background:var(--card);border-radius:10px;padding:9px 10px}
+  .data-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .obj-name{font-weight:800;font-size:14px}.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px}
+  .metrics{display:grid;grid-template-columns:1fr 1fr;gap:4px 9px;font-size:12px;color:#5f645f}
+  .metrics b{color:#2c3032;font-variant-numeric:tabular-nums;font-weight:650}
+  .arrival{font-size:12px;color:#6d716f;margin-top:5px}
+  .timeline-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+  .order-box{font-size:13px;line-height:1.55;padding:8px 10px;background:#f7f6f1;border:1px solid #cecac0;border-radius:9px}
+  .hint{font-size:11.5px;line-height:1.5;color:#72766f;margin-top:7px}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:11.5px;color:#666b66}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .legend i{width:17px;height:3px;border-radius:2px;display:inline-block}
+  .kbd{font-family:ui-monospace,monospace;border:1px solid #c9c5ba;border-bottom-width:2px;border-radius:5px;padding:0 4px;background:#f7f6f1}
+  @media(max-width:980px){#app{grid-template-columns:minmax(0,1fr) 280px}.logo{left:12px;top:12px}.view-badge{left:12px;bottom:12px}#questionPanel{left:12px;width:70%}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="stage" aria-label="三维斜面运动场景">
+    <canvas id="scene"></canvas>
+    <div class="logo"><div class="logo-mark">陈</div><div class="logo-text">宜兴一中 · 陈老师</div></div>
+    <div id="viewBadge" class="view-badge">自由视角 · 透视投影</div>
+    <div id="toast" class="toast" aria-live="polite"></div>
+    <aside id="questionPanel" aria-label="原题">
+      <button id="closeQ" class="closeQ" aria-label="关闭原题">×</button>
+      <div class="q-title">原题</div>
+      <div class="q-body">如图所示，A、B、C 三个一样的滑块从粗糙固定斜面上的同一高度同时开始运动，A 由静止释放，B 的初速度方向沿斜面向下，大小为 <i>v</i><sub>0</sub>，C 的初速度方向沿斜面水平，大小也为 <i>v</i><sub>0</sub>，下列说法中正确的是（　）</div>
+      <div class="opts q-body">
+        <div>A．A、B、C 三者的加速度相同</div>
+        <div>B．C 比 A 先滑到斜面底端</div>
+        <div>C．滑到斜面底端时，B 的动能最大</div>
+        <div>D．滑到斜面底端时，B 的机械能减少最多</div>
+      </div>
+    </aside>
+  </section>
+
+  <aside id="sidebar">
+    <div class="side-head">
+      <h1>三滑块运动比较</h1>
+      <div class="head-actions">
+        <button id="questionBtn" class="icon-btn" title="显示/隐藏原题" aria-label="显示或隐藏原题">题</button>
+        <button id="fullscreenBtn" class="icon-btn" title="全屏" aria-label="切换全屏">⛶</button>
+      </div>
+    </div>
+    <div class="side-scroll">
+      <section class="section">
+        <div class="section-title">过程控制</div>
+        <div class="row">
+          <button id="playBtn" class="primary-btn" style="flex:1">▶ 播放</button>
+          <button id="stepBtn" class="small-btn">单步</button>
+          <button id="resetBtn" class="small-btn">重置</button>
+        </div>
+        <div class="seg" aria-label="演示倍速">
+          <button data-speed="0.25">0.25×</button><button data-speed="1" class="active">1×</button><button data-speed="2">2×</button>
+        </div>
+        <div class="row space" style="margin-top:11px"><span class="label">时间轴</span><span id="timeReadout" class="value">0.00 s</span></div>
+        <input id="timeSlider" type="range" min="0" max="1" step="0.001" value="0" aria-label="时间轴" />
+        <div class="timeline-meta"><span>0 s</span><span id="totalTime">—</span></div>
+      </section>
+
+      <section class="section">
+        <div class="section-title">视角</div>
+        <div class="view-grid">
+          <button id="freeView" class="small-btn">自由视角</button>
+          <button id="sideView" class="small-btn">侧视 · 正交</button>
+          <button id="planeView" class="small-btn">垂直斜面 · 正交</button>
+        </div>
+        <div class="hint">自由视角：拖动旋转，滚轮缩放。两个预设视图均使用正交投影。</div>
+      </section>
+
+      <section class="section">
+        <div class="section-title">参数</div>
+        <div class="row space"><span class="label">斜面倾角 θ</span><span id="thetaLabel" class="value">30°</span></div>
+        <div class="slider-line"><input id="theta" type="range" min="20" max="40" step="1" value="30" /><input id="thetaNum" class="num-box" type="number" min="20" max="40" step="1" value="30" /></div>
+        <div class="row space"><span class="label">动摩擦因数 μ</span><span id="muLabel" class="value">0.20</span></div>
+        <div class="slider-line"><input id="mu" type="range" min="0.05" max="0.30" step="0.01" value="0.20" /><input id="muNum" class="num-box" type="number" min="0.05" max="0.30" step="0.01" value="0.20" /></div>
+        <div class="row space"><span class="label">初速度 v₀</span><span id="v0Label" class="value">3.0 m/s</span></div>
+        <div class="slider-line"><input id="v0" type="range" min="1" max="5" step="0.1" value="3" /><input id="v0Num" class="num-box" type="number" min="1" max="5" step="0.1" value="3" /></div>
+        <div class="hint">固定：三滑块质量相同，斜面沿下滑方向长度 12 m；忽略空气阻力。参数改变后自动重置。</div>
+      </section>
+
+      <section class="section">
+        <div class="section-title">教学辅助</div>
+        <label class="switch"><span>运动轨迹</span><input id="showTrails" type="checkbox" checked /></label>
+        <label class="switch"><span>速度矢量</span><input id="showVelocity" type="checkbox" /></label>
+        <label class="switch"><span>加速度矢量</span><input id="showAccel" type="checkbox" /></label>
+        <label class="switch"><span>受力分析</span><input id="showForces" type="checkbox" /></label>
+        <label class="switch"><span>单独比较 A / C</span><input id="compareAC" type="checkbox" /></label>
+        <div id="compareSub" class="sub-options">
+          <label class="switch"><span>比较分运动</span><input id="compareComponents" type="checkbox" /></label>
+        </div>
+        <label class="switch"><span>矢量箭头长度 2×</span><input id="vector2x" type="checkbox" /></label>
+      </section>
+
+      <section class="section">
+        <div class="section-title">实时数据</div>
+        <div id="dataGrid" class="data-grid"></div>
+        <div id="orderBox" class="order-box" style="margin-top:8px">到达顺序：—</div>
+      </section>
+
+      <section class="section">
+        <div class="section-title">颜色与符号</div>
+        <div class="legend">
+          <span><i style="background:#2f6da5"></i>A</span><span><i style="background:#b94a48"></i>B</span><span><i style="background:#3f7b5a"></i>C</span>
+          <span><i style="background:#b23a35"></i>mg</span><span><i style="background:#22272b"></i>f</span><span><i style="background:#3f7b5a"></i>N</span>
+        </div>
+        <div class="hint"><span class="kbd">Space</span> 播放/暂停　<span class="kbd">←/→</span> 小步回看　<span class="kbd">R</span> 重置　<span class="kbd">F</span> 全屏</div>
+      </section>
+    </div>
+  </aside>
+</div>
+<script>
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const canvas = $('#scene'), ctx = canvas.getContext('2d');
+  const stage = $('#stage');
+  const DPR = () => Math.min(window.devicePixelRatio || 1, 2);
+  const g = 9.8, m = 1, L = 12, W = 20;
+  const X = {A:-4.2, B:0, C:7.2};
+  const colors = {A:'#2f6da5',B:'#b94a48',C:'#3f7b5a',f:'#22272b',a:'#a9682d',v:'#755690',fx:'#6b6f73',fs:'#2f6da5',gravity:'#b23a35',normal:'#3f7b5a'};
+  const ui = {
+    play:$('#playBtn'), step:$('#stepBtn'), reset:$('#resetBtn'), time:$('#timeSlider'), timeReadout:$('#timeReadout'), total:$('#totalTime'),
+    theta:$('#theta'), thetaNum:$('#thetaNum'), mu:$('#mu'), muNum:$('#muNum'), v0:$('#v0'), v0Num:$('#v0Num'),
+    thetaLabel:$('#thetaLabel'), muLabel:$('#muLabel'), v0Label:$('#v0Label'), data:$('#dataGrid'), order:$('#orderBox'),
+    trails:$('#showTrails'), vel:$('#showVelocity'), accel:$('#showAccel'), forces:$('#showForces'), compareAC:$('#compareAC'), componentCompare:$('#compareComponents'), compareSub:$('#compareSub'), vector2x:$('#vector2x'),
+    badge:$('#viewBadge'), toast:$('#toast')
+  };
+
+  let params = {theta:30, mu:0.20, v0:3};
+  let sim = null, t = 0, playing = false, playSpeed = 1, lastStamp = 0, draggingTime = false;
+  let view = {mode:'free', yaw:0.56, elev:0.48, dist:24, lastFree:null};
+  let pointer = {down:false, x:0, y:0};
+  let eventFlags = new Set(), toastTimer = null;
+
+  const V = {
+    add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],
+    mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k], dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+    cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+    len:a=>Math.hypot(a[0],a[1],a[2]), norm:a=>{const q=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/q,a[1]/q,a[2]/q]}
+  };
+
+  function basis(){
+    const th=params.theta*Math.PI/180;
+    return {ex:[1,0,0], es:[0,Math.cos(th),-Math.sin(th)], en:[0,Math.sin(th),Math.cos(th)], H:L*Math.sin(th)};
+  }
+  function planePoint(x,s,n=0){const b=basis(); return V.add(V.add([x,s*Math.cos(params.theta*Math.PI/180),b.H-s*Math.sin(params.theta*Math.PI/180)],V.mul(b.en,n)),[0,0,0]);}
+
+  function frictionAcc(vx,vs){
+    const th=params.theta*Math.PI/180, q=Math.hypot(vx,vs), k=params.mu*g*Math.cos(th);
+    if(q<1e-10) return [0,g*Math.sin(th)];
+    return [-k*vx/q, g*Math.sin(th)-k*vs/q];
+  }
+  function cDeriv(st){const [ax,as]=frictionAcc(st.vx,st.vs); return {x:st.vx,s:st.vs,vx:ax,vs:as};}
+  function rk4(st,h){
+    const add=(a,k,fac)=>({x:a.x+k.x*fac,s:a.s+k.s*fac,vx:a.vx+k.vx*fac,vs:a.vs+k.vs*fac});
+    const k1=cDeriv(st), k2=cDeriv(add(st,k1,h/2)), k3=cDeriv(add(st,k2,h/2)), k4=cDeriv(add(st,k3,h));
+    return {x:st.x+h*(k1.x+2*k2.x+2*k3.x+k4.x)/6,s:st.s+h*(k1.s+2*k2.s+2*k3.s+k4.s)/6,vx:st.vx+h*(k1.vx+2*k2.vx+2*k3.vx+k4.vx)/6,vs:st.vs+h*(k1.vs+2*k2.vs+2*k3.vs+k4.vs)/6};
+  }
+
+  function buildSimulation(){
+    const th=params.theta*Math.PI/180, a0=g*(Math.sin(th)-params.mu*Math.cos(th));
+    if(a0<=0){ params.mu=Math.min(params.mu, Math.tan(th)-0.01); ui.mu.value=ui.muNum.value=params.mu.toFixed(2); }
+    const aa=g*(Math.sin(th)-params.mu*Math.cos(th));
+    const tA=Math.sqrt(2*L/aa);
+    const tB=(-params.v0+Math.sqrt(params.v0*params.v0+2*aa*L))/aa;
+    const dt=1/480;
+    const arr=[]; let st={x:X.C,s:0,vx:-params.v0,vs:0}, tt=0, path=0, prev=st;
+    arr.push({...st,t:0,path:0});
+    while(st.s<L && tt<15){
+      const next=rk4(st,dt); path += Math.hypot(next.x-st.x,next.s-st.s); tt+=dt;
+      if(next.s>=L){
+        const frac=(L-st.s)/(next.s-st.s || 1); const hitT=tt-dt+dt*frac;
+        const xh=st.x+(next.x-st.x)*frac, vxh=st.vx+(next.vx-st.vx)*frac, vsh=st.vs+(next.vs-st.vs)*frac;
+        const ph=(arr.length?arr[arr.length-1].path:0)+Math.hypot(xh-st.x,L-st.s);
+        arr.push({x:xh,s:L,vx:vxh,vs:vsh,t:hitT,path:ph}); tt=hitT; st={x:xh,s:L,vx:vxh,vs:vsh}; path=ph; break;
+      }
+      st=next; arr.push({...st,t:tt,path}); prev=st;
+    }
+    const tC=tt;
+    const total=Math.max(tA,tB,tC)+0.35;
+    sim={a0:aa,tA,tB,tC,total,c:arr, fmag:params.mu*m*g*Math.cos(th)};
+    ui.time.max=total.toFixed(4); ui.total.textContent=total.toFixed(2)+' s';
+    t=0; playing=false; ui.play.textContent='▶ 播放'; lastStamp=0; eventFlags.clear();
+    updateParamLabels(); renderAll();
+  }
+
+  function cStateAt(time){
+    const a=sim.c; if(time<=0) return {...a[0],hit:false}; if(time>=sim.tC) return {...a[a.length-1],hit:true};
+    let lo=0, hi=a.length-1;
+    while(hi-lo>1){const mid=(lo+hi)>>1; if(a[mid].t<time) lo=mid; else hi=mid;}
+    const p=a[lo], q=a[hi], u=(time-p.t)/(q.t-p.t || 1);
+    const mix=(A,B)=>A+(B-A)*u;
+    return {x:mix(p.x,q.x),s:mix(p.s,q.s),vx:mix(p.vx,q.vx),vs:mix(p.vs,q.vs),path:mix(p.path,q.path),t:time,hit:false};
+  }
+  function objectState(name,time){
+    const th=params.theta*Math.PI/180, a=sim.a0;
+    if(name==='A'){
+      const tt=Math.min(time,sim.tA), s=Math.min(L,.5*a*tt*tt), vs=(time>=sim.tA)?a*sim.tA:a*tt;
+      return enrich(name,{x:X.A,s,vx:0,vs,path:s,hit:time>=sim.tA},time);
+    }
+    if(name==='B'){
+      const tt=Math.min(time,sim.tB), s=Math.min(L,params.v0*tt+.5*a*tt*tt), vs=(time>=sim.tB)?params.v0+a*sim.tB:params.v0+a*tt;
+      return enrich(name,{x:X.B,s,vx:0,vs,path:s,hit:time>=sim.tB},time);
+    }
+    return enrich(name,cStateAt(time),time);
+  }
+  function enrich(name,st,time){
+    const th=params.theta*Math.PI/180, v=Math.hypot(st.vx,st.vs);
+    let ax=0,as=sim.a0,fx=0,fs=-sim.fmag;
+    if(name==='C'){
+      [ax,as]=frictionAcc(st.vx,st.vs);
+      if(v>1e-9){fx=-sim.fmag*st.vx/v;fs=-sim.fmag*st.vs/v;} else {fx=0;fs=-sim.fmag;}
+    }
+    if(st.hit && time>({A:sim.tA,B:sim.tB,C:sim.tC}[name])) {ax=0;as=0;fx=0;fs=0;}
+    return {...st,name,v,ax,as,fx,fs};
+  }
+
+  function updateParamLabels(){
+    ui.thetaLabel.textContent=params.theta.toFixed(0)+'°'; ui.muLabel.textContent=params.mu.toFixed(2); ui.v0Label.textContent=params.v0.toFixed(1)+' m/s';
+  }
+
+  function resize(){
+    const r=stage.getBoundingClientRect(), d=DPR(); canvas.width=Math.max(1,Math.round(r.width*d)); canvas.height=Math.max(1,Math.round(r.height*d)); ctx.setTransform(d,0,0,d,0,0); renderAll();
+  }
+
+  function getCamera(){
+    const r=stage.getBoundingClientRect(), w=r.width,h=r.height, b=basis();
+    const target=planePoint(0,L*0.52,0);
+    if(view.mode==='plane'){
+      const right=b.ex, up=V.mul(b.es,-1), forward=V.mul(b.en,-1);
+      const scale=Math.min(w/(W*1.12),h/(L*1.24));
+      return {mode:'ortho',right,up,forward,pos:V.add(target,V.mul(b.en,20)),target,scale,cx:w/2,cy:h/2+10};
+    }
+    if(view.mode==='side'){
+      const right=[0,1,0], up=[0,0,1], forward=[1,0,0];
+      const th=params.theta*Math.PI/180, spanY=L*Math.cos(th), spanZ=L*Math.sin(th);
+      const scale=Math.min(w/(spanY*1.34),h/(Math.max(spanZ,4)*1.48));
+      return {mode:'ortho',right,up,forward,pos:V.add(target,[-20,0,0]),target,scale,cx:w/2-10,cy:h/2+30};
+    }
+    const ce=Math.cos(view.elev), se=Math.sin(view.elev), sy=Math.sin(view.yaw), cy=Math.cos(view.yaw);
+    const off=[view.dist*ce*sy,-view.dist*ce*cy,view.dist*se], pos=V.add(target,off), forward=V.norm(V.sub(target,pos));
+    let right=V.norm(V.cross(forward,[0,0,1])); if(V.len(right)<1e-6) right=[1,0,0];
+    const up=V.norm(V.cross(right,forward));
+    return {mode:'persp',pos,target,forward,right,up,focal:Math.min(w,h)*1.12,cx:w/2,cy:h/2+18};
+  }
+
+  function project(p,cam){
+    if(cam.mode==='ortho'){
+      const r=V.sub(p,cam.target);
+      return {x:cam.cx+V.dot(r,cam.right)*cam.scale,y:cam.cy-V.dot(r,cam.up)*cam.scale,z:V.dot(V.sub(p,cam.pos),cam.forward)};
+    }
+    const r=V.sub(p,cam.pos), z=V.dot(r,cam.forward);
+    if(z<=0.1) return null;
+    return {x:cam.cx+cam.focal*V.dot(r,cam.right)/z,y:cam.cy-cam.focal*V.dot(r,cam.up)/z,z};
+  }
+
+  function shade(hex, amount){
+    const n=parseInt(hex.slice(1),16), r=Math.max(0,Math.min(255,(n>>16)+amount)), g2=Math.max(0,Math.min(255,((n>>8)&255)+amount)), b=Math.max(0,Math.min(255,(n&255)+amount));
+    return '#'+[r,g2,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+  }
+  function poly(points,cam,fill,stroke='#777',lw=1.2){
+    const ps=points.map(p=>project(p,cam)); if(ps.some(p=>!p)) return;
+    ctx.beginPath(); ctx.moveTo(ps[0].x,ps[0].y); for(let i=1;i<ps.length;i++)ctx.lineTo(ps[i].x,ps[i].y); ctx.closePath();
+    if(fill){ctx.fillStyle=fill;ctx.fill();} if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}
+  }
+  function line3(points,cam,color,width=2,dash=[]){
+    const ps=points.map(p=>project(p,cam)).filter(Boolean); if(ps.length<2)return;
+    ctx.save();ctx.beginPath();ctx.moveTo(ps[0].x,ps[0].y);for(let i=1;i<ps.length;i++)ctx.lineTo(ps[i].x,ps[i].y);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();ctx.restore();
+  }
+  function label3(text,p,cam,color='#262a2d',dx=0,dy=0,bold=false){
+    const q=project(p,cam); if(!q)return; ctx.save();ctx.font=(bold?'700 ':'600 ')+'14px "PingFang SC","Microsoft YaHei",sans-serif';ctx.fillStyle='rgba(247,246,241,.92)';
+    const tw=ctx.measureText(text).width; ctx.fillRect(q.x+dx-4,q.y+dy-16,tw+8,21);ctx.fillStyle=color;ctx.fillText(text,q.x+dx,q.y+dy);ctx.restore();
+  }
+  function arrow3(base,vec,cam,color,label,opts={}){
+    const end=V.add(base,vec), a=project(base,cam), b=project(end,cam); if(!a||!b)return;
+    const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy); if(len<3)return;
+    const ux=dx/len,uy=dy/len,head=Math.min(18,Math.max(10,len*.24)), half=head*.34;
+    const shaftEndX=b.x-head*.72*ux, shaftEndY=b.y-head*.72*uy;
+    ctx.save();
+    ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash(opts.dash||[]);
+    if(opts.highlight){ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=(opts.width||3)+4;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(shaftEndX,shaftEndY);ctx.stroke();}
+    ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=opts.width||2.8;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(shaftEndX,shaftEndY);ctx.stroke();ctx.setLineDash([]);
+    ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-head*ux+half*uy,b.y-head*uy-half*ux);ctx.lineTo(b.x-head*ux-half*uy,b.y-head*uy+half*ux);ctx.closePath();ctx.fill();
+    if(label){ctx.font=(opts.highlight?'800 ':'700 ')+'13px "Times New Roman","PingFang SC",serif';const lx=b.x+8*uy+5*ux,ly=b.y-8*ux+5*uy;ctx.fillStyle='rgba(247,246,241,.94)';const tw=ctx.measureText(label).width;ctx.fillRect(lx-3,ly-14,tw+6,18);ctx.fillStyle=color;ctx.fillText(label,lx,ly);}ctx.restore();
+  }
+
+  function drawSceneBase(cam){
+    const b=basis(), th=params.theta*Math.PI/180, yEnd=L*Math.cos(th), floorZ=-0.035;
+    const floor=[[-W*.64,-2,floorZ],[W*.64,-2,floorZ],[W*.64,yEnd+3,floorZ],[-W*.64,yEnd+3,floorZ]];
+    poly(floor,cam,'#e6e2d9','#d2cdc2',1);
+    const x1=-W/2,x2=W/2;
+    const faces=[
+      {pts:[[x1,0,0],[x2,0,0],[x2,0,b.H],[x1,0,b.H]],fill:'#d4cfc4'},
+      {pts:[[x1,0,0],[x1,0,b.H],[x1,yEnd,0]],fill:'#c8c2b6'},
+      {pts:[[x2,0,0],[x2,yEnd,0],[x2,0,b.H]],fill:'#beb8ad'},
+      {pts:[planePoint(x1,0),planePoint(x2,0),planePoint(x2,L),planePoint(x1,L)],fill:'#d8d1c4'}
+    ];
+    faces.sort((A,Bb)=>{
+      const da=A.pts.reduce((s,p)=>s+(project(p,cam)?.z||0),0)/A.pts.length, db=Bb.pts.reduce((s,p)=>s+(project(p,cam)?.z||0),0)/Bb.pts.length; return db-da;
+    });
+    faces.forEach(f=>poly(f.pts,cam,f.fill,'#8e887e',1.25));
+    // subtle roughness hatching on the plane; sparse enough not to interfere with vectors
+    for(let i=1;i<=7;i++){
+      const ss=L*i/8; line3([planePoint(-W/2+.6,ss,.004),planePoint(W/2-.6,ss,.004)],cam,'rgba(95,88,78,.10)',1);
+    }
+    line3([planePoint(-W/2,L,.02),planePoint(W/2,L,.02)],cam,'#5b5751',2.2);
+    label3('斜面底端',planePoint(W/2-1.0,L,.05),cam,'#55514d',-6,20,false);
+    line3([planePoint(-W/2,0,.02),planePoint(W/2,0,.02)],cam,'rgba(66,63,59,.45)',1.4,[5,5]);
+    label3('同一高度',planePoint(-W/2+1.2,0,.05),cam,'#66615d',-4,-9,false);
+  }
+
+  function drawTrails(cam,time){
+    if(!ui.trails.checked) return;
+    const a=objectState('A',time), bb=objectState('B',time), c=objectState('C',time);
+    line3([planePoint(X.A,0,.035),planePoint(X.A,a.s,.035)],cam,colors.A,3.1);
+    if(!ui.compareAC.checked) line3([planePoint(X.B,0,.035),planePoint(X.B,bb.s,.035)],cam,colors.B,3.1);
+    const pts=[]; const endT=Math.min(time,sim.tC), arr=sim.c; const stride=Math.max(1,Math.floor(arr.length/150));
+    for(let i=0;i<arr.length;i+=stride){if(arr[i].t<=endT)pts.push(planePoint(arr[i].x,arr[i].s,.04)); else break;}
+    if(pts.length===0)pts.push(planePoint(c.x,c.s,.04)); else pts.push(planePoint(c.x,c.s,.04));
+    line3(pts,cam,colors.C,3.1);
+  }
+
+  function boxFaces(name,st,cam){
+    const b=basis(), wx=.78, ws=.82, hn=.38, p=planePoint(st.x,st.s,.015);
+    const verts=[]; for(const dx of [-wx/2,wx/2])for(const ds of [-ws/2,ws/2])for(const dn of [0,hn])verts.push(V.add(V.add(V.add(p,V.mul(b.ex,dx)),V.mul(b.es,ds)),V.mul(b.en,dn)));
+    const idx=(ix,is,in_)=>ix*4+is*2+in_;
+    const faces=[
+      [idx(0,0,0),idx(1,0,0),idx(1,0,1),idx(0,0,1)],
+      [idx(1,0,0),idx(1,1,0),idx(1,1,1),idx(1,0,1)],
+      [idx(0,1,0),idx(0,0,0),idx(0,0,1),idx(0,1,1)],
+      [idx(1,1,0),idx(0,1,0),idx(0,1,1),idx(1,1,1)],
+      [idx(0,0,1),idx(1,0,1),idx(1,1,1),idx(0,1,1)]
+    ];
+    const baseColor=colors[name]; const fills=[shade(baseColor,-24),shade(baseColor,-14),shade(baseColor,-5),shade(baseColor,-18),shade(baseColor,22)];
+    const projectedArea=pts=>{const q=pts.map(v=>project(v,cam)).filter(Boolean);if(q.length!==pts.length)return 0;let a=0;for(let i=0;i<q.length;i++){const j=(i+1)%q.length;a+=q[i].x*q[j].y-q[j].x*q[i].y;}return Math.abs(a)/2;};
+    const list=faces.map((f,i)=>({pts:f.map(j=>verts[j]),fill:fills[i],depth:f.reduce((ss,j)=>ss+(project(verts[j],cam)?.z||0),0)/f.length,area:projectedArea(f.map(j=>verts[j]))})).sort((a,b2)=>b2.depth-a.depth);
+    list.forEach(f=>poly(f.pts,cam,f.fill,shade(baseColor,-55),1));
+    const markFace=list.reduce((best,f)=>f.area>(best?.area||0)?f:best,null);
+    if(markFace && markFace.area>20){
+      const q=markFace.pts.map(v=>project(v,cam)).filter(Boolean);
+      if(q.length===4){const cx=q.reduce((ss,v)=>ss+v.x,0)/4,cy=q.reduce((ss,v)=>ss+v.y,0)/4;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 16px "Arial","PingFang SC",sans-serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.38)';ctx.strokeText(name,cx,cy);ctx.fillStyle='rgba(255,255,255,.94)';ctx.fillText(name,cx,cy);ctx.restore();}
+    }
+    const top=planePoint(st.x,st.s,hn+.05);
+    if(performance.now() < (highlight.until||0) && highlight.name===name){
+      const q=project(top,cam); if(q){ctx.save();ctx.strokeStyle=baseColor;ctx.lineWidth=3;ctx.globalAlpha=.65;ctx.beginPath();ctx.arc(q.x,q.y,24,0,Math.PI*2);ctx.stroke();ctx.restore();}
+    }
+    return hn;
+  }
+
+  let highlight={name:null,until:0};
+  function vectorFactor(){return ui.vector2x.checked?2:1;}
+  function frictionVector(st,name){
+    let fx=0,fs=-sim.fmag;
+    if(name==='C'){fx=st.fx;fs=st.fs;}
+    return {fx,fs};
+  }
+  function drawVectors(name,st,cam,boxH){
+    const b=basis(), mul=vectorFactor(), base=planePoint(st.x,st.s,boxH+.12);
+    const hitT={A:sim.tA,B:sim.tB,C:sim.tC}[name], frozen=st.hit && t>hitT+1e-5;
+    if(ui.vel.checked && st.v>1e-5 && !frozen){const vec=V.add(V.mul(b.ex,st.vx*.34*mul),V.mul(b.es,st.vs*.34*mul));arrow3(base,vec,cam,colors.v,'v');}
+    if(ui.accel.checked){const amag=Math.hypot(st.ax,st.as);if(amag>1e-5 && !frozen){const vec=V.add(V.mul(b.ex,st.ax*.28*mul),V.mul(b.es,st.as*.28*mul));arrow3(V.add(base,V.mul(b.en,.08)),vec,cam,colors.a,'a');}}
+    if(frozen) return;
+
+    const center=planePoint(st.x,st.s,boxH*.52);
+    const F_SCALE=.30*mul;
+    const {fx,fs}=frictionVector(st,name);
+
+    const componentMode=name==='C' && ui.compareAC.checked && ui.componentCompare.checked;
+    if(ui.forces.checked && !componentMode){
+      if(view.mode==='plane'){
+        arrow3(center,V.mul(b.es,m*g*Math.sin(params.theta*Math.PI/180)*F_SCALE),cam,colors.gravity,'mg·sinθ',{width:3});
+        if(Math.hypot(fx,fs)>1e-6){arrow3(center,V.add(V.mul(b.ex,fx*F_SCALE),V.mul(b.es,fs*F_SCALE)),cam,colors.f,'f',{width:3});}
+      }else{
+        arrow3(center,[0,0,-m*g*F_SCALE],cam,colors.gravity,'mg',{width:3.2});
+        arrow3(center,V.mul(b.en,m*g*Math.cos(params.theta*Math.PI/180)*F_SCALE),cam,colors.normal,'N',{width:3});
+        if(Math.hypot(fx,fs)>1e-6){arrow3(center,V.add(V.mul(b.ex,fx*F_SCALE),V.mul(b.es,fs*F_SCALE)),cam,colors.f,'f',{width:3});}
+      }
+    }
+
+    if(componentMode){
+      const compBase=V.add(center,V.mul(b.en,.10));
+      const gParallel=m*g*Math.sin(params.theta*Math.PI/180);
+      // Full friction plus its two orthogonal components in the plane.
+      if(Math.hypot(fx,fs)>1e-6){
+        arrow3(compBase,V.add(V.mul(b.ex,fx*F_SCALE),V.mul(b.es,fs*F_SCALE)),cam,colors.f,'f',{width:2.8});
+        if(Math.abs(fx)>1e-6) arrow3(compBase,V.mul(b.ex,fx*F_SCALE),cam,colors.fx,'fₓ',{width:2.2,dash:[5,4]});
+        if(Math.abs(fs)>1e-6) arrow3(compBase,V.mul(b.es,fs*F_SCALE),cam,colors.fs,'fₛ',{width:4.2,highlight:true});
+      }
+      arrow3(compBase,V.mul(b.es,gParallel*F_SCALE),cam,colors.gravity,'mg·sinθ',{width:4.2,highlight:true});
+    }
+  }
+
+  function drawPlaneAxes(cam){
+    if(!(ui.componentCompare.checked||view.mode==='plane'))return;
+    const b=basis(), o=planePoint(-W/2+1.05,L-1.15,.08);
+    arrow3(o,V.mul(b.ex,1.15),cam,'#565b5f','x',{width:1.7});
+    arrow3(o,V.mul(b.es,.95),cam,'#565b5f','s',{width:1.7});
+  }
+
+  function render3D(){
+    const r=stage.getBoundingClientRect(); ctx.clearRect(0,0,r.width,r.height); ctx.fillStyle='#f4f2ec';ctx.fillRect(0,0,r.width,r.height);
+    const cam=getCamera(); drawSceneBase(cam); drawTrails(cam,t); drawPlaneAxes(cam);
+    const names=ui.compareAC.checked?['A','C']:['A','B','C'];
+    const states=names.map(n=>objectState(n,t));
+    const drawOrder=states.map(st=>({st,z:project(planePoint(st.x,st.s,.2),cam)?.z||0})).sort((a,b)=>b.z-a.z);
+    for(const item of drawOrder){const h=boxFaces(item.st.name,item.st,cam);drawVectors(item.st.name,item.st,cam,h);}
+    if(view.mode==='plane') drawPlaneScaleHint(cam);
+  }
+
+  function drawPlaneScaleHint(cam){
+    const o=planePoint(-W/2+1.05,.95,.08), b=basis();
+    line3([o,V.add(o,V.mul(b.ex,2))],cam,'#51565a',2); label3('2 m',V.add(o,V.mul(b.ex,1)),cam,'#51565a',-12,-7,false);
+  }
+
+  function renderData(){
+    const names=ui.compareAC.checked?['A','C']:['A','B','C'];
+    const states=names.map(n=>objectState(n,t));
+    ui.data.innerHTML=states.map(st=>{
+      const hitT={A:sim.tA,B:sim.tB,C:sim.tC}[st.name];
+      const accel=ui.accel.checked?`<div>a <b>${Math.hypot(st.ax,st.as).toFixed(2)} m/s²</b></div>`:'';
+      return `<div class="data-card"><div class="data-top"><div class="obj-name"><span class="dot" style="background:${colors[st.name]}"></span>${st.name}</div><div class="value">${t>=hitT?'v底':'v'} = ${st.v.toFixed(2)} m/s</div></div><div class="metrics">${accel}<div>下滑位移 <b>${st.s.toFixed(2)} m</b></div></div><div class="arrival">${t>=hitT?'到达底端：'+hitT.toFixed(2)+' s（到达状态冻结）':'尚未到达底端'}</div></div>`;
+    }).join('');
+    const hits=names.map(n=>[n,{A:sim.tA,B:sim.tB,C:sim.tC}[n]]).filter(x=>t>=x[1]-1e-5).sort((a,b)=>a[1]-b[1]);
+    ui.order.textContent=(ui.compareAC.checked?'A / C 到达顺序：':'到达顺序：')+(hits.length?hits.map(x=>x[0]).join(' → '):'—');
+    ui.time.value=Math.min(t,sim.total); ui.timeReadout.textContent=t.toFixed(2)+' s';
+  }
+
+  function renderAll(){if(!sim)return;render3D();renderData();}
+
+  function showToast(msg){clearTimeout(toastTimer);ui.toast.textContent=msg;ui.toast.classList.add('show');toastTimer=setTimeout(()=>ui.toast.classList.remove('show'),1300);}
+  function detectEvents(oldT,newT){
+    const names=ui.compareAC.checked?['A','C']:['A','B','C'];
+    const times={A:sim.tA,B:sim.tB,C:sim.tC};
+    const ev=names.map(n=>[n,times[n]]).sort((a,b)=>a[1]-b[1]);
+    for(const [name,et] of ev){if(oldT<et && newT>=et && !eventFlags.has(name)){eventFlags.add(name);highlight={name,until:performance.now()+850};showToast(`${name} 到达斜面底端 · ${et.toFixed(2)} s`);}}
+    const last=Math.max(...names.map(n=>times[n]));
+    if(oldT<last && newT>=last){setTimeout(()=>showToast(ui.compareAC.checked?'A、C 均已到达底端，可拖动时间轴比较过程':'三滑块均已到达底端，可拖动时间轴比较过程'),500);}
+  }
+  function frame(ts){
+    if(!playing){lastStamp=0;return;}
+    if(!lastStamp)lastStamp=ts; const dt=Math.min(.05,(ts-lastStamp)/1000)*playSpeed;lastStamp=ts;const old=t;t=Math.min(sim.total,t+dt);detectEvents(old,t);renderAll();
+    if(t>=sim.total){playing=false;ui.play.textContent='▶ 播放';lastStamp=0;return;} requestAnimationFrame(frame);
+  }
+  function setPlaying(on){playing=on;if(on){if(t>=sim.total-.001){t=0;eventFlags.clear();}ui.play.textContent='❚❚ 暂停';lastStamp=0;requestAnimationFrame(frame);}else{ui.play.textContent='▶ 播放';lastStamp=0;}}
+  function stepBy(dt){setPlaying(false);t=Math.max(0,Math.min(sim.total,t+dt));renderAll();}
+  function reset(){setPlaying(false);t=0;eventFlags.clear();highlight={name:null,until:0};renderAll();}
+
+  function setView(mode){
+    if(mode==='free'){view.mode='free';ui.badge.textContent='自由视角 · 透视投影';}
+    if(mode==='side'){view.mode='side';ui.badge.textContent='侧视图 · 正交投影';}
+    if(mode==='plane'){view.mode='plane';ui.badge.textContent='垂直斜面俯视 · 正交投影';}
+    renderAll();
+  }
+
+  function bindPair(range,num,key,fmt){
+    const apply=v=>{let x=parseFloat(v);if(!Number.isFinite(x))return;x=Math.max(parseFloat(range.min),Math.min(parseFloat(range.max),x));params[key]=x;range.value=x;num.value=fmt(x);buildSimulation();};
+    range.addEventListener('input',()=>apply(range.value)); num.addEventListener('change',()=>apply(num.value));
+  }
+  bindPair(ui.theta,ui.thetaNum,'theta',x=>x.toFixed(0));bindPair(ui.mu,ui.muNum,'mu',x=>x.toFixed(2));bindPair(ui.v0,ui.v0Num,'v0',x=>x.toFixed(1));
+
+  ui.play.addEventListener('click',()=>setPlaying(!playing)); ui.step.addEventListener('click',()=>stepBy(.08)); ui.reset.addEventListener('click',reset);
+  document.querySelectorAll('[data-speed]').forEach(btn=>btn.addEventListener('click',()=>{playSpeed=parseFloat(btn.dataset.speed);document.querySelectorAll('[data-speed]').forEach(b=>b.classList.toggle('active',b===btn));}));
+  ui.time.addEventListener('pointerdown',()=>{draggingTime=true;setPlaying(false);});
+  ui.time.addEventListener('input',()=>{t=parseFloat(ui.time.value);eventFlags=new Set([['A',sim.tA],['B',sim.tB],['C',sim.tC]].filter(x=>t>=x[1]).map(x=>x[0]));renderAll();});
+  ui.time.addEventListener('pointerup',()=>draggingTime=false);
+  [ui.trails,ui.vel,ui.accel,ui.forces,ui.vector2x].forEach(el=>el.addEventListener('change',renderAll));
+  ui.compareAC.addEventListener('change',()=>{ui.compareSub.classList.toggle('show',ui.compareAC.checked);if(!ui.compareAC.checked)ui.componentCompare.checked=false;renderAll();});
+  ui.componentCompare.addEventListener('change',renderAll);
+
+  $('#freeView').addEventListener('click',()=>setView('free'));$('#sideView').addEventListener('click',()=>setView('side'));$('#planeView').addEventListener('click',()=>setView('plane'));
+  const qPanel=$('#questionPanel');$('#questionBtn').addEventListener('click',()=>qPanel.classList.toggle('show'));$('#closeQ').addEventListener('click',()=>qPanel.classList.remove('show'));
+  $('#fullscreenBtn').addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}catch(e){showToast('浏览器未允许全屏');}});
+
+  canvas.addEventListener('pointerdown',e=>{if(view.mode!=='free')return;pointer={down:true,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener('pointermove',e=>{if(!pointer.down||view.mode!=='free')return;const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer.x=e.clientX;pointer.y=e.clientY;view.yaw-=dx*.008;view.elev=Math.max(.16,Math.min(1.25,view.elev+dy*.006));renderAll();});
+  canvas.addEventListener('pointerup',e=>{pointer.down=false;try{canvas.releasePointerCapture(e.pointerId)}catch(_){}});
+  canvas.addEventListener('wheel',e=>{if(view.mode!=='free')return;e.preventDefault();view.dist=Math.max(15,Math.min(40,view.dist*Math.exp(e.deltaY*.001)));renderAll();},{passive:false});
+
+  window.addEventListener('keydown',e=>{
+    if(['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))return;
+    if(e.code==='Space'){e.preventDefault();setPlaying(!playing);}else if(e.key==='ArrowRight'){e.preventDefault();stepBy(.08);}else if(e.key==='ArrowLeft'){e.preventDefault();stepBy(-.08);}else if(e.key.toLowerCase()==='r'){reset();}else if(e.key.toLowerCase()==='f'){$('#fullscreenBtn').click();}
+  });
+  window.addEventListener('resize',resize);
+  new ResizeObserver(resize).observe(stage);
+  buildSimulation();resize();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>回旋加速器 - 高中物理教学演示</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#080c18;color:#d0d8e8;font-family:'Segoe UI','Microsoft YaHei',sans-serif;overflow:hidden;height:100vh}
+#app{display:flex;height:100vh;gap:0}
+#canvas-wrap{flex:0 0 720px;height:100vh;display:flex;align-items:center;justify-content:center;padding:10px}
+#canvas{width:720px;height:720px;border-radius:12px;box-shadow:0 0 40px rgba(0,212,255,0.08)}
+#panel{flex:1;min-width:300px;max-width:400px;padding:20px 16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;border-left:1px solid rgba(0,212,255,0.1);background:rgba(13,21,40,0.6)}
+#panel::-webkit-scrollbar{width:4px}
+#panel::-webkit-scrollbar-thumb{background:#06b6d4;border-radius:2px}
+.panel-title{font-size:22px;font-weight:700;color:#06b6d4;text-align:center;padding:8px 0;border-bottom:1px solid rgba(0,212,255,0.15);letter-spacing:2px}
+.panel-title small{display:block;font-size:12px;color:#64748b;font-weight:400;letter-spacing:0;margin-top:4px}
+.data-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.data-card{background:rgba(15,23,42,0.8);border:1px solid rgba(30,41,59,0.6);border-radius:8px;padding:10px 12px;transition:border-color .3s}
+.data-card:hover{border-color:rgba(6,182,212,0.3)}
+.data-label{font-size:11px;color:#64748b;margin-bottom:2px;display:flex;align-items:center;gap:4px}
+.data-value{font-size:20px;font-weight:600;font-family:'Consolas','Courier New',monospace;color:#e2e8f0;line-height:1.3}
+.data-value .unit{font-size:12px;font-weight:400;color:#64748b;margin-left:4px}
+.data-const{font-size:11px;color:#22c55e;margin-top:1px;display:flex;align-items:center;gap:3px}
+.data-full{grid-column:1/-1}
+.data-full .data-value{font-size:18px}
+.param-section{background:rgba(15,23,42,0.6);border:1px solid rgba(30,41,59,0.4);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:14px}
+.param-group{display:flex;flex-direction:column;gap:4px}
+.param-header{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#94a3b8}
+.param-header .val{font-family:'Consolas',monospace;color:#06b6d4;font-weight:600;font-size:14px}
+.control-section{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:4px 0}
+.btn{padding:8px 16px;border:none;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;font-family:inherit;display:flex;align-items:center;gap:4px}
+.btn-play{background:#06b6d4;color:#fff}
+.btn-play:hover{background:#0891b2;box-shadow:0 0 20px rgba(6,182,212,0.3)}
+.btn-play.active{background:#f59e0b}
+.btn-play.active:hover{background:#d97706}
+.btn-reset{background:#334155;color:#e2e8f0}
+.btn-reset:hover{background:#475569}
+.btn-step{background:rgba(139,92,246,0.2);color:#a78bfa;border:1px solid rgba(139,92,246,0.3)}
+.btn-step:hover{background:rgba(139,92,246,0.3)}
+.speed-group{display:flex;gap:4px;background:rgba(15,23,42,0.6);border-radius:6px;padding:3px;margin-top:4px}
+.speed-btn{padding:5px 14px;border:none;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;background:transparent;color:#64748b;font-family:inherit}
+.speed-btn:hover{color:#94a3b8}
+.speed-btn.active{background:#06b6d4;color:#fff;box-shadow:0 0 12px rgba(6,182,212,0.2)}
+.ctrl-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ctrl-row .label{font-size:12px;color:#64748b}
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:4px;background:#1e293b;border-radius:2px;outline:none;transition:background .2s}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;background:#06b6d4;border-radius:50%;cursor:pointer;box-shadow:0 0 8px rgba(6,182,212,0.3);transition:all .2s}
+input[type="range"]::-webkit-slider-thumb:hover{box-shadow:0 0 16px rgba(6,182,212,0.5);transform:scale(1.1)}
+input[type="range"]::-moz-range-thumb{width:16px;height:16px;background:#06b6d4;border-radius:50%;cursor:pointer;border:none}
+.extraction-badge{display:inline-block;padding:2px 10px;border-radius:10px;font-size:12px;font-weight:600;margin-top:2px}
+.extraction-badge.success{background:rgba(34,197,94,0.15);color:#4ade80;border:1px solid rgba(34,197,94,0.2)}
+.extraction-badge.extracted{background:rgba(6,182,212,0.15);color:#22d3ee;border:1px solid rgba(6,182,212,0.2)}
+@keyframes glow-pulse{0%,100%{opacity:.6}50%{opacity:1}}
+.status-running{animation:glow-pulse 1.5s infinite}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="canvas-wrap"><canvas id="canvas"></canvas></div>
+  <div id="panel">
+    <div class="panel-title">
+      ⚛ 回旋加速器
+      <small>Cyclotron · 高中物理教学演示</small>
+    </div>
+
+    <div class="data-grid">
+      <div class="data-card">
+        <div class="data-label">📐 速度 v</div>
+        <div class="data-value" id="val-v">0<span class="unit">a.u.</span></div>
+      </div>
+      <div class="data-card">
+        <div class="data-label">⚡ 动能 E<sub>k</sub></div>
+        <div class="data-value" id="val-ek">0<span class="unit">a.u.</span></div>
+      </div>
+      <div class="data-card">
+        <div class="data-label">🔄 回旋周期 T</div>
+        <div class="data-value" id="val-t">0<span class="unit">s</span></div>
+        <div class="data-const" id="val-t-const">✓ 恒定不变</div>
+      </div>
+      <div class="data-card">
+        <div class="data-label">⭕ 轨道半径 r</div>
+        <div class="data-value" id="val-r">0<span class="unit">px</span></div>
+      </div>
+      <div class="data-card data-full">
+        <div class="data-label">🎯 加速次数</div>
+        <div class="data-value" id="val-n">0<span class="unit">次</span></div>
+      </div>
+      <div class="data-card data-full">
+        <div class="data-label">📊 状态</div>
+        <div class="data-value" style="font-size:16px">
+          <span id="val-status" class="extraction-badge success">⏸ 已暂停</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="param-section">
+      <div class="param-group">
+        <div class="param-header"><span>加速电压 U</span><span class="val" id="val-u">5.0</span></div>
+        <input type="range" id="slider-u" min="0.5" max="20" step="0.5" value="5">
+      </div>
+      <div class="param-group">
+        <div class="param-header"><span>磁感应强度 B</span><span class="val" id="val-b">1.00</span></div>
+        <input type="range" id="slider-b" min="0.3" max="2.0" step="0.05" value="1.0">
+      </div>
+      <div class="param-group">
+        <div class="param-header"><span>比荷 q/m</span><span class="val" id="val-qm">2.0</span></div>
+        <input type="range" id="slider-qm" min="0.5" max="4.0" step="0.1" value="2.0">
+      </div>
+    </div>
+
+    <div class="control-section">
+      <button class="btn btn-play active" id="btn-play">▶ 播放</button>
+      <button class="btn btn-reset" id="btn-reset">⏹ 重置</button>
+      <button class="btn btn-step" id="btn-step">⏭ 步进</button>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+      <span class="label">播放速度</span>
+      <div class="speed-group">
+        <button class="speed-btn" data-speed="0.5">0.5×</button>
+        <button class="speed-btn active" data-speed="1">1×</button>
+        <button class="speed-btn" data-speed="2">2×</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== 常量 ====================
+const CX = 360, CY = 360;
+const D_RADIUS = 290;
+const GAP_WIDTH = 16;
+const GAP_HALF = 8;
+const INITIAL_R = 16;
+const ACCEL_SCALE = 600;
+const MAX_TRAJ = 12000;
+const EXTRACT_MARGIN = 10;
+const SUB_STEPS = 8;
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = 720;
+canvas.height = 720;
+
+// ==================== 状态 ====================
+const sim = {
+  x: CX + INITIAL_R, y: CY,
+  vx: 0, vy: 0,
+  fieldDir: 1,
+  crossings: 0,
+  extracted: false,
+  trajectory: [],
+  maxSpeed: 0,
+  paused: true,
+  speed: 1,
+  time: 0,
+  p: { U: 5, B: 1.0, qm: 2.0 }
+};
+
+function omega() { return sim.p.qm * sim.p.B; }
+function period() { return 2 * Math.PI / omega(); }
+function speed() { return Math.sqrt(sim.vx * sim.vx + sim.vy * sim.vy); }
+function radius() { const s = speed(); return s < 0.001 ? 0 : s / omega(); }
+function energy() { return 0.5 * speed() * speed(); }
+
+function resetSim() {
+  const om = omega();
+  sim.x = CX;
+  sim.y = CY - INITIAL_R;
+  sim.vx = -INITIAL_R * om;
+  sim.vy = 0;
+  sim.fieldDir = 1;
+  sim.crossings = 0;
+  sim.extracted = false;
+  sim.trajectory = [{ x: sim.x, y: sim.y, spd: speed() }];
+  sim.maxSpeed = speed();
+  sim.time = 0;
+  sim.paused = true;
+  sim.trajCounter = 0;
+  document.getElementById('btn-play').textContent = '▶ 播放';
+  document.getElementById('btn-play').classList.add('active');
+}
+
+// ==================== 物理引擎 ====================
+/*
+ * 核心物理逻辑说明:
+ *
+ * 【周期不变原理】
+ *   回旋频率 ω = qB/m，周期 T = 2π/ω = 2πm/(qB)
+ *   在均匀磁场中，带电粒子的角速度 ω 仅取决于比荷 q/m 和磁感应强度 B，
+ *   与粒子速度/半径无关。因此无论粒子如何加速，回旋周期 T 始终不变。
+ *
+ * 【洛伦兹力与圆周运动】
+ *   磁场垂直纸面向里 (⊗), 正电荷在 D 形盒内受洛伦兹力做匀速圆周运动:
+ *   F = q(v × B)  →  Fx = -q·vy·B, Fy = q·vx·B
+ *   速度每时间步旋转 ω·dt 弧度 (顺时针), 由旋转矩阵实现:
+ *   vx' = vx·cos(ω·dt) - vy·sin(ω·dt)
+ *   vy' = vx·sin(ω·dt) + vy·cos(ω·dt)
+ *
+ * 【同步交变电场加速】
+ *   粒子每次穿过狭缝中心线 (x = CX) 时获得一次能量增益:
+ *   ΔEk = q·U (按比例缩放以适配可视化)
+ *   速度按比例放大: v_new = v_old · √(1 + 2·ΔEk/v_old²)
+ *   此方式保持速度方向不变, 相当于狭缝电场沿运动方向加速。
+ *
+ *   电场方向同步逻辑:
+ *   - 检测粒子 x 坐标穿越 CX 的方向
+ *   - vx > 0 (向右穿过, D₁→D₂): 电场方向设为向右
+ *   - vx < 0 (向左穿过, D₂→D₁): 电场方向设为向左
+ *   - 电场方向在两次穿越之间保持不变, 每穿越一次切换一次
+ *   这样就保证了粒子每次进入狭缝时电场方向恰好与运动方向一致。
+ *
+ * 【轨迹绘制】
+ *   每 4 个物理子步采样一个轨迹点, 颜色从蓝色(慢)→红色(快)渐变
+ *   轨迹用发光线条绘制以增强视觉效果
+ *
+ * 【引出条件】
+ *   当粒子轨道半径接近 D 形盒边缘 (r > R_D - 10px) 时触发引出
+ *   引出后粒子沿切线方向做直线运动（撤去磁场）
+ */
+
+function physicsTick(dt) {
+  const prevX = sim.x;
+  const om = omega();
+  const { qm } = sim.p;
+
+  if (!sim.extracted) {
+    // Magnetic rotation
+    const ca = Math.cos(om * dt);
+    const sa = Math.sin(om * dt);
+    const nvx = sim.vx * ca - sim.vy * sa;
+    const nvy = sim.vx * sa + sim.vy * ca;
+    sim.vx = nvx;
+    sim.vy = nvy;
+  }
+
+  // Position update (done every tick, even after extraction for straight-line motion)
+  sim.x += sim.vx * dt;
+  sim.y += sim.vy * dt;
+
+  // Gap center crossing: detect when x passes through CX
+  if (!sim.extracted && (prevX - CX) * (sim.x - CX) < 0) {
+    const spd = speed();
+    if (spd > 0.01) {
+      const addedEk = qm * sim.p.U * ACCEL_SCALE;
+      const newSpd = Math.sqrt(spd * spd + 2 * addedEk);
+      const ratio = newSpd / spd;
+      sim.vx *= ratio;
+      sim.vy *= ratio;
+    }
+    sim.fieldDir = sim.vx > 0 ? 1 : -1;
+    sim.crossings++;
+  }
+
+  // Extraction check (each tick, separate from crossing)
+  if (!sim.extracted) {
+    const r = Math.sqrt((sim.x - CX) ** 2 + (sim.y - CY) ** 2);
+    if (r > D_RADIUS - EXTRACT_MARGIN && sim.crossings > 3) {
+      sim.extracted = true;
+    }
+  }
+
+  // Record trajectory (sampled: every 4th tick, or every tick after extraction)
+  sim.trajCounter = (sim.trajCounter || 0) + 1;
+  if (sim.trajCounter % 4 === 0 || sim.extracted) {
+    sim.trajectory.push({ x: sim.x, y: sim.y, spd: speed() });
+    if (sim.trajectory.length > MAX_TRAJ) {
+      sim.trajectory.splice(0, sim.trajectory.length - MAX_TRAJ);
+    }
+  }
+  sim.maxSpeed = Math.max(sim.maxSpeed, speed());
+  sim.time += dt;
+}
+
+function update(dt) {
+  if (sim.paused) return;
+  const subDt = dt / SUB_STEPS;
+  for (let i = 0; i < SUB_STEPS; i++) {
+    physicsTick(subDt);
+  }
+}
+
+function stepAdvance() {
+  if (sim.extracted) return;
+  if (!sim.paused) { sim.paused = true; document.getElementById('btn-play').textContent = '▶ 播放'; document.getElementById('btn-play').classList.add('active'); return; }
+  const target = sim.crossings + 1;
+  let maxIt = 20000;
+  while (sim.crossings < target && maxIt > 0) {
+    physicsTick(1 / 480);
+    maxIt--;
+    if (sim.extracted) break;
+  }
+  draw();
+  updatePanel();
+}
+
+// ==================== 渲染 ====================
+function drawBg() {
+  // Background
+  ctx.fillStyle = '#080c18';
+  ctx.fillRect(0, 0, 720, 720);
+
+  // Subtle grid
+  ctx.strokeStyle = 'rgba(30, 50, 80, 0.3)';
+  ctx.lineWidth = 0.5;
+  for (let x = 0; x <= 720; x += 40) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 720); ctx.stroke();
+  }
+  for (let y = 0; y <= 720; y += 40) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(720, y); ctx.stroke();
+  }
+}
+
+function drawBSymbols() {
+  ctx.fillStyle = 'rgba(0, 180, 255, 0.08)';
+  ctx.font = '20px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (let x = 40; x < 720; x += 55) {
+    for (let y = 40; y < 720; y += 55) {
+      const dx = x - CX, dy = y - CY;
+      if (dx * dx + dy * dy < (D_RADIUS + 40) * (D_RADIUS + 40) && (dx * dx + dy * dy > 100)) {
+        ctx.fillText('⊗', x, y);
+      }
+    }
+  }
+  // Label
+  ctx.fillStyle = 'rgba(0, 180, 255, 0.4)';
+  ctx.font = '15px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText('磁场 B ⊗ (垂直纸面向里)', 20, 16);
+}
+
+function drawDElectrodes() {
+  // Fill D1 (left) and D2 (right)
+  ctx.save();
+  // D1 fill
+  ctx.beginPath();
+  ctx.arc(CX, CY, D_RADIUS, Math.PI / 2, 3 * Math.PI / 2);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(0, 212, 255, 0.04)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0, 212, 255, 0.25)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // D2 fill
+  ctx.beginPath();
+  ctx.arc(CX, CY, D_RADIUS, -Math.PI / 2, Math.PI / 2);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(0, 212, 255, 0.04)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0, 212, 255, 0.25)';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Full circle outline
+  ctx.beginPath();
+  ctx.arc(CX, CY, D_RADIUS, 0, 2 * Math.PI);
+  ctx.strokeStyle = 'rgba(0, 212, 255, 0.35)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+
+  // Gap background (dark strip)
+  const gapY = Math.sqrt(D_RADIUS * D_RADIUS - GAP_HALF * GAP_HALF);
+  ctx.fillStyle = '#080c18';
+  ctx.fillRect(CX - GAP_HALF, CY - gapY, GAP_WIDTH, 2 * gapY);
+
+  // Gap edge lines
+  ctx.strokeStyle = 'rgba(100, 200, 255, 0.15)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(CX - GAP_HALF, CY - gapY);
+  ctx.lineTo(CX - GAP_HALF, CY + gapY);
+  ctx.moveTo(CX + GAP_HALF, CY - gapY);
+  ctx.lineTo(CX + GAP_HALF, CY + gapY);
+  ctx.stroke();
+
+  // D labels
+  ctx.fillStyle = 'rgba(0, 212, 255, 0.35)';
+  ctx.font = 'bold 30px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('D₁', CX - D_RADIUS / 2, CY);
+  ctx.fillText('D₂', CX + D_RADIUS / 2, CY);
+}
+
+function drawGapField() {
+  const gapY = Math.sqrt(D_RADIUS * D_RADIUS - GAP_HALF * GAP_HALF);
+  const pulse = 0.2 + 0.2 * Math.pow(Math.sin(sim.time * Math.PI / Math.max(period(), 0.01)), 2);
+  const color1 = sim.fieldDir === 1 ? 'rgba(255,80,80,' + pulse + ')' : 'rgba(60,140,255,' + pulse + ')';
+  const color2 = sim.fieldDir === 1 ? 'rgba(60,140,255,' + pulse + ')' : 'rgba(255,80,80,' + pulse + ')';
+
+  // Left half gap glow
+  ctx.fillStyle = color1;
+  ctx.fillRect(CX - GAP_HALF, CY - gapY + 30, GAP_HALF, 2 * gapY - 60);
+  // Right half gap glow
+  ctx.fillStyle = color2;
+  ctx.fillRect(CX, CY - gapY + 30, GAP_HALF, 2 * gapY - 60);
+
+  // Draw field indicators at top and bottom
+  const indicatorY1 = CY - gapY + 40;
+  const indicatorY2 = CY + gapY - 40;
+  [indicatorY1, indicatorY2].forEach(iy => {
+    const signColor = sim.fieldDir === 1 ? '#ff4444' : '#4488ff';
+    const signColor2 = sim.fieldDir === 1 ? '#4488ff' : '#ff4444';
+    const sign1 = sim.fieldDir === 1 ? '+' : '-';
+    const sign2 = sim.fieldDir === 1 ? '-' : '+';
+
+    // +/- signs
+    ctx.font = 'bold 18px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = signColor;
+    ctx.fillText('D₁' + sign1, CX - GAP_HALF - 22, iy);
+    ctx.fillStyle = signColor2;
+    ctx.fillText('D₂' + sign2, CX + GAP_HALF + 22, iy);
+
+    // Arrow
+    const arrowDir = sim.fieldDir;
+    ctx.strokeStyle = sim.fieldDir === 1 ? '#ff6666' : '#6699ff';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(CX - arrowDir * 10, iy);
+    ctx.lineTo(CX + arrowDir * 10, iy);
+    ctx.stroke();
+    // Arrow head
+    ctx.beginPath();
+    ctx.moveTo(CX + arrowDir * 10, iy);
+    ctx.lineTo(CX + arrowDir * 6, iy - 5);
+    ctx.lineTo(CX + arrowDir * 6, iy + 5);
+    ctx.closePath();
+    ctx.fillStyle = sim.fieldDir === 1 ? '#ff6666' : '#6699ff';
+    ctx.fill();
+  });
+}
+
+function drawTrajectory() {
+  const traj = sim.trajectory;
+  if (traj.length < 2) return;
+
+  // Glow pass
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,180,255,0.15)';
+  ctx.shadowBlur = 20;
+  ctx.beginPath();
+  ctx.moveTo(traj[0].x, traj[0].y);
+  for (let i = 1; i < traj.length; i++) {
+    ctx.lineTo(traj[i].x, traj[i].y);
+  }
+  ctx.strokeStyle = 'rgba(100,200,255,0.08)';
+  ctx.lineWidth = 7;
+  ctx.stroke();
+  ctx.restore();
+
+  // Color gradient: blue → red
+  const maxS = Math.max(sim.maxSpeed, 1);
+  const step = Math.max(1, Math.floor(traj.length / 300));
+  for (let i = 0; i < traj.length - 1; i += step) {
+    const t = traj[i].spd / maxS;
+    const hue = 220 - t * 220;
+    const light = 55 + t * 15;
+    ctx.beginPath();
+    ctx.moveTo(traj[i].x, traj[i].y);
+    ctx.lineTo(traj[Math.min(i + step, traj.length - 1)].x, traj[Math.min(i + step, traj.length - 1)].y);
+    ctx.strokeStyle = 'hsl(' + hue + ', 100%, ' + light + '%)';
+    ctx.lineWidth = 2.5 - t * 0.5;
+    ctx.stroke();
+  }
+}
+
+function drawParticle() {
+  const r = 5 + Math.min(speed() / 100, 3);
+  ctx.save();
+  // Outer glow
+  const grad = ctx.createRadialGradient(sim.x, sim.y, 0, sim.x, sim.y, r * 3);
+  const hue = 220 - (sim.maxSpeed > 0 ? speed() / sim.maxSpeed : 0) * 220;
+  grad.addColorStop(0, 'hsla(' + hue + ', 100%, 80%, 0.8)');
+  grad.addColorStop(0.3, 'hsla(' + hue + ', 100%, 60%, 0.3)');
+  grad.addColorStop(1, 'hsla(' + hue + ', 100%, 60%, 0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(sim.x, sim.y, r * 3, 0, 2 * Math.PI);
+  ctx.fill();
+
+  // Core
+  ctx.shadowColor = '#00d4ff';
+  ctx.shadowBlur = 25;
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(sim.x, sim.y, r, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+function drawExtraction() {
+  if (!sim.extracted) return;
+  // Draw straight-line trajectory after extraction with a bright beam
+  const traj = sim.trajectory;
+  if (traj.length < 5) return;
+  // Find the extraction point (last point before extraction in traj)
+  // The spiral part of the trajectory is drawn by drawTrajectory, we add a bright beam
+  // extending from the extraction point to the current position
+  const spd = speed();
+  if (spd < 0.01) return;
+  const dirX = sim.vx / spd;
+  const dirY = sim.vy / spd;
+  const r = D_RADIUS - EXTRACT_MARGIN;
+  const startX = CX + r * dirX;
+  const startY = CY + r * dirY;
+  // Extend beam toward particle direction
+  const beamLen = Math.max(100, Math.min(400, spd * 0.5));
+  const endX = sim.x + dirX * beamLen;
+  const endY = sim.y + dirY * beamLen;
+
+  ctx.save();
+  // Outer glow
+  ctx.shadowColor = 'rgba(0, 255, 200, 0.5)';
+  ctx.shadowBlur = 40;
+  ctx.strokeStyle = 'rgba(0, 255, 200, 0.5)';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(startX, startY);
+  ctx.lineTo(endX, endY);
+  ctx.stroke();
+  // Inner bright core
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(180, 255, 230, 0.8)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(startX, startY);
+  ctx.lineTo(endX, endY);
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = 'rgba(0, 255, 200, 0.7)';
+  ctx.font = 'bold 16px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText('↗ 粒子引出', endX, endY - 8);
+}
+
+function drawCenterMarker() {
+  ctx.strokeStyle = 'rgba(100, 200, 255, 0.1)';
+  ctx.lineWidth = 0.5;
+  ctx.setLineDash([4, 6]);
+  ctx.beginPath();
+  ctx.moveTo(CX - 20, CY);
+  ctx.lineTo(CX + 20, CY);
+  ctx.moveTo(CX, CY - 20);
+  ctx.lineTo(CX, CY + 20);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function draw() {
+  drawBg();
+  drawBSymbols();
+  drawDElectrodes();
+  drawCenterMarker();
+  if (sim.trajectory.length > 0) drawTrajectory();
+  drawGapField();
+  drawParticle();
+  drawExtraction();
+}
+
+// ==================== 面板更新 ====================
+function updatePanel() {
+  const spd = speed();
+  const ek = energy();
+  const T = period();
+  const r = radius();
+  document.getElementById('val-v').innerHTML = spd.toFixed(1) + '<span class="unit">a.u.</span>';
+  document.getElementById('val-ek').innerHTML = ek.toFixed(0) + '<span class="unit">a.u.</span>';
+  document.getElementById('val-t').innerHTML = T.toFixed(3) + '<span class="unit">s</span>';
+  document.getElementById('val-r').innerHTML = r.toFixed(1) + '<span class="unit">px</span>';
+  document.getElementById('val-n').innerHTML = sim.crossings + '<span class="unit">次</span>';
+
+  const statusEl = document.getElementById('val-status');
+  if (sim.extracted) {
+    statusEl.textContent = '🚀 已引出';
+    statusEl.className = 'extraction-badge extracted';
+  } else if (sim.paused) {
+    statusEl.textContent = '⏸ 已暂停';
+    statusEl.className = 'extraction-badge success';
+  } else {
+    statusEl.textContent = '▶ 运行中';
+    statusEl.className = 'extraction-badge success status-running';
+  }
+}
+
+// ==================== 主循环 ====================
+let lastTime = 0;
+
+function animate(timestamp) {
+  const dt = lastTime ? (timestamp - lastTime) / 1000 : 0;
+  lastTime = timestamp;
+
+  if (dt > 0 && dt < 0.1) {
+    update(dt * sim.speed);
+  }
+
+  draw();
+  updatePanel();
+  requestAnimationFrame(animate);
+}
+
+// ==================== UI 事件 ====================
+// Play/Pause
+document.getElementById('btn-play').addEventListener('click', function () {
+  if (sim.extracted) return;
+  sim.paused = !sim.paused;
+  this.textContent = sim.paused ? '▶ 播放' : '⏸ 暂停';
+  this.classList.toggle('active', sim.paused);
+});
+
+// Reset
+document.getElementById('btn-reset').addEventListener('click', function () {
+  resetSim();
+  draw();
+  updatePanel();
+  document.getElementById('btn-play').textContent = '▶ 播放';
+  document.getElementById('btn-play').classList.add('active');
+});
+
+// Step
+document.getElementById('btn-step').addEventListener('click', function () {
+  if (sim.extracted) { resetSim(); }
+  stepAdvance();
+});
+
+// Sliders
+function onParamChange() {
+  const U = parseFloat(document.getElementById('slider-u').value);
+  const B = parseFloat(document.getElementById('slider-b').value);
+  const qm = parseFloat(document.getElementById('slider-qm').value);
+  sim.p.U = U;
+  sim.p.B = B;
+  sim.p.qm = qm;
+  document.getElementById('val-u').textContent = U.toFixed(1);
+  document.getElementById('val-b').textContent = B.toFixed(2);
+  document.getElementById('val-qm').textContent = qm.toFixed(1);
+  updatePanel();
+}
+
+document.getElementById('slider-u').addEventListener('input', onParamChange);
+document.getElementById('slider-b').addEventListener('input', onParamChange);
+document.getElementById('slider-qm').addEventListener('input', onParamChange);
+
+// Speed buttons
+document.querySelectorAll('.speed-btn').forEach(btn => {
+  btn.addEventListener('click', function () {
+    document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    sim.speed = parseFloat(this.dataset.speed);
+  });
+});
+
+// ==================== 启动 ====================
+resetSim();
+draw();
+updatePanel();
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

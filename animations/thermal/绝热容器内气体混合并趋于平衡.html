@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>绝热自由膨胀 · 热平衡模拟 (16:9)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet"></noscript>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #f8f5f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
+            padding: 20px;
+        }
+        .card {
+            border-radius: 36px;
+            padding: 24px 28px 32px;
+            max-width: 1280px;
+            width: 100%;
+            /* 移除固定 aspect-ratio，用内部元素自然撑开 */
+            display: flex;
+            flex-direction: column;
+        }
+        .card.liquid-glass {
+            background: rgba(255,255,255,0.25);
+        }
+        h2 {
+            margin: 0 0 6px 0;
+            font-weight: 500;
+            color: #2c2a26;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        h2 span {
+            background: #2c2a26;
+            color: white;
+            font-size: 14px;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+        .subtitle {
+            color: #40668a;
+            margin-top: -2px;
+            margin-bottom: 16px;
+            font-weight: 400;
+            font-size: 1rem;
+            border-left: 4px solid #3d5a80;
+            padding-left: 16px;
+        }
+        /* 画布包装器 —— 确保16:9显示且不被裁剪 */
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05), 0 10px 20px -8px rgba(0,20,40,0.2);
+            border: 1px solid #cdd9e6;
+            /* 16:9 占位，canvas本身将填满 */
+            aspect-ratio: 16 / 9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+            background: #ffffff;
+            touch-action: none;
+        }
+        .stats-panel {
+            display: flex;
+            justify-content: space-between;
+            margin: 18px 6px 8px 6px;
+            padding: 14px;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .stat-card {
+            padding: 8px 22px;
+            flex: 1;
+            min-width: 150px;
+        }
+        .stat-label {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #2c2a26;
+            font-weight: 600;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2c2a26;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+        .unit {
+            font-size: 13px;
+            font-weight: 400;
+            color: #55749c;
+        }
+        .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.35);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 24px;
+            padding: 2px 14px;
+            font-size: 13px;
+            margin-left: 6px;
+            color: #3d5a80;
+        }
+        .control-bar {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin: 16px 0 8px;
+            padding: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .btn {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.4);
+            color: #2c2a26;
+            font-weight: 600;
+            font-size: 15px;
+            padding: 10px 28px;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06), inset 0 1px 1px rgba(255,255,255,0.5);
+            transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+            letter-spacing: 0.8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0.3) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .btn:hover {
+            background: rgba(255,255,255,0.35);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12), inset 0 1px 1px rgba(255,255,255,0.6);
+        }
+        .btn:active {
+            transform: translateY(1px);
+        }
+        .btn.reset {
+            color: #c5283d;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+            filter: grayscale(0.4);
+        }
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 5px 20px;
+        }
+        .speed-control label {
+            font-weight: 600;
+            color: #3d5a80;
+            font-size: 14px;
+        }
+        .speed-control input {
+            width: 180px;
+            accent-color: #3d5a80;
+        }
+        .speed-control span {
+            min-width: 45px;
+            font-weight: 700;
+            color: #2c2a26;
+        }
+        .legend {
+            display: flex;
+            gap: 28px;
+            justify-content: center;
+            margin-top: 8px;
+            font-size: 14px;
+            color: #3d5a80;
+        }
+        .legend-dot {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 14px;
+            margin-right: 6px;
+            background: #c5283d;
+            box-shadow: inset 0 1px 2px white, 0 1px 2px black;
+        }
+        .legend-dot.cold {
+            background: #1f7a8c;
+        }
+        .footer-note {
+            text-align: center;
+            font-size: 13px;
+            color: #3d5a78;
+            margin-top: 12px;
+        }
+
+        /* === Apple Liquid Glass 液态玻璃风 ===
+           核心: SVG displacement map 折射 + 边缘高光 + 半透明 + 模糊
+           Chromium 支持 backdrop-filter: url(#filter); 其他浏览器降级为普通磨砂玻璃 */
+        .liquid-glass {
+            background: rgba(255,255,255,0.18);
+            backdrop-filter: url(#liquidGlassFilter) blur(2px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+            border: 1px solid rgba(255,255,255,0.35);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.12), inset 0 1px 1px rgba(255,255,255,0.5), inset 0 -1px 1px rgba(255,255,255,0.1);
+            border-radius: 18px;
+            position: relative;
+            overflow: hidden;
+        }
+        .liquid-glass::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%, rgba(255,255,255,0.15) 100%);
+            mix-blend-mode: overlay;
+        }
+
+        /* 渐变球形滑块 thumb */
+        #speedSlider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(145deg, #ffffff, #e8e8e8);
+            border: 1px solid rgba(255,255,255,0.6);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.25), inset 0 1px 1px rgba(255,255,255,0.8);
+        }
+        #speedSlider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            background: linear-gradient(145deg, #ffffff, #e8e8e8);
+            border: 1px solid rgba(255,255,255,0.6);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.25), inset 0 1px 1px rgba(255,255,255,0.8);
+        }
+
+        /* 加载遮罩 */
+        #loading-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: #f8f5f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s;
+        }
+        #loading-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .loader-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+        .loader-box span {
+            font-family: "Noto Serif SC", serif;
+            font-size: 14px;
+            color: #5c5852;
+            letter-spacing: 2px;
+        }
+        .loader-bar {
+            width: 220px;
+            height: 4px;
+            background: rgba(44,42,38,0.15);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .loader-fill {
+            height: 100%;
+            width: 0%;
+            background: #3d5a80;
+            border-radius: 2px;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+  <filter id="liquidGlassFilter" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="3" result="noise"/>
+    <feGaussianBlur in="noise" stdDeviation="2" result="blurred"/>
+    <feDisplacementMap in="SourceGraphic" in2="blurred" scale="35" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+<div id="loading-overlay">
+    <div class="loader-box">
+        <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
+        <span>加载中…</span>
+    </div>
+</div>
+<div class="card liquid-glass">
+    <h2>
+        ⚛️ 绝热容器 · 自由膨胀
+        <span>挡板 K</span>
+    </h2>
+    <div class="subtitle">左侧高温·高密度 &nbsp; | &nbsp; 右侧低温·低密度 &nbsp; (分子运动差异显著)</div>
+
+    <!-- 画布容器保证16:9且完整显示 -->
+    <div class="canvas-wrapper">
+        <canvas id="gasCanvas" width="960" height="540"></canvas>
+    </div>
+
+    <!-- 实时数据监测 -->
+    <div class="stats-panel liquid-glass">
+        <div class="stat-card liquid-glass">
+            <div class="stat-label">⚡ A 区 (左侧) </div>
+            <div class="stat-value">
+                <span id="tempA">—</span> <span class="unit">⟨v²⟩</span>
+                <span class="badge" id="countA">— 粒子</span>
+            </div>
+            <div style="font-size: 14px; margin-top: 4px; opacity: 0.8;">数密度较高 · 运动剧烈</div>
+        </div>
+        <div class="stat-card liquid-glass">
+            <div class="stat-label">❄️ B 区 (右侧)</div>
+            <div class="stat-value">
+                <span id="tempB">—</span> <span class="unit">⟨v²⟩</span>
+                <span class="badge" id="countB">— 粒子</span>
+            </div>
+            <div style="font-size: 14px; margin-top: 4px; opacity: 0.8;">数密度较低 · 运动较缓</div>
+        </div>
+    </div>
+
+    <!-- 控制栏 -->
+    <div class="control-bar liquid-glass">
+        <button class="btn" id="openBaffleBtn">🔓 打开挡板 K</button>
+        <button class="btn reset" id="resetBtn">🔄 重置实验</button>
+        <div class="speed-control liquid-glass">
+            <label>⏩ 时间流速</label>
+            <input type="range" id="speedSlider" min="0.2" max="3.0" value="1.0" step="0.1">
+            <span id="speedValue">1.0x</span>
+        </div>
+        <button class="btn" id="btn-fullscreen">⛶ 全屏</button>
+    </div>
+
+    <div class="legend">
+        <div><span class="legend-dot"></span> A侧气体 (高温 · 高密度)</div>
+        <div><span class="legend-dot cold"></span> B侧气体 (低温 · 低密度)</div>
+        <div>⚫ 挡板 K 移除后 → 混合并趋向平衡</div>
+    </div>
+    <div class="footer-note">
+        🧪 容器与外界无能量交换 · 分子间弹性碰撞 · 拖动滑条加速/减速达到平衡
+    </div>
+</div>
+
+<script>
+    (function(){
+        "use strict";
+
+        const canvas = document.getElementById('gasCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 内部逻辑尺寸保持 960x540 (16:9)
+        const CW = 960;
+        const CH = 540;
+        canvas.width = CW;
+        canvas.height = CH;
+
+        // 容器边界
+        const WALL_LEFT = 80;
+        const WALL_RIGHT = 880;
+        const WALL_TOP = 100;
+        const WALL_BOTTOM = 480;
+        const MID_X = 480;
+        
+        const PARTICLE_RADIUS = 5.5;
+        
+        let particles = [];
+        let baffleOpen = false;
+        let animationFrame = null;
+        let speedFactor = 1.0;
+        
+        const tempASpan = document.getElementById('tempA');
+        const tempBSpan = document.getElementById('tempB');
+        const countASpan = document.getElementById('countA');
+        const countBSpan = document.getElementById('countB');
+        const openBtn = document.getElementById('openBaffleBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const speedSlider = document.getElementById('speedSlider');
+        const speedSpan = document.getElementById('speedValue');
+
+        const rand = (min, max) => Math.random() * (max - min) + min;
+        
+        class Particle {
+            constructor(x, y, vx, vy, type) {
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.type = type;
+            }
+        }
+
+        function initParticles() {
+            const newParticles = [];
+            const countA = 52;
+            const countB = 26;
+            
+            for (let i = 0; i < countA; i++) {
+                let overlap = true;
+                let attempts = 0;
+                let x, y;
+                while (overlap && attempts < 2000) {
+                    x = rand(WALL_LEFT + PARTICLE_RADIUS, MID_X - PARTICLE_RADIUS);
+                    y = rand(WALL_TOP + PARTICLE_RADIUS, WALL_BOTTOM - PARTICLE_RADIUS);
+                    overlap = newParticles.some(p => 
+                        Math.hypot(p.x - x, p.y - y) < PARTICLE_RADIUS * 2.2
+                    );
+                    attempts++;
+                }
+                const speed = rand(2.4, 5.0);
+                const angle = rand(0, Math.PI * 2);
+                newParticles.push(new Particle(x, y, Math.cos(angle)*speed, Math.sin(angle)*speed, 'A'));
+            }
+            
+            for (let i = 0; i < countB; i++) {
+                let overlap = true;
+                let attempts = 0;
+                let x, y;
+                while (overlap && attempts < 2000) {
+                    x = rand(MID_X + PARTICLE_RADIUS, WALL_RIGHT - PARTICLE_RADIUS);
+                    y = rand(WALL_TOP + PARTICLE_RADIUS, WALL_BOTTOM - PARTICLE_RADIUS);
+                    overlap = newParticles.some(p => 
+                        Math.hypot(p.x - x, p.y - y) < PARTICLE_RADIUS * 2.2
+                    );
+                    attempts++;
+                }
+                const speed = rand(1.0, 2.4);
+                const angle = rand(0, Math.PI * 2);
+                newParticles.push(new Particle(x, y, Math.cos(angle)*speed, Math.sin(angle)*speed, 'B'));
+            }
+            return newParticles;
+        }
+
+        function resetSimulation() {
+            baffleOpen = false;
+            particles = initParticles();
+            openBtn.disabled = false;
+        }
+
+        function handleWallCollision(p) {
+            const r = PARTICLE_RADIUS;
+            if (p.x - r < WALL_LEFT) { p.x = WALL_LEFT + r; p.vx = -p.vx; }
+            if (p.x + r > WALL_RIGHT) { p.x = WALL_RIGHT - r; p.vx = -p.vx; }
+            if (p.y - r < WALL_TOP) { p.y = WALL_TOP + r; p.vy = -p.vy; }
+            if (p.y + r > WALL_BOTTOM) { p.y = WALL_BOTTOM - r; p.vy = -p.vy; }
+        }
+
+        function handleBaffleCollision(p) {
+            if (baffleOpen) return;
+            const r = PARTICLE_RADIUS;
+            if (p.x - r < MID_X && p.x + r > MID_X) {
+                if (p.vx > 0) p.x = MID_X - r;
+                else p.x = MID_X + r;
+                p.vx = -p.vx;
+            }
+        }
+
+        function resolveParticleCollisions() {
+            const count = particles.length;
+            for (let i = 0; i < count; i++) {
+                for (let j = i+1; j < count; j++) {
+                    const p1 = particles[i];
+                    const p2 = particles[j];
+                    const dx = p2.x - p1.x;
+                    const dy = p2.y - p1.y;
+                    const distSq = dx*dx + dy*dy;
+                    const minDist = PARTICLE_RADIUS * 2;
+                    if (distSq < minDist * minDist) {
+                        const dist = Math.sqrt(distSq);
+                        const overlap = (minDist - dist) / 2;
+                        if (dist > 0.001) {
+                            const nx = dx / dist;
+                            const ny = dy / dist;
+                            p1.x -= nx * overlap;
+                            p1.y -= ny * overlap;
+                            p2.x += nx * overlap;
+                            p2.y += ny * overlap;
+                        }
+                        const dvx = p2.vx - p1.vx;
+                        const dvy = p2.vy - p1.vy;
+                        const nx = dx / dist;
+                        const ny = dy / dist;
+                        const vn = dvx * nx + dvy * ny;
+                        if (vn > 0) continue;
+                        const imp = (2 * vn) / 2;
+                        p1.vx += imp * nx;
+                        p1.vy += imp * ny;
+                        p2.vx -= imp * nx;
+                        p2.vy -= imp * ny;
+                    }
+                }
+            }
+        }
+
+        function physicsUpdate() {
+            const subSteps = 2;
+            const dt = 0.6 * speedFactor;
+            
+            for (let s = 0; s < subSteps; s++) {
+                for (let p of particles) {
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                }
+                
+                for (let iter = 0; iter < 2; iter++) {
+                    for (let p of particles) {
+                        handleWallCollision(p);
+                        handleBaffleCollision(p);
+                    }
+                }
+                
+                resolveParticleCollisions();
+                
+                for (let p of particles) {
+                    handleWallCollision(p);
+                    if (!baffleOpen) handleBaffleCollision(p);
+                }
+            }
+        }
+
+        function updateStats() {
+            let sumV2Left = 0, countLeft = 0;
+            let sumV2Right = 0, countRight = 0;
+            
+            for (let p of particles) {
+                const v2 = p.vx*p.vx + p.vy*p.vy;
+                if (p.x < MID_X) {
+                    sumV2Left += v2;
+                    countLeft++;
+                } else {
+                    sumV2Right += v2;
+                    countRight++;
+                }
+            }
+            
+            tempASpan.textContent = countLeft > 0 ? (sumV2Left / countLeft).toFixed(2) : '0.00';
+            tempBSpan.textContent = countRight > 0 ? (sumV2Right / countRight).toFixed(2) : '0.00';
+            countASpan.textContent = `${countLeft} 粒子`;
+            countBSpan.textContent = `${countRight} 粒子`;
+        }
+
+        function drawScene() {
+            ctx.clearRect(0, 0, CW, CH);
+            
+            ctx.fillStyle = '#fbfdff';
+            ctx.fillRect(WALL_LEFT-2, WALL_TOP-2, WALL_RIGHT-WALL_LEFT+4, WALL_BOTTOM-WALL_TOP+4);
+            
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = '#2c3e4e';
+            ctx.strokeRect(WALL_LEFT, WALL_TOP, WALL_RIGHT-WALL_LEFT, WALL_BOTTOM-WALL_TOP);
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = '#a0b9ce';
+            ctx.strokeRect(WALL_LEFT+1, WALL_TOP+1, WALL_RIGHT-WALL_LEFT-2, WALL_BOTTOM-WALL_TOP-2);
+            
+            if (!baffleOpen) {
+                ctx.beginPath();
+                ctx.moveTo(MID_X, WALL_TOP);
+                ctx.lineTo(MID_X, WALL_BOTTOM);
+                ctx.lineWidth = 8;
+                ctx.strokeStyle = '#1a1e2c';
+                ctx.shadowColor = '#00000020';
+                ctx.shadowBlur = 10;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                ctx.font = 'bold 18px "Segoe UI", sans-serif';
+                ctx.fillStyle = '#162b3c';
+                ctx.fillText('K', MID_X - 20, WALL_TOP + 40);
+            } else {
+                ctx.beginPath();
+                ctx.moveTo(MID_X, WALL_TOP);
+                ctx.lineTo(MID_X, WALL_BOTTOM);
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([8, 12]);
+                ctx.strokeStyle = '#7f95b0';
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+            
+            ctx.font = '500 22px "Segoe UI", sans-serif';
+            ctx.fillStyle = '#b13e4b';
+            ctx.fillText('A', WALL_LEFT + 25, WALL_TOP - 12);
+            ctx.fillStyle = '#1f6e7a';
+            ctx.fillText('B', WALL_RIGHT - 55, WALL_TOP - 12);
+            
+            for (let p of particles) {
+                const gradient = ctx.createRadialGradient(p.x-2, p.y-2, 1, p.x, p.y, PARTICLE_RADIUS+2);
+                if (p.type === 'A') {
+                    gradient.addColorStop(0, '#e63946');
+                    gradient.addColorStop(0.7, '#9e1e2c');
+                } else {
+                    gradient.addColorStop(0, '#2a9d8f');
+                    gradient.addColorStop(0.7, '#1b6b61');
+                }
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, PARTICLE_RADIUS, 0, 2*Math.PI);
+                ctx.fillStyle = gradient;
+                ctx.shadowColor = '#00000025';
+                ctx.shadowBlur = 8;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = '#ffffffd0';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(p.x-1.5, p.y-1.5, 2, 0, 2*Math.PI);
+                ctx.fillStyle = '#ffffff60';
+                ctx.fill();
+            }
+            
+            if (!baffleOpen) {
+                ctx.font = '500 14px "Segoe UI"';
+                ctx.fillStyle = '#3d5a80';
+                ctx.fillText('⚫ 挡板关闭 · 两侧隔离', MID_X - 95, WALL_BOTTOM + 28);
+            } else {
+                ctx.fillStyle = '#1e6b5e';
+                ctx.fillText('🔓 挡板已打开 · 气体混合中', MID_X - 110, WALL_BOTTOM + 28);
+            }
+        }
+
+        function animate() {
+            physicsUpdate();
+            updateStats();
+            drawScene();
+            animationFrame = requestAnimationFrame(animate);
+        }
+
+        function bindEvents() {
+            openBtn.addEventListener('click', () => {
+                if (!baffleOpen) {
+                    baffleOpen = true;
+                    openBtn.disabled = true;
+                }
+            });
+
+            resetBtn.addEventListener('click', () => {
+                resetSimulation();
+            });
+
+            speedSlider.addEventListener('input', (e) => {
+                speedFactor = parseFloat(e.target.value);
+                speedSpan.textContent = speedFactor.toFixed(1) + 'x';
+            });
+
+            const fullscreenBtn = document.getElementById('btn-fullscreen');
+            if (fullscreenBtn) {
+                fullscreenBtn.addEventListener('click', toggleFullscreen);
+            }
+            document.addEventListener('fullscreenchange', updateFullscreenBtn);
+            document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+        }
+
+        function hideLoading() {
+            const overlay = document.getElementById('loading-overlay');
+            if (overlay) overlay.classList.add('hidden');
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                const el = document.documentElement;
+                const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+                if (req) req.call(el).catch(err => console.error(err));
+            } else {
+                const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+                if (exit) exit.call(document);
+            }
+        }
+
+        function updateFullscreenBtn() {
+            const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+            const btn = document.getElementById('btn-fullscreen');
+            if (btn) {
+                btn.textContent = isFs ? '⛶ 退出全屏' : '⛶ 全屏';
+                btn.classList.toggle('active', isFs);
+            }
+        }
+
+        function start() {
+            resetSimulation();
+            bindEvents();
+            if (animationFrame) cancelAnimationFrame(animationFrame);
+            animate();
+            requestAnimationFrame(() => { hideLoading(); });
+        }
+
+        start();
+    })();
+</script>
+</body>
+</html>

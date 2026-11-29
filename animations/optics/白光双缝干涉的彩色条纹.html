@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fcfcfa">
+<title>白光双缝干涉的彩色条纹</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #fcfcfa;
+  --ink: #242724;
+  --strong: #2f3930;
+  --muted: #61665e;
+  --reference: #909383;
+  --warm: #a45136;
+  --line: #d6d6d0;
+  --border: #cbd3c3;
+  --grid: #e2e3dc;
+  --axis: #777e73;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { position: relative; min-height: 100vh; min-height: 100dvh; margin: 0; padding-bottom: 126px; background: var(--paper); color: var(--ink); }
+h1, h2, p, figure, dl, dd { margin: 0; }
+.page { max-width: 1860px; margin-inline: auto; padding: 0 clamp(20px, 2.2vw, 42px); }
+header { padding: clamp(25px, 4.2vh, 49px) 0 clamp(22px, 4.1vh, 48px); }
+h1 { font-size: clamp(23px, 2.4vw, 38px); font-weight: 600; line-height: 1.28; letter-spacing: .035em; text-wrap: balance; }
+h2 { font-size: 15px; font-weight: 550; line-height: 1.5; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) 248px; gap: clamp(20px, 2.3vw, 42px); align-items: start; }
+.workspace > * { min-width: 0; }
+svg.graphic { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+.math, var, svg .math-label { font-family: "Times New Roman", Times, serif; }
+var, .math-i { font-style: italic; }
+.math { font-variant-numeric: tabular-nums; }
+sub, sup { font-size: .68em; }
+.formula { font-size: clamp(22px, 2vw, 29px); line-height: 1.35; }
+.note { color: var(--muted); font-size: 13px; line-height: 1.65; }
+.readouts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; border-block: 1px solid var(--line); padding: 12px 0; }
+.readouts dt { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.readouts output { display: block; margin-top: 3px; font-size: clamp(18px, 1.9vw, 26px); line-height: 1.25; white-space: nowrap; }
+output { font-variant-numeric: tabular-nums; }
+.controls { align-self: center; display: grid; gap: 12px; padding: 15px 16px 16px; border: 1px solid var(--border); border-radius: 2px; background: #fff; }
+.control-head, .setting-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.control-head h2 { font-size: 16px; font-weight: 600; }
+.control-group { display: grid; gap: 7px; padding-top: 11px; border-top: 1px solid var(--line); }
+.control-label, .setting label { font-size: 13px; line-height: 1.4; }
+.setting output { color: var(--strong); font: 13px Consolas, "SFMono-Regular", monospace; white-space: nowrap; }
+.buttons { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 5px; }
+button, input { font: inherit; }
+button { min-height: 39px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 2px; background: #fff; color: var(--strong); cursor: pointer; touch-action: manipulation; font-size: 13px; }
+button:hover { border-color: var(--strong); background: #f2f4ef; }
+button[aria-pressed="true"] { border-color: #a6b39f; background: #e9eee7; font-weight: 600; }
+button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 2px solid #557562; outline-offset: 3px; }
+#fullscreen { min-width: 68px; }
+input[type="range"] { --track-height: 8px; --thumb-height: 21px; appearance: none; display: block; width: 100%; height: 32px; margin: 1px 0 0; background: transparent; cursor: ew-resize; touch-action: pan-y; }
+input[type="range"]::-webkit-slider-runnable-track { height: var(--track-height); border: 1px solid #d4dbd0; border-radius: 6px; background: #e6ebe3; }
+input[type="range"]::-moz-range-track { height: var(--track-height); border: 1px solid #d4dbd0; border-radius: 6px; background: #e6ebe3; }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 25px; height: var(--thumb-height); margin-top: calc((var(--track-height) - var(--thumb-height)) / 2 - 1px); border: 1px solid #6e7f6b; border-radius: 4px; background: #fff; }
+input[type="range"]::-moz-range-thumb { width: 25px; height: var(--thumb-height); border: 1px solid #6e7f6b; border-radius: 4px; background: #fff; }
+.check { display: flex; align-items: center; gap: 7px; min-height: 34px; font-size: 13px; cursor: pointer; }
+.check input { width: 16px; height: 16px; margin: 0; accent-color: #455b44; }
+.axis-label { fill: var(--ink); font-size: 18px; }
+.tick { fill: var(--muted); font-size: 15.5px; }
+.axis { fill: none; stroke: var(--axis); stroke-width: 1.1; }
+.grid { fill: none; stroke: var(--grid); stroke-width: 1; }
+.curve { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+#chen-seal { position: absolute; left: 16px; bottom: 16px; width: 88px; height: 96px; pointer-events: none; }
+#chen-seal svg { display: block; width: 100%; height: 100%; }
+@media (max-width: 950px) {
+  .workspace { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 24px; }
+  .controls { grid-column: 1 / -1; justify-self: center; width: min(100%, 500px); }
+}
+@media (max-width: 660px) {
+  .page { padding-inline: 16px; }
+  header { padding-block: 22px 24px; }
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 27px; }
+  .workspace .controls { grid-column: auto; justify-self: stretch; width: auto; }
+  .readouts output { font-size: clamp(16px, 5.15vw, 21px); }
+  button { min-height: 44px; }
+  input[type="range"] { height: 38px; }
+}
+@media (max-width: 600px) {
+  body { padding-bottom: 100px; }
+  #chen-seal { left: 12px; bottom: 12px; width: 68px; height: 74px; }
+}
+:root { --short: #484b9a; --middle: #39714f; --long: #ab4e38; }
+.apparatus { margin: 12px 0 15px; }
+.apparatus text { fill: var(--muted); font-size: 17px; }
+.apparatus .math-label { fill: var(--strong); font-size: 20px; font-style: italic; }
+.apparatus .point-label { fill: var(--warm); }
+.principle { display: grid; gap: 6px; margin-top: 17px; }
+.principle .formula { display: flex; gap: .26em .78em; align-items: center; flex-wrap: wrap; }
+.fraction { display: inline-grid; vertical-align: middle; text-align: center; line-height: 1.07; }
+.fraction > span { padding-inline: .15em; }
+.fraction > span:first-child { border-bottom: 1px solid currentColor; }
+.detector { position: relative; margin: 10px 3.7037% 8px 10%; height: clamp(69px, 8vw, 126px); cursor: ew-resize; touch-action: pan-y; }
+.detector canvas { display: block; width: 100%; height: 100%; background: #101110; }
+#screen-cursor { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed #fff; filter: drop-shadow(1px 0 #000); pointer-events: none; }
+#screen-cursor::before { position: absolute; top: 0; left: -4px; content: ""; border: 4px solid transparent; border-top: 6px solid #fff; }
+.plot-area { cursor: ew-resize; touch-action: pan-y; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 15px; margin: 0 0 9px 10%; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { width: 19px; border-top: 2px solid currentColor; }
+.legend .short { color: var(--short); border-top-style: dashed; }
+.legend .middle { color: var(--middle); border-top-style: dotted; }
+.legend .long { color: var(--long); border-top-style: dashed; }
+.legend .total { color: var(--strong); }
+.labels { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.labels .note { margin: 0; font-size: 12px; }
+.band-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+.band-controls .check { gap: 4px; white-space: nowrap; }
+.band-controls input { width: 14px; height: 14px; }
+.band-controls label:nth-child(1) { color: var(--short); }
+.band-controls label:nth-child(2) { color: var(--middle); }
+.band-controls label:nth-child(3) { color: var(--long); }
+.band-controls label:nth-child(1) input { accent-color: var(--short); }
+.band-controls label:nth-child(2) input { accent-color: var(--middle); }
+.band-controls label:nth-child(3) input { accent-color: var(--long); }
+#experiment-tip { margin-top: 11px; }
+@media (max-width: 950px) and (min-width: 661px) {
+  .workspace { grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr); }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <header><h1>白光双缝干涉的彩色条纹</h1></header>
+
+  <div class="workspace">
+    <section aria-labelledby="apparatus-title">
+      <h2 id="apparatus-title">双缝装置</h2>
+      <svg class="graphic apparatus" viewBox="0 0 481 268" role="img" aria-label="俯视双缝装置，显示双缝间距、到光屏的距离，以及两缝到取样点的光程">
+        <defs>
+          <linearGradient id="illumination"><stop stop-color="#ededda" stop-opacity=".15"/><stop offset="1" stop-color="#ece8ce" stop-opacity=".8"/></linearGradient>
+        </defs>
+        <path d="M19 125H466" fill="none" stroke="#aeb2a6" stroke-dasharray="5 5"/>
+        <path id="incident-beam" fill="url(#illumination)"/>
+        <path d="M46 110h21v30H46l-10-8v-14Z" fill="#e4e8df" stroke="#546152" stroke-width="1.5"/>
+        <path d="M67 114v22" stroke="#657260" stroke-width="3"/>
+        <text id="lamp-label" x="52" y="169" text-anchor="middle">白光</text>
+
+        <path id="slit-plate" fill="none" stroke="#546152" stroke-width="6"/>
+        <text x="168" y="25" text-anchor="middle">双缝</text>
+        <text id="slit-one-label" class="math-label" x="180">S₁</text>
+        <text id="slit-two-label" class="math-label" x="180">S₂</text>
+
+        <path id="spacing-mark" fill="none" stroke="#909383"/>
+        <text class="math-label" x="127" y="131">d</text>
+        <path id="distance-mark" fill="none" stroke="#909383"/>
+        <text id="distance-label" class="math-label" y="257" text-anchor="middle">L</text>
+
+        <line id="ray-one" x1="168" stroke="#a45136" stroke-width="1.9"/>
+        <line id="ray-two" x1="168" stroke="#a45136" stroke-width="1.9"/>
+        <g id="screen-diagram">
+          <path d="M0 33v184" fill="none" stroke="#556253" stroke-width="3"/>
+          <path d="M6 33v184" fill="none" stroke="#dadfd5" stroke-width="4"/>
+          <text x="3" y="25" text-anchor="middle">光屏</text>
+          <circle cx="0" cy="125" r="3" fill="#536050"/>
+          <text class="math-label" x="16" y="130">O</text>
+          <path id="offset-guide" fill="none" stroke="#a45136" stroke-width="1.1"/>
+          <circle id="apparatus-point" cx="0" r="4.8" fill="#a45136" stroke="#fcfcfa" stroke-width="1.4"/>
+          <text id="point-label" class="math-label point-label" x="15">P</text>
+          <text id="offset-label" class="math-label point-label" x="60">x</text>
+        </g>
+      </svg>
+
+      <div class="principle">
+        <p class="math formula">
+          <span>Δ ≈ <span class="fraction"><span><var>d</var><var>x</var></span><span><var>L</var></span></span></span>
+          <span>Δ<var>x</var> ≈ <span class="fraction"><span>λ<var>L</var></span><span><var>d</var></span></span></span>
+        </p>
+        <p class="note">同一波长的相邻亮纹间距为 Δ<var>x</var>。波长越长，间距越大。</p>
+        <p class="note">两缝等宽（35 μm）。曲线按人眼对不同波长的敏感度加权。</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="detector-title">
+      <div class="labels"><h2 id="detector-title">屏上条纹</h2><p id="sampling-help" class="note">点按或拖动取样</p></div>
+      <div id="detector" class="detector" role="slider" tabindex="0" aria-label="取样点横坐标" aria-describedby="sampling-help" aria-valuemin="-12" aria-valuemax="12" aria-valuenow="3.2">
+        <canvas id="fringes" aria-label="模拟光屏上的彩色干涉条纹"></canvas><span id="screen-cursor" aria-hidden="true"></span>
+      </div>
+      <svg id="plot-area" class="graphic plot-area" viewBox="0 0 540 252" role="img" aria-label="光强随屏上位置变化的曲线">
+        <g id="plot-ticks"></g>
+        <g id="plot-curves"></g>
+        <line id="plot-cursor" y1="20" y2="194" stroke="#a45136" stroke-width="1.25" stroke-dasharray="4 4"/>
+        <circle id="plot-dot" r="4.5" fill="#a45136" stroke="#fcfcfa" stroke-width="1.5"/>
+      </svg>
+      <div id="legend" class="legend" hidden>
+        <span><i class="total"></i>合成</span>
+        <span id="legend-short"><i class="short"></i>短波</span>
+        <span id="legend-middle"><i class="middle"></i>中波</span>
+        <span id="legend-long"><i class="long"></i>长波</span>
+      </div>
+      <dl class="readouts" aria-label="取样点读数">
+        <div><dt>屏上位置 <var>x</var></dt><dd><output id="sample-x"></output></dd></div>
+        <div><dt>光程差 Δ</dt><dd><output id="sample-path"></output></dd></div>
+        <div><dt>相对光强</dt><dd><output id="sample-intensity"></output></dd></div>
+      </dl>
+      <p id="experiment-tip" class="note"></p>
+    </section>
+
+    <aside class="controls" aria-labelledby="control-title">
+      <div class="control-head"><h2 id="control-title">实验参数</h2><button id="fullscreen" type="button">全屏</button></div>
+      <p id="fullscreen-status" class="note" role="status" hidden></p>
+      <div class="control-group">
+        <div class="buttons" role="group" aria-label="光源">
+          <button id="mode-white" type="button" aria-pressed="true">白光</button>
+          <button id="mode-mono" type="button" aria-pressed="false">单色光</button>
+        </div>
+        <div id="bands">
+          <div class="band-controls" role="group" aria-label="白光光谱分量">
+            <label class="check" title="380–495 nm"><input id="band-short" type="checkbox" checked>短波</label>
+            <label class="check" title="500–575 nm"><input id="band-middle" type="checkbox" checked>中波</label>
+            <label class="check" title="580–780 nm"><input id="band-long" type="checkbox" checked>长波</label>
+          </div>
+          <label class="check"><input id="compare" type="checkbox">显示分波段曲线</label>
+        </div>
+        <div class="setting" id="wavelength-setting" hidden>
+          <div class="setting-head"><label for="wavelength">波长 <var>λ</var></label><output id="wavelength-value" for="wavelength"></output></div>
+          <input id="wavelength" type="range" min="380" max="780" value="550" step="5">
+        </div>
+      </div>
+      <div class="control-group">
+        <div class="setting">
+          <div class="setting-head"><label for="spacing">缝间距 <var>d</var></label><output id="spacing-value" for="spacing"></output></div>
+          <input id="spacing" type="range" min="0.1" max="0.6" value="0.25" step="0.01">
+        </div>
+        <div class="setting">
+          <div class="setting-head"><label for="distance">缝屏距离 <var>L</var></label><output id="distance-value" for="distance"></output></div>
+          <input id="distance" type="range" min="0.5" max="2" value="1" step="0.05">
+        </div>
+        <div class="setting">
+          <div class="setting-head"><label for="exposure">显示亮度</label><output id="exposure-value" for="exposure"></output></div>
+          <input id="exposure" type="range" min="0.5" max="2" value="1" step="0.1">
+        </div>
+      </div>
+      <div class="buttons">
+        <button id="sample-center" type="button">取样回中心</button>
+        <button id="reset" type="button">重置</button>
+      </div>
+    </aside>
+  </div>
+</main>
+<div id="chen-seal"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 150" role="img" aria-label="陈字印章"><title>陈字篆书风格印章</title><g fill="none" stroke="#a14235" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 8L130 6L132 142L8 144Z" stroke-width="4.2"/><path d="M13 14L124 13L125 137L14 138Z" stroke-width="1.3"/><g stroke-width="3.8"><path d="M23 127V26H54L23 52H54L23 78H54L23 105H51"/><path d="M93 24V128M69 26L93 48L117 25M70 126L93 105L117 126"/><ellipse cx="93" cy="77" rx="26" ry="28"/><path d="M67 77H119"/></g></g></svg></div>
+
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const wavelengths = get('wavelength');
+const spacing = get('spacing');
+const distance = get('distance');
+const exposure = get('exposure');
+const compare = get('compare');
+const detector = get('detector');
+const plot = get('plot-area');
+const canvas = get('fringes');
+const ctx = canvas.getContext('2d', { alpha: false });
+const xLimit = 12;
+const halfWidth = 233;
+const plotCenter = 287;
+const plotTop = 20;
+const plotBottom = 194;
+const slitWidth = 35e-6;
+const bandNames = ['short', 'middle', 'long'];
+const bandColors = ['#484b9a', '#39714f', '#ab4e38'];
+const bandDashes = ['6 3', '1 4', '10 4'];
+const bandInputs = bandNames.map(name => get('band-' + name));
+let mode = 'white';
+let xSample = 3.2;
+let model;
+let resizeFrame = 0;
+
+function bell(value, center, left, right) {
+  const scaled = (value - center) * (value < center ? left : right);
+  return Math.exp(-0.5 * scaled * scaled);
+}
+
+// Analytic approximation to the CIE 1931 standard observer (Wyman, Sloan and Shirley).
+function spectrumSample(nm) {
+  const b = (center, left, right) => bell(nm, center, left, right);
+  const X = 0.362*b(442, .0624, .0374) + 1.056*b(599.8, .0264, .0323) - .065*b(501.1, .049, .0382);
+  const Y = .821*b(568.8, .0213, .0247) + .286*b(530.9, .0613, .0322);
+  const Z = 1.217*b(437, .0845, .0278) + .681*b(459, .0385, .0725);
+  return {
+    lambda: nm * 1e-9, band: nm < 500 ? 0 : nm < 580 ? 1 : 2, Y,
+    r: 3.2406*X - 1.5372*Y - .4986*Z,
+    g: -.9689*X + 1.8758*Y + .0415*Z,
+    b: .0557*X - .204*Y + 1.057*Z
+  };
+}
+
+const spectrum = Array.from({ length: 81 }, (_, i) => spectrumSample(380 + i * 5));
+const whiteCenter = spectrum.reduce((sum, sample) => {
+  for (const channel of ['r', 'g', 'b', 'Y']) sum[channel] += sample[channel];
+  return sum;
+}, { r: 0, g: 0, b: 0, Y: 0 });
+
+function geometry(mm) {
+  const x = mm * .001;
+  const r1 = Math.hypot(model.L, x - model.d / 2);
+  const r2 = Math.hypot(model.L, x + model.d / 2);
+  return { delta: 2 * model.d * x / (r1 + r2), widthTerm: slitWidth * x / Math.hypot(model.L, x) };
+}
+
+function sampleIntensity(geom, wavelength) {
+  const u = Math.PI * geom.widthTerm / wavelength;
+  const envelope = u === 0 ? 1 : (Math.sin(u) / u) ** 2;
+  return envelope * Math.cos(Math.PI * geom.delta / wavelength) ** 2;
+}
+
+function profileAt(mm) {
+  const geom = geometry(mm);
+  const result = { r: 0, g: 0, b: 0, total: 0, bands: [0, 0, 0] };
+  for (const sample of model.samples) {
+    const value = sampleIntensity(geom, sample.lambda);
+    result.r += value * sample.r;
+    result.g += value * sample.g;
+    result.b += value * sample.b;
+    result.bands[sample.band] += value * sample.Y;
+  }
+  for (let i = 0; i < result.bands.length; i++) {
+    result.bands[i] /= model.center.Y;
+    result.total += result.bands[i];
+  }
+  return result;
+}
+
+function encode(value) {
+  const linear = Math.max(0, Math.min(1, value));
+  return Math.round(255 * (linear <= .0031308 ? 12.92 * linear : 1.055 * linear ** (1 / 2.4) - .055));
+}
+
+function drawDetector() {
+  const rect = canvas.getBoundingClientRect();
+  const scale = Math.min(window.devicePixelRatio || 1, 2);
+  const width = Math.max(1, Math.round(rect.width * scale));
+  const height = Math.max(1, Math.round(rect.height * scale));
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
+  const strip = ctx.createImageData(width, 1);
+  for (let i = 0; i < width; i++) {
+    const position = (2 * (i + .5) / width - 1) * xLimit;
+    const sample = profileAt(position);
+    const start = i * 4;
+    strip.data[start] = encode(model.exposure * sample.r / model.center.r);
+    strip.data[start + 1] = encode(model.exposure * sample.g / model.center.g);
+    strip.data[start + 2] = encode(model.exposure * sample.b / model.center.b);
+    strip.data[start + 3] = 255;
+  }
+  const pixels = ctx.createImageData(width, height);
+  for (let y = 0; y < height; y++) pixels.data.set(strip.data, y * width * 4);
+  ctx.putImageData(pixels, 0, 0);
+}
+
+function plotX(mm) { return plotCenter + halfWidth * mm / xLimit; }
+function plotY(value) { return plotBottom - (plotBottom - plotTop) * value; }
+
+function plotAxes() {
+  const marks = [`<path class="axis" d="M54 20V194H520"/>`];
+  for (const value of [0, .25, .5, .75, 1]) {
+    const y = plotY(value);
+    if (value > 0) marks.push(`<line class="grid" x1="55" x2="520" y1="${y}" y2="${y}"/>`);
+    marks.push(`<text class="tick" x="47" y="${y + 4}" text-anchor="end">${value * 100}%</text>`);
+  }
+  for (const mm of [-12, -8, -4, 0, 4, 8, 12]) {
+    const x = plotX(mm);
+    marks.push(`<path class="axis" d="M${x} 194v5"/><text class="tick" x="${x}" y="216" text-anchor="middle">${String(mm).replace('-', '−')}</text>`);
+  }
+  marks.push('<text class="axis-label" x="54" y="10">相对光强</text>');
+  marks.push('<text class="axis-label math-label" x="520" y="245" text-anchor="end"><tspan class="math-i">x</tspan> / mm</text>');
+  get('plot-ticks').innerHTML = marks.join('');
+}
+
+function drawCurves() {
+  const total = [];
+  const bands = [[], [], []];
+  for (let i = 0; i <= 466; i++) {
+    const part = i / 466;
+    const x = (plotCenter - halfWidth + 2 * halfWidth * part).toFixed(2);
+    const values = profileAt((2 * part - 1) * xLimit);
+    total.push(x + ',' + plotY(values.total).toFixed(2));
+    values.bands.forEach((value, band) => bands[band].push(x + ',' + plotY(value).toFixed(2)));
+  }
+  const split = mode === 'white' && compare.checked;
+  const traces = bands.map((points, i) => split && bandInputs[i].checked
+    ? `<polyline class="curve" points="${points.join(' ')}" stroke="${bandColors[i]}" stroke-dasharray="${bandDashes[i]}"/>`
+    : '');
+  traces.push(`<polyline class="curve" points="${total.join(' ')}" stroke="#364b3e"/>`);
+  get('plot-curves').innerHTML = traces.join('');
+  get('legend').hidden = !split;
+  bandNames.forEach((name, i) => { get('legend-' + name).hidden = !bandInputs[i].checked; });
+}
+
+function signedNumber(value, digits) {
+  return (Math.abs(value) < .5 * 10 ** -digits ? 0 : value).toFixed(digits).replace('-', '−');
+}
+
+function updateApparatus() {
+  const halfGap = 16 + (Number(spacing.value) - .1) * 48;
+  const upper = 125 - halfGap;
+  const lower = 125 + halfGap;
+  const screenX = 315 + (model.L - .5) * 76;
+  get('incident-beam').setAttribute('d', `M70 119L167 ${upper - 5}V${lower + 5}L70 131Z`);
+  get('slit-plate').setAttribute('d', `M168 36V${upper - 5}M168 ${upper + 5}V${lower - 5}M168 ${lower + 5}V215`);
+  get('slit-one-label').setAttribute('y', upper - 9);
+  get('slit-two-label').setAttribute('y', lower + 22);
+  get('spacing-mark').setAttribute('d', `M128 ${upper}H156M128 ${lower}H156M140 ${upper}V${lower}M136 ${upper + 4}l8-8M136 ${lower + 4}l8-8`);
+  get('distance-mark').setAttribute('d', `M168 222v22M${screenX} 222v22M168 236H${screenX}M164 240l8-8M${screenX - 4} 240l8-8`);
+  get('distance-label').setAttribute('x', (168 + screenX) / 2);
+  get('screen-diagram').setAttribute('transform', `translate(${screenX} 0)`);
+  const rays = [get('ray-one'), get('ray-two')];
+  rays[0].setAttribute('y1', upper);
+  rays[1].setAttribute('y1', lower);
+  for (const ray of rays) ray.setAttribute('x2', screenX);
+}
+
+function updateSample() {
+  const info = profileAt(xSample);
+  const geom = geometry(xSample);
+  get('sample-x').textContent = signedNumber(xSample, 2) + ' mm';
+  get('sample-path').textContent = signedNumber(geom.delta * 1e6, 2) + ' μm';
+  get('sample-intensity').textContent = (100 * info.total).toFixed(1) + '%';
+  detector.setAttribute('aria-valuenow', xSample);
+  detector.setAttribute('aria-valuetext', signedNumber(xSample, 2) + ' 毫米');
+  get('screen-cursor').style.left = (50 + 50 * xSample / xLimit) + '%';
+  const px = plotX(xSample);
+  const cursor = get('plot-cursor');
+  cursor.setAttribute('x1', px);
+  cursor.setAttribute('x2', px);
+  get('plot-dot').setAttribute('cx', px);
+  get('plot-dot').setAttribute('cy', plotY(info.total));
+
+  const pointY = 125 - 82 * xSample / xLimit;
+  get('ray-one').setAttribute('y2', pointY);
+  get('ray-two').setAttribute('y2', pointY);
+  get('apparatus-point').setAttribute('cy', pointY);
+  const pointLabel = get('point-label');
+  const offsetLabel = get('offset-label');
+  pointLabel.textContent = xSample === 0 ? '' : 'P';
+  pointLabel.setAttribute('y', Math.abs(pointY - 125) < 17 ? 125 + (xSample > 0 ? -13 : 25) : pointY + 6);
+  get('offset-guide').setAttribute('d', Math.abs(pointY - 125) < 9 ? '' :
+    `M36 125H55M34 ${pointY}H55M50 125V${pointY}M47 ${pointY + 3}l6-6M47 128l6-6`);
+  offsetLabel.textContent = Math.abs(pointY - 125) < 9 ? '' : 'x';
+  offsetLabel.setAttribute('y', (125 + pointY) / 2 + 6);
+}
+
+function update() {
+  const nm = Number(wavelengths.value);
+  const mono = spectrumSample(nm);
+  const monoPeak = Math.max(mono.r, mono.g, mono.b);
+  const white = mode === 'white';
+  model = {
+    d: Number(spacing.value) * .001, L: Number(distance.value), exposure: Number(exposure.value),
+    samples: white ? spectrum.filter(sample => bandInputs[sample.band].checked) : [mono],
+    center: white ? whiteCenter : { r: monoPeak, g: monoPeak, b: monoPeak, Y: mono.Y }
+  };
+  get('wavelength-setting').hidden = white;
+  get('bands').hidden = !white;
+  get('mode-white').setAttribute('aria-pressed', white);
+  get('mode-mono').setAttribute('aria-pressed', !white);
+  get('wavelength-value').textContent = nm + ' nm';
+  get('spacing-value').textContent = Number(spacing.value).toFixed(2) + ' mm';
+  get('distance-value').textContent = Number(distance.value).toFixed(2) + ' m';
+  get('exposure-value').textContent = Number(exposure.value).toFixed(1) + '×';
+  const activeBands = bandInputs.filter(input => input.checked).length;
+  get('lamp-label').textContent = !white ? '单色光' : ['光源关闭', '选定波段', '选定波段', '白光'][activeBands];
+  get('incident-beam').style.visibility = white && activeBands === 0 ? 'hidden' : 'visible';
+  const gap = (mono.lambda * model.L / model.d * 1e3).toFixed(2);
+  get('experiment-tip').textContent = !white
+    ? `相邻亮纹间距约 ${gap} mm。相对光强以该单色光的中央亮纹为 100%。`
+    : activeBands === 3
+      ? '中央各波长均加强，形成白色亮纹。离开中心后，各波长的亮纹逐渐错开。'
+      : activeBands === 0
+        ? '所有波段已关闭。勾选波段可恢复条纹。'
+        : '已选波段以完整白光的中央亮纹为 100%，便于比较各波段的贡献。';
+  drawDetector();
+  drawCurves();
+  updateApparatus();
+  updateSample();
+}
+
+function selectPosition(mm) {
+  xSample = Math.round(Math.max(-xLimit, Math.min(xLimit, mm)) * 100) / 100;
+  updateSample();
+}
+
+function bindSampleTarget(target, fromPointer) {
+  let activePointer = null;
+  target.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || activePointer !== null) return;
+    activePointer = event.pointerId;
+    target.setPointerCapture(event.pointerId);
+    selectPosition(fromPointer(event));
+  });
+  target.addEventListener('pointermove', event => {
+    if (event.pointerId === activePointer) selectPosition(fromPointer(event));
+  });
+  target.addEventListener('lostpointercapture', () => { activePointer = null; });
+}
+
+bindSampleTarget(detector, event => {
+  const rect = detector.getBoundingClientRect();
+  return (2 * (event.clientX - rect.left) / rect.width - 1) * xLimit;
+});
+bindSampleTarget(plot, event => {
+  const local = new DOMPoint(event.clientX, event.clientY).matrixTransform(plot.getScreenCTM().inverse());
+  return (local.x - plotCenter) * xLimit / halfWidth;
+});
+detector.addEventListener('keydown', event => {
+  const step = event.shiftKey ? 1 : .1;
+  const positions = { ArrowLeft: xSample - step, ArrowDown: xSample - step, ArrowRight: xSample + step, ArrowUp: xSample + step, Home: -xLimit, End: xLimit };
+  if (!Object.hasOwn(positions, event.key)) return;
+  event.preventDefault();
+  selectPosition(positions[event.key]);
+});
+
+get('mode-white').addEventListener('click', () => { mode = 'white'; update(); });
+get('mode-mono').addEventListener('click', () => { mode = 'mono'; update(); });
+get('sample-center').addEventListener('click', () => selectPosition(0));
+get('reset').addEventListener('click', () => {
+  mode = 'white';
+  xSample = 3.2;
+  for (const input of [wavelengths, spacing, distance, exposure]) input.value = input.defaultValue;
+  for (const input of [...bandInputs, compare]) input.checked = input.defaultChecked;
+  update();
+});
+for (const input of [wavelengths, spacing, distance, exposure, compare, ...bandInputs]) input.addEventListener('input', update);
+new ResizeObserver(() => {
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(drawDetector);
+}).observe(detector);
+
+const fullscreenButton = document.getElementById('fullscreen');
+const fullscreenStatus = document.getElementById('fullscreen-status');
+fullscreenButton.addEventListener('click', async () => {
+  fullscreenStatus.hidden = true;
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    fullscreenStatus.textContent = '当前环境无法切换全屏。';
+    fullscreenStatus.hidden = false;
+  }
+});
+document.addEventListener('fullscreenchange', () => {
+  fullscreenButton.textContent = document.fullscreenElement ? '退出全屏' : '全屏';
+});
+plotAxes();
+update();
+</script>
+</body>
+</html>

@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>卫星变轨与空间站对接 · 物理教学演示 v3.2</title>
+<style>
+:root{
+  --bg:#05080f;
+  --panel:#0b111b;
+  --panel2:#0e1622;
+  --ink:#e8edf5;
+  --muted:#8996a8;
+  --line:#263342;
+  --blue:#5aa7ff;
+  --red:#ff6b6b;
+  --green:#58c79a;
+  --amber:#e7b85a;
+  --cyan:#68d2ff;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;width:100%;height:100%;overflow:hidden;
+  background:#03060b;color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+button,input{font:inherit}
+button{user-select:none}
+#app{width:100vw;height:100vh;display:flex;flex-direction:column;background:#03060b}
+.topbar{
+  height:60px;min-height:60px;display:flex;align-items:center;gap:14px;
+  padding:0 18px;border-bottom:1px solid #1d2835;background:#070b12;
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:260px}
+.logo{
+  width:38px;height:38px;border:1.5px solid #9fb0c5;border-right-color:transparent;
+  border-radius:50%;display:grid;place-items:center;font-family:serif;font-weight:800;
+  font-size:19px;transform:rotate(-8deg);color:#eaf0f7
+}
+.logo span{transform:rotate(8deg)}
+.brandText b{display:block;font-size:15px;letter-spacing:.5px}
+.brandText small{color:#697789;font-size:12px}
+.sceneTabs{display:flex;gap:7px;margin-left:auto}
+.tab{
+  border:1px solid #253140;background:#0b111a;color:#a6b2c2;
+  padding:8px 13px;border-radius:9px;cursor:pointer;font-weight:700
+}
+.tab:hover{border-color:#39495b;color:#dbe4ef}
+.tab.active{background:#172231;color:#fff;border-color:#49617b}
+.iconBtn{
+  width:38px;height:38px;border:1px solid #2a3746;background:#0b111a;
+  border-radius:9px;cursor:pointer;color:#c9d5e4;font-weight:800
+}
+.main{flex:1;min-height:0;display:flex;gap:10px;padding:10px;background:#03060b}
+.stageWrap{
+  position:relative;flex:1;min-width:0;border:1px solid #1e2a37;border-radius:var(--radius);
+  background:#03060b;overflow:hidden;
+}
+#spaceCanvas{display:block;width:100%;height:100%}
+.overlay{
+  position:absolute;left:16px;top:16px;pointer-events:none;display:flex;flex-direction:column;
+  gap:8px;max-width:min(470px,46%)
+}
+.sceneTitle,.infoCard,.formulaCard,.modeBadge{
+  background:rgba(7,12,20,.82);border:1px solid rgba(85,105,128,.45);
+  backdrop-filter:blur(6px);box-shadow:0 8px 26px rgba(0,0,0,.18)
+}
+.sceneTitle{display:inline-flex;width:max-content;max-width:100%;border-radius:11px;padding:9px 12px}
+.sceneTitle b{font-size:17px}
+.sceneTitle small{color:#8090a4}
+.infoCard{border-radius:11px;padding:9px 12px}
+.infoCard .mainMsg{font-weight:800;font-size:14px;line-height:1.5}
+.infoCard .subMsg{margin-top:3px;color:#8d9caf;font-size:12.5px;line-height:1.45}
+.formulaCard{
+  border-radius:10px;padding:8px 11px;border-left:3px solid #4a79a7;
+  line-height:1.65;font-family:"Times New Roman","STIX Two Math",serif;font-size:15px;
+  color:#d8e2ef
+}
+.modeBadge{
+  display:none;width:max-content;padding:7px 11px;border-radius:999px;
+  color:#dce8f4;font-size:12px;font-weight:800;border-color:#33506c
+}
+.modeBadge.show{display:inline-flex;align-items:center;gap:8px}
+.modeDot{width:8px;height:8px;border-radius:50%;background:#68d2ff;display:inline-block}
+.legend{position:absolute;left:16px;bottom:14px;display:flex;flex-wrap:wrap;gap:7px;pointer-events:none}
+.legend span{
+  background:rgba(7,12,20,.78);border:1px solid rgba(73,91,111,.55);
+  border-radius:999px;padding:5px 9px;font-size:11.5px;color:#94a3b5
+}
+.legend i{display:inline-block;width:17px;height:2px;margin-right:6px;vertical-align:middle;border-radius:2px}
+.panel{
+  width:min(300px,23vw);min-width:252px;max-width:318px;border:1px solid #222f3d;
+  border-radius:var(--radius);background:#090e16;padding:13px;overflow:auto;
+  box-shadow:0 14px 36px rgba(0,0,0,.22)
+}
+.panel::-webkit-scrollbar{width:6px}
+.panel::-webkit-scrollbar-thumb{background:#283646;border-radius:10px}
+.panel h3{margin:2px 0 9px;font-size:11px;color:#728195;text-transform:uppercase;letter-spacing:.12em;font-weight:800}
+.btnGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.btn{
+  border:1px solid #2b3948;background:#0e1621;color:#d7e0ea;border-radius:9px;
+  padding:9px 8px;cursor:pointer;font-weight:750;min-height:39px;transition:.15s
+}
+.btn:hover{background:#131e2b;border-color:#425468}
+.btn.primary{background:#19304b;border-color:#34577a;color:#eaf4ff}
+.btn.red{background:#241519;border-color:#60363a;color:#ffc7c7}
+.btn.green{background:#10231d;border-color:#315b4a;color:#c8f1df}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.wide{grid-column:1/-1}
+.section{padding:12px 0;border-top:1px solid #1c2733}
+.section:first-child{padding-top:0;border-top:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
+.label{font-size:12px;color:#7f8da0}
+.value{font-weight:800;font-variant-numeric:tabular-nums;font-size:12px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.seg button,
+.modeSeg button{
+  border:1px solid #273544;background:#0d141e;border-radius:8px;padding:6px 0;
+  cursor:pointer;font-weight:800;color:#7e8da0
+}
+.seg button.active,
+.modeSeg button.active{background:#1a2635;color:#fff;border-color:#4a5f77}
+.modeSeg{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.switchRow{display:flex;align-items:center;justify-content:space-between;margin:9px 0;font-size:12.5px;color:#b9c4d2}
+.switch{position:relative;width:36px;height:20px;border-radius:999px;background:#2a3542;cursor:pointer;transition:.2s}
+.switch.on{background:#386b95}
+.switch:after{
+  content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;border-radius:50%;
+  background:#dce6ef;transition:.2s
+}
+.switch.on:after{left:19px}
+.summary{font-size:12.5px;line-height:1.6;background:#0d141e;border:1px solid #24313f;border-radius:10px;padding:9px;color:#aebaca}
+.statusLine{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #1b2632;font-size:12px}
+.statusLine:last-child{border-bottom:none}
+.statusLine span:first-child{color:#78889b}
+.statusLine b{font-variant-numeric:tabular-nums}
+.teach{margin-top:8px;padding:9px;border-radius:10px;border:1px solid #2c435a;background:#0e1823;font-size:12.5px;line-height:1.55;font-weight:750;color:#c7d8e8}
+.vtInset,.dockInset{
+  position:absolute;right:16px;bottom:16px;border:1px solid rgba(72,90,111,.7);
+  border-radius:12px;background:rgba(6,11,18,.92);box-shadow:0 12px 30px rgba(0,0,0,.25);
+  overflow:hidden;backdrop-filter:blur(5px)
+}
+.vtInset{width:min(400px,40%);height:220px;display:block}
+.vtInset .head,.dockInset .head{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:11.5px;color:#8998aa;border-bottom:1px solid #25313f}
+.vtInset .head b{font-size:11.5px;color:#c8d4e2}
+#vtCanvas{display:block;width:100%;height:190px}
+.dockInset{width:280px;height:180px;display:none}
+.dockInset.show{display:block}
+#dockCanvas{width:100%;height:150px;display:block}
+@media(max-width:1080px){
+  .panel{width:246px;min-width:228px}
+  .brand{min-width:auto}.brandText small{display:none}
+  .overlay{max-width:54%}
+  .vtInset{width:360px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo"><span>陈</span></div>
+      <div class="brandText"><b>陈老师 · 物理工坊</b><small>卫星变轨与空间站对接教学演示 v3.2</small></div>
+    </div>
+    <div class="sceneTabs">
+      <button class="tab active" data-scene="1">① 小圆轨道 → 大圆轨道</button>
+      <button class="tab" data-scene="2">② 空间站追赶与对接</button>
+    </div>
+    <button class="iconBtn" id="fullscreenBtn" title="全屏">⛶</button>
+  </div>
+
+  <div class="main">
+    <div class="stageWrap" id="stage">
+      <canvas id="spaceCanvas"></canvas>
+
+      <div class="overlay">
+        <div class="sceneTitle">
+          <div>
+            <b id="overlayTitle">当前位置点火进入转移轨道</b><br>
+            <small id="overlayKicker">第一次顺向加速 → 椭圆转移 → 远地点圆化</small>
+          </div>
+        </div>
+        <div class="modeBadge" id="modeBadge"><span class="modeDot"></span><span id="modeBadgeText">当前：简化原理模式</span></div>
+        <div class="infoCard">
+          <div class="mainMsg" id="mainMsg">卫星沿小圆轨道运行。点击第一次点火后，会立即以当前位置为近地点进入转移椭圆轨道。</div>
+          <div class="subMsg" id="subMsg">点击“到远地点自动圆化”后，卫星会继续正常飞行，到达远地点时再自动进行第二次点火。</div>
+        </div>
+        <div class="formulaCard" id="formulaCard">v<sub>圆</sub> = √(μ/r)&emsp;&emsp;v<sup>2</sup> = μ(2/r − 1/a)</div>
+      </div>
+
+      <div class="legend" id="legend">
+        <span><i style="background:#5aa7ff"></i>圆轨道</span>
+        <span><i style="background:#ff8b6a"></i>转移/相位轨道</span>
+        <span><i style="background:#58c79a"></i>目标状态 / 空间站</span>
+      </div>
+
+      <div class="vtInset" id="vtInset">
+        <div class="head"><b>卫星速率—时间图像</b><span id="vtHint">等待第一次点火</span></div>
+        <canvas id="vtCanvas"></canvas>
+      </div>
+
+      <div class="dockInset" id="dockInset">
+        <div class="head"><span id="dockHead">近距离对接放大示意</span><span id="dockHint">局部相对运动</span></div>
+        <canvas id="dockCanvas"></canvas>
+      </div>
+    </div>
+
+    <aside class="panel">
+      <div class="section">
+        <h3>动画控制</h3>
+        <div class="btnGrid">
+          <button class="btn primary" id="playBtn">暂停</button>
+          <button class="btn" id="stepBtn">单步</button>
+          <button class="btn wide" id="resetBtn">重置当前场景</button>
+        </div>
+        <div class="row"><span class="label">播放速度</span></div>
+        <div class="seg" id="speedSeg">
+          <button data-speed=".5">0.5×</button>
+          <button class="active" data-speed="1">1×</button>
+          <button data-speed="2">2×</button>
+        </div>
+      </div>
+
+      <div class="section" id="modeSection" style="display:none">
+        <h3>交会模式</h3>
+        <div class="modeSeg" id="modeSeg">
+          <button data-mode="principle" class="active">简化原理</button>
+          <button data-mode="engineering">工程模式</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>课堂操作</h3>
+        <div id="actionsScene1" class="btnGrid">
+          <button class="btn red wide" id="burn1Btn">第一次点火：进入转移轨道</button>
+          <button class="btn green wide" id="burn2Btn" disabled>到远地点自动圆化</button>
+        </div>
+        <div id="actionsScene2" class="btnGrid" style="display:none">
+          <button class="btn red wide" id="wrongBtn">错误示范：直接加速升轨</button>
+          <button class="btn primary wide" id="chaseBtn">正确方法：减速进入相位轨道</button>
+          <button class="btn green wide" id="dockBtn" disabled>终端操作</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>实时状态</h3>
+        <div id="statusBox"></div>
+      </div>
+
+      <div class="section">
+        <h3>显示</h3>
+        <div class="switchRow"><span>速度箭头</span><div class="switch on" data-toggle="velocity"></div></div>
+        <div class="switchRow"><span>轨道</span><div class="switch on" data-toggle="orbits"></div></div>
+        <div class="switchRow"><span>公式</span><div class="switch on" data-toggle="formula"></div></div>
+        <div class="switchRow"><span>辅助标注</span><div class="switch on" data-toggle="labels"></div></div>
+        <div class="switchRow"><span>点火音效</span><div class="switch on" data-toggle="sound"></div></div>
+      </div>
+
+      <div class="section">
+        <h3>核心结论</h3>
+        <div class="summary" id="summaryBox">两次点火都沿运动方向加速，但最终大圆轨道的圆周速度仍小于原小圆轨道速度。</div>
+        <div class="teach" id="teachBox">v<sub>近椭</sub> ＞ v<sub>小圆</sub> ＞ v<sub>大圆</sub> ＞ v<sub>远椭</sub></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+const canvas = document.getElementById("spaceCanvas");
+const ctx = canvas.getContext("2d");
+const vtCanvas = document.getElementById("vtCanvas");
+const vctx = vtCanvas.getContext("2d");
+const dockCanvas = document.getElementById("dockCanvas");
+const dctx = dockCanvas.getContext("2d");
+const stage = document.getElementById("stage");
+
+const C={
+  blue:"#5aa7ff", red:"#ff6b6b", green:"#58c79a", amber:"#e7b85a",
+  ink:"#e8edf5", muted:"#8996a8", orbit:"#637a93", transfer:"#ff8b6a",
+  earth:"#2f6fc2", land:"#6fa581", white:"#fff", cyan:"#68d2ff"
+};
+const MU=1_000_000;
+const TAU=Math.PI*2;
+
+let scene=1, running=true, speedScale=1, lastT=performance.now(), singleStepRequested=false;
+let dockMode="principle";
+const show={velocity:true,orbits:true,formula:true,labels:true,sound:true};
+let audioCtx=null;
+let earthSpin=0;
+
+function deg(x){return x*Math.PI/180}
+function radToDeg(x){return x*180/Math.PI}
+function mod2pi(a){a%=TAU;if(a<0)a+=TAU;return a}
+function shortestAngle(a){a=(a+Math.PI)%TAU;if(a<0)a+=TAU;return a-Math.PI}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+function circV(r){return Math.sqrt(MU/r)}
+function omega(r){return Math.sqrt(MU/(r*r*r))}
+function periodFromA(a){return TAU*Math.sqrt(a*a*a/MU)}
+function visViva(r,a){return Math.sqrt(MU*(2/r-1/a))}
+function ellipseData(rp,ra){
+  const a=(rp+ra)/2,e=(ra-rp)/(ra+rp),b=a*Math.sqrt(1-e*e);
+  return {rp,ra,a,e,b,n:Math.sqrt(MU/(a*a*a)),T:periodFromA(a)}
+}
+function solveKepler(M,e){let E=M;for(let i=0;i<10;i++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));return E}
+function ellipseStateByE(data,E,rot=0){
+  const {a,e}=data,q=Math.sqrt(1-e*e),ce=Math.cos(E),se=Math.sin(E);
+  const x0=a*(ce-e),y0=a*q*se,dEdt=data.n/(1-e*ce);
+  const vx0=-a*se*dEdt,vy0=a*q*ce*dEdt;
+  const cr=Math.cos(rot),sr=Math.sin(rot);
+  return {
+    x:x0*cr-y0*sr,y:x0*sr+y0*cr,
+    vx:vx0*cr-vy0*sr,vy:vx0*sr+vy0*cr,
+    r:Math.hypot(x0,y0),v:Math.hypot(vx0,vy0)
+  }
+}
+
+const S1={
+  r1:150,r2:250,theta:deg(145),state:"smallCircle",
+  transfer:null,transferT:0,largeTheta:Math.PI,burn1Theta:null,burn2Theta:null,
+  autoCircularize:false,elapsed:0,burnFx:null
+};
+const nominalTransfer=ellipseData(S1.r1,S1.r2);
+const vSmall=circV(S1.r1),vLarge=circV(S1.r2);
+const vPeri=visViva(S1.r1,nominalTransfer.a),vApo=visViva(S1.r2,nominalTransfer.a);
+
+const S2={
+  r:230,stationTheta:deg(78),chaserTheta:0,state:"sameOrbit",
+  phaseT:0,phase:null,wrong:null,dockingProgress:0,safeGap:deg(9),terminalProgress:0,
+  local:{x:-95,y:38,vx:0,vy:0},burnFx:null,relativeSpeed:0.12
+};
+
+const stars=[];
+function seededRand(seed){let x=Math.sin(seed*12.9898+78.233)*43758.5453;return x-Math.floor(x)}
+for(let i=0;i<260;i++)stars.push({x:seededRand(i*3+1),y:seededRand(i*3+2),r:.4+seededRand(i*3+3)*1.55,a:.25+seededRand(i*5+7)*.72,t:seededRand(i*7+9)*TAU});
+
+function ensureAudio(){
+  if(!show.sound) return null;
+  if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==="suspended") audioCtx.resume().catch(()=>{});
+  return audioCtx;
+}
+function playBurnSound(type="prograde"){
+  const ac=ensureAudio();
+  if(!ac) return;
+  const now=ac.currentTime;
+
+  // 更克制的短促喷气声：轻微低频脉冲 + 经过低通滤波的气流噪声
+  const duration=.22;
+  const noiseBuffer=ac.createBuffer(1,Math.max(1,Math.floor(ac.sampleRate*duration)),ac.sampleRate);
+  const data=noiseBuffer.getChannelData(0);
+  for(let i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*(1-i/data.length);
+  const noise=ac.createBufferSource();
+  noise.buffer=noiseBuffer;
+
+  const noiseFilter=ac.createBiquadFilter();
+  noiseFilter.type="lowpass";
+  noiseFilter.frequency.setValueAtTime(type==="retrograde"?700:880,now);
+  const noiseGain=ac.createGain();
+  noiseGain.gain.setValueAtTime(.0001,now);
+  noiseGain.gain.exponentialRampToValueAtTime(.018,now+.025);
+  noiseGain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+
+  const pulse=ac.createOscillator();
+  pulse.type="sine";
+  pulse.frequency.setValueAtTime(type==="retrograde"?92:118,now);
+  pulse.frequency.exponentialRampToValueAtTime(type==="retrograde"?74:88,now+duration);
+  const pulseGain=ac.createGain();
+  pulseGain.gain.setValueAtTime(.0001,now);
+  pulseGain.gain.exponentialRampToValueAtTime(.012,now+.02);
+  pulseGain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+
+  noise.connect(noiseFilter); noiseFilter.connect(noiseGain); noiseGain.connect(ac.destination);
+  pulse.connect(pulseGain); pulseGain.connect(ac.destination);
+  noise.start(now); noise.stop(now+duration+.02);
+  pulse.start(now); pulse.stop(now+duration+.02);
+}
+function startBurnFx(target,mode,duration=.62){
+  const now=performance.now()/1000;
+  target.burnFx={mode,until:now+duration};
+  playBurnSound(mode);
+}
+function burnActive(target){return !!(target && target.burnFx && target.burnFx.until>performance.now()/1000)}
+
+function resize(){
+  const rect=stage.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.round(rect.width*dpr);canvas.height=Math.round(rect.height*dpr);
+  canvas.style.width=rect.width+"px";canvas.style.height=rect.height+"px";
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  for(const c of [vtCanvas,dockCanvas]){
+    const r=c.getBoundingClientRect();
+    c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);
+    c.style.width=r.width+"px";c.style.height=r.height+"px";
+    c.getContext("2d").setTransform(dpr,0,0,dpr,0,0);
+  }
+}
+window.addEventListener("resize",resize);
+
+function sceneGeom(){
+  const w=stage.clientWidth,h=stage.clientHeight;
+  const cx=w*.49,cy=h*.53,maxR=Math.min(w*.33,h*.40),scale=maxR/300;
+  return {w,h,cx,cy,scale}
+}
+function pxPoint(x,y,g){return{x:g.cx+x*g.scale,y:g.cy-y*g.scale}}
+
+function drawSpace(g){
+  ctx.clearRect(0,0,g.w,g.h);
+  const grd=ctx.createRadialGradient(g.w*.50,g.h*.50,10,g.w*.50,g.h*.50,Math.max(g.w,g.h)*.72);
+  grd.addColorStop(0,"#0a1420");grd.addColorStop(.55,"#050a11");grd.addColorStop(1,"#020409");
+  ctx.fillStyle=grd;ctx.fillRect(0,0,g.w,g.h);
+
+  const mist=ctx.createRadialGradient(g.w*.12,g.h*.20,0,g.w*.12,g.h*.20,g.w*.42);
+  mist.addColorStop(0,"rgba(70,90,120,.10)");mist.addColorStop(.5,"rgba(40,55,74,.05)");mist.addColorStop(1,"rgba(20,25,35,0)");
+  ctx.fillStyle=mist;ctx.fillRect(0,0,g.w,g.h);
+
+  for(const s of stars){
+    const tw=.78+.22*Math.sin((performance.now()/900)+s.t);
+    ctx.globalAlpha=s.a*tw;
+    ctx.fillStyle=s.r>1.25?"#dbe8f7":"#9eb0c4";
+    ctx.beginPath();ctx.arc(s.x*g.w,s.y*g.h,s.r,0,TAU);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+}
+
+function drawEarth(g){
+  const R=48*g.scale;
+  ctx.save();ctx.translate(g.cx,g.cy);
+  const halo=ctx.createRadialGradient(0,0,R*.88,0,0,R*1.20);
+  halo.addColorStop(0,"rgba(56,134,214,0)");
+  halo.addColorStop(.78,"rgba(88,170,255,.12)");
+  halo.addColorStop(1,"rgba(88,170,255,0)");
+  ctx.fillStyle=halo;ctx.beginPath();ctx.arc(0,0,R*1.20,0,TAU);ctx.fill();
+
+  const globe=ctx.createRadialGradient(-R*.35,-R*.35,R*.10,R*.18,R*.06,R*1.08);
+  globe.addColorStop(0,"#76c6ff");
+  globe.addColorStop(.28,"#317ed0");
+  globe.addColorStop(.66,"#0d4f93");
+  globe.addColorStop(1,"#07213d");
+  ctx.fillStyle=globe;ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.fill();
+
+  ctx.save();ctx.beginPath();ctx.arc(0,0,R,0,TAU);ctx.clip();
+
+  ctx.rotate(earthSpin);
+  function drawContinent(cx,cy,sx,sy,rot){
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(rot);ctx.scale(sx,sy);
+    ctx.beginPath();
+    ctx.moveTo(-.8,-.1);
+    ctx.bezierCurveTo(-.6,-.9,.2,-.9,.5,-.5);
+    ctx.bezierCurveTo(.8,-.2,.7,.2,.35,.4);
+    ctx.bezierCurveTo(.15,.8,-.35,.72,-.6,.45);
+    ctx.bezierCurveTo(-.95,.25,-1.0,.1,-.8,-.1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.fillStyle="#7db685";
+  drawContinent(-R*.18,-R*.08,R*.26,R*.20,-.35);
+  drawContinent(R*.23,R*.10,R*.20,R*.12,.55);
+  drawContinent(-R*.03,R*.29,R*.12,R*.08,.12);
+  drawContinent(R*.02,-R*.30,R*.13,R*.07,-.2);
+
+  ctx.globalAlpha=.30;
+  ctx.fillStyle="#ffffff";
+  for(let i=0;i<6;i++){
+    const a=i*.85+earthSpin*1.8;
+    ctx.beginPath();
+    ctx.ellipse(Math.cos(a)*R*.46,Math.sin(a*1.13)*R*.42,R*(.145+.018*Math.sin(i)),R*(.038+.010*Math.cos(i)),a*.25,0,TAU);
+    ctx.fill();
+  }
+  ctx.globalAlpha=1;
+
+  const night=ctx.createLinearGradient(-R*.2,-R*.4,R*.95,R*.68);
+  night.addColorStop(0,"rgba(0,0,0,0)");
+  night.addColorStop(.55,"rgba(0,0,0,.16)");
+  night.addColorStop(1,"rgba(0,0,0,.70)");
+  ctx.fillStyle=night;ctx.fillRect(-R,-R,R*2,R*2);
+  ctx.restore();
+
+  ctx.strokeStyle="rgba(180,220,255,.25)";ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.arc(0,0,R+.4,0,TAU);ctx.stroke();
+  ctx.restore();
+}
+
+function drawCircleOrbit(r,color,alpha=1,width=1.6,dash=[]){
+  if(!show.orbits)return;
+  const g=sceneGeom();
+  ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);
+  ctx.beginPath();ctx.arc(g.cx,g.cy,r*g.scale,0,TAU);ctx.stroke();ctx.restore();
+}
+function drawEllipseOrbit(data,rot,color,alpha=1,width=1.8,dash=[]){
+  if(!show.orbits || !data)return;
+  const g=sceneGeom();
+  ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);
+  ctx.translate(g.cx,g.cy);ctx.rotate(-rot);
+  ctx.beginPath();ctx.ellipse(-data.a*data.e*g.scale,0,data.a*g.scale,data.b*g.scale,0,0,TAU);ctx.stroke();
+  ctx.restore();
+}
+function drawArrow(x1,y1,x2,y2,color,width=2.6,label=""){
+  const a=Math.atan2(y2-y1,x2-x1),ah=9;
+  ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=width;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-ah*Math.cos(a-.45),y2-ah*Math.sin(a-.45));
+  ctx.lineTo(x2-ah*Math.cos(a+.45),y2-ah*Math.sin(a+.45));ctx.closePath();ctx.fill();
+  if(label&&show.labels){ctx.font="700 12px sans-serif";ctx.fillText(label,x2+7,y2-6)}
+  ctx.restore();
+}
+function drawExhaust(localScale,mode,phase){
+  const body=11*localScale;
+  const plume=18*localScale*(.94+.10*Math.sin(phase*14));
+  const x=mode==="prograde"?-body*1.22:body*1.22;
+  const dir=mode==="prograde"?-1:1;
+
+  const outer=ctx.createLinearGradient(x,0,x+dir*plume,0);
+  if(mode==="prograde"){
+    outer.addColorStop(0,"rgba(255,245,225,.92)");
+    outer.addColorStop(.28,"rgba(255,198,105,.65)");
+    outer.addColorStop(.68,"rgba(120,205,255,.35)");
+    outer.addColorStop(1,"rgba(120,205,255,0)");
+  }else{
+    outer.addColorStop(0,"rgba(255,248,236,.88)");
+    outer.addColorStop(.38,"rgba(158,222,255,.48)");
+    outer.addColorStop(1,"rgba(120,205,255,0)");
+  }
+  ctx.fillStyle=outer;
+  ctx.beginPath();
+  ctx.moveTo(x,0);
+  ctx.lineTo(x+dir*plume,5.8*localScale);
+  ctx.lineTo(x+dir*(plume*.74),0);
+  ctx.lineTo(x+dir*plume,-5.8*localScale);
+  ctx.closePath();ctx.fill();
+
+  const inner=ctx.createLinearGradient(x,0,x+dir*(plume*.7),0);
+  inner.addColorStop(0,"rgba(255,255,245,.95)");
+  inner.addColorStop(.42,mode==="prograde"?"rgba(255,221,150,.82)":"rgba(218,244,255,.76)");
+  inner.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=inner;
+  ctx.beginPath();
+  ctx.moveTo(x,0);
+  ctx.lineTo(x+dir*(plume*.74),3.0*localScale);
+  ctx.lineTo(x+dir*(plume*.56),0);
+  ctx.lineTo(x+dir*(plume*.74),-3.0*localScale);
+  ctx.closePath();ctx.fill();
+}
+function drawSatellite(pos,vel,g,kind="sat",burn=null){
+  const p=pxPoint(pos.x,pos.y,g);
+  const ang=-Math.atan2(vel.vy,vel.vx),s=kind==="station"?1.34:(kind==="cargo"?1.05:1);
+  const now=performance.now()/1000;
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(ang);
+
+  if(burn && burn.until>now) drawExhaust(s,burn.mode,now*3);
+
+  const panelColor=kind==="station"?"#4f7b99":"#3b6da0";
+  const bodyTop=kind==="station"?"#f0f4f8":"#d9e2ea";
+  const bodyMid=kind==="station"?"#c9d3de":"#bdc9d4";
+
+  ctx.save();
+  ctx.fillStyle=panelColor;
+  if(kind==="station"){
+    ctx.fillRect(-34*s,-5.5*s,18*s,11*s);
+    ctx.fillRect(16*s,-5.5*s,18*s,11*s);
+    ctx.strokeStyle="rgba(185,214,235,.35)";ctx.lineWidth=.7;
+    for(const bx of [-34,16]){
+      for(let k=1;k<4;k++){ctx.beginPath();ctx.moveTo((bx+k*4.5)*s,-5.5*s);ctx.lineTo((bx+k*4.5)*s,5.5*s);ctx.stroke()}
+      ctx.beginPath();ctx.moveTo(bx*s,0);ctx.lineTo((bx+18)*s,0);ctx.stroke();
+    }
+    ctx.strokeStyle="#8da0b2";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-16*s,0);ctx.lineTo(16*s,0);ctx.stroke();
+  }else{
+    // 追赶飞船：太阳能板改为机身上下展开的“竖向”布局
+    ctx.fillRect(-4.8*s,-19*s,9.6*s,11*s);
+    ctx.fillRect(-4.8*s,8*s,9.6*s,11*s);
+    ctx.strokeStyle="rgba(185,214,235,.30)";ctx.lineWidth=.6;
+    for(const by of [-19,8]){
+      ctx.beginPath();ctx.moveTo(-4.8*s,(by+3.7)*s);ctx.lineTo(4.8*s,(by+3.7)*s);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(-4.8*s,(by+7.3)*s);ctx.lineTo(4.8*s,(by+7.3)*s);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(0,(by)*s);ctx.lineTo(0,(by+11)*s);ctx.stroke();
+    }
+    ctx.strokeStyle="#8ea3b6";ctx.lineWidth=1.1;
+    ctx.beginPath();ctx.moveTo(0,-8*s);ctx.lineTo(0,8*s);ctx.stroke();
+  }
+  ctx.restore();
+
+  const grad=ctx.createLinearGradient(-9*s,-5*s,10*s,5*s);
+  grad.addColorStop(0,bodyTop);grad.addColorStop(.55,bodyMid);grad.addColorStop(1,"#8e9eae");
+  ctx.fillStyle=grad;
+  if(kind==="station"){
+    ctx.beginPath();
+    ctx.roundRect(-17*s,-7*s,34*s,14*s,4*s);
+    ctx.fill();
+    ctx.fillStyle="#c3d5e6";
+    ctx.fillRect(-5*s,-10.5*s,10*s,21*s);
+    ctx.fillStyle="#8ea3b6";
+    ctx.fillRect(17*s,-2*s,7*s,4*s);
+  }else{
+    ctx.beginPath();
+    ctx.roundRect(-10*s,-5.2*s,20*s,10.4*s,4*s);
+    ctx.fill();
+    ctx.fillStyle="#dfe7ef";
+    ctx.beginPath();ctx.moveTo(10*s,-4.8*s);ctx.lineTo(15*s,0);ctx.lineTo(10*s,4.8*s);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#9eb2c4";
+    ctx.fillRect(-13*s,-1.8*s,3*s,3.6*s);
+  }
+  ctx.strokeStyle="#708191";ctx.lineWidth=1;
+  ctx.strokeRect(kind==="station"?-17*s:-10*s,kind==="station"?-7*s:-5.2*s,kind==="station"?34*s:20*s,kind==="station"?14*s:10.4*s);
+
+  if(kind!=="station"){
+    ctx.fillStyle="#121821";ctx.beginPath();ctx.arc(4*s,0,1.2*s,0,TAU);ctx.fill();
+  }
+  ctx.restore();
+
+  if(show.velocity){
+    const vm=Math.hypot(vel.vx,vel.vy),L=Math.max(28,Math.min(72,vm*.70))*g.scale;
+    drawArrow(p.x,p.y,p.x+vel.vx/vm*L,p.y-vel.vy/vm*L,C.red,2.4,"v");
+  }
+  return p;
+}
+function drawPointMark(theta,r,label,color,g){
+  if(!show.labels)return;
+  const p=pxPoint(r*Math.cos(theta),r*Math.sin(theta),g);
+  ctx.save();ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x,p.y,4,0,TAU);ctx.fill();
+  ctx.font="700 12.5px sans-serif";ctx.fillStyle=color;ctx.fillText(label,p.x+8,p.y-8);ctx.restore();
+}
+function drawStation(theta,g){
+  const r=S2.r,v=circV(r),pos={x:r*Math.cos(theta),y:r*Math.sin(theta)},vel={vx:-v*Math.sin(theta),vy:v*Math.cos(theta)};
+  drawSatellite(pos,vel,g,"station");
+  if(show.labels){const p=pxPoint(pos.x,pos.y,g);ctx.fillStyle=C.green;ctx.font="700 12px sans-serif";ctx.fillText("空间站",p.x+16,p.y+20)}
+}
+function drawChaserCircle(theta,g,burn=null,r=S2.r){
+  const v=circV(r),pos={x:r*Math.cos(theta),y:r*Math.sin(theta)},vel={vx:-v*Math.sin(theta),vy:v*Math.cos(theta)};
+  drawSatellite(pos,vel,g,"cargo",burn);
+  if(show.labels){const p=pxPoint(pos.x,pos.y,g);ctx.fillStyle=C.blue;ctx.font="700 12px sans-serif";ctx.fillText("追赶飞船",p.x+13,p.y-12)}
+}
+
+function createScene1Transfer(){return {data:ellipseData(S1.r1,S1.r2),rot:S1.theta}}
+function executeScene1Burn1(){
+  S1.transfer=createScene1Transfer();
+  S1.transferT=0;S1.state="transfer";S1.burn1Theta=S1.theta;S1.autoCircularize=false;
+  startBurnFx(S1,"prograde");
+  document.getElementById("burn1Btn").disabled=true;
+  document.getElementById("burn2Btn").disabled=false;
+  document.getElementById("burn2Btn").textContent="到远地点自动圆化";
+  setOverlay("第一次顺向点火完成：已进入转移椭圆轨道","椭圆轨道以当前点为近地点，卫星随后无动力飞向对侧远地点。点击第二个按钮即可预约自动圆化。")
+}
+function executeScene1Burn2(){
+  const rot=S1.transfer.rot;
+  S1.state="largeCircle";
+  S1.burn2Theta=mod2pi(rot+Math.PI);
+  S1.largeTheta=S1.burn2Theta;
+  S1.autoCircularize=false;
+  startBurnFx(S1,"prograde");
+  document.getElementById("burn2Btn").disabled=true;
+  document.getElementById("burn2Btn").textContent="到远地点自动圆化";
+  setOverlay("第二次顺向点火完成：远地点圆化成功","卫星进入更高的圆轨道。注意：虽然两次都在加速，但大圆轨道线速度仍小于原小圆轨道线速度。")
+}
+
+function createPhaseOrbit(gap,targetGap=0){
+  let signedGap=gap;
+  if(signedGap<=0)signedGap+=TAU;
+  if(signedGap<targetGap+deg(1.5)) signedGap+=TAU;
+  const delta=signedGap-targetGap;
+  const frac=clamp(1-delta/TAU,.58,.96);
+  const Ts=periodFromA(S2.r),a=S2.r*Math.pow(frac,2/3),rp=Math.max(118,2*a-S2.r);
+  const data=ellipseData(rp,S2.r);
+  return {data,burnTheta:S2.chaserTheta,duration:data.T,targetGap};
+}
+function createWrongOrbit(){
+  const data=ellipseData(S2.r,315);
+  return {data,burnTheta:S2.chaserTheta,duration:data.T};
+}
+function phaseState(phase,t,startsAtApo){
+  const data=phase.data,rot=startsAtApo?phase.burnTheta-Math.PI:phase.burnTheta;
+  const M=(startsAtApo?Math.PI:0)+data.n*t,E=solveKepler(M,data.e);
+  return ellipseStateByE(data,E,rot)
+}
+
+function updateModeBadge(){
+  const badge=document.getElementById("modeBadge");
+  const dot=badge.querySelector(".modeDot");
+  if(scene===2){
+    badge.classList.add("show");
+    const principle=dockMode==="principle";
+    document.getElementById("modeBadgeText").textContent=principle?"当前：简化原理模式":"当前：工程模式";
+    badge.style.borderColor=principle?"#66583a":"#335f78";
+    dot.style.background=principle?"#e7b85a":"#68d2ff";
+  }else badge.classList.remove("show");
+}
+
+function drawScene1(dt){
+  const g=sceneGeom();
+  drawSpace(g);drawCircleOrbit(S1.r1,C.orbit,S1.state==="smallCircle"?.95:.40,1.7);drawCircleOrbit(S1.r2,C.green,S1.state==="largeCircle"?.95:.60,1.7);
+  if(S1.transfer) drawEllipseOrbit(S1.transfer.data,S1.transfer.rot,C.transfer,.96,2.1,[]);
+  drawEarth(g);
+  if(S1.transfer && show.labels){drawPointMark(S1.transfer.rot,S1.r1,"点火点",C.red,g);drawPointMark(mod2pi(S1.transfer.rot+Math.PI),S1.r2,"远地点",C.green,g)}
+
+  let pos,vel,currentV=vSmall;
+  if(S1.state==="smallCircle"){
+    S1.theta=mod2pi(S1.theta+omega(S1.r1)*dt);
+    pos={x:S1.r1*Math.cos(S1.theta),y:S1.r1*Math.sin(S1.theta)};
+    vel={vx:-vSmall*Math.sin(S1.theta),vy:vSmall*Math.cos(S1.theta)};
+  }else if(S1.state==="transfer"){
+    S1.transferT=Math.min(S1.transfer.data.T/2,S1.transferT+dt);
+    const E=solveKepler(S1.transfer.data.n*S1.transferT,S1.transfer.data.e),st=ellipseStateByE(S1.transfer.data,E,S1.transfer.rot);
+    pos={x:st.x,y:st.y};vel={vx:st.vx,vy:st.vy};currentV=st.v;
+    if(S1.transferT>=S1.transfer.data.T/2-1e-4){
+      if(S1.autoCircularize){executeScene1Burn2();}
+      else{S1.state="atApo";running=false;updatePlayUI();setOverlay("已到达远地点","点击“到远地点自动圆化”可立即执行第二次点火，或先暂停讲解当前速率最小的状态。")}
+    }
+  }
+  if(S1.state==="atApo"){
+    const st=ellipseStateByE(S1.transfer.data,Math.PI,S1.transfer.rot);
+    pos={x:st.x,y:st.y};vel={vx:st.vx,vy:st.vy};currentV=st.v;
+  }
+  if(S1.state==="largeCircle"){
+    if(dt>0) S1.largeTheta=mod2pi(S1.largeTheta+omega(S1.r2)*dt);
+    pos={x:S1.r2*Math.cos(S1.largeTheta),y:S1.r2*Math.sin(S1.largeTheta)};
+    vel={vx:-vLarge*Math.sin(S1.largeTheta),vy:vLarge*Math.cos(S1.largeTheta)};currentV=vLarge;
+  }
+  drawSatellite(pos,vel,g,"cargo",burnActive(S1)?S1.burnFx:null);
+  S1.elapsed+=dt;earthSpin+=dt*.06;
+  updateStatus1(currentV);
+  drawVT();
+}
+
+function drawScene2(dt){
+  const g=sceneGeom();
+  drawSpace(g);drawCircleOrbit(S2.r,C.orbit,.88,1.7);
+  if(S2.phase) drawEllipseOrbit(S2.phase.data,S2.phase.burnTheta-Math.PI,C.transfer,(S2.state==="phasing"||S2.state==="phaseReady")?.95:.24,2.0,[]);
+  if(S2.wrong) drawEllipseOrbit(S2.wrong.data,S2.wrong.burnTheta,C.transfer,S2.state==="wrongOrbit"?.95:.24,2.0,[]);
+  drawEarth(g);
+
+  let chaserTheta=S2.chaserTheta,chaserR=S2.r,chaserV=circV(S2.r),gap=0,relInfo={dr:0,dv:0};
+
+  if(S2.state==="sameOrbit"){
+    const om=omega(S2.r);
+    S2.stationTheta=mod2pi(S2.stationTheta+om*dt);
+    S2.chaserTheta=mod2pi(S2.chaserTheta+om*dt);
+    chaserTheta=S2.chaserTheta;
+    drawStation(S2.stationTheta,g);drawChaserCircle(S2.chaserTheta,g,burnActive(S2)?S2.burnFx:null);
+  }else if(S2.state==="wrongOrbit"){
+    S2.phaseT=Math.min(S2.wrong.duration,S2.phaseT+dt);
+    S2.stationTheta=mod2pi(S2.stationTheta+omega(S2.r)*dt);
+    const st=phaseState(S2.wrong,S2.phaseT,false);
+    chaserTheta=mod2pi(Math.atan2(st.y,st.x));chaserR=st.r;chaserV=st.v;
+    drawStation(S2.stationTheta,g);drawSatellite({x:st.x,y:st.y},{vx:st.vx,vy:st.vy},g,"cargo",burnActive(S2)?S2.burnFx:null);
+    if(S2.phaseT>=S2.wrong.duration-1e-4){running=false;updatePlayUI();setOverlay("错误示范完成：直接升轨并不能更快追上目标","升入更高轨道后，轨道周期增大、平均角速度减小，因此长期来看反而更不利于追回前方目标。")}
+  }else if(S2.state==="phasing"){
+    S2.phaseT=Math.min(S2.phase.duration,S2.phaseT+dt);
+    S2.stationTheta=mod2pi(S2.stationTheta+omega(S2.r)*dt);
+    const st=phaseState(S2.phase,S2.phaseT,true);
+    chaserTheta=mod2pi(Math.atan2(st.y,st.x));chaserR=st.r;chaserV=st.v;
+    drawStation(S2.stationTheta,g);drawSatellite({x:st.x,y:st.y},{vx:st.vx,vy:st.vy},g,"cargo",burnActive(S2)?S2.burnFx:null);
+    if(S2.phaseT>=S2.phase.duration-1e-4){
+      S2.state="phaseReady";S2.chaserTheta=chaserTheta;running=false;updatePlayUI();document.getElementById("dockBtn").disabled=false;
+      if(dockMode==="principle") setOverlay("相位基本对齐：等待圆化与对接","简化原理模式下，把“追回相位”作为教学重点；下一步把真实终端交会压缩为示意过程，不用于描述工程细节。");
+      else setOverlay("工程模式：已到达空间站后方安全等待点","此时追赶飞船回到目标轨道半径附近，但仍停留在空间站后方并保持安全间隔。下一步圆化后，再通过受控小推力进入终端交会。")
+    }
+  }else if(S2.state==="phaseReady"){
+    const st=phaseState(S2.phase,S2.phase.duration,true);
+    chaserTheta=mod2pi(Math.atan2(st.y,st.x));chaserR=st.r;chaserV=st.v;
+    drawStation(S2.stationTheta,g);drawSatellite({x:st.x,y:st.y},{vx:st.vx,vy:st.vy},g,"cargo",burnActive(S2)?S2.burnFx:null);
+    if(dockMode==="engineering") drawDockInsetEngineering(0,true,"后方安全等待点");
+  }else if(S2.state==="docking"){
+    const om=omega(S2.r);
+    S2.stationTheta=mod2pi(S2.stationTheta+om*dt);
+    S2.dockingProgress=Math.min(1,S2.dockingProgress+dt/4.2);
+    // 主画面保持相位轨道终点连续，不人为把飞船退回；局部放大窗承担简化接近示意
+    S2.chaserTheta=S2.stationTheta;
+    chaserTheta=S2.chaserTheta;
+    drawStation(S2.stationTheta,g);drawChaserCircle(S2.chaserTheta,g,burnActive(S2)?S2.burnFx:null);
+    drawDockInsetPrinciple(S2.dockingProgress);
+    if(S2.dockingProgress>=1){S2.state="docked";running=false;updatePlayUI();setOverlay("简化原理模式：对接示意完成","此模式强调轨道力学中的相位追赶原理；真实任务还需要独立的终端交会、速度匹配和姿态控制。")}
+  }else if(S2.state==="terminalApproach"){
+    const om=omega(S2.r);
+    S2.stationTheta=mod2pi(S2.stationTheta+om*dt);
+    S2.terminalProgress=Math.min(1,S2.terminalProgress+dt/7.0);
+    const p=S2.terminalProgress;
+    const holdAlong=-S2.r*S2.safeGap; // 与工程模式相位轨道终点连续，不发生点击跳位
+    let along,radial,dv,terminalStage;
+    if(p<.22){
+      const q=p/.22;
+      along=holdAlong+(holdAlong*-0.34)*q; radial=-6*Math.sin(q*Math.PI/2); dv=.16-.03*q;
+      terminalStage="建立接近走廊";
+    }else if(p<.66){
+      const q=(p-.22)/.44;
+      const stageStart=holdAlong*.66;
+      along=stageStart+(-6-stageStart)*q; radial=-6*(1-q); dv=.13-.07*q;
+      terminalStage="受控近距离接近";
+    }else if(p<.86){
+      const q=(p-.66)/.20;
+      along=-6+4.5*q; radial=0; dv=.06-.045*q;
+      terminalStage="相对速度匹配";
+    }else{
+      const q=(p-.86)/.14;
+      along=-1.5*(1-q); radial=0; dv=.015*(1-q);
+      terminalStage="沿对接轴缓慢接近";
+    }
+    const thetaOff=along/S2.r;
+    chaserTheta=mod2pi(S2.stationTheta+thetaOff);
+    chaserR=S2.r+radial;
+    const v=circV(S2.r);
+    const pos={x:chaserR*Math.cos(chaserTheta),y:chaserR*Math.sin(chaserTheta)};
+    const vel={vx:-v*Math.sin(chaserTheta),vy:v*Math.cos(chaserTheta)};
+    chaserV=v;
+    relInfo={dr:Math.hypot(along,radial),dv,stage:terminalStage};
+    drawStation(S2.stationTheta,g);drawSatellite(pos,vel,g,"cargo",burnActive(S2)?S2.burnFx:null);
+    drawDockInsetEngineering(p,false,terminalStage);
+    S2.chaserTheta=chaserTheta;
+    if(S2.terminalProgress>=1){S2.state="docked";running=false;updatePlayUI();setOverlay("工程模式：对接完成","相位追赶结束后，飞船先保持后方安全间隔，再通过主动控制完成接近、速度匹配和最后的缓慢对接。工程模式中的局部路径为教学示意，不按真实距离比例绘制。")}
+  }else if(S2.state==="docked"){
+    drawStation(S2.stationTheta,g);drawChaserCircle(mod2pi(S2.stationTheta-deg(.18)),g,burnActive(S2)?S2.burnFx:null);
+    if(dockMode==="principle") drawDockInsetPrinciple(1); else drawDockInsetEngineering(1,false,"对接完成");
+  }
+
+  gap=Math.abs(shortestAngle(S2.stationTheta-chaserTheta));
+  updateStatus2(chaserR,chaserV,gap,relInfo);
+}
+
+function drawVT(){
+  const w=vtCanvas.clientWidth,h=vtCanvas.clientHeight;
+  vctx.clearRect(0,0,w,h);vctx.fillStyle="#07101a";vctx.fillRect(0,0,w,h);
+  const L=44,R=14,T=13,B=28,gw=w-L-R,gh=h-T-B;
+  vctx.strokeStyle="#334252";vctx.lineWidth=1;vctx.beginPath();vctx.moveTo(L,T);vctx.lineTo(L,h-B);vctx.lineTo(w-R,h-B);vctx.stroke();
+  vctx.fillStyle="#76879b";vctx.font="11px sans-serif";vctx.fillText("v",16,17);vctx.fillText("t",w-15,h-10);
+
+  const vMin=vApo*.88,vMax=vPeri*1.08;const y=v=>T+(vMax-v)/(vMax-vMin)*gh;
+  const x0=L+5,x1=L+gw*.23,x2=L+gw*.72,x3=w-R-6;
+  const ySmall=y(vSmall),yPeri=y(vPeri),yApo=y(vApo),yLarge=y(vLarge);
+
+  vctx.setLineDash([4,4]);vctx.strokeStyle="#263545";[vSmall,vLarge].forEach(v=>{vctx.beginPath();vctx.moveTo(L,y(v));vctx.lineTo(w-R,y(v));vctx.stroke()});vctx.setLineDash([]);
+
+  vctx.strokeStyle="#35485c";vctx.lineWidth=2.1;vctx.beginPath();vctx.moveTo(x0,ySmall);vctx.lineTo(x1,ySmall);vctx.lineTo(x1,yPeri);
+  for(let i=0;i<=80;i++){const q=i/80,E=q*Math.PI,st=ellipseStateByE(nominalTransfer,E,0);const xx=x1+(x2-x1)*q,yy=y(st.v);if(i===0)vctx.moveTo(xx,yy);else vctx.lineTo(xx,yy)}
+  vctx.lineTo(x2,yLarge);vctx.lineTo(x3,yLarge);vctx.stroke();
+
+  vctx.strokeStyle="#63aef7";vctx.lineWidth=2.6;vctx.beginPath();
+  if(S1.state==="smallCircle"){
+    vctx.moveTo(x0,ySmall);vctx.lineTo(x1,ySmall);
+  }else if(S1.state==="transfer"){
+    vctx.moveTo(x0,ySmall);vctx.lineTo(x1,ySmall);vctx.lineTo(x1,yPeri);
+    const q=Math.min(1,S1.transferT/(S1.transfer.data.T/2));
+    for(let i=0;i<=Math.max(1,Math.round(q*80));i++){
+      const qq=i/80,E=Math.min(Math.PI,qq*Math.PI),st=ellipseStateByE(nominalTransfer,E,0);
+      vctx.lineTo(x1+(x2-x1)*qq,y(st.v));
+    }
+  }else if(S1.state==="atApo"){
+    vctx.moveTo(x0,ySmall);vctx.lineTo(x1,ySmall);vctx.lineTo(x1,yPeri);
+    for(let i=0;i<=80;i++){const q=i/80,E=q*Math.PI,st=ellipseStateByE(nominalTransfer,E,0);vctx.lineTo(x1+(x2-x1)*q,y(st.v))}
+  }else{
+    vctx.moveTo(x0,ySmall);vctx.lineTo(x1,ySmall);vctx.lineTo(x1,yPeri);
+    for(let i=0;i<=80;i++){const q=i/80,E=q*Math.PI,st=ellipseStateByE(nominalTransfer,E,0);vctx.lineTo(x1+(x2-x1)*q,y(st.v))}
+    vctx.lineTo(x2,yLarge);vctx.lineTo(x3,yLarge);
+  }
+  vctx.stroke();
+
+  vctx.fillStyle="#9aabbd";vctx.font="10.5px sans-serif";
+  vctx.fillText("第一次点火",x1-22,h-B+16);vctx.fillText("远地点",x2-12,h-B+16);vctx.fillText("小圆",x0+6,ySmall-7);vctx.fillText("大圆",x2+8,yLarge-7);
+
+  let hint="等待第一次点火";
+  if(S1.state==="transfer") hint=S1.autoCircularize?"已预约：到远地点自动圆化":"转移椭圆段：速率连续减小";
+  if(S1.state==="atApo") hint="已到达远地点，等待第二次点火";
+  if(S1.state==="largeCircle") hint="已进入大圆轨道";
+  document.getElementById("vtHint").textContent=hint;
+}
+
+function drawDockInsetPrinciple(p){
+  document.getElementById("dockInset").classList.add("show");
+  document.getElementById("dockHead").textContent="近距离对接放大示意";
+  document.getElementById("dockHint").textContent="简化原理模式 · 非真实轨迹";
+  const w=dockCanvas.clientWidth,h=dockCanvas.clientHeight;
+  dctx.clearRect(0,0,w,h);dctx.fillStyle="#07101a";dctx.fillRect(0,0,w,h);
+  const sx=w*.72,sy=h*.56;
+  dctx.save();dctx.translate(sx,sy);dctx.fillStyle="#58c79a";dctx.fillRect(-18,-8,36,16);dctx.fillStyle="#cbd5df";dctx.fillRect(-5,-13,10,26);dctx.restore();
+  const start=w*.15,end=w*.60,x=start+(end-start)*p;
+  dctx.save();dctx.translate(x,sy);dctx.fillStyle="#5aa7ff";dctx.fillRect(-13,-6,26,12);dctx.fillStyle="#dce6ef";dctx.beginPath();dctx.moveTo(13,-5);dctx.lineTo(19,0);dctx.lineTo(13,5);dctx.closePath();dctx.fill();dctx.restore();
+  dctx.strokeStyle="#3b4b5d";dctx.setLineDash([4,4]);dctx.beginPath();dctx.moveTo(start,sy);dctx.lineTo(end,sy);dctx.stroke();dctx.setLineDash([]);
+  dctx.fillStyle="#8494a7";dctx.font="11px sans-serif";dctx.fillText("Δr → 0，Δv → 0",10,18);
+}
+function drawDockInsetEngineering(p,holding=false,stageText="后方安全等待点"){
+  document.getElementById("dockInset").classList.add("show");
+  document.getElementById("dockHead").textContent="工程模式 · 终端交会局部示意";
+  document.getElementById("dockHint").textContent="非按比例 · 主动控制";
+  const w=dockCanvas.clientWidth,h=dockCanvas.clientHeight;
+  dctx.clearRect(0,0,w,h);dctx.fillStyle="#07101a";dctx.fillRect(0,0,w,h);
+
+  const stages=["等待点","接近","速度匹配","对接"];
+  const active=holding?0:(p<.66?1:(p<.86?2:3));
+  dctx.font="10px sans-serif";
+  for(let i=0;i<4;i++){
+    const x=10+i*(w-20)/4;
+    dctx.fillStyle=i===active?"#d7e8f5":"#66798b";
+    dctx.fillText(stages[i],x,14);
+    dctx.fillStyle=i===active?"#68d2ff":"#223545";
+    dctx.fillRect(x,19,(w-30)/4,2);
+  }
+
+  const sx=w*.72,sy=h*.60;
+  dctx.strokeStyle="#213447";dctx.lineWidth=1;
+  dctx.beginPath();dctx.moveTo(22,sy);dctx.lineTo(w-20,sy);dctx.stroke();
+  dctx.beginPath();dctx.moveTo(sx,30);dctx.lineTo(sx,h-12);dctx.stroke();
+  dctx.fillStyle="#7890a5";dctx.font="10px sans-serif";
+  dctx.fillText("后 ← 切向 → 前",20,h-8);dctx.fillText("径向",sx+7,34);
+
+  dctx.save();dctx.translate(sx,sy);
+  dctx.fillStyle="#58c79a";dctx.fillRect(-19,-8,38,16);
+  dctx.fillStyle="#cbd5df";dctx.fillRect(-5,-13,10,26);
+  dctx.fillStyle="#8aa0b4";dctx.fillRect(19,-2,8,4);
+  dctx.restore();
+
+  let rx,ry;
+  if(holding){
+    rx=-84;ry=0;
+  }else if(p<.22){
+    const q=p/.22;rx=-84+18*q;ry=22*Math.sin(q*Math.PI/2);
+  }else if(p<.66){
+    const q=(p-.22)/.44;rx=-66+48*q;ry=22*(1-q);
+  }else if(p<.86){
+    const q=(p-.66)/.20;rx=-18+10*q;ry=0;
+  }else{
+    const q=(p-.86)/.14;rx=-8*(1-q);ry=0;
+  }
+  const cx=sx+rx,cy=sy+ry;
+  dctx.save();dctx.translate(cx,cy);
+  dctx.fillStyle="#5aa7ff";dctx.fillRect(-13,-6,26,12);
+  dctx.fillStyle="#dce6ef";dctx.beginPath();dctx.moveTo(13,-5);dctx.lineTo(19,0);dctx.lineTo(13,5);dctx.closePath();dctx.fill();
+  dctx.restore();
+
+  dctx.strokeStyle="#ff8b6a";dctx.lineWidth=1.3;dctx.setLineDash([5,4]);
+  dctx.beginPath();dctx.moveTo(sx-84,sy);dctx.quadraticCurveTo(sx-58,sy+30,sx-18,sy);dctx.lineTo(sx,sy);dctx.stroke();dctx.setLineDash([]);
+
+  dctx.fillStyle="#a6b6c5";dctx.font="11px sans-serif";
+  dctx.fillText(holding?"保持安全间隔，等待终端指令":stageText,10,42);
+  dctx.fillStyle="#73879a";dctx.font="10px sans-serif";
+  dctx.fillText("示意重点：Δr ↓，Δv ↓；真实任务由制导与小推力持续修正",10,58);
+}
+function updateStatus1(v){
+  const name={smallCircle:"小圆轨道",transfer:"椭圆转移轨道",atApo:"远地点等待第二次点火",largeCircle:"大圆轨道"}[S1.state];
+  document.getElementById("statusBox").innerHTML=`
+    <div class="statusLine"><span>当前状态</span><b>${name}</b></div>
+    <div class="statusLine"><span>当前速率</span><b>${v.toFixed(1)}</b></div>
+    <div class="statusLine"><span>v 小圆</span><b>${vSmall.toFixed(1)}</b></div>
+    <div class="statusLine"><span>v 近椭</span><b>${vPeri.toFixed(1)}</b></div>
+    <div class="statusLine"><span>v 远椭</span><b>${vApo.toFixed(1)}</b></div>
+    <div class="statusLine"><span>v 大圆</span><b>${vLarge.toFixed(1)}</b></div>
+    <div class="statusLine"><span>二次点火</span><b>${S1.autoCircularize?"已预约":"未预约"}</b></div>`;
+}
+function updateStatus2(r,v,gap,relInfo={dr:0,dv:0}){
+  const ws=omega(S2.r);
+  const avg=S2.phase?TAU/S2.phase.data.T:S2.wrong?TAU/S2.wrong.data.T:ws;
+  const st={
+    sameOrbit:"同轨运行：相位差保持不变",
+    wrongOrbit:"错误示范：升轨后平均角速度减小",
+    phasing:(dockMode==="engineering"?"低相位轨道：追回相位差":"低相位轨道：平均角速度增大"),
+    phaseReady:(dockMode==="engineering"?"后方安全等待点：待圆化并终端交会":"相位基本对齐"),
+    docking:"简化原理模式：近距过程为示意",
+    terminalApproach:"工程模式：终端交会中",
+    docked:"对接完成"
+  }[S2.state];
+  let extra="";
+  if(S2.state==="terminalApproach") extra=`
+    <div class="statusLine"><span>终端阶段</span><b>${relInfo.stage||"受控接近"}</b></div>
+    <div class="statusLine"><span>相对距离（示意）</span><b>${relInfo.dr.toFixed(1)}</b></div>
+    <div class="statusLine"><span>相对速度（示意）</span><b>${relInfo.dv.toFixed(3)}</b></div>`;
+  document.getElementById("statusBox").innerHTML=`
+    <div class="statusLine"><span>模式</span><b>${dockMode==="principle"?"简化原理模式":"工程模式"}</b></div>
+    <div class="statusLine"><span>状态</span><b>${st}</b></div>
+    <div class="statusLine"><span>卫星瞬时半径</span><b>${r.toFixed(0)}</b></div>
+    <div class="statusLine"><span>卫星瞬时速率</span><b>${v.toFixed(1)}</b></div>
+    <div class="statusLine"><span>空间站角速度</span><b>${ws.toFixed(4)}</b></div>
+    <div class="statusLine"><span>当前轨道平均角速度</span><b>${avg.toFixed(4)}</b></div>
+    <div class="statusLine"><span>|Δθ|</span><b>${radToDeg(gap).toFixed(1)}°</b></div>${extra}`;
+}
+function setOverlay(main,sub){document.getElementById("mainMsg").textContent=main;document.getElementById("subMsg").textContent=sub}
+function updatePlayUI(){document.getElementById("playBtn").textContent=running?"暂停":"播放"}
+
+function refreshScene2Texts(){
+  document.getElementById("dockBtn").textContent=dockMode==="principle"?"圆化并演示简化对接":"圆化并进入终端交会";
+  document.getElementById("summaryBox").innerHTML=dockMode==="principle"
+    ?"简化原理模式只突出：落后目标时，减速进入半长轴更小的相位轨道，周期变短，从而追回相位差。终端对接仅作示意。"
+    :"工程模式把过程分开：先追回相位差并保持后方安全间隔，再圆化并通过主动制导、小推力修正完成终端交会。";
+  document.getElementById("teachBox").innerHTML=dockMode==="principle"
+    ?"核心规律：减速降轨 → T 变短 → 平均角速度变大 → 追回相位"
+    :"工程过程：相位追赶 → 后方等待点 → 圆化 → 受控接近 → 速度匹配 → 对接";
+}
+
+function resetScene1(){
+  S1.theta=deg(145);S1.state="smallCircle";S1.transfer=null;S1.transferT=0;S1.largeTheta=Math.PI;
+  S1.burn1Theta=null;S1.burn2Theta=null;S1.autoCircularize=false;S1.elapsed=0;S1.burnFx=null;
+  document.getElementById("burn1Btn").disabled=false;
+  document.getElementById("burn2Btn").disabled=true;
+  document.getElementById("burn2Btn").textContent="到远地点自动圆化";
+  document.getElementById("dockInset").classList.remove("show");
+  setOverlay("卫星沿小圆轨道运行。点击第一次点火后，会立即以当前位置为近地点进入转移椭圆轨道。","点击“到远地点自动圆化”后，卫星会继续正常飞行，到达远地点时再自动进行第二次点火。");
+}
+function resetScene2(){
+  S2.stationTheta=deg(78);S2.chaserTheta=0;S2.state="sameOrbit";S2.phaseT=0;S2.phase=null;S2.wrong=null;
+  S2.dockingProgress=0;S2.terminalProgress=0;S2.burnFx=null;S2.local={x:-95,y:38,vx:0,vy:0};
+  document.getElementById("dockBtn").disabled=true;
+  document.getElementById("wrongBtn").disabled=false;document.getElementById("chaseBtn").disabled=false;
+  document.getElementById("dockInset").classList.remove("show");
+  setOverlay(
+    dockMode==="principle"?"简化原理模式：卫星落后空间站，同一圆轨道上两者角速度相同，因此相位差保持不变。":"工程模式：先用轨道机动追回相位差并停在空间站后方安全位置，再进入终端交会。",
+    dockMode==="principle"?"该模式有意压缩真实终端交会，仅用于讲清相位追赶原理。":"终端交会阶段为非按比例的局部示意，重点表现主动控制下 Δr、Δv 逐步减小，而不是同轨自然追赶。"
+  );
+  refreshScene2Texts();
+}
+function setScene(n){
+  scene=n;
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",+b.dataset.scene===n));
+  document.getElementById("actionsScene1").style.display=n===1?"grid":"none";
+  document.getElementById("actionsScene2").style.display=n===2?"grid":"none";
+  document.getElementById("vtInset").style.display=n===1?"block":"none";
+  document.getElementById("modeSection").style.display=n===2?"block":"none";
+  document.getElementById("dockInset").classList.remove("show");
+  if(n===1){
+    document.getElementById("overlayTitle").textContent="当前位置点火进入转移轨道";
+    document.getElementById("overlayKicker").textContent="第一次顺向加速 → 椭圆转移 → 远地点圆化";
+    document.getElementById("formulaCard").innerHTML='v<sub>圆</sub> = √(μ/r)&emsp;&emsp;v<sup>2</sup> = μ(2/r − 1/a)';
+    document.getElementById("summaryBox").innerHTML="两次点火都沿运动方向加速，但最终大圆轨道的圆周速度仍小于原小圆轨道速度。";
+    document.getElementById("teachBox").innerHTML='v<sub>近椭</sub> ＞ v<sub>小圆</sub> ＞ v<sub>大圆</sub> ＞ v<sub>远椭</sub>';
+    resetScene1();
+  }else{
+    document.getElementById("overlayTitle").textContent="空间站追赶：相位轨道与交会";
+    document.getElementById("overlayKicker").textContent="简化原理 / 工程模式 一键切换";
+    document.getElementById("formulaCard").innerHTML='T = 2π√(a³/μ)&emsp;&emsp;ω<sub>圆</sub> = √(μ/r³)';
+    resetScene2();
+  }
+  updateModeBadge();
+  running=true;updatePlayUI();
+}
+
+function applyDockMode(mode){
+  dockMode=mode;
+  document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+  if(scene===2) resetScene2();
+  updateModeBadge();
+}
+
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setScene(+b.dataset.scene)));
+document.querySelectorAll('#modeSeg button').forEach(b=>b.addEventListener('click',()=>applyDockMode(b.dataset.mode)));
+
+document.getElementById('burn1Btn').addEventListener('click',()=>{if(scene!==1||S1.state!=="smallCircle")return;ensureAudio();executeScene1Burn1();running=true;updatePlayUI()});
+document.getElementById('burn2Btn').addEventListener('click',()=>{
+  if(scene!==1)return;
+  ensureAudio();
+  if(S1.state==="transfer"){
+    S1.autoCircularize=true;document.getElementById('burn2Btn').disabled=true;document.getElementById('burn2Btn').textContent='已预约：远地点自动圆化';
+    setOverlay('已预约第二次点火','卫星会继续沿转移椭圆轨道飞行，直到到达远地点时自动完成第二次顺向点火。');
+    running=true;updatePlayUI();
+  }else if(S1.state==="atApo"){
+    executeScene1Burn2();running=true;updatePlayUI();
+  }
+});
+document.getElementById('wrongBtn').addEventListener('click',()=>{
+  if(scene!==2||S2.state!=="sameOrbit")return;
+  ensureAudio();
+  S2.wrong=createWrongOrbit();S2.phase=null;S2.phaseT=0;S2.state="wrongOrbit";
+  startBurnFx(S2,'prograde');
+  running=true;updatePlayUI();
+  document.getElementById('wrongBtn').disabled=true;document.getElementById('chaseBtn').disabled=true;
+  setOverlay('错误示范：就在当前位置直接顺向加速','飞船进入更高的椭圆轨道。虽然瞬时速率变大，但轨道周期也变大，平均角速度反而减小。');
+});
+document.getElementById('chaseBtn').addEventListener('click',()=>{
+  if(scene!==2||S2.state!=="sameOrbit")return;
+  ensureAudio();
+  const gap=shortestAngle(S2.stationTheta-S2.chaserTheta);
+  const targetGap=dockMode==="principle"?0:S2.safeGap;
+  S2.phase=createPhaseOrbit(gap,targetGap);S2.wrong=null;S2.phaseT=0;S2.state="phasing";
+  startBurnFx(S2,'retrograde');
+  running=true;updatePlayUI();
+  document.getElementById('wrongBtn').disabled=true;document.getElementById('chaseBtn').disabled=true;
+  setOverlay(
+    dockMode==="principle"?'正确追赶：就在当前位置逆向短促点火减速':'工程模式：先减速进入低相位轨道',
+    dockMode==="principle"?'当前点成为相位椭圆的远地点，随后进入较低轨道追回相位差。':'当前点成为相位椭圆的远地点。先在较低轨道上追回相位差，再回到目标轨道半径附近、空间站后方的安全等待点。'
+  );
+});
+document.getElementById('dockBtn').addEventListener('click',()=>{
+  if(scene!==2||S2.state!=="phaseReady")return;
+  ensureAudio();startBurnFx(S2,'prograde');
+  if(dockMode==="principle"){
+    S2.state="docking";S2.dockingProgress=0;
+    setOverlay('简化原理模式：圆化并进入简化对接','此模式只突出“减速进入低相位轨道可以追回前方目标”的核心规律；最后的近距离过程是教学简化，不代表真实交会轨迹。');
+  }else{
+    S2.state="terminalApproach";S2.terminalProgress=0;
+    setOverlay('工程模式：圆化后进入终端交会','接下来不再依靠“同轨自然追赶”，而是用受控小推力逐步缩小相对距离、匹配相对速度，最后沿对接轴缓慢接近。');
+  }
+  document.getElementById('dockBtn').disabled=true;
+  running=true;updatePlayUI();
+});
+
+document.getElementById('resetBtn').addEventListener('click',()=>{scene===1?resetScene1():resetScene2();running=true;updatePlayUI()});
+document.getElementById('playBtn').addEventListener('click',()=>{running=!running;ensureAudio();updatePlayUI()});
+document.getElementById('stepBtn').addEventListener('click',()=>{running=false;singleStepRequested=true;ensureAudio();updatePlayUI()});
+document.querySelectorAll('#speedSeg button').forEach(b=>b.addEventListener('click',()=>{speedScale=+b.dataset.speed;document.querySelectorAll('#speedSeg button').forEach(x=>x.classList.toggle('active',x===b))}));
+document.querySelectorAll('.switch').forEach(sw=>sw.addEventListener('click',()=>{sw.classList.toggle('on');const key=sw.dataset.toggle;show[key]=sw.classList.contains('on');if(key==='formula')document.getElementById('formulaCard').style.display=show.formula?'block':'none'}));
+document.getElementById('fullscreenBtn').addEventListener('click',async()=>{if(!document.fullscreenElement)await document.documentElement.requestFullscreen().catch(()=>{});else await document.exitFullscreen().catch(()=>{})});
+
+function frame(t){
+  let dt=Math.min((t-lastT)/1000,.05);lastT=t;dt=running?dt*speedScale:0;if(singleStepRequested){dt=1/30*speedScale;singleStepRequested=false}
+  scene===1?drawScene1(dt):drawScene2(dt);
+  requestAnimationFrame(frame);
+}
+
+resize();setScene(1);applyDockMode('principle');requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

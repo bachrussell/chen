@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN" data-page-node-id="ETk8EkuiDM4JtD6d8JQpnc">
+<head data-page-node-id="7C0VQoPwE5P0G5kso49KKT">
+<meta charset="utf-8" data-page-node-id="6jIkzMXHYPHUAIsS7po23C"><meta name="viewport" content="width=device-width,initial-scale=1" data-page-node-id="A9rtLRsDeLyepUdyKbl60K">
+<title>水平圆周运动 · 临界实验室</title>
+<style>
+:root{--ink:#263c3a;--muted:#6c7c79;--line:#dce4df;--paper:#f5f6f1;--force:#087b79;--supply:#9156bf;--need:#d88325;--accent:#266856}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}button,input,select{font:inherit}button,select{cursor:pointer}button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:9px;padding:8px 13px;transition:background .15s}button:hover{background:#edf2ed}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b9d8c6;outline-offset:3px}button.active,button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:white}button:disabled{cursor:default;opacity:.45}.primary{background:var(--accent);color:white;border-color:var(--accent)}header{height:83px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;border-bottom:1px solid var(--line);background:#fafbf7}h1{font-size:31px;letter-spacing:.08em;margin:0;font-weight:700}.eyebrow{font-size:10px;color:var(--muted);letter-spacing:.19em;margin-bottom:3px}.subhead{color:var(--muted);font-size:12px}.tag{font-size:12px;background:#e8efe5;color:#527247;padding:5px 10px;border-radius:20px}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 338px;min-height:100vh}.main{position:relative;min-width:0;display:flex;flex-direction:column}.toolbar{padding:20px 25px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;z-index:2}.group{display:flex;gap:5px;align-items:center}.group-label{font-size:12px;color:var(--muted);margin-right:6px}.group button{font-size:12px;padding:6px 11px}.stage{position:relative;flex:1;min-height:390px;height:calc(100vh - 257px);overflow:hidden;touch-action:none}canvas{display:block;width:100%;height:100%}.stage-note{position:absolute;left:27px;top:14px;font-size:12px;color:var(--muted);pointer-events:none}.stage-note strong{display:block;color:var(--ink);font-weight:500;margin-bottom:2px}.stage-foot{position:absolute;bottom:12px;left:27px;right:25px;display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:11px;pointer-events:none}.legend{display:flex;gap:14px;flex-wrap:wrap}.legend span{display:flex;gap:6px;align-items:center}.line{width:20px;border-top:3px solid}.line.force{color:var(--force)}.line.supply{color:var(--supply)}.line.need{color:var(--need);border-top-style:dashed}.playback{display:flex;align-items:center;gap:8px;margin:0 25px 14px;padding-top:12px;border-top:1px solid var(--line)}.playback button{font-size:12px}.playback select{border:0;background:transparent;color:var(--muted);padding:7px 3px;font-size:12px}.time{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}.comparison{margin:0 25px 22px;display:grid;grid-template-columns:1fr 1fr;gap:14px}.force-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 16px;min-width:0}.card-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}.card-head strong{font-size:14px}.card-state{font-size:11px;color:var(--muted)}.bar-row{display:grid;grid-template-columns:46px 1fr 66px;gap:8px;align-items:center;margin:5px 0;font-size:11px}.bar-row output{text-align:right;font-variant-numeric:tabular-nums}.track{height:5px;background:#f0f1ed;overflow:hidden;border-radius:3px}.fill{height:100%;background:var(--supply);width:0}.fill.need{background:var(--need)}.force-detail{font-size:11px;color:var(--muted);margin-top:9px;border-top:1px solid #edf0eb;padding-top:7px;min-height:18px}.sidebar{border-left:1px solid var(--line);background:#fafbf7;padding:23px 23px 28px;overflow-y:auto;max-height:100vh}.section{padding:0 0 20px;margin:0 0 19px;border-bottom:1px solid var(--line)}.section:last-child{border:0;margin:0;padding-bottom:0}.section-title{font-size:11px;letter-spacing:.1em;color:var(--muted);margin-bottom:10px}.scenarios{display:grid;grid-template-columns:1fr 1fr;gap:7px}.scenarios button{text-align:left;padding:9px 11px;font-size:12px}.scenarios small{display:block;opacity:.7;font-size:10px;margin-top:2px}.slider-title{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}.omega-number{font-size:27px;font-weight:550;font-variant-numeric:tabular-nums}.unit{font-size:11px;color:var(--muted);margin-left:4px}input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;height:20px;margin:2px 0}.range-labels{display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}.threshold{position:relative;height:19px;margin:2px 8px 6px;font-size:10px;color:var(--muted)}.threshold span{position:absolute;transform:translateX(-50%);white-space:nowrap}.threshold span:before{content:"";display:block;height:5px;width:1px;background:currentColor;margin:auto}.threshold .critical{color:#a25c33}.status{margin-top:12px;padding:11px 12px;border-radius:8px;background:#ebf2e8;font-size:12px;color:#486e42}.status.warn{background:#faf0df;color:#955e24}.status.danger{background:#f8e9e2;color:#9e5239}.status strong{display:block;font-size:13px;margin-bottom:2px}.status small{display:block;font-size:11px;line-height:1.6}.switch{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:12px;gap:8px}.switch input{accent-color:var(--accent);width:16px;height:16px}.rope-meter{display:flex;align-items:center;gap:12px;margin:9px 0 0;font-size:12px}.rope-sample{height:4px;flex:1;border-radius:5px;background:#d9c6a3}.rope-meter output{min-width:61px;text-align:right;font-variant-numeric:tabular-nums}.param-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.param-col h3{font-size:12px;margin:12px 0 8px;font-weight:550}.param{margin:10px 0}.param label{font-size:11px;display:flex;justify-content:space-between;gap:3px}.param output{font-variant-numeric:tabular-nums}.param input{height:15px}.param small{display:block;font-size:10px;color:var(--muted)}summary{cursor:pointer;font-size:12px;list-style:none;display:flex;justify-content:space-between}summary:after{content:"＋"}details[open]>summary:after{content:"−"}.model-text{font-size:11px;color:var(--muted);line-height:1.85;margin-top:12px}.model-text p{margin:7px 0}.model-text a{color:var(--accent)}.formula{font-family:Georgia,"Times New Roman",serif;font-size:15px;color:var(--ink)}.mobile-note{font-size:10px;color:var(--muted);margin-top:10px}.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.full{padding:6px 10px;font-size:12px}.reference-hint{position:absolute;right:24px;top:14px;color:var(--accent);font-size:11px;pointer-events:none;max-width:210px;text-align:right}@media(min-width:1600px){.workspace{grid-template-columns:minmax(0,1fr) 370px}.sidebar{padding:27px}.stage{min-height:480px}.comparison{max-width:1000px;width:calc(100% - 50px);align-self:center}}@media(max-width:950px){header{padding:0 20px}.workspace{grid-template-columns:minmax(0,1fr) 300px}.sidebar{padding:20px 16px}.toolbar{padding-left:18px;padding-right:18px}.comparison{margin-left:15px;margin-right:15px;gap:8px}.force-card{padding:11px}.bar-row{grid-template-columns:40px 1fr 58px;gap:4px}.stage-note{left:18px}.reference-hint{top:55px}.tag{display:none}}@media(max-width:720px){header{height:75px;padding:0 16px}h1{font-size:20px}.workspace{display:flex;flex-direction:column}.sidebar{max-height:none;border-left:0;border-top:1px solid var(--line);padding:22px}.stage{height:420px;flex:auto;min-height:350px}.toolbar{padding-top:13px;gap:7px}.stage-foot{left:16px;right:16px}.stage-foot>.drag-hint{display:none}.comparison{margin-bottom:15px}.playback{margin-left:16px;margin-right:16px;gap:5px}.playback button{padding:7px 10px}.time{font-size:10px}.force-detail{min-height:34px}.subhead{font-size:11px}.reference-hint{top:43px;font-size:10px}.sidebar .param-grid{gap:25px}.main{min-height:660px}.legend{font-size:10px;gap:8px}.line{width:15px}}
+.playback.in-panel{margin:0;padding:0;border-top:0;flex-wrap:wrap;gap:7px}.playback.in-panel .time{margin-left:auto}
+.view-row,.reference-row{margin-top:11px}.view-row button,.reference-row button{font-size:12px;padding:6px 11px}
+.line.weight{color:#151311}.line.fric{color:#123a8c}.line.tens{color:#c0261c}
+@media(min-width:721px){.main{height:100vh}.stage{height:auto;min-height:250px}.comparison{flex-shrink:0}.toolbar{flex-shrink:0}}
+/* 顶栏已取消：大标题改为浮在场景左上角的毛玻璃卡片；全屏按钮移入右侧控制面板。 */
+.scene-title{position:absolute;left:22px;top:18px;z-index:3;pointer-events:none;padding:11px 20px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.75);background:linear-gradient(140deg,rgba(255,255,255,.62),rgba(238,243,236,.34));-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 10px 26px rgba(38,60,58,.16),inset 0 1px 0 rgba(255,255,255,.85)}
+.scene-title h1{font-size:29px;line-height:1.16;letter-spacing:.08em}
+.scene-title .tag{display:inline-block;margin-top:7px;background:rgba(232,239,229,.68);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.stage-note{top:122px}
+.speeds{display:flex;gap:5px}
+.speeds button{padding:6px 10px;font-size:12px}
+@media(max-width:950px){.scene-title .tag{display:none}.stage-note{top:106px}}
+@media(max-width:720px){.scene-title{left:14px;top:12px;padding:9px 14px 10px;border-radius:13px}.scene-title h1{font-size:21px}.stage-note{top:76px}}
+</style>
+</head>
+<body data-page-node-id="Os4YnZr7PSKWWk2OEfpJwm">
+
+<div class="workspace" data-page-node-id="2UMnzUdPxuWjVVeVZS13BZ">
+<main class="main" data-page-node-id="i5qPTFicL0yBKCzK4ex7iV">
+<div class="stage" id="stage" data-page-node-id="e1pmDdUdzHel5IuV4L9SFE"><canvas id="scene" role="img" aria-label="水平转盘与用绳连接的木块 A、B，显示实时受力和向心力供需" data-page-node-id="7RKpGtCXmYxo4yNCkseWsl"></canvas><div class="scene-title"><h1>圆周运动临界问题</h1><span class="tag">准静态调速 · 忽略切向加速度</span></div><div class="stage-note" data-page-node-id="9SdnuHx8miFXKSbIGOQrMB"><strong id="sceneTitle" data-page-node-id="kLcZQXh7DcNLVZmuloVtdh">有绳 · A、B 在圆心同侧</strong><span id="radiusNote" data-page-node-id="HFUEc6uMBjeIy5pXXhGyvr">r 是木块到圆心的距离</span></div><div class="reference-hint" id="referenceHint" data-page-node-id="mDhZNgBKqSzzF9kvcTO27t">地面不动，转盘与木块转动</div><div class="stage-foot" data-page-node-id="bFdnbB8oU75ygaS0EL8SsS"><div class="legend" data-page-node-id="I1WW8Vz7F0vxuybP3yV5AQ"><span><i class="line weight"></i>重力 · 支持力</span><span><i class="line fric"></i>摩擦力</span><span><i class="line tens"></i>绳子拉力</span><span data-page-node-id="Cn1zenDsSvkqEoF2cM00pJ"><i class="line need" data-page-node-id="awjuOdlZeODoxksgO4dAwc"></i>共转需求 mω²r</span></div><span class="drag-hint" data-page-node-id="u9Q1EF1HfvBKv3YXQPME4x">拖动调整立体视角 · 滚轮缩放</span></div></div>
+</main>
+<aside class="sidebar" data-page-node-id="hyjlp3ja5Mjor1jpli3G58">
+<section class="section"><div class="section-title">00 / 播放与视图控制</div><div class="playback in-panel"><button class="primary" id="play">暂停</button><button id="reset">重新实验</button><button id="sweep" aria-pressed="false">缓慢扫速</button><span class="speeds" id="timeScale" role="group" aria-label="动画播放速度"><button class="speed-btn active" data-speed="1" aria-pressed="true">1×</button><button class="speed-btn" data-speed="0.5" aria-pressed="false">0.5×</button><button class="speed-btn" data-speed="0.25" aria-pressed="false">0.25×</button></span><span class="time" id="clock">t = 0.00 s</span></div><div class="group view-row" aria-label="视角"><button id="view3d" class="active" aria-pressed="true">立体视图</button><button id="viewFront" aria-pressed="false">正视图</button><button id="viewTop" aria-pressed="false">俯视图</button><button id="fullscreen" class="full" aria-label="全屏显示">全屏</button></div><div class="group reference-row" aria-label="参考系"><span class="group-label">参考系</span><button data-frame="world" class="active" aria-pressed="true">地面</button><button data-frame="disk" aria-pressed="false">转盘</button></div></section>
+<section class="section" data-page-node-id="Hk4r0LAXiFY08mElO7Mevb"><div class="section-title" data-page-node-id="nBU5ZwpUaXtcM9VShSCL1v">01 / 实验情景</div><div class="scenarios" data-page-node-id="mBB7OQXyYJRqYda87y2EaM"><button data-scenario="none" aria-pressed="false" data-page-node-id="0kmG8RowqOmAFSCIagq9QY">无绳连接<small data-page-node-id="5lDXo78YhSfvy71d88ZAGB">A ─ O ─ B 可独立滑动</small></button><button data-scenario="same" class="active" aria-pressed="true" data-page-node-id="bFuLBfNLmuFdCrzkLpiD9E">同侧连接<small data-page-node-id="TNMS7Kyz6mEGVfHWJLwU6D">O ─ A ━ B</small></button><button data-scenario="opposite" aria-pressed="false" data-page-node-id="W5LhT4UIIUZZyaTS2ewCJr">分居两侧<small data-page-node-id="5bagJx9tE5U9a5XveYffLJ">A ━ O ━ B</small></button><button data-scenario="center" aria-pressed="false" data-page-node-id="TWlnNFx64buUK3GuCmeiJT">A 在圆心<small data-page-node-id="PdxGX0ei1oyHBHw1cBVQWN">A / O ━ B</small></button></div></section>
+<section class="section" data-page-node-id="BpS1pdjBz2kKV6rGo6AyFU"><div class="section-title" data-page-node-id="u5PlG3xDOufCo6acqYq0Y2">02 / 调节角速度</div><div class="slider-title" data-page-node-id="ae4wDUJK6NFBItpguaTd3g"><label for="omega" data-page-node-id="zjLQv38u72yw2a8rD5LSLF">转盘角速度 ω</label><div data-page-node-id="dchGpGSnzXdyT7b5pfdUvb"><output id="omegaValue" class="omega-number" data-page-node-id="STeYmHaOr3Nrvv2oJ69rD6">1.00</output><span class="unit" data-page-node-id="EG45GAyIJKHXBX2HzqxswC">rad/s</span></div></div><input id="omega" type="range" min="0" max="6" step="0.01" value="1" aria-label="转盘角速度，单位弧度每秒" data-page-node-id="EiMgZtTsBLJvFGig8AP4cT"><div class="range-labels" data-page-node-id="OauwiDqM2nUQQGWafgNQtj"><span data-page-node-id="TrvKs5LiXCOHBq4E8hDHEr">0</span><span data-page-node-id="RqTWnNU9llCDMpiKtPjB1S">3</span><span data-page-node-id="vTUYlg1MHOFWdypjefTDc6">6 rad/s</span></div><div class="threshold" id="thresholds" data-page-node-id="EepMI6UYDEye8X5W9gGGeA"></div><div class="status" id="status" role="status" aria-live="polite" data-page-node-id="GNOfjWpRfv5LYefHiMqRzg"><strong data-page-node-id="alZqfG6XKUDYJ9NKgF3rBj">稳定共转</strong><small data-page-node-id="IgQ1C5UAI0yblLxhypbrbc">静摩擦提供所需向心力，绳子尚无张力。</small></div><div class="mobile-note" id="speedNote" data-page-node-id="8Y31TsSsrMcZvCE5dhqJHO">调速不计切向加速度；可暂停后拖动滑块观察受力。</div></section>
+<section class="section" data-page-node-id="KSFJ96IQpea2979Tihb1jD"><div class="section-title" data-page-node-id="SqHsrVd7LwkDCenjdgIz6N">03 / 观察与测量</div><label class="switch" for="forces" data-page-node-id="itZhjgcjDaDUgYuUnkVTpI"><span data-page-node-id="6NMDnjWwvTcMfJcA4q6PEv">显示实际受力 G、N、f、T</span><input type="checkbox" id="forces" checked data-page-node-id="qlhtUsauaxDm2qF24G19R9"></label><label class="switch" for="centripetal" data-page-node-id="nM4gpJKB5JZngY3TAJhEIW"><span data-page-node-id="bquEa8mo4WoHwJ3dDEw0vr">显示共转需求 mω²r</span><input type="checkbox" id="centripetal" checked data-page-node-id="HzwEL6iv4A6ry9A7IzGlYC"></label><label class="switch" for="radii" data-page-node-id="sqys1qpysmbym5kxESoNkm"><span data-page-node-id="JArSBJDeIlf260G3oBASmb">显示半径与运动轨迹</span><input type="checkbox" id="radii" checked data-page-node-id="weDuYAPZW6dbhZagaMslhV"></label><div class="rope-meter" data-page-node-id="gG4Y0vrkYeBZ02BQggC0aN"><span data-page-node-id="QOmkMGPbNJBX2NY7TyBbS8">绳子张力</span><i class="rope-sample" id="ropeSample" data-page-node-id="IXPfmMHuUwOPXpjoEfGAaT"></i><output id="tension" data-page-node-id="ylUwnJeCHyRxfBGVF5yYsW">0.00 N</output></div></section>
+<section class="section" data-page-node-id="RHzAGJ5rDEoVq23EX0yzgS"><details open data-page-node-id="z8jZz2RowUoiL7CLE1sqI3"><summary data-page-node-id="R8vlApgaESVBhwRY5IGTpD">实验参数</summary><div class="param-grid" data-page-node-id="uaEdL5oFmemVuKWqm78lpW"><div class="param-col" data-page-node-id="DlT6ypKRvlwBIPEDZgu40x"><h3 data-page-node-id="FoP070nbiRqyuwwNNEFUkB">木块 A</h3><div class="param" data-page-node-id="JIYIgRjN5Pf0WAOdekCu92"><label for="mA" data-page-node-id="AaYZfusM7M9m087jtoNIHh">质量 m<sub data-page-node-id="qjqp9P7IgzEOjVhwq7Prna">A</sub><output id="mAValue" data-page-node-id="wyEUSlmhqMexAHg36PhiEq"></output></label><input id="mA" type="range" min="0.5" max="3" step="0.1" value="1" data-page-node-id="knfIu2vHj3LrVku9uXkbY6"></div><div class="param" data-page-node-id="OZHcXLd1YPBY8tHyGGwaoX"><label for="rA" data-page-node-id="CT5J6XmyWQZXsadbkgyx2B">半径 r<sub data-page-node-id="ZprJ279s7a9n7iVTtvt70N">A</sub><output id="rAValue" data-page-node-id="xNZIrpm0PTC9WhAE1kYWD7"></output></label><input id="rA" type="range" min="0.15" max="1.1" step="0.01" value="0.42" data-page-node-id="4vbF8YyHSVKBaqgPf4K34f"></div><div class="param" data-page-node-id="3lNoNlnMPuTcGDGRCTjoy7"><label for="muA" data-page-node-id="GAZ8ywL05JoIttrLutIxQm">静摩擦系数 μ<sub data-page-node-id="0UCyrrhy9uIJccUTkcSMdO">A</sub><output id="muAValue" data-page-node-id="8eEJ7yLiCt920uXEAnMRWZ"></output></label><input id="muA" type="range" min="0" max="0.8" step="0.01" value="0.3" data-page-node-id="seH5stg2P0OWK5GOWl3tdk"></div></div><div class="param-col" data-page-node-id="1D6aUK9NYFEMrLHxfNO3O3"><h3 data-page-node-id="iUueFMInAf9nlLkr9CFvJs">木块 B</h3><div class="param" data-page-node-id="2mIVy5E0QO4i7ZBGZVVOHD"><label for="mB" data-page-node-id="Id6odTonY5b2uFlhCEUMvW">质量 m<sub data-page-node-id="7EBD4lnhiQYX8rgI5SWtFY">B</sub><output id="mBValue" data-page-node-id="6Rc3ATFMGQcrMCpvopqUB6"></output></label><input id="mB" type="range" min="0.5" max="3" step="0.1" value="1.5" data-page-node-id="hXaaiSYvbNXCDvFrUsdsQK"></div><div class="param" data-page-node-id="XfpS8VhNTAsdp57MKdpYls"><label for="rB" data-page-node-id="XFzIjmEPzRRYOFRfxR2RES">半径 r<sub data-page-node-id="Fj6hjCjeUBeE1CYWoNqH8M">B</sub><output id="rBValue" data-page-node-id="bFPw0ZfXonKt2uME7UGIpJ"></output></label><input id="rB" type="range" min="0.3" max="1.15" step="0.01" value="0.95" data-page-node-id="dUWUSQWQjmSB9yST48hnrO"></div><div class="param" data-page-node-id="57hxmoFMwuxhtr2fCNhKym"><label for="muB" data-page-node-id="0lfiw4RW70yclJKhgEGYDe">静摩擦系数 μ<sub data-page-node-id="74i9W6ICoTnLpyYfwYHRBI">B</sub><output id="muBValue" data-page-node-id="CAghoYgBDgKmQ8QUkW5NXZ"></output></label><input id="muB" type="range" min="0" max="0.8" step="0.01" value="0.3" data-page-node-id="HSANVHy1EVbVkAfc1Epjp4"></div></div></div><div class="param" data-page-node-id="eZRDFGaAhwWWQW86I3gdRP"><label for="kinetic" data-page-node-id="Yz2teJuQPFWqfET1EHQwXz">滑动摩擦 / 最大静摩擦<output id="kineticValue" data-page-node-id="Ex5Ftv6xesNYASJJEsA9FA">0.80</output></label><input id="kinetic" type="range" min="0.3" max="1" step="0.05" value="0.8" data-page-node-id="7Lbdjn9hYqvyK9MveKaea4"><small data-page-node-id="tgXhttuQFE1h4ff2iyWzei">仅用于超过临界后的滑动。改参数会重新实验。</small></div></details></section>
+<section class="section" data-page-node-id="1zwKD7YfwAw3IMkFJvbFaj"><details id="model" data-page-node-id="ADWB7trs52Y2oANYnV9Kur"><summary data-page-node-id="y9kc6uMbc4O29hDKFBLZKd">模型说明与临界条件</summary><div class="model-text" data-page-node-id="fILz0S9ye76bR4xQXbulfX"><p data-page-node-id="uqPeKXCcDWEtAsVeguENtM">共转阶段按一系列匀速状态计算，忽略调速的切向加速度，不计算电机启动过程。静摩擦力可大可小、方向可变。</p><p class="formula" data-page-node-id="YRsOGktHyrPZzrqqHRT6PG">f⃗ + T⃗ = −mω²r⃗<br data-page-node-id="tVHy5fBfj0rnO7qLwj6SDq">|f| ≤ μₛmg，T ≥ 0</p><p data-page-node-id="LoOcIGhaGqevi1B0mBrQiV">轻绳不可伸长，只能拉、不能推，不绕圆心或转轴；A 在圆心时也未被固定。半径均指木块质心到圆心的距离。</p><p data-page-node-id="O0bJSHqoIBGs2QMq7vVZiP">无预紧：共转时在所有可行张力中取最小值。理想静摩擦模型的张力可能不唯一，此处明确采用该教学约定。零张力画浅色绳，不意味着绳子一定松弛。</p><p data-page-node-id="xbePrCdAcgx79AgYCnNney">橙色虚线箭头为随盘共转所需的 mω²r，不是额外的作用力；供给值仍在右侧卡片中与需求对照。A 位于圆心时，共转需求为零。</p><p data-page-node-id="tyCnUEvYTLdNJHoXbD0FYF">超过临界后，固定当时盘速，用平面动力学模拟滑动；动摩擦反向于相对盘面的滑动速度，绳子允许松弛。此时不再是严格圆周运动，橙色仅代表共转需求。到达盘沿自动暂停。</p><p data-page-node-id="OMbZxGdI7ls6pwJjajsHL7">木块参考系随所选木块平移，并以盘速旋转：所选木块保持不动，地面相对旋转。图上仍展示真实作用力，不添加惯性力。</p><p data-page-node-id="6LTkP3pB0hlm5T5ibsrnF8">采用 g = 9.80 m/s²；盘半径 1.80 m。木块按质点计算平动，不模拟碰撞、翻倒及离盘运动。立体外观仅作可视化。</p><p data-page-node-id="tG9V8FH6rGFrZLXfG1MMEX">关系式参考：<a href="https://openstax.org/books/university-physics-volume-1/pages/6-3-centripetal-force" target="_blank" rel="noopener" data-page-node-id="WY9wc14egUPE7S17suzuVu">OpenStax · Centripetal Force</a></p></div></details></section>
+</aside>
+</div>
+<script id="physics">
+/* SI units. Shared, DOM-independent physics core for numerical verification. */
+const Physics=(()=>{
+ const g=9.8,R=1.8,add=(a,b)=>[a[0]+b[0],a[1]+b[1]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],mul=(a,k)=>[a[0]*k,a[1]*k],dot=(a,b)=>a[0]*b[0]+a[1]*b[1],norm=a=>Math.hypot(...a),rot=(a,t)=>[a[0]*Math.cos(t)-a[1]*Math.sin(t),a[0]*Math.sin(t)+a[1]*Math.cos(t)],vel=(p,w)=>[-w*p[1],w*p[0]],unit=a=>mul(a,1/(norm(a)||1));
+ function positions(c){return [[c.scenario==='center'?0:c.rA,0],[c.scenario==='opposite'||c.scenario==='none'?-c.rB:c.rB,0]];}
+ function equilibrium(c,w,ps=positions(c)){
+  const n=unit(sub(ps[1],ps[0])),d=ps.map((p,i)=>mul(p,-c.m[i]*w*w)),caps=c.m.map((m,i)=>m*c.mu[i]*g);let lo=0,hi=Infinity;
+  if(c.scenario==='none'){return {ok:d.every((v,i)=>norm(v)<=caps[i]+1e-9),T:0,f:d,lo:0,hi:0};}
+  for(let i=0;i<2;i++){
+   const u=mul(n,i===0?1:-1),along=dot(d[i],u),perp2=Math.max(0,dot(d[i],d[i])-along*along),q=caps[i]*caps[i]-perp2;
+   if(q < -1e-8)return {ok:false,T:0,f:d,lo:Infinity,hi:-Infinity};
+   const half=Math.sqrt(Math.max(0,q));lo=Math.max(lo,along-half);hi=Math.min(hi,along+half);
+  }
+  const T=Math.max(0,lo);return {ok:lo<=hi+1e-9,T,f:d.map((v,i)=>sub(v,mul(n,(i===0?1:-1)*T))),lo,hi};
+ }
+ function critical(c){let hi=1;while(equilibrium(c,hi).ok&&hi<1e5)hi*=2;if(hi>=1e5&&equilibrium(c,hi).ok)return Infinity;let lo=0;for(let k=0;k<65;k++){let mid=(lo+hi)/2;if(equilibrium(c,mid).ok)lo=mid;else hi=mid;}return lo;}
+ function onset(c){if(c.scenario==='none')return Infinity;const p=positions(c),w=Math.min(...p.map((v,i)=>norm(v)>1e-9?Math.sqrt(c.mu[i]*g/norm(v)):Infinity)),after=equilibrium(c,w+1e-5);return after.ok&&after.T>1e-9?w:Infinity;}
+ function create(c,w=1){let p=positions(c);return {p,v:p.map(x=>vel(x,w)),theta:0,t:0,w,phase:'co',T:0,f:[[0,0],[0,0]],a:[[0,0],[0,0]],stick:[true,true],L:norm(sub(p[1],p[0])),trail:[[],[]],edge:-1};}
+ function coForces(s,c){const eq=equilibrium(c,s.w,s.p),n=unit(sub(s.p[1],s.p[0]));s.T=eq.T;s.f=eq.f;s.a=eq.f.map((f,i)=>mul(add(f,mul(n,(i===0?1:-1)*eq.T)),1/c.m[i]));s.stick=[true,true];return eq.ok;}
+ function slipForces(s,c){
+  const ps=s.p,vs=s.v,w=s.w,d=sub(ps[1],ps[0]),dist=norm(d),n=unit(d),rv=sub(vs[1],vs[0]),radV=dot(rv,n),tangentV2=Math.max(0,dot(rv,rv)-radV*radV),taut=c.scenario!=='none'&&dist>=s.L-2e-5;
+  const desired=ps.map(p=>mul(p,-w*w)),relative=vs.map((v,i)=>sub(v,vel(ps[i],w))),eligible=relative.map(v=>norm(v)<.009),caps=c.m.map((m,i)=>m*c.mu[i]*g);
+  if(eligible.every(Boolean)){
+   const cfg=taut?c:{...c,scenario:'none'},eq=equilibrium(cfg,w,ps);
+   if(eq.ok)return {T:eq.T,f:eq.f,a:desired,stick:[true,true]};
+  }
+  // Maximal sticking active set; a taut rope enforces n·(aB-aA)=-v_rel,t²/L.
+  let fallback;
+  for(const mode of [[true,false],[false,true],[false,false]]){
+   if(mode.some((b,i)=>b&&!eligible[i]))continue;
+   const f=ps.map((p,i)=>{if(mode[i])return [0,0];let u=relative[i];if(norm(u)<1e-7){const eq=equilibrium(c,w,ps);u=sub(mul(p,w*w),mul(n,(i===0?1:-1)*Math.max(0,eq.T)/c.m[i]));}return mul(unit(u),-caps[i]*c.kinetic);});
+   const free=f.map((v,i)=>mode[i]?desired[i]:mul(v,1/c.m[i]));
+   const inv=mode.map((b,i)=>b?0:1/c.m[i]);let T=taut?Math.max(0,(dot(n,sub(free[1],free[0]))+tangentV2/Math.max(dist,.01))/(inv[0]+inv[1])):0;
+   const a=free.map((v,i)=>mode[i]?v:add(v,mul(n,(i===0?1:-1)*T/c.m[i])));
+   for(let i=0;i<2;i++)if(mode[i])f[i]=sub(mul(desired[i],c.m[i]),mul(n,(i===0?1:-1)*T));
+   const out={T,f,a,stick:mode};fallback=out;
+   if(mode.every((b,i)=>!b||norm(f[i])<=caps[i]+1e-7))return out;
+  }
+  return fallback;
+ }
+ function step(s,c,dt){
+  if(s.phase==='edge')return;
+  if(s.phase==='co'){
+   if(coForces(s,c)){
+    s.theta+=s.w*dt;s.t+=dt;s.p=s.p.map(p=>rot(p,s.w*dt));s.v=s.p.map(p=>vel(p,s.w));coForces(s,c);return;
+   }s.phase='slip';
+  }
+  const result=slipForces(s,c);Object.assign(s,result);s.theta+=s.w*dt;s.t+=dt;
+  for(let i=0;i<2;i++){
+   if(s.stick[i]){s.p[i]=rot(s.p[i],s.w*dt);s.v[i]=vel(s.p[i],s.w);}
+   else{s.v[i]=add(s.v[i],mul(s.a[i],dt));s.p[i]=add(s.p[i],mul(s.v[i],dt));}
+  }
+  if(c.scenario!=='none'){
+   let delta=sub(s.p[1],s.p[0]),dist=norm(delta),n=unit(delta);
+   if(dist>s.L){let inv=s.stick.map((v,i)=>v?0:1/c.m[i]),sum=inv[0]+inv[1];if(sum===0){inv=c.m.map(m=>1/m);sum=inv[0]+inv[1];}
+    let error=dist-s.L;s.p[0]=add(s.p[0],mul(n,error*inv[0]/sum));s.p[1]=sub(s.p[1],mul(n,error*inv[1]/sum));
+    const separating=dot(sub(s.v[1],s.v[0]),n);if(separating>0){s.v[0]=add(s.v[0],mul(n,separating*inv[0]/sum));s.v[1]=sub(s.v[1],mul(n,separating*inv[1]/sum));}
+   }
+  }
+  if(s.p.some(p=>norm(p)>=R-.085)){s.phase='edge';s.edge=s.p.findIndex(p=>norm(p)>=R-.085);}
+ }
+ return {g,R,add,sub,mul,dot,norm,rot,vel,unit,positions,equilibrium,critical,onset,create,coForces,slipForces,step};
+})();
+</script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),P=Physics,{add,sub,mul,dot,norm,rot,unit}=P,canvas=$('scene'),ctx=canvas.getContext('2d');
+let config={scenario:'same',m:[1,1.5],rA:.42,rB:.95,mu:[.3,.3],kinetic:.6},state=P.create(config,1),running=true,sweeping=false,frame='world',view='3d',yaw=-.15,tilt=.53,zoom=1,last=0,accumulator=0,width=900,height=500,dpr=1,crit=P.critical(config),onset=P.onset(config),lastUI=0,lastTrail=0,speed=1;
+const colors={weight:'#151311',friction:'#123a8c',tension:'#c0261c',need:'#d88325'},names=['A','B'];
+// G and N are drawn at a constant length (they do not shrink when other forces grow).
+const WEIGHT_LEN=.56;
+// Horizontal force arrows: length = force * scale, with a generous scale so small forces stay visible.
+const FORCE_SCALE=.16,FORCE_CAP=.64;
+const scenarioNames={same:'有绳 · A、B 在圆心同侧',opposite:'有绳 · A、B 分居圆心两侧',center:'有绳 · A 在圆心（未固定）',none:'无绳 · 两木块独立运动'};
+function ropeColor(T){let t=1-Math.exp(-Math.max(0,T)/5);return `hsl(${(38-38*t).toFixed(1)},${(30+54*t).toFixed(0)}%,${(73-27*t).toFixed(0)}%)`;}
+// A reset drops back to a calm speed below the critical value (1.00 rad/s whenever that is safe).
+function safeOmega(){return Math.min(1,Math.max(.5,Number.isFinite(crit)&&crit>0?crit*.55:1));}
+function restart(keepOmega=true){const w=keepOmega?Number($('omega').value):safeOmega();$('omega').value=w;state=P.create(config,w);P.coForces(state,config);accumulator=0;lastTrail=0;updateUI(true);}
+function selectButtons(selector,value,key){document.querySelectorAll(selector).forEach(b=>{let yes=b.dataset[key]===value;b.classList.toggle('active',yes);b.setAttribute('aria-pressed',yes);});}
+function readParams(changed){
+ config.m=[Number($('mA').value),Number($('mB').value)];config.mu=[Number($('muA').value),Number($('muB').value)];config.rA=Number($('rA').value);config.rB=Number($('rB').value);config.kinetic=Number($('kinetic').value);
+ if(config.scenario==='same'){
+  if(config.rB-config.rA<.2){if(changed==='rA'){config.rB=Math.min(1.15,config.rA+.2);config.rA=Math.min(config.rA,config.rB-.2);}else config.rA=Math.max(.15,config.rB-.2);}
+  config.rB=Math.max(.35,config.rB);$('rA').value=config.rA;$('rB').value=config.rB;
+ }
+ $('rA').disabled=config.scenario==='center';
+ for(const n of names){let i=n==='A'?0:1;$('m'+n+'Value').textContent=config.m[i].toFixed(1)+' kg';$('r'+n+'Value').textContent=(n==='A'&&config.scenario==='center'?0:config['r'+n]).toFixed(2)+' m';$('mu'+n+'Value').textContent=config.mu[i].toFixed(2);}
+ $('kineticValue').textContent=config.kinetic.toFixed(2);crit=P.critical(config);onset=P.onset(config);restart();
+}
+function setOmega(w){w=Math.max(0,Math.min(6,w));$('omega').value=w;state.w=w;if(state.phase!=='co')restart();else{state.v=state.p.map(p=>P.vel(p,w));P.coForces(state,config);}updateUI(true);}
+$('omega').addEventListener('input',()=>{sweeping=false;setOmega(Number($('omega').value));});
+for(const id of ['mA','mB','rA','rB','muA','muB','kinetic'])$(id).addEventListener('input',()=>{sweeping=false;readParams(id);});
+document.querySelectorAll('[data-scenario]').forEach(b=>b.addEventListener('click',()=>{config.scenario=b.dataset.scenario;sweeping=false;selectButtons('[data-scenario]',config.scenario,'scenario');readParams();}));
+document.querySelectorAll('[data-frame]').forEach(b=>b.addEventListener('click',()=>{frame=b.dataset.frame;selectButtons('[data-frame]',frame,'frame');updateUI(true);}));
+function setView(v){view=v;for(const [id,a] of [['view3d','3d'],['viewFront','front'],['viewTop','top']]){$(id).classList.toggle('active',v===a);$(id).setAttribute('aria-pressed',v===a);}draw();}
+$('view3d').onclick=()=>setView('3d');$('viewFront').onclick=()=>setView('front');$('viewTop').onclick=()=>setView('top');
+$('play').onclick=()=>{if(state.phase==='edge')restart(false);running=!running;updateUI(true);};
+$('reset').onclick=()=>{sweeping=false;restart(false);};
+$('sweep').onclick=()=>{sweeping=!sweeping;if(sweeping){if(state.phase!=='co'||state.w>Math.min(5.8,crit*.95)){setOmega(0);restart();}running=true;}updateUI(true);};
+$('fullscreen').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.();};
+document.querySelectorAll('#timeScale button').forEach(b=>b.addEventListener('click',()=>{speed=Number(b.dataset.speed);document.querySelectorAll('#timeScale button').forEach(o=>{const on=o===b;o.classList.toggle('active',on);o.setAttribute('aria-pressed',on);});}));
+document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'退出全屏':'全屏';});
+let dragging=null;canvas.addEventListener('pointerdown',e=>{if(view==='3d'){dragging={x:e.clientX,y:e.clientY,yaw,tilt};canvas.setPointerCapture(e.pointerId);}});canvas.addEventListener('pointermove',e=>{if(dragging){yaw=dragging.yaw-(e.clientX-dragging.x)*.007;tilt=Math.max(.15,Math.min(1.15,dragging.tilt+(e.clientY-dragging.y)*.005));}});canvas.addEventListener('pointerup',()=>dragging=null);canvas.addEventListener('pointercancel',()=>dragging=null);canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.65,Math.min(1.4,zoom-e.deltaY*.0007));},{passive:false});
+function measurements(i){const r=norm(state.p[i]),inward=mul(unit(state.p[i]),-1),n=unit(sub(state.p[1],state.p[0])),total=add(state.f[i],mul(n,(i===0?1:-1)*state.T));return {need:config.m[i]*state.w*state.w*r,supply:r<1e-7?0:dot(total,inward),fr:norm(state.f[i]),radialF:r<1e-7?0:dot(state.f[i],inward),r};}
+function updateUI(force=false){
+ $('omegaValue').textContent=state.w.toFixed(2);$('clock').textContent=`t = ${state.t.toFixed(2)} s`;$('play').textContent=running?'暂停':'播放';$('sweep').textContent=sweeping?'停止扫速':'缓慢扫速';$('sweep').setAttribute('aria-pressed',sweeping);
+ $('sceneTitle').textContent=scenarioNames[config.scenario];$('referenceHint').textContent=frame==='world'?'地面不动，转盘与木块转动':'转盘不动，地面相对旋转';
+ $('radiusNote').textContent=view==='front'?'严格侧视 · 盘面投影为水平线':view==='top'?'俯视图 · G、N 垂直于视线，未绘出':'r 是木块到圆心的距离';
+ $('tension').textContent=config.scenario==='none'?'无绳':`${state.T.toFixed(2)} N`;$('ropeSample').style.background=config.scenario==='none'?'#e3e5df':ropeColor(state.T);
+ const eq=P.equilibrium(config,state.w,state.p),isInvalid=state.phase==='co'&&!eq.ok;
+ let head='稳定共转',body=state.T>.001?'绳子已有张力，摩擦力与拉力共同提供向心力。':'静摩擦提供所需向心力，绳子尚无张力。',cls='status';
+ if(config.scenario==='none')body='两木块由各自的静摩擦力维持共转。';
+ if(Number.isFinite(crit)&&state.w>=crit*.995&&state.phase==='co'&&eq.ok){head='临界共转';body='静摩擦已到极限；继续增大角速度将发生相对滑动。';cls+=' warn';}
+ if(isInvalid){head='超过共转临界';body=running?'开始模拟相对滑动。':'播放后将发生滑动。当前显示极限附近的实际受力。';cls+=' danger';}
+ if(state.phase==='slip'){head='正在相对滑动';body='径向供给与共转需求不再相等；盘速保持不变。';cls+=' danger';}
+ if(state.phase==='edge'){head=`木块 ${names[state.edge]} 到达盘沿`;body='已自动暂停。重新实验回到临界前的较小角速度。';cls+=' danger';}
+ const critText=Number.isFinite(crit)?`共转上限 ω临 = ${crit.toFixed(3)} rad/s`:'理想模型下无有限共转上限';
+ $('status').className=cls;const statusHTML=`<strong>${head}</strong><small>${body}<br>${critText}</small>`;if($('status').innerHTML!==statusHTML)$('status').innerHTML=statusHTML;
+ $('speedNote').textContent=state.phase==='co'?'调速不计切向加速度；可暂停后拖动滑块观察受力。':'滑动阶段保持盘速；重新调速会回到初始位置。';
+ if(force){let marks=[];if(onset<=6&&config.scenario!=='none')marks.push(`<span style="left:${Math.max(9,Math.min(90,onset/6*100))}%">开始受拉 ${onset.toFixed(2)}</span>`);if(crit<=6)marks.push(`<span class="critical" style="left:${Math.max(9,Math.min(90,crit/6*100))}%;top:${Math.abs(crit-onset)<1?15:0}px">临界 ${crit.toFixed(2)}</span>`);$('thresholds').innerHTML=marks.join('');$('thresholds').style.height=marks.length>1&&Math.abs(crit-onset)<1?'33px':'19px';}
+}
+function resize(){let rect=canvas.getBoundingClientRect();width=rect.width;height=rect.height;dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw();}new ResizeObserver(resize).observe($('stage'));
+// Two frames only: the ground (lab) frame, and the turntable frame that turns with the disk.
+function transform(p){let q=[p[0],p[1]];if(frame==='disk')q=rot(q,-state.theta);return rot(q,yaw);}
+function viewTilt(){return view==='front'?0:(view==='top'?Math.PI/2:tilt);}
+function viewScale(){return view==='top'?Math.min(width/3.9,height/3.9)*zoom:Math.min(width/3.35,height/(view==='front'?1.7:1.95))*zoom;}
+const CAMERA_DISTANCE=8;
+function cameraPoint(p){const q=transform(p),a=viewTilt(),z=p[2]||0;return [q[0],q[1]*Math.sin(a)-z*Math.cos(a),q[1]*Math.cos(a)+z*Math.sin(a)];}
+function projection(p){const q=cameraPoint(p),scale=viewScale()*(view==='front'?1:CAMERA_DISTANCE/(CAMERA_DISTANCE-q[2]));return [width*.5+q[0]*scale,height*(view==='front'?.53:view==='top'?.5:.52)+q[1]*scale,q[2]];}
+// Clip world geometry before perspective division, including the distant floor.
+function clipNear(points,closed){if(view==='front')return points;const out=[],limit=CAMERA_DISTANCE-.5;let prev=points[closed?points.length-1:0],pd=cameraPoint(prev)[2];if(!closed&&pd<=limit)out.push(prev);for(let i=closed?0:1;i<points.length;i++){const cur=points[i],cd=cameraPoint(cur)[2];if((pd<=limit)!==(cd<=limit)){const t=(limit-pd)/(cd-pd);out.push(prev.map((v,k)=>v+(cur[k]-v)*t));}if(cd<=limit)out.push(cur);prev=cur;pd=cd;}return out;}
+
+// Text lying in the turntable plane (z = 0). center is disk-fixed: it turns with the disk in the ground
+// frame and stays put on the disk in the turntable frame.
+function planeText(text,center,size,color,weight=600,offset=[0,0],extra=0){
+ if(view==='front')return;
+ const phi=state.theta+extra,w=rot(center,state.theta),anchor=projection([...w,0]);
+ const ex=rot([.001,0],phi),ey=rot([0,.001],phi),px=projection([w[0]+ex[0],w[1]+ex[1],0]),py=projection([w[0]+ey[0],w[1]+ey[1],0]),s=viewScale();
+ ctx.save();ctx.translate(anchor[0]+offset[0],anchor[1]+offset[1]);
+ ctx.transform((px[0]-anchor[0])/(.001*s),(px[1]-anchor[1])/(.001*s),(py[0]-anchor[0])/(.001*s),(py[1]-anchor[1])/(.001*s),0,0);
+ ctx.font=`${weight} ${(size*s).toFixed(1)}px "Kaiti SC","STKaiti","KaiTi","Songti SC","STSong",serif`;
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;
+ ctx.fillText(text,0,0);ctx.restore();
+}
+// Sets the school name on an arc close to the rim, read from the front of the turntable.
+function drawInscription(){const chars=[...'宜兴一中'],n=chars.length,radius=1.09,size=.21,gap=.30;
+ chars.forEach((ch,k)=>{const al=Math.PI/2-(k-(n-1)/2)*gap,c=[Math.cos(al)*radius,Math.sin(al)*radius];
+  planeText(ch,c,size,'rgba(255,255,255,.55)',700,[1.6,1.6],al-Math.PI/2);
+  planeText(ch,c,size,'rgba(122,106,82,.62)',700,[0,0],al-Math.PI/2);});}
+function poly(points,fill,stroke=null,line=1){points=clipNear(points,true);if(points.length<3)return;ctx.beginPath();points.forEach((p,i)=>{let v=projection(p);i?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]);});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke();}}
+function line(points,color,width=1,dash=[]){points=clipNear(points,false);if(points.length<2)return;ctx.beginPath();points.forEach((p,i)=>{let q=projection(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([]);}
+function circle(r,z,center=[0,0],start=0,end=Math.PI*2,steps=100){return Array.from({length:steps+1},(_,i)=>[center[0]+Math.cos(start+(end-start)*i/steps)*r,center[1]+Math.sin(start+(end-start)*i/steps)*r,z]);}
+function label(text,p,color='#49635a',size=12,bg=true){const q=projection(p);ctx.font=`500 ${size}px -apple-system,"PingFang SC",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';if(bg){const w=ctx.measureText(text).width;ctx.fillStyle='rgba(250,251,247,.9)';ctx.beginPath();ctx.roundRect(q[0]-w/2-5,q[1]-size/2-3,w+10,size+6,4);ctx.fill();}ctx.fillStyle=color;ctx.fillText(text,q[0],q[1]);}
+function arrow(base,vector,color,text,dashed=false,offset=0,minPixels=0){const a=projection(base),tip=projection([base[0]+vector[0],base[1]+vector[1],base[2]+vector[2]]);let b=[...tip],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<3){if(!minPixels||len<.05)return;const ratio=Math.max(3,minPixels)/len;dx*=ratio;dy*=ratio;b=[a[0]+dx,a[1]+dy];len=Math.hypot(dx,dy);}const ux=dx/len,uy=dy/len,px=-uy,py=ux,head=Math.min(10,Math.max(5,len*.32)),halfWidth=head*.48,baseX=b[0]-ux*head,baseY=b[1]-uy*head;ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2.2;ctx.lineCap='round';ctx.setLineDash(dashed?[5,4]:[]);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(baseX,baseY);ctx.stroke();ctx.setLineDash([]);ctx.lineJoin='miter';ctx.beginPath();ctx.moveTo(b[0],b[1]);ctx.lineTo(baseX+px*halfWidth,baseY+py*halfWidth);ctx.lineTo(baseX-px*halfWidth,baseY-py*halfWidth);ctx.closePath();ctx.fill();ctx.restore();if(text){const symbol=/^(?:G|N|f|fₘ|T)$/.test(text);ctx.font=symbol?'italic 600 16px "Times New Roman",Times,serif':'500 12px -apple-system,"PingFang SC",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';const tx=b[0]+(Math.abs(dx)>len*.6?Math.sign(dx)*12:12)+offset,ty=b[1]+(Math.abs(dy)>len*.6?Math.sign(dy)*10:-12);ctx.fillStyle='rgba(250,251,247,.94)';let w=ctx.measureText(text).width;ctx.fillRect(tx-w/2-3,ty-9,w+6,18);ctx.fillStyle=color;ctx.fillText(text,tx,ty);}}
+function drawGround(){
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);if(view==='front')return;
+ // Uniform world-space boards acquire their depth gradient from the same camera as the disk.
+ ctx.fillStyle='#e1dbcd';ctx.fillRect(0,0,width,height);const ext=20,boardW=1.6,rowH=.42;
+ for(let row=-48;row<48;row++){
+  const y0=row*rowH,y1=y0+rowH,off=(row%2)*boardW*.5;
+  line([[-ext,y0,-.319],[ext,y0,-.319]],'rgba(84,75,58,.38)',.8);
+  for(let x=-ext+off;x<=ext;x+=boardW)line([[x,y0,-.319],[x,y1,-.319]],'rgba(84,75,58,.27)',.65);
+ }
+ for(let k=0;k<5;k++)poly(circle(2.15-k*.09,-.317),'rgba(94,90,78,.035)');
+ for(const [text,p] of [['北 N',[0,-1.85,-.3]],['东 E',[1.8,0,-.3]],['南 S',[0,1.85,-.3]],['西 W',[-1.8,0,-.3]]])label(text,p,'#87978b',10,false);
+ poly(circle(.24,-.31),'#c8d0c8');poly([[-.075,0,-.3],[.075,0,-.3],[.075,0,-.115],[-.075,0,-.115]],'#87948e');
+}
+function drawDisk(){
+ const N=120,sides=[];for(let i=0;i<N;i++){let t=i/N*Math.PI*2,u=(i+1)/N*Math.PI*2;let a=[P.R*Math.cos(t),P.R*Math.sin(t),0],b=[P.R*Math.cos(u),P.R*Math.sin(u),0];sides.push({depth:projection(a)[2],points:[a,b,[b[0],b[1],-.115],[a[0],a[1],-.115]]});}sides.sort((a,b)=>a.depth-b.depth);for(const side of sides){let light=Math.round(170+16*Math.sin(side.depth*2));poly(side.points,`rgb(${light+7},${light+4},${light-8})`);}poly(circle(P.R,0),'#f5f0e5','#c6bba6',1);
+ ctx.save();ctx.beginPath();circle(P.R,0).forEach((p,i)=>{let v=projection(p);i?ctx.lineTo(v[0],v[1]):ctx.moveTo(v[0],v[1]);});ctx.clip();
+ for(let k=-36;k<=36;k++){let y=k*.043,pts=[];for(let j=0;j<=70;j++){let x=-1.5+j*3/70,p=rot([x,y+.011*Math.sin(x*8+k*.4)+.006*Math.sin(x*17+k)],state.theta);pts.push([...p,.001]);}line(pts,k%4===0?'rgba(132,116,88,.13)':'rgba(255,255,255,.42)',k%4===0?1:.7);}
+ line(circle(P.R-.035,.002),'rgba(140,126,100,.45)',1);for(let j=0;j<24;j++){let a=j*Math.PI/12+state.theta;line([[Math.cos(a)*(P.R-.075),Math.sin(a)*(P.R-.075),.003],[Math.cos(a)*(P.R-.035),Math.sin(a)*(P.R-.035),.003]],'#a89b83',j%3===0?1.6:.7);}
+ drawInscription();
+ ctx.restore();
+ if($('radii').checked){for(let i=0;i<2;i++){let r=norm(state.p[i]);if(view!=='front'&&r>.02)line(circle(r,.007),'rgba(111,89,54,.3)',.8);line([[0,0,.009],[...state.p[i],.009]],'#8a7353',1,[5,5]);if(r>.1){let u=unit(state.p[i]),pos=add(mul(state.p[i],.5),mul([-u[1],u[0]],i===0?.20:.48));if(view==='front'){pos=mul(state.p[i],.5);const z=-.19-i*.15;line([[0,0,z],[...state.p[i],z]],'#8a7353',.8);for(const p of [[0,0],state.p[i]])line([[...p,z-.02],[...p,z+.02]],'#8a7353',.8);label(`r${i===0?'ₐ':'ᵦ'} = ${r.toFixed(2)} m`,[...pos,z-.04],'#6f614e',11,true);}else label(`r${i===0?'ₐ':'ᵦ'} = ${r.toFixed(2)} m`,[pos[0],pos[1],.015],'#6f614e',11,true);}}}
+ poly(circle(.028,.008),'#796e55');label('O',[0,0,.075],'#655c4b',12,true);
+ if(state.w>.005){const start=state.theta+.7,pts=circle(.2,.025,[0,0],start,start+1.5,30);line(pts,'#6c7256',1.6);let end=pts[pts.length-1],prev=pts[pts.length-3];arrow(prev,[end[0]-prev[0],end[1]-prev[1],0],'#6c7256','');}
+}
+function drawRope(){if(config.scenario==='none')return;const p=state.p[0],q=state.p[1],n=unit(sub(q,p)),dist=norm(sub(q,p)),slack=Math.max(0,state.L-dist),perp=[-n[1],n[0]],pts=[];for(let i=0;i<=45;i++){let t=i/45,bow=Math.min(.2,Math.sqrt(slack*Math.max(state.L,.01))*.5)*Math.sin(Math.PI*t);pts.push([p[0]+(q[0]-p[0])*t+perp[0]*bow,p[1]+(q[1]-p[1])*t+perp[1]*bow,.085]);}
+ const s=viewScale(),w=5,hw=(w*.5)/s;
+ line(pts,'rgba(74,56,32,.16)',w+3.5);line(pts,ropeColor(state.T),w);
+ // Twist: short slanted strands across the rope, plus a highlight along one side.
+ for(let i=4;i<pts.length-3;i+=3){const a=pts[i-1],b=pts[i+1],c=pts[i],tx=b[0]-a[0],ty=b[1]-a[1],tl=Math.hypot(tx,ty)||1,ux=tx/tl,uy=ty/tl;line([[c[0]-perp[0]*hw*.72-ux*.013,c[1]-perp[1]*hw*.72-uy*.013,.086],[c[0]+perp[0]*hw*.72+ux*.013,c[1]+perp[1]*hw*.72+uy*.013,.086]],'rgba(66,46,24,.24)',1.1);}
+ line(pts.map(v=>[v[0]-perp[0]*hw*.42,v[1]-perp[1]*hw*.42,.087]),'rgba(255,255,255,.32)',1.2,[3,4]);}
+// Prints the block letter onto a side face, aligned with that face and drawn in black.
+function drawSideMark(face,text){let a=face.a,b=face.b;if(projection([...a,.013])[0]>projection([...b,.013])[0])[a,b]=[b,a];const pa=projection([...a,.013]),pb=projection([...b,.013]),pt=projection([...a,.18]);const ux=pb[0]-pa[0],uy=pb[1]-pa[1],vx=pa[0]-pt[0],vy=pa[1]-pt[1];if(Math.abs(ux*vy-uy*vx)<30)return;ctx.save();ctx.transform(ux/100,uy/100,vx/100,vy/100,pt[0],pt[1]);ctx.font='700 58px -apple-system,"PingFang SC",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#191610';ctx.fillText(text,50,52);ctx.restore();}
+
+function drawBlock(i){const p=state.p[i],half=.085,h=.18,points=[[-half,-half],[half,-half],[half,half],[-half,half]].map(v=>add(p,rot(v,state.theta))),faces=[];for(let k=0;k<4;k++){let j=(k+1)%4,a=points[k],b=points[j];faces.push({depth:projection([(a[0]+b[0])/2,(a[1]+b[1])/2,h/2])[2],points:[[...a,.013],[...b,.013],[...b,h],[...a,h]],color:['#bc8b54','#c99a62','#ba8750','#d1a770'][k],a,b});}faces.sort((a,b)=>a.depth-b.depth);for(const f of faces){const edge=sub(f.b,f.a),normal=[edge[1],-edge[0]],mid=mul(add(f.a,f.b),.5),q=transform(mid),n=transform(normal),a=viewTilt();const facing=view==='front'?n[1]:-n[0]*q[0]+n[1]*(CAMERA_DISTANCE*Math.cos(a)-q[1]);if(facing>1e-8){poly(f.points,f.color,'#ae804d',.65);drawSideMark(f,names[i]);}}poly(points.map(v=>[...v,h]),'#e8c695','#ba935f',.8);if(view==='top'){const c0=projection([...points[0],h]),c1=projection([...points[1],h]),c3=projection([...points[3],h]),det=(c1[0]-c0[0])*(c3[1]-c0[1])-(c1[1]-c0[1])*(c3[0]-c0[0]);if(Math.abs(det)>20){ctx.save();ctx.transform(c1[0]-c0[0],c1[1]-c0[1],c3[0]-c0[0],c3[1]-c0[1],c0[0],c0[1]);ctx.font='700 .52px -apple-system,"PingFang SC",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#191610';ctx.fillText(names[i],.5,.5);ctx.restore();}}for(let k=-2;k<=2;k++){let a=add(p,rot([k*.024,-half+.01],state.theta)),b=add(p,rot([k*.024,half-.01],state.theta));line([[...a,h+.001],[...b,h+.001]],'rgba(146,106,57,.2)',.7);}}
+function drawForces(){let n=unit(sub(state.p[1],state.p[0]));const maxForce=Math.max(10,...config.m.map(m=>m*P.g),...state.f.map(norm),state.T,...[0,1].map(i=>measurements(i).need)),scale=Math.min(FORCE_SCALE,FORCE_CAP/maxForce);
+ for(let i=0;i<2;i++){
+  const p=state.p[i],base=[p[0],p[1],.11],frictionCap=config.m[i]*config.mu[i]*P.g,atStaticLimit=state.stick[i]&&Math.abs(norm(state.f[i])-frictionCap)<Math.max(.02,frictionCap*.004),fLabel=atStaticLimit?'fₘ':'f';
+  if($('forces').checked){if(view!=='top'){arrow(base,[0,0,WEIGHT_LEN],colors.weight,'N');arrow(base,[0,0,-WEIGHT_LEN],colors.weight,'G');}arrow([p[0],p[1],.13],[state.f[i][0]*scale,state.f[i][1]*scale,0],colors.friction,fLabel,false,0,5);if(state.T>.005)arrow([p[0],p[1],.21],[n[0]*(i===0?1:-1)*state.T*scale,n[1]*(i===0?1:-1)*state.T*scale,0],colors.tension,'T',false,0,5);}
+  if($('centripetal').checked){let m=measurements(i),u=mul(unit(p),-1);arrow([p[0],p[1],.48],[u[0]*m.need*scale,u[1]*m.need*scale,0],colors.need,'需',true);}
+ }
+}
+// Trail samples keep the disk angle of the moment they were laid down, so in a block frame the trace
+// is frozen relative to that block instead of swinging round with the current frame rotation.
+function trailPath(i){const samples=state.trail[i];if(frame==='world')return samples.map(p=>[p[0],p[1],.012]);return samples.map(p=>{const local=rot([p[0],p[1]],-p[2]);const w=rot(local,state.theta);return [w[0],w[1],.012];});}
+function draw(){if(!width||!height)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);drawGround();drawDisk();if($('radii').checked)for(let i=0;i<2;i++)if(state.trail[i].length>1)line(trailPath(i),i===0?'rgba(83,110,82,.32)':'rgba(146,108,66,.32)',.75);drawRope();[0,1].sort((a,b)=>projection([...state.p[a],0])[2]-projection([...state.p[b],0])[2]).forEach(drawBlock);drawForces();}
+function animate(now){const elapsed=Math.min(.06,last?(now-last)/1000:0);last=now;if(running){let dt=elapsed*speed;
+ if(sweeping&&state.phase==='co'){const next=Math.min(6,state.w+dt*.15);state.w=next;$('omega').value=next;state.v=state.p.map(p=>P.vel(p,next));if(next===6)sweeping=false;}
+ accumulator+=dt;let count=0;while(accumulator>=1/600&&count<50){P.step(state,config,1/600);accumulator-=1/600;count++;if(state.phase==='edge'){running=false;sweeping=false;accumulator=0;break;}}
+ if(state.phase!=='co')sweeping=false;
+ if(state.t-lastTrail>.04){lastTrail=state.t;for(let i=0;i<2;i++){state.trail[i].push([...state.p[i],state.theta]);if(state.trail[i].length>220)state.trail[i].shift();}}
+ }else if(state.phase==='co'){
+ if(!P.coForces(state,config)){const result=P.slipForces(state,config);Object.assign(state,result);}
+ }
+ if(now-lastUI>90){updateUI();lastUI=now;}draw();requestAnimationFrame(animate);}
+ $('kinetic').value='0.6';readParams();resize();requestAnimationFrame(animate);
+ // Read-only diagnostic snapshot, useful for automated checks without exposing mutable state.
+ window.circularLab={snapshot:()=>JSON.parse(JSON.stringify({config,state,crit,onset,frame,view,running,measurements:[measurements(0),measurements(1)]}))};
+})();
+</script>
+</body>
+</html>

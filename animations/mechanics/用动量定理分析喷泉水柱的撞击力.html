@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>喷泉水流 · 动量定理可视化</title>
+<style>:root{--viz-text:#18263b;--viz-muted:#5b6b80;--viz-border:#d9e4ef;--viz-accent:#2563eb;--viz-accent-bg:#eaf2ff;--viz-card:#fff;--viz-panel:#eff4f9}body{margin:0;padding:clamp(12px,3vw,36px);background:#eef3f8;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:1280px;margin:0 auto;background:white;padding:clamp(14px,2vw,24px);border-radius:18px;box-shadow:0 9px 32px #0b2b4d10}button,select{font-family:inherit}</style></head><body><main><div id="fw-demo" class="w-full">
+  <style>
+    #fw-demo{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--viz-text,#17243a)}
+    #fw-demo .fw-layout{display:grid;grid-template-columns:minmax(0,1fr) 225px;gap:12px;align-items:stretch}
+    #fw-demo .fw-scene{position:relative;min-width:0;border:1px solid var(--viz-border,#dce5ef);border-radius:16px;overflow:hidden;background:#f7fbff}
+    #fw-demo svg{display:block;width:100%;height:auto}
+    #fw-demo .fw-side{min-width:0;display:flex;flex-direction:column;gap:12px}
+    #fw-demo .fw-panel{border:1px solid var(--viz-border,#dce5ef);border-radius:13px;padding:12px;background:var(--viz-card,#fff)}
+    #fw-demo .fw-heading{font-weight:700;font-size:14px;margin:0 0 9px}
+    #fw-demo .fw-step{width:100%;text-align:left;background:transparent;color:inherit;border:1px solid var(--viz-border,#dce5ef);border-radius:9px;padding:10px 11px;margin:0 0 7px;font-size:13px;cursor:pointer;min-height:42px}
+    #fw-demo .fw-step[aria-pressed="true"]{background:var(--viz-accent-bg,#eff6ff);border-color:var(--viz-accent,#2563eb);font-weight:700}
+    #fw-demo .fw-toolbar{display:flex;gap:7px;flex-wrap:wrap}
+    #fw-demo .fw-tool{border:1px solid var(--viz-border,#dce5ef);background:var(--viz-panel,#f5f7fa);border-radius:9px;padding:8px 10px;font-size:13px;cursor:pointer;flex:1;min-height:42px}
+    #fw-demo button:focus-visible,#fw-demo select:focus-visible{outline:3px solid var(--viz-accent,#2563eb);outline-offset:2px}
+    #fw-demo .fw-tool-primary{background:var(--viz-accent-bg,#eff6ff);border-color:var(--viz-accent,#2563eb)}
+    #fw-demo .fw-small{font-size:12px;line-height:1.65;color:var(--viz-muted,#566579)}
+    #fw-demo .fw-formula{font-size:14px;line-height:1.85;font-weight:650;overflow-wrap:anywhere}
+    #fw-demo .fw-highlight{color:#c2410c}
+    #fw-demo .fw-footer{margin-top:12px;border-top:1px solid var(--viz-border,#dce5ef);padding-top:10px;font-size:13px;line-height:1.65}
+    #fw-demo .fw-meter{background:var(--viz-panel,#e9eef4);border-radius:50px;height:8px;overflow:hidden;margin:4px 0 9px}
+    #fw-demo .fw-meter span{display:block;height:100%;width:0;background:#ea7656;transition:width .08s linear;border-radius:50px}
+    #fw-demo .fw-value{font-size:12px;font-weight:600}
+    #fw-demo select{border:1px solid var(--viz-border,#dce5ef);border-radius:7px;padding:7px;background:var(--viz-card,#fff);color:inherit;font-size:13px}
+    #fw-demo .fw-topline{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;margin-bottom:8px;font-size:13px}
+    #fw-demo .fw-badge{color:var(--viz-muted,#566579);font-size:12px}
+    #fw-demo .fw-compare{display:none}
+    #fw-demo[data-step="1"] .fw-compare{display:block}
+    #fw-demo .fw-math{font-feature-settings:'tnum';font-variant-numeric:tabular-nums}
+    @media(max-width:640px){#fw-demo .fw-layout{grid-template-columns:1fr}#fw-demo .fw-side{display:grid;grid-template-columns:1fr 1fr;gap:9px}#fw-demo .fw-formula{font-size:13px}#fw-demo .fw-step{font-size:12px}#fw-demo .fw-side>.fw-panel:first-child{grid-column:1 / -1}#fw-demo .fw-controls{grid-column:1 / -1}}
+  </style>
+  <div class="fw-topline"><strong>从连续水流中选出研究对象</strong><span class="fw-badge">宜兴一中 · 陈老师物理工坊</span></div>
+  <div class="fw-layout">
+    <div class="fw-scene">
+      <svg viewBox="0 0 700 505" role="img" aria-label="上升水柱逐渐变粗、变慢；同时高亮从喷口流出的橙色水和撞击底板的青绿色水，两处同步计量" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="fw-water-grad" x1="0" x2="1"><stop offset="0" stop-color="#8ccefb"/><stop offset=".55" stop-color="#ddf3ff"/><stop offset="1" stop-color="#67b8f6"/></linearGradient>
+          <marker id="fw-arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#2463a1"/></marker>
+        </defs>
+        <rect x="0" y="0" width="700" height="505" fill="#f7fbff"/>
+        <path d="M0 468 H700" stroke="#c9d8e6" stroke-width="2"/>
+        <rect x="300" y="437" width="84" height="28" rx="9" fill="#64748b"/><rect x="315" y="426" width="54" height="20" rx="7" fill="#94a3b8"/>
+        <path id="fw-water" fill="url(#fw-water-grad)" stroke="#439ad4" stroke-width="1.5"/>
+        <g id="fw-dots"></g>
+        <path id="fw-parcel" fill="#ef7b53" fill-opacity=".88" stroke="#bc4d33" stroke-width="1.5"/>
+        <path id="fw-upper-parcel" fill="#0d9e90" fill-opacity=".9" stroke="#087a71" stroke-width="1.6" visibility="hidden"/>
+        <g stroke="#5aacf0" stroke-width="8" stroke-linecap="round" fill="none" opacity=".7"><path d="M342 97 Q280 89 207 126"/><path d="M342 97 Q404 89 477 126"/></g>
+        <g fill="#5aacf0" opacity=".85"><circle cx="197" cy="132" r="4"/><circle cx="495" cy="136" r="4"/><circle cx="238" cy="111" r="3"/><circle cx="447" cy="111" r="3"/></g>
+        <g id="fw-red-spray"></g>
+        <g aria-label="卡通玩具">
+          <rect x="246" y="79" width="192" height="21" rx="6" fill="#536783"/>
+          <rect x="265" y="17" width="154" height="67" rx="22" fill="#f4be6a" stroke="#bc7d2c" stroke-width="2"/>
+          <circle cx="312" cy="46" r="7" fill="#523c2d"/><circle cx="372" cy="46" r="7" fill="#523c2d"/>
+          <path d="M315 62 Q342 78 369 62" fill="none" stroke="#9a5b34" stroke-width="3" stroke-linecap="round"/>
+          <rect x="320" y="4" width="44" height="17" rx="8" fill="#e9a44d"/>
+        </g>
+        <text x="460" y="54" font-size="19" fill="#465873" font-weight="650">玩具：悬停</text>
+        <g fill="none" stroke="#2463a1" stroke-width="4" marker-end="url(#fw-arrowhead)">
+          <line x1="516" y1="430" x2="516" y2="391"/>
+          <line x1="516" y1="280" x2="516" y2="253"/>
+          <line x1="516" y1="153" x2="516" y2="134"/>
+        </g>
+        <g font-size="17" fill="#1d578d" font-weight="600"><text x="535" y="411">v₀ = 10</text><text x="535" y="268">v ↓</text><text x="535" y="148">v ≈ 4.47</text></g>
+        <g id="fw-static-labels" font-size="18" fill="#475569"><text x="116" y="451">喷口：S</text><text x="105" y="141">上方：S′ &gt; S</text><text x="83" y="273">越往上越慢、越粗</text></g>
+        <g id="fw-gates" visibility="hidden" stroke-width="4" stroke-dasharray="7 5">
+          <line id="fw-gate-b" x1="296" x2="388" y1="99" y2="99" stroke="#0b9789"/>
+          <line id="fw-gate-a" x1="309" x2="375" y1="437" y2="437" stroke="#da683f"/>
+          <g stroke="none" font-size="18" font-weight="700">
+            <text x="143" y="111" fill="#087a71">撞击底板 B</text>
+            <text x="145" y="434" fill="#be5230">喷出喷口 A</text>
+            <text x="395" y="120" fill="#087a71" font-size="17">宽 S′，慢 v</text>
+            <text x="395" y="453" fill="#be5230" font-size="17">窄 S，快 v₀</text>
+          </g>
+        </g>
+        <g id="fw-highlight-splash" visibility="hidden" fill="none" stroke="#0d9e90" stroke-width="8" stroke-linecap="round" opacity=".93">
+          <path id="fw-highlight-left" d=""/><path id="fw-highlight-right" d=""/>
+        </g>
+        <g id="fw-compare-card" visibility="hidden" font-family="system-ui,'PingFang SC','Microsoft YaHei',sans-serif">
+          <rect x="15" y="185" width="257" height="192" rx="15" fill="#ffffff" stroke="#b8cadb" stroke-width="1.5"/>
+          <rect x="28" y="199" width="102" height="27" rx="6" fill="#f1f5fa"/>
+          <text x="79" y="218" font-size="16" fill="#324a66" text-anchor="middle" font-weight="700">同时计时</text>
+          <text id="fw-sync-clock" x="256" y="219" text-anchor="end" fill="#1e3550" font-size="19" font-weight="700">0.00 / 0.14 s</text>
+          <text x="29" y="255" fill="#b94f2e" font-size="17" font-weight="700">A 喷口流出</text>
+          <rect x="142" y="241" width="108" height="17" rx="5" fill="#f7e6df"/>
+          <rect id="fw-a-fill" x="142" y="241" width="0" height="17" rx="5" fill="#ed815a"/>
+          <text x="29" y="295" fill="#007d74" font-size="17" font-weight="700">B 底板撞击</text>
+          <rect x="142" y="281" width="108" height="17" rx="5" fill="#d7f1ed"/>
+          <rect id="fw-b-fill" x="142" y="281" width="0" height="17" rx="5" fill="#0d9e90"/>
+          <path d="M28 312 H255" stroke="#d6e1eb" stroke-width="1"/>
+          <text x="143" y="341" text-anchor="middle" fill="#144f49" font-size="20" font-weight="800" id="fw-equal">同步累计，质量始终相等</text>
+          <text x="143" y="360" text-anchor="middle" fill="#61728a" font-size="13">不是同一团水 · 而是同一段时间</text>
+        </g>
+        <g id="fw-momentum" visibility="hidden"><line x1="431" y1="172" x2="431" y2="125" stroke="#bd512d" stroke-width="5" marker-end="url(#fw-arrow-red)"/><text x="445" y="184" fill="#a63f22" font-size="19" font-weight="700">p入,y = Δm·v</text></g>
+        <defs><marker id="fw-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#bd512d"/></marker></defs>
+        <text x="22" y="33" font-size="15" fill="#62758c">水柱纵剖面 · S 为截面积</text>
+      </svg>
+    </div>
+    <div class="fw-side">
+      <section class="fw-panel"><p class="fw-heading">三个关键步骤</p>
+        <button type="button" class="fw-step" data-fw-step="0" aria-pressed="true">① 标记同一团水</button>
+        <button type="button" class="fw-step" data-fw-step="1" aria-pressed="false">② 对比两个截面</button>
+        <button type="button" class="fw-step" data-fw-step="2" aria-pressed="false">③ 计算撞击动量</button>
+      </section>
+      <section class="fw-panel" aria-live="polite">
+        <div class="fw-heading" id="fw-info-heading">为什么选质量元？</div>
+        <div class="fw-small" id="fw-info-text">整段水柱各处速度不同。把喷口在 Δt 内喷出的水染成橙色，始终追踪同一批水。</div>
+        <div class="fw-formula fw-math" id="fw-formula">Δm = ρ S v₀ Δt</div>
+        <div class="fw-compare" id="fw-compare">
+          <div class="fw-small" style="font-weight:700;color:#b94f2e">A：Δt 内从喷口流出 <span id="fw-a-time" class="fw-value">0%</span></div><div class="fw-meter"><span id="fw-a-bar" style="background:#ed815a"></span></div>
+          <div class="fw-small" style="font-weight:700;color:#007d74">B：同一 Δt 内撞击底板 <span id="fw-b-time" class="fw-value">0%</span></div><div class="fw-meter"><span id="fw-b-bar" style="background:#0d9e90"></span></div>
+          <div class="fw-small" style="font-weight:650;color:#144f49">两处累计质量同步增长，始终相等。</div>
+          <div class="fw-small">底部细而快；顶部粗而慢。<br>这是同一时间段内的<strong>两批不同的水</strong>。</div>
+        </div>
+      </section>
+      <section class="fw-panel fw-controls">
+        <div class="fw-toolbar"><button class="fw-tool fw-tool-primary" id="fw-play" type="button">⏸ 暂停</button><button class="fw-tool" id="fw-replay" type="button">↺ 重演</button></div>
+        <div class="fw-small" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px"><label for="fw-speed">播放速度</label><select id="fw-speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
+      </section>
+    </div>
+  </div>
+  <div class="fw-footer" id="fw-takeaway" aria-live="polite"><b>观察：</b>同一团水越往上越粗、越短，速度变小，但质量始终不变。</div>
+  <script>
+  (()=>{
+    const root=document.getElementById('fw-demo');
+    if(!root || root.dataset.ready) return;
+    root.dataset.ready='1';
+    const $=s=>root.querySelector(s);
+    const V0=10,G=10,H=4,DT=.14,X=342,YB=437,YT=99,K=(YB-YT)/H,R0=23;
+    const T=(V0-Math.sqrt(V0*V0-2*G*H))/G,topV=Math.sqrt(V0*V0-2*G*H);
+    const water=$('#fw-water'),parcel=$('#fw-parcel'),upperParcel=$('#fw-upper-parcel'),dots=$('#fw-dots'),spray=$('#fw-red-spray');
+    const gates=$('#fw-gates'),momentum=$('#fw-momentum'),card=$('#fw-compare-card'),staticLabels=$('#fw-static-labels');
+    const highlightSplash=$('#fw-highlight-splash'),highlightLeft=$('#fw-highlight-left'),highlightRight=$('#fw-highlight-right');
+    const syncClock=$('#fw-sync-clock'),aFill=$('#fw-a-fill'),bFill=$('#fw-b-fill'),equal=$('#fw-equal');
+    const heading=$('#fw-info-heading'),info=$('#fw-info-text'),formula=$('#fw-formula'),takeaway=$('#fw-takeaway');
+    const playBtn=$('#fw-play'),speed=$('#fw-speed'),aTime=$('#fw-a-time'),bTime=$('#fw-b-time');
+    const aBar=$('#fw-a-bar'),bBar=$('#fw-b-bar');
+    let step=0,time=.055,playing=false,raf=0,last=0;
+    const reduce=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const svgNS='http://www.w3.org/2000/svg';
+    const heightAt=t=>t<=0?0:t>=T?H:V0*t-G*t*t/2;
+    const vel=h=>Math.sqrt(V0*V0-2*G*h);
+    const radius=h=>R0*Math.sqrt(V0/vel(h));
+    function strip(lo,hi){
+      if(hi-lo<.0001) return '';
+      let left=[],right=[],n=32;
+      for(let i=0;i<=n;i++){
+        const h=lo+(hi-lo)*i/n,y=YB-h*K,r=radius(h);
+        left.push(`${(X-r).toFixed(2)},${y.toFixed(2)}`);
+        right.push(`${(X+r).toFixed(2)},${y.toFixed(2)}`);
+      }
+      return 'M'+left.join('L')+'L'+right.reverse().join('L')+'Z';
+    }
+    water.setAttribute('d',strip(0,H));
+    for(let i=0;i<26;i++){
+      const c=document.createElementNS(svgNS,'circle');c.setAttribute('r',String(2+(i%3)*.55));
+      c.setAttribute('fill',i%2?'#f7fbff':'#3ba1ed');c.setAttribute('opacity',i%2?'.9':'.48');
+      dots.appendChild(c);
+    }
+    const cs=Array.from(dots.children);
+    for(let i=0;i<28;i++){
+      const c=document.createElementNS(svgNS,'circle');c.setAttribute('r',String(3+(i%3)));
+      c.setAttribute('fill','#e86848');c.setAttribute('opacity','.95');spray.appendChild(c);
+    }
+    const red=Array.from(spray.children);
+    function draw(){
+      root.dataset.step=String(step);
+      const isCompare=step===1;
+      const tau=Math.max(0,Math.min(DT,time));
+      if(isCompare){
+        // 同一个时间窗口：喷口刚流出的水（橙色）正在增长，
+        // 同时原本位于底板下方、即将撞击的另一团水（青色）正在减少。
+        // 两者不是同一团水，但在同样 Δt 内通过截面的质量相等。
+        parcel.setAttribute('d',strip(0,heightAt(tau)));
+        upperParcel.setAttribute('d',strip(heightAt(T-DT+tau),H));
+      }else{
+        const hi=heightAt(time),lo=heightAt(time-DT);
+        parcel.setAttribute('d',strip(lo,hi));
+      }
+      upperParcel.setAttribute('visibility',isCompare?'visible':'hidden');
+      cs.forEach((c,i)=>{
+        const age=(time+i*T/cs.length)%T,h=heightAt(age),r=radius(h);
+        c.setAttribute('cx',String(X+Math.sin(i*2.47)*r*.64));c.setAttribute('cy',String(YB-h*K));
+      });
+      gates.setAttribute('visibility',isCompare?'visible':'hidden');
+      card.setAttribute('visibility',isCompare?'visible':'hidden');
+      highlightSplash.setAttribute('visibility',isCompare&&tau>0.004?'visible':'hidden');
+      // 青绿色水撞击后从玩具两侧横向散开；只标记来自 B 截面的同期水。
+      const spill=105*Math.min(1,tau/DT);
+      highlightLeft.setAttribute('d',`M342,104 Q${342-spill*.45},94 ${342-spill},${104+spill*.19}`);
+      highlightRight.setAttribute('d',`M342,104 Q${342+spill*.45},94 ${342+spill},${104+spill*.19}`);
+      staticLabels.setAttribute('visibility',isCompare?'hidden':'visible');
+      momentum.setAttribute('visibility',step===2 && time<T?'visible':'hidden');
+      const progress=100*tau/DT;
+      const pct=Math.round(progress)+'%';
+      aTime.textContent=pct;
+      bTime.textContent=pct;
+      aBar.style.width=pct;
+      bBar.style.width=pct;
+      aFill.setAttribute('width',String(108*tau/DT));
+      bFill.setAttribute('width',String(108*tau/DT));
+      syncClock.textContent=tau.toFixed(2)+' / '+DT.toFixed(2)+' s';
+      equal.textContent=tau>=DT?'相同时间 → 相同质量':'同步累计，质量始终相等';
+      $('#fw-gate-a').setAttribute('stroke-width',isCompare&&tau<DT?'6':'4');
+      $('#fw-gate-b').setAttribute('stroke-width',isCompare&&tau<DT?'6':'4');
+      red.forEach((c,i)=>{
+        const age=time-(T+(i%14)/13*DT);
+        if(step!==2||age<0||age>.41){c.setAttribute('display','none');return;}
+        const dir=i<14?-1:1;
+        c.setAttribute('display','');c.setAttribute('cx',String(X+dir*(9+420*age)));
+        c.setAttribute('cy',String(YT+5+235*age*age+(i%4-1.5)*3));
+      });
+      playBtn.textContent=playing?'⏸ 暂停':'▶ 播放';
+      if(step===2 && time>=T+DT+.18){
+        info.textContent='水团先后撞击底板，所有水的入射竖直动量之和为 Δm·v；撞击后竖直分量均为零。';
+        formula.innerHTML='p<sub>入,y</sub> = Δm·v<br>p<sub>出,y</sub> = 0';
+      }
+    }
+    function pause(){playing=false;cancelAnimationFrame(raf);draw();}
+    function tick(now){
+      if(!playing)return;
+      const delta=Math.max(0,Math.min((now-last)/1000,.05));last=now;
+      if(step===1){
+        // 用约 3 秒展示实际 0.14 s 的等长时间窗，两个计量条完全同步。
+        time+=delta*.045*Number(speed.value);
+        if(time>=DT){time=DT;playing=false;}
+      }else{
+        time+=delta*.27*Number(speed.value);
+        if(time>T+DT+.23){
+          if(step===2){time=T+DT+.23;playing=false;}
+          else time=.02;
+        }
+      }
+      draw();if(playing)raf=requestAnimationFrame(tick);
+    }
+    function start(){if(playing)return;
+      if(step===2&&time>=T+DT+.2) time=T-.025;
+      if(step===1&&time>=DT)time=0;
+      playing=true;last=performance.now();draw();raf=requestAnimationFrame(tick);
+    }
+    function choose(n){
+      pause();step=n;
+      root.querySelectorAll('[data-fw-step]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.fwStep)===n)));
+      if(n===0){
+        time=reduce?.26:.03;heading.textContent='为什么选质量元？';
+        info.textContent='整段水柱速度不同。橙色部分是喷口在 Δt 内喷出的同一团水：运动时形变，质量不变。';
+        formula.textContent='Δm = ρ S v₀ Δt';
+        takeaway.innerHTML='<b>突破：</b>不必计算整段水柱的动量，只需选取一小团确定质量的水。';
+      }else if(n===1){
+        time=0;heading.textContent='同一时间，两个截面通过多少水？';
+        info.textContent='橙色：此刻从喷口流出的水；青绿色：同一时刻撞击底板的另一批水。两处同时开始计时，观察累计质量是否同步。';
+        formula.innerHTML='<span style="color:#b94f2e">Δm<sub>A</sub> = ρ S v₀ Δt</span><br><span style="color:#007d74">Δm<sub>B</sub> = ρ S′ v Δt</span><br>Δm<sub>A</sub> = Δm<sub>B</sub>';
+        takeaway.innerHTML='<b>突破：</b>同一 Δt 内，喷口流出多少水，底板就撞击多少水（稳定、无分流、无积存）。<b>不是同一批水同时经过两处</b>；上方水速更小、截面积更大，恰好使质量流量相同。';
+      }else{
+        time=T-.025;heading.textContent='入射动量怎样求？';
+        info.textContent='先暂停在撞击前：质量用喷口处的流量求，速度用撞击前的速度 v 求。按“播放”观察竖直动量变为零。';
+        formula.innerHTML='Δm = ρ S v₀ Δt<br>p<sub>入,y</sub> = Δm·v';
+        takeaway.innerHTML='<b>突破：</b>v₀ 用于计算质量；v = √(v₀² − 2gh) 用于计算撞击前的动量。';
+      }
+      draw();if(n!==2&&!reduce)start();
+    }
+    root.querySelectorAll('[data-fw-step]').forEach(b=>b.addEventListener('click',()=>choose(Number(b.dataset.fwStep))));
+    playBtn.addEventListener('click',()=>playing?pause():start());
+    $('#fw-replay').addEventListener('click',()=>choose(step));
+    draw();if(!reduce)start();
+  })();
+  </script>
+</div>
+</main></body></html>

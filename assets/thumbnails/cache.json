@@ -1,0 +1,360 @@
+{
+  "version": "viewport-1280x720-webp-800x450-v2",
+  "entries": {
+    "mechanics/二维力学实验室：场景搭建与受力分析.html": {
+      "sha256": "ad4ff74b51c549ee47d9e7b0bc7ed37cb647bfbe4296bb7f2df7efc22cbae37d",
+      "image": "assets/thumbnails/ad4ff74b51c549ee47d9e7b0.webp",
+      "loopDigest": "17b0f451e84c6642a35ca52425922a8e10e120234634a4d06cb7155f9aed920f",
+      "loop": "assets/thumbnails/17b0f451e84c6642a35ca524-loop.webp"
+    },
+    "mechanics/人船与曲面斜面模型的水平位移关系.html": {
+      "sha256": "292299485bd0df13f95e9b8f540ed554ffd5309a733a686ca0d3b8e9546541b6",
+      "image": "assets/thumbnails/292299485bd0df13f95e9b8f.webp",
+      "loopDigest": "99f8f9ecb5f159ef54b6fd167af1efe6827def13abb127cccd0c2fe31adc2674",
+      "loop": "assets/thumbnails/99f8f9ecb5f159ef54b6fd16-loop.webp"
+    },
+    "mechanics/传送带上的相对运动与摩擦.html": {
+      "sha256": "0357183a394be12c3073fd180b49cc28ba3de08a88249d8b6d09b4f1d5cef4c6",
+      "image": "assets/thumbnails/0357183a394be12c3073fd18.webp",
+      "loopDigest": "e7874ed8bb32b3e898d647b0bd137ed4607ee38d4908796cf410757eec26f26a",
+      "loop": "assets/thumbnails/e7874ed8bb32b3e898d647b0-loop.webp"
+    },
+    "mechanics/加速容器漏沙：比较地面与飞机参考系.html": {
+      "sha256": "9e46e2648e4451c05664e5ee1963bf25aacdb952afca6457ce839d47505bbfcf",
+      "image": "assets/thumbnails/9e46e2648e4451c05664e5ee.webp",
+      "loopDigest": "9306c22b04d22269eb827d4428880ccb0fb6e83af4c809e5bca6f132b99b50a5",
+      "loop": "assets/thumbnails/9306c22b04d22269eb827d44-loop.webp"
+    },
+    "mechanics/动态平衡中的受力变化.html": {
+      "sha256": "fd64879ae5198fce6c22e0a12fec652242dbdfa2fc53e81c4b0a4682a8bb2c5b",
+      "image": "assets/thumbnails/fd64879ae5198fce6c22e0a1.webp",
+      "loopDigest": "146a7ee3d10c8c9153cc7903c54070b1f3b56fe359ff95293ca56dee21c5e0ea",
+      "loop": "assets/thumbnails/146a7ee3d10c8c9153cc7903-loop.webp"
+    },
+    "mechanics/动量守恒定律的六种应用模型.html": {
+      "sha256": "83d8c409431752a982595dc897cfdbee7222b4a4f7325e6628aa46bdad640c91",
+      "image": "assets/thumbnails/83d8c409431752a982595dc8.webp",
+      "loopDigest": "201960bb77b60fb7015c2b00cff6442e079bac37a2e3c84af26adf00703db68e",
+      "loop": "assets/thumbnails/201960bb77b60fb7015c2b00-loop.webp"
+    },
+    "mechanics/匀变速往返运动的 v–t 图像与位移.html": {
+      "sha256": "20fd213affbb44d12078d082e0c5e4f93ceef38f5f7c8c1d93c7d650f9978c78",
+      "image": "assets/thumbnails/20fd213affbb44d12078d082.webp",
+      "loopDigest": "fb99120b28e01a6ce5af6663fadee6ea8ea4ef4271e946293996cb4f7109c006",
+      "loop": "assets/thumbnails/fb99120b28e01a6ce5af6663-loop.webp"
+    },
+    "mechanics/卫星变轨与空间站对接.html": {
+      "sha256": "42f481c2c19169ad9bb17b03de9123ba0eecd9303c5e4fddca00d8d6a798c6b0",
+      "image": "assets/thumbnails/42f481c2c19169ad9bb17b03.webp",
+      "loopDigest": "2b6b68d12dcd3021430b816815c19fd3ee10cc15777a0e7ced4b414a435ff9f3",
+      "loop": "assets/thumbnails/2b6b68d12dcd3021430b8168-loop.webp"
+    },
+    "mechanics/双星的共同质心与绕行规律.html": {
+      "sha256": "a272f5f4e85a0329d88183fe4924740d0db28409adb545041f5dc44968335ec8",
+      "image": "assets/thumbnails/a272f5f4e85a0329d88183fe.webp",
+      "loopDigest": "aca44e0f6cb127174e1ae729a58374753cefd9e1c8b43f12168744eccfd3163c",
+      "loop": "assets/thumbnails/aca44e0f6cb127174e1ae729-loop.webp"
+    },
+    "mechanics/双球弹簧模型中的动量守恒与位移.html": {
+      "sha256": "b7289e13e7a5581906e6b0a2a0bd982f54250bdd48e20469b941d9850a39e47f",
+      "image": "assets/thumbnails/b7289e13e7a5581906e6b0a2.webp",
+      "loopDigest": "b77fe70553e5ff8561f48c611691b6d2c0cf58f28b3b47da11190e9cfe5734a5",
+      "loop": "assets/thumbnails/b77fe70553e5ff8561f48c61-loop.webp"
+    },
+    "mechanics/双轨圆柱在直轨与圆弧上的受力.html": {
+      "sha256": "66e64e65ebe74d4364e838526df4d88758e4eae6a15d7b58cdfa047cb4784316",
+      "image": "assets/thumbnails/66e64e65ebe74d4364e83852.webp",
+      "loopDigest": "5f734da7ec6e784d2ed2119886a1d2431dc99283fedf4cc52e11be2d63e89674",
+      "loop": "assets/thumbnails/5f734da7ec6e784d2ed21198-loop.webp"
+    },
+    "mechanics/圆锥摆断绳后的平抛轨迹与落点.html": {
+      "sha256": "4ab30fab07c8839d2e681af9672cdbe2f24a2436dc756cd5190eac73fca92f73",
+      "image": "assets/thumbnails/4ab30fab07c8839d2e681af9.webp",
+      "loopDigest": "0312ae0274bd8459c115051c1cc6c7eea39a9392d40c8eca539afc510f35e9ef",
+      "loop": "assets/thumbnails/0312ae0274bd8459c115051c-loop.webp"
+    },
+    "mechanics/多过程碰撞中的动量守恒.html": {
+      "sha256": "dea66dcb61020dba5a1d094fda78387df16f17f51ea52ec82f7871f2b97af337",
+      "image": "assets/thumbnails/dea66dcb61020dba5a1d094f.webp",
+      "loopDigest": "b57f788249a56c57cf0df4af3b21e199174cb87be977c55d87393cb9be149aef",
+      "loop": "assets/thumbnails/b57f788249a56c57cf0df4af-loop.webp"
+    },
+    "mechanics/小车加速时双绳的张力与松弛临界.html": {
+      "sha256": "599972757a32c2b288252107bd70f364b125be9c18d15356b32e708f0781b3fb",
+      "image": "assets/thumbnails/599972757a32c2b288252107.webp",
+      "loopDigest": "95225f350f3033a23aef670da3505ba15eec1abf76f249f5b7d8442714337fba",
+      "loop": "assets/thumbnails/95225f350f3033a23aef670d-loop.webp"
+    },
+    "mechanics/探究平抛运动的水平分运动.html": {
+      "sha256": "fcce86b77aa59250de54b964a8a491361f1269e4efc75f4f15de4a7696b22622",
+      "image": "assets/thumbnails/fcce86b77aa59250de54b964.webp",
+      "loopDigest": "a7f62a06785b432f5f1035ff83e23171fc78c2d156790f6f86a329acbf942cc1",
+      "loop": "assets/thumbnails/a7f62a06785b432f5f1035ff-loop.webp"
+    },
+    "mechanics/斜抛运动的水平与竖直分解.html": {
+      "sha256": "c3fac21d6a8e8153a5e36f674442f631a0283fc9fe2680841d49870f40cb918a",
+      "image": "assets/thumbnails/c3fac21d6a8e8153a5e36f67.webp",
+      "loopDigest": "e608a66052d796f46eeaa6de4552919f204d3ae28a42fa72f9eb6ac937ac0e94",
+      "loop": "assets/thumbnails/e608a66052d796f46eeaa6de-loop.webp"
+    },
+    "mechanics/斜面圆弧与弹簧的联动过程.html": {
+      "sha256": "5b3337f8c2115a08cc724202000afea62e2fac3b04448cebc3dfcfbb7a822b4b",
+      "image": "assets/thumbnails/5b3337f8c2115a08cc724202.webp",
+      "loopDigest": "ca27613bce6abc3758f1939382f193355d9d58d5c17b25453124b5879e8aef1b",
+      "loop": "assets/thumbnails/ca27613bce6abc3758f19393-loop.webp"
+    },
+    "mechanics/晾衣架的平衡位置与绳上拉力.html": {
+      "sha256": "5529feac148107d6a822b9db456392f86d4f95c29573159f553d9b966d6042e4",
+      "image": "assets/thumbnails/5529feac148107d6a822b9db.webp",
+      "loopDigest": "006c4beaadfadbe34366aa27c537080ec6eff65668523bee827d34de634bd665",
+      "loop": "assets/thumbnails/006c4beaadfadbe34366aa27-loop.webp"
+    },
+    "mechanics/机械波实验室：从波的形成到干涉.html": {
+      "sha256": "40e034a61a4b7bfb361f86a20b8474bf0b076c28e3f8347691821e1c3b73bb03",
+      "image": "assets/thumbnails/40e034a61a4b7bfb361f86a2.webp",
+      "loopDigest": "2b11ecfa29a92e5ca0cceacbcf7068ebe5d89072c2f7bcd383d405f40b5810a8",
+      "loop": "assets/thumbnails/2b11ecfa29a92e5ca0cceacb-loop.webp"
+    },
+    "mechanics/水平转盘上的共转与滑动临界.html": {
+      "sha256": "2068f7406a5e43777bc3f3340a864409d690541a8f99e3201445e13bdb05422b",
+      "image": "assets/thumbnails/2068f7406a5e43777bc3f334.webp",
+      "loopDigest": "e3b305bb359214f7da3827e24eac85bdd688aff09a5759e3ba597ce3414d022e",
+      "loop": "assets/thumbnails/e3b305bb359214f7da3827e2-loop.webp"
+    },
+    "mechanics/火车转弯的向心力与临界速度.html": {
+      "sha256": "78aefd45c804972d8bf0b4a9da90bec1c52301ccb8eae1c15ec32f0a617651b4",
+      "image": "assets/thumbnails/78aefd45c804972d8bf0b4a9.webp",
+      "loopDigest": "8b14a88195403f714f11816f0a00593ba42825c77a79411fd1b19bd8082d79e3",
+      "loop": "assets/thumbnails/8b14a88195403f714f11816f-loop.webp"
+    },
+    "mechanics/用位移传感器测小车速度.html": {
+      "sha256": "e52c139a9c7edd8063f4679b4a8ee18811975d87e92195bff3fc56be30467b09",
+      "image": "assets/thumbnails/e52c139a9c7edd8063f4679b.webp",
+      "loopDigest": "7d597eb92069c91e77dd5e5d9144681fc5f530f0878e7ad07c926641e5916ce8",
+      "loop": "assets/thumbnails/7d597eb92069c91e77dd5e5d-loop.webp"
+    },
+    "mechanics/用动能定理分析斜面与圆弧间的往复运动.html": {
+      "sha256": "98b89b1cdc142ad90068d90330fbcc067b5f9595032f52891518414bfffb76ba",
+      "image": "assets/thumbnails/98b89b1cdc142ad90068d903.webp",
+      "loopDigest": "e18e90d88f4d8183acf3441c64940120ef6e1d2af86208924e88190cc3172b3c",
+      "loop": "assets/thumbnails/e18e90d88f4d8183acf3441c-loop.webp"
+    },
+    "mechanics/用动量定理分析喷泉水柱的撞击力.html": {
+      "sha256": "3658d09b4010bc1506b52b54fdddde46f64ae856caeef2c644004862e34e1d85",
+      "image": "assets/thumbnails/3658d09b4010bc1506b52b54.webp",
+      "loopDigest": "3db01d33f521c81fb97b4f11ce4545d534058c5647b58c69eded208478434748",
+      "loop": "assets/thumbnails/3db01d33f521c81fb97b4f11-loop.webp"
+    },
+    "mechanics/用圆周运动的投影理解简谐运动.html": {
+      "sha256": "5775a685d9af0917fb505fdac099dbf88aed13a623d63811b165fa6b61f31957",
+      "image": "assets/thumbnails/5775a685d9af0917fb505fda.webp",
+      "loopDigest": "fc2c872498b6c1feb69f3e107fa0906e5b069b383cc3a1374305102714ba2780",
+      "loop": "assets/thumbnails/fc2c872498b6c1feb69f3e10-loop.webp"
+    },
+    "mechanics/竖直圆轨道：绕行、返回与脱离.html": {
+      "sha256": "53a1d198c6eadf0621d6e0a428bcbce8d9ba95cd38b17ab1cef40525c71eb6aa",
+      "image": "assets/thumbnails/53a1d198c6eadf0621d6e0a4.webp",
+      "loopDigest": "6ca2006f391ba843acd1fc25f4bef6104bd09023636222f37fb11da712cc92b9",
+      "loop": "assets/thumbnails/6ca2006f391ba843acd1fc25-loop.webp"
+    },
+    "mechanics/等时圆：沿不同弦下滑为何同时到达.html": {
+      "sha256": "40403f2dfa0e76a742d26c415dd751d4600efb0a76d0c8f024d50b2faa4788b8",
+      "image": "assets/thumbnails/40403f2dfa0e76a742d26c41.webp",
+      "loopDigest": "08848e0d526e2813225d1ca2698e024b94e1f1146dc1abab46a7073dbffdf399",
+      "loop": "assets/thumbnails/08848e0d526e2813225d1ca2-loop.webp"
+    },
+    "mechanics/粗糙斜面上三个滑块的运动比较.html": {
+      "sha256": "8108ac103cd5e68cd5d82865835bb81027d9a5b56a1b922079969a77813048bc",
+      "image": "assets/thumbnails/8108ac103cd5e68cd5d82865.webp",
+      "loopDigest": "1b7dbd771f8fa490651eaba7f8aad3d09d15e814a333463827e1b617b3c0f771",
+      "loop": "assets/thumbnails/1b7dbd771f8fa490651eaba7-loop.webp"
+    },
+    "mechanics/赤道物体、卫星与太空电梯的运动比较.html": {
+      "sha256": "a44f24cf2406292aafb5001698ff963915c0ac5a4e8318663c4a9f0b2e0c0b02",
+      "image": "assets/thumbnails/a44f24cf2406292aafb50016.webp",
+      "loopDigest": "1ef1ee557558742d0eaa34572b5a065df072549672f1de67bc48abb7ecdb5530",
+      "loop": "assets/thumbnails/1ef1ee557558742d0eaa3457-loop.webp"
+    },
+    "mechanics/追及与相遇的运动图像分析.html": {
+      "sha256": "9efe0c69c7dfee25a4aa1c47e5cfce257c3b93cbea90dce9c20a7b4c83fd103a",
+      "image": "assets/thumbnails/9efe0c69c7dfee25a4aa1c47.webp",
+      "loopDigest": "2a7f5dde62c43aebe63e3f9ee0648692eea37744690552a9bd1e86c7e4d98425",
+      "loop": "assets/thumbnails/2a7f5dde62c43aebe63e3f9e-loop.webp"
+    },
+    "electromagnetism/习题：立方体匀强电场中的粒子轨迹.html": {
+      "sha256": "566cf99046702f6fbce7263f20286ac3c0bf98fd2c86b38857d02841bffc36f6",
+      "image": "assets/thumbnails/566cf99046702f6fbce7263f.webp",
+      "loopDigest": "59c1d4a599ad2d9e3172a3ac9cb486a7b50154b2792ca81519ce84b57013507f"
+    },
+    "electromagnetism/交流发电机如何产生正弦交流电.html": {
+      "sha256": "01c2e72dfee6d59fff71a94946648443f296bc14e792d22602deb7930cd62334",
+      "image": "assets/thumbnails/01c2e72dfee6d59fff71a949.webp",
+      "loopDigest": "fcf6a97adf12ac05272bc1268a93b58f0ae622672d93811ad16552a60a7d4ada",
+      "loop": "assets/thumbnails/fcf6a97adf12ac05272bc126-loop.webp"
+    },
+    "electromagnetism/回旋加速器的加速过程与回旋周期.html": {
+      "sha256": "490006d7c23256539ff628c70739adcaec03475ea6e6a4808220b6352c369124",
+      "image": "assets/thumbnails/490006d7c23256539ff628c7.webp",
+      "loopDigest": "1e59cd3a32a034a6216cbd855ab340e01293e4cffb082ce48cb1f5488b2d441d",
+      "loop": "assets/thumbnails/1e59cd3a32a034a6216cbd85-loop.webp"
+    },
+    "electromagnetism/地球磁场的三维磁感线.html": {
+      "sha256": "ef977d5c3b084ab9e5c9c92457a897fbf707dace12589b9ec5b40af783e16b80",
+      "image": "assets/thumbnails/ef977d5c3b084ab9e5c9c924.webp",
+      "loopDigest": "9c428dfd3b688a44e28c9a9ad628974a350d435509c505691e1e61e3603d4713",
+      "loop": "assets/thumbnails/9c428dfd3b688a44e28c9a9a-loop.webp"
+    },
+    "electromagnetism/均匀带电圆环轴线上的场强叠加.html": {
+      "sha256": "410d513ac281c7deafe2da7143da3d8a5b0b583f13dc4ec269f3d8d86ef046ff",
+      "image": "assets/thumbnails/410d513ac281c7deafe2da71.webp",
+      "loopDigest": "42b1ffed9dc08888958f7e23746f3c83e5f25b2e5eb1ef7d3dd4719def6fde69",
+      "loop": "assets/thumbnails/42b1ffed9dc08888958f7e23-loop.webp"
+    },
+    "electromagnetism/多点电荷的电场线与等势面模拟器.html": {
+      "sha256": "64e486dd9fc5d57f83f0ffa10bc093642a243e8cbb6f73ee8b5c91e5d826a5eb",
+      "image": "assets/thumbnails/64e486dd9fc5d57f83f0ffa1.webp",
+      "loopDigest": "9c73a8e126557c81fb6d57cc965ed3cf857df131ed3923e2490a5ea56a78c1ef",
+      "loop": "assets/thumbnails/9c73a8e126557c81fb6d57cc-loop.webp"
+    },
+    "electromagnetism/带电粒子在电场与磁场中的轨迹模拟器.html": {
+      "sha256": "3f191b78f2ab410705c694720a082feb05440179f74452be1f78c0cae5d6939e",
+      "image": "assets/thumbnails/3f191b78f2ab410705c69472.webp",
+      "loopDigest": "3406ecb78550227cd1184f28fbefb6e77b526cd530a54d292fe5178f4b05756e",
+      "loop": "assets/thumbnails/3406ecb78550227cd1184f28-loop.webp"
+    },
+    "electromagnetism/开关通断与电路电势的三维变化.html": {
+      "sha256": "0d7dc5b57fdbe41a6f5ec749378f007f547e5c04ab4516869e8a27eff08ca2e9",
+      "image": "assets/thumbnails/0d7dc5b57fdbe41a6f5ec749.webp",
+      "loopDigest": "0a98fb2867168f69f6c15f34335f37da79109091c3e7dcf7417ec48be47aef6f",
+      "loop": "assets/thumbnails/0a98fb2867168f69f6c15f34-loop.webp"
+    },
+    "electromagnetism/指针式多用电表的结构、读数与使用.html": {
+      "sha256": "407a6bcdc346ff182f4b16c9f306d050cb3f33ac8ed0acc47fef0fe97bc0c8f0",
+      "image": "assets/thumbnails/407a6bcdc346ff182f4b16c9.webp",
+      "loopDigest": "b0bb1587bae9b825154fd68af6fa2b0e50095f02d3ff099d01c50ec2b14cdff7",
+      "loop": "assets/thumbnails/b0bb1587bae9b825154fd68a-loop.webp"
+    },
+    "electromagnetism/枕形金属导体从静电感应到静电平衡.html": {
+      "sha256": "0e4ac26ea783527317effadc964433b56385404e27f5ade9f9cd97585c3200e4",
+      "image": "assets/thumbnails/0e4ac26ea783527317effadc.webp",
+      "loopDigest": "7ede290ac7f5d6cd325ae994e676c0a2e7b1cf6150117b40a1c93204290fa1af",
+      "loop": "assets/thumbnails/7ede290ac7f5d6cd325ae994-loop.webp"
+    },
+    "electromagnetism/测量电源电动势与内阻.html": {
+      "sha256": "bba7baa4da54ea45fd4cc3b6912f15755a7058b2c78c7b7fbd0b2823482b202c",
+      "image": "assets/thumbnails/bba7baa4da54ea45fd4cc3b6.webp",
+      "loopDigest": "89885d5b1aa26fb644cd162edc313451772a2e203a0ab3ffed22631eb34348cf",
+      "loop": "assets/thumbnails/89885d5b1aa26fb644cd162e-loop.webp"
+    },
+    "electromagnetism/滑动变阻器接法与伏安法测电阻.html": {
+      "sha256": "cc241a96466122f0e254c5d59bfebeef134da31355abedb53dffba5b98f9b252",
+      "image": "assets/thumbnails/cc241a96466122f0e254c5d5.webp",
+      "loopDigest": "090668ff15ffff886e5ac806474cd0626e451c749a485bbecc0200d040013807",
+      "loop": "assets/thumbnails/090668ff15ffff886e5ac806-loop.webp"
+    },
+    "electromagnetism/灵敏电流计改装成电流表与电压表.html": {
+      "sha256": "b6f4c221471ada7f9315b7536da7f99eb48900d8fb254e124cc4e1d09c4a0754",
+      "image": "assets/thumbnails/b6f4c221471ada7f9315b753.webp",
+      "loopDigest": "49c1501fa0afebd903817185ec85be5a6dc3fa1b7bcad40d18ccbdb5e199e864",
+      "loop": "assets/thumbnails/49c1501fa0afebd903817185-loop.webp"
+    },
+    "electromagnetism/点电荷的电势曲面与等势线.html": {
+      "sha256": "28d59deef3847db82b26252389fa60eee18899e785046a83f7ec93d1e481a6ce",
+      "image": "assets/thumbnails/28d59deef3847db82b262523.webp",
+      "loopDigest": "940861c0bedfc652ca2d43b8ce38dce47ca240ea1e1131f7f6d1c16c878c9166",
+      "loop": "assets/thumbnails/940861c0bedfc652ca2d43b8-loop.webp"
+    },
+    "electromagnetism/用半偏法测电表内阻.html": {
+      "sha256": "613393dbddd5befcd83f48a5b6a80f92c0921ce72fdb35fa50e2d9e368ffb36f",
+      "image": "assets/thumbnails/613393dbddd5befcd83f48a5.webp",
+      "loopDigest": "b1bc7c138a11ff6910ac889c38cfe7be736b99b6cceb270237826b12fc2115bf",
+      "loop": "assets/thumbnails/b1bc7c138a11ff6910ac889c-loop.webp"
+    },
+    "electromagnetism/电容器充放电与通断电自感.html": {
+      "sha256": "2228a14b72509d56b0955dea6c86e2c25ae91dc75d7c87986ddd34f000d23749",
+      "image": "assets/thumbnails/2228a14b72509d56b0955dea.webp",
+      "loopDigest": "07849ecd0c1d167a1559283668f80bc0c1dfbf8eca89fdaefeb0f4f84717b665",
+      "loop": "assets/thumbnails/07849ecd0c1d167a15592836-loop.webp"
+    },
+    "electromagnetism/电路搭建实验台.html": {
+      "sha256": "796ab49683d5ba66be9f7e3c6a72d676c520e1fe89e555174250dba1a3141a77",
+      "image": "assets/thumbnails/796ab49683d5ba66be9f7e3c.webp",
+      "loopDigest": "17aae654f5ad67bf32dae28408f1c3f9e7da7e74d9cc2d8f569254bb456c170c",
+      "loop": "assets/thumbnails/17aae654f5ad67bf32dae284-loop.webp"
+    },
+    "electromagnetism/直线加速器中的交变电压与电子加速.html": {
+      "sha256": "675cde9fe9e16b5d449055d94930561eb4f8a2d49a39a90a61157b6f82ffaa5e",
+      "image": "assets/thumbnails/675cde9fe9e16b5d449055d9.webp",
+      "loopDigest": "04cddca13e9dd70313bfc1779e11e3d18e28e554d62d7ffe8510b3e06812d122",
+      "loop": "assets/thumbnails/04cddca13e9dd70313bfc177-loop.webp"
+    },
+    "electromagnetism/示波器的电子束偏转与波形扫描.html": {
+      "sha256": "e9fc06c7c51b54db57c435c93c64dd632b69a49ad1810d3652beb08e24c37fc0",
+      "image": "assets/thumbnails/e9fc06c7c51b54db57c435c9.webp",
+      "loopDigest": "9e942986c81ef5e6f3c77a7c2af22e3b74672448ea31596675e74a0451cd4764",
+      "loop": "assets/thumbnails/9e942986c81ef5e6f3c77a7c-loop.webp"
+    },
+    "electromagnetism/质谱仪与回旋加速器的轨迹比较.html": {
+      "sha256": "34d4162b8605cec79ef28fc2d6b9bbbf7619c98bd8b26ec21cde0ba7c586808a",
+      "image": "assets/thumbnails/34d4162b8605cec79ef28fc2.webp",
+      "loopDigest": "b84498bf7e36a9da00168dad63c93ddd5e71109e757e4cfc5979d86f5de3f8f4",
+      "loop": "assets/thumbnails/b84498bf7e36a9da00168dad-loop.webp"
+    },
+    "thermal/气体压强的微观解释：分子碰壁.html": {
+      "sha256": "6a3deb0acedee2fb31043cc115646a040e34e6b83f09a2fcae2bbdbdcf367543",
+      "image": "assets/thumbnails/6a3deb0acedee2fb31043cc1.webp",
+      "loopDigest": "72e80a676ecf67a5c0432fe500a239d405fbcc0c26b9626753c4a6d89ee61fce",
+      "loop": "assets/thumbnails/72e80a676ecf67a5c0432fe5-loop.webp"
+    },
+    "thermal/气体压强的微观解释：速率分布与碰壁频率.html": {
+      "sha256": "660df163905c7046fb3f8cd75465a6656806454679e03549ff6bd74bb59c4db5",
+      "image": "assets/thumbnails/660df163905c7046fb3f8cd7.webp",
+      "loopDigest": "db10ebd4efd4aee38767c3c1d68cf4112d86296b433bdc4d1d2a778531b1dab8",
+      "loop": "assets/thumbnails/db10ebd4efd4aee38767c3c1-loop.webp"
+    },
+    "thermal/用油膜法估测油酸分子直径.html": {
+      "sha256": "2443f9b2faf17cfe28ce78d34baec3565d3e347e4649daf4f1b5f15cce4d28c1",
+      "image": "assets/thumbnails/2443f9b2faf17cfe28ce78d3.webp",
+      "loopDigest": "1e47ec1b862d936a1ffaa961956ae8da798bba8bbd170df0246979fd98d86554",
+      "loop": "assets/thumbnails/1e47ec1b862d936a1ffaa961-loop.webp"
+    },
+    "thermal/绝热容器内气体混合并趋于平衡.html": {
+      "sha256": "65563311677394356515547eef6172712baf5f6ae7af759af2477061dc1a52c3",
+      "image": "assets/thumbnails/65563311677394356515547e.webp",
+      "loopDigest": "56eaf7ca69ba48217d04be315f3360bcb17356de28442e540bf4b14561de7d6e",
+      "loop": "assets/thumbnails/56eaf7ca69ba48217d04be31-loop.webp"
+    },
+    "optics/白光双缝干涉的彩色条纹.html": {
+      "sha256": "673c768af2d037a78d76f6573a2ea5c345d4172d1d16b431a20d97a7659c4943",
+      "image": "assets/thumbnails/673c768af2d037a78d76f657.webp",
+      "loopDigest": "ef5764ceab8d1d4fc8390edb577872d2ed22afa9d2d3028a3b462a2ff8e186b0"
+    },
+    "optics/马吕斯定律：偏振片夹角与透射光强.html": {
+      "sha256": "802ac0ce23904da00965ae0538aee41d1e23a62a7e2212545623a85fb6c004a3",
+      "image": "assets/thumbnails/802ac0ce23904da00965ae05.webp",
+      "loopDigest": "c292fd8df2e31a19ab0fc8da48cc2340e8ecca1c8dca60b3632cdc296a14b5fe",
+      "loop": "assets/thumbnails/c292fd8df2e31a19ab0fc8da-loop.webp"
+    },
+    "modern/α、β、γ 射线的电离与穿透能力.html": {
+      "sha256": "78f8ef98573bfbcde67592b301f6e061c12e5220224fad6c477f0215ad48170c",
+      "image": "assets/thumbnails/78f8ef98573bfbcde67592b3.webp",
+      "loopDigest": "5a6f8d7cd4ab2cae67f32653704546ad7f8cc00c941303d62f512ff974a8189c",
+      "loop": "assets/thumbnails/5a6f8d7cd4ab2cae67f32653-loop.webp"
+    },
+    "modern/光电效应实验：截止频率与遏止电压.html": {
+      "sha256": "dd054ab1ec9f760a5db6424f242aefb6bb2694a111162a51f48256fbf2ed7da0",
+      "image": "assets/thumbnails/dd054ab1ec9f760a5db6424f.webp",
+      "loopDigest": "9877d294be1f94d37b75878ee17f120dfa6b3818d042118aca3be79eabdfb04e",
+      "loop": "assets/thumbnails/9877d294be1f94d37b75878e-loop.webp"
+    },
+    "modern/用抱团取暖类比理解核结合能.html": {
+      "sha256": "a7e2e4c201fca0f1be5b5a4071b91d5a7fe874742f7a09de7c93058d35855a8b",
+      "image": "assets/thumbnails/a7e2e4c201fca0f1be5b5a40.webp",
+      "loopDigest": "13a8628a1bd45bbbde127b3abdd3b61b2c11ece7162892fd0e5ef44435394fe1",
+      "loop": "assets/thumbnails/13a8628a1bd45bbbde127b3a-loop.webp"
+    }
+  },
+  "errors": {
+    "others/选修2《练透》电子书.html": "页面跳转到外部网站，保留默认封面"
+  }
+}
