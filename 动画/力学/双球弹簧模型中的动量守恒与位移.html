@@ -1,4 +1,35 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>系统动量守恒的位移关系</title><style>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<script>
+(() => {
+    const { protocol, hostname } = location;
+    if (protocol === 'https:' &&
+        (hostname === 'wuli-lab.pages.dev' || hostname.endsWith('.wuli-lab.pages.dev'))) {
+        document.addEventListener('contextmenu', event => event.preventDefault(), true);
+        return;
+    }
+
+    const policy = document.createElement('meta');
+    policy.httpEquiv = 'Content-Security-Policy';
+    policy.content = "default-src 'none'; base-uri 'none'; form-action 'none'";
+    document.head.append(policy);
+    document.documentElement.style.setProperty('display', 'none', 'important');
+    document.addEventListener('DOMContentLoaded', () => {
+        const title = '请在网站上打开';
+        const message = document.createElement('p');
+        message.textContent = '此页面请通过物理实验室网站使用。';
+        const link = document.createElement('a');
+        link.href = 'https://wuli-lab.pages.dev/';
+        link.textContent = '打开陈老师的物理实验室';
+        document.head.replaceChildren();
+        document.title = title;
+        const body = document.createElement('body');
+        body.append(message, link);
+        document.body.replaceWith(body);
+        document.documentElement.removeAttribute('style');
+    }, { once: true });
+})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>系统动量守恒的位移关系</title><style>
 :root{--paper:#fcfcfa;--ink:#242724;--object:#2f3930;--accent:#b96445;--aux:#909383;--line:#d6d6d3;--sans:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;--math:"Times New Roman",Times,serif}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:13px var(--sans)}button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.35;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--object);outline-offset:3px}.app{max-width:2240px;margin:auto;padding:0 28px;min-height:100svh}header{height:92px;display:flex;align-items:center;border-bottom:1px solid #bcc4b5}h1{font-size:29px;font-weight:600;letter-spacing:1px;margin:0}.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 240px;gap:24px;min-height:calc(100svh - 115px);padding:24px 0;align-items:start}.continuous #formula-content{display:none}.scene-wrap{min-width:0;align-self:start}#scene{width:100%;height:clamp(410px,66vh,650px);display:block;overflow:visible}#scene text{font-family:var(--math);font-style:italic;font-size:17px;fill:var(--ink)}#scene .track{stroke:#b2b2ad;stroke-width:1.1}#scene .spring{stroke:var(--aux);stroke-opacity:.22;stroke-width:1.2;fill:none}#scene .origin{stroke:#b2b2ad;stroke-dasharray:4 5;stroke-width:.8}#scene .position{fill:var(--paper);stroke:var(--aux);stroke-width:1}#scene .ball{fill:var(--object)}#scene .displacement{stroke:var(--accent);stroke-width:1.5;marker-end:url(#displacement-tip)}#scene .velocity{stroke:var(--object);stroke-width:1.6;marker-end:url(#velocity-tip)}#scene .delta-label,#scene .total-label{fill:var(--accent)}#scene .total-label{font-size:21px}#proof{min-width:0;padding:16px 0 28px}.math{font:italic 17px/1.5 var(--math);white-space:nowrap}.math sub{font-size:.68em}.conservation{margin-bottom:18px}.ledger-row{display:block;width:100%;border:0;background:none;padding:1px 0;margin:0;text-align:left;color:var(--ink);font:inherit}.ledger-row:hover{opacity:.65}.ledger-row .math{font-size:16px;line-height:1.35}#ledger{max-height:400px;overflow:auto;scrollbar-width:thin}.sum{margin-top:14px}.sum .math{font-size:16px;line-height:1.5;white-space:normal}.sum-line{margin:2px 0}.indent{padding-left:16px}.sum-arrow{font:italic 23px var(--math);margin:7px 0 10px 24px}.sum-group{margin-bottom:12px}.accent{color:var(--accent)}#controls{align-self:center;background:#fff;border:1px solid #cbd3c3;border-radius:2px;padding:17px;margin:0 0 24px;min-width:0}.controls-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.controls-heading h2{font-size:14px;font-weight:500;margin:0}.text-button{border:0;background:none;color:#747474;font-size:12px;padding:2px}.mode-row{display:flex;border:1px solid #cbd3c3;margin-bottom:20px}.mode-row button{flex:1;border:0;border-radius:0;background:none;font-size:12px;min-height:35px;padding:5px}.mode-row button.selected{background:var(--object);color:white}.count-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.count-row label{font-size:12px}.count-row input{width:66px;border:1px solid var(--line);padding:5px;background:none;text-align:center;border-radius:2px}.phase{display:flex;justify-content:space-between;font-size:12px;color:#747474;margin-top:12px}.phase span:last-child{font-variant-numeric:tabular-nums}#progress{width:100%;accent-color:var(--object);margin:12px 0 13px}.btn-row{display:flex;gap:7px;margin-top:8px}.btn{flex:1;border:1px solid #cbd3c3;background:none;border-radius:2px;font-size:12px;min-height:35px;padding:6px;box-shadow:none}.btn:hover:not(:disabled){background:#f1f3ee}.btn.primary{background:var(--object);color:white;border-color:var(--object)}.btn.primary:hover:not(:disabled){background:#414c42}.btn.sum-btn{color:var(--accent)}.hidden{display:none!important}
 @media(min-width:901px) and (max-width:1250px){.app{padding:0 20px}.workspace{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) 218px;gap:15px}.math{font-size:16px}h1{font-size:27px}#controls{padding:14px}}
 @media(max-width:900px){.app{padding:0 20px}.workspace{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px}#controls{grid-column:1/-1;width:min(440px,100%);justify-self:center;align-self:start}#scene{height:470px}}

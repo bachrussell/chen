@@ -2,6 +2,37 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<script>
+(() => {
+    const { protocol, hostname } = location;
+    if (protocol === 'https:' &&
+        (hostname === 'wuli-lab.pages.dev' || hostname.endsWith('.wuli-lab.pages.dev'))) {
+        document.addEventListener('contextmenu', event => event.preventDefault(), true);
+        return;
+    }
+
+    const policy = document.createElement('meta');
+    policy.httpEquiv = 'Content-Security-Policy';
+    policy.content = "default-src 'none'; base-uri 'none'; form-action 'none'";
+    document.head.append(policy);
+    document.documentElement.style.setProperty('display', 'none', 'important');
+    document.addEventListener('DOMContentLoaded', () => {
+        const title = '请在网站上打开';
+        const message = document.createElement('p');
+        message.textContent = '此页面请通过物理实验室网站使用。';
+        const link = document.createElement('a');
+        link.href = 'https://wuli-lab.pages.dev/';
+        link.textContent = '打开陈老师的物理实验室';
+        document.head.replaceChildren();
+        document.title = title;
+        const body = document.createElement('body');
+        body.append(message, link);
+        document.body.replaceWith(body);
+        document.documentElement.removeAttribute('style');
+    }, { once: true });
+})();
+</script>
+
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>电表改装实验 · 陈老师物理工坊</title>

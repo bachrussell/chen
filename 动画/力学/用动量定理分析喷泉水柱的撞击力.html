@@ -1,5 +1,36 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>喷泉水流 · 动量定理可视化</title>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<script>
+(() => {
+    const { protocol, hostname } = location;
+    if (protocol === 'https:' &&
+        (hostname === 'wuli-lab.pages.dev' || hostname.endsWith('.wuli-lab.pages.dev'))) {
+        document.addEventListener('contextmenu', event => event.preventDefault(), true);
+        return;
+    }
+
+    const policy = document.createElement('meta');
+    policy.httpEquiv = 'Content-Security-Policy';
+    policy.content = "default-src 'none'; base-uri 'none'; form-action 'none'";
+    document.head.append(policy);
+    document.documentElement.style.setProperty('display', 'none', 'important');
+    document.addEventListener('DOMContentLoaded', () => {
+        const title = '请在网站上打开';
+        const message = document.createElement('p');
+        message.textContent = '此页面请通过物理实验室网站使用。';
+        const link = document.createElement('a');
+        link.href = 'https://wuli-lab.pages.dev/';
+        link.textContent = '打开陈老师的物理实验室';
+        document.head.replaceChildren();
+        document.title = title;
+        const body = document.createElement('body');
+        body.append(message, link);
+        document.body.replaceWith(body);
+        document.documentElement.removeAttribute('style');
+    }, { once: true });
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>喷泉水流 · 动量定理可视化</title>
 <style>:root{--viz-text:#18263b;--viz-muted:#5b6b80;--viz-border:#d9e4ef;--viz-accent:#2563eb;--viz-accent-bg:#eaf2ff;--viz-card:#fff;--viz-panel:#eff4f9}body{margin:0;padding:clamp(12px,3vw,36px);background:#eef3f8;font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:1280px;margin:0 auto;background:white;padding:clamp(14px,2vw,24px);border-radius:18px;box-shadow:0 9px 32px #0b2b4d10}button,select{font-family:inherit}</style></head><body><main><div id="fw-demo" class="w-full">
   <style>
     #fw-demo{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--viz-text,#17243a)}
