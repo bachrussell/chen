@@ -1,0 +1,405 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>圆形磁场的磁发散与磁聚焦</title>
+<style>
+:root {
+  color-scheme: dark;
+  --paper: #101824;
+  --panel: #162130;
+  --ink: #e6edf5;
+  --muted: #9bafc4;
+  --line: #303e50;
+  --border: #405166;
+  --accent: #9de1d2;
+  --track: #3d5065;
+  --thumb: #a1b8c4;
+  --gutter: clamp(20px, 2.2vw, 45px);
+  --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "SFMono-Regular", Consolas, monospace;
+  --math: "Times New Roman", Times, serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 14px/1.45 var(--sans); }
+#app { position: relative; min-height: 100dvh; }
+header { position: absolute; top: clamp(20px, 4vh, 44px); left: var(--gutter); right: var(--gutter); pointer-events: none; }
+h1 { margin: 0; font-size: clamp(26px, 2.42vw, 38px); font-weight: 600; letter-spacing: .035em; }
+#scene { display: block; width: 100%; height: 100dvh; overflow: hidden; cursor: grab; touch-action: none; user-select: none; }
+#scene [marker-end] { stroke-linecap: butt; }
+#scene.dragging { cursor: grabbing; }
+#sourceHandle { cursor: move; }
+.scroll-edge, .controls-jump { display: none; }
+#chen-seal {
+  position: absolute; display: block; left: 16px; top: calc(100dvh - 88px); width: 66px; height: 72px;
+  opacity: .94; transform: none; pointer-events: none;
+}
+#chen-seal > svg { display: block; width: 100%; height: 100%; }
+
+.controls {
+  position: absolute; right: var(--gutter); top: 50%; transform: translateY(-50%);
+  width: clamp(286px, 24vw, 340px); max-height: calc(100dvh - 2 * var(--gutter));
+  padding: 14px 17px 16px; overflow: auto; scrollbar-width: thin;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 2px;
+}
+.control-head, .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.control-head { margin-bottom: 3px; }
+h2 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: .02em; }
+h3 { margin: 0 0 8px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .07em; }
+.control-section { padding: 9px 0; border-top: 1px solid var(--line); min-width: 0; }
+.control-section:last-child { padding-bottom: 0; }
+.control-head button { padding-inline: 10px; }
+button {
+  font: inherit; font-weight: 550; color: inherit; background: transparent;
+  border: 1px solid var(--border); border-radius: 2px; min-height: 38px; padding: 5px 10px; cursor: pointer;
+}
+button:hover:not(:disabled) { background: #233348; }
+button:active:not(:disabled) { scale: .98; }
+button:disabled { opacity: .43; cursor: default; }
+button:focus-visible, input:focus-visible, #scene:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+#scene:focus-visible { outline-offset: -3px; }
+button.activated { animation: release-button 150ms ease-out; }
+@keyframes release-button { 0% { scale: .98; } 60% { scale: 1.015; } 100% { scale: 1; } }
+@media (prefers-reduced-motion: reduce) { button.activated { animation: none; } button:active:not(:disabled) { scale: 1; } }
+.modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
+.modes button { border: 0; border-bottom: 2px solid transparent; color: var(--muted); padding: 4px; }
+.modes button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent); background: #213143; }
+.actions { display: grid; grid-template-columns: 1.45fr 1fr 1fr; gap: 5px; }
+.actions button { padding-inline: 4px; }
+.primary { background: var(--accent); border-color: var(--accent); color: #102623; font-weight: 650; }
+.primary:hover:not(:disabled) { background: #b8ebdf; }
+.primary::before {
+  content: ""; display: inline-block; margin-right: 6px;
+  border-block: 4px solid transparent; border-left: 6px solid currentColor;
+}
+#preview[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+
+label, .parameter-label { font-size: 13px; font-weight: 500; }
+.parameter + .parameter { margin-top: 1px; }
+.parameter-hint { color: var(--muted); font-size: 11px; }
+.math { font-family: var(--math); }
+.math sub { font-size: .75em; }
+output { font-variant-numeric: tabular-nums; }
+output { color: var(--accent); font: 600 12px/1.4 var(--mono); white-space: nowrap; }
+input[type="range"] {
+  display: block; appearance: none; -webkit-appearance: none; width: 100%; height: 44px; margin: 0; padding: 0;
+  border: 0; background: transparent; cursor: pointer; touch-action: pan-y;
+}
+input[type="range"]::-webkit-slider-runnable-track { height: 12px; border: 1px solid #52677d; border-radius: 6px; background: var(--track); }
+input[type="range"]::-moz-range-track { height: 12px; border: 1px solid #52677d; border-radius: 6px; background: var(--track); }
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none; width: 38px; height: 30px; margin-top: -10px;
+  border: 1px solid #b8cbd3; border-radius: 7px; background: var(--thumb);
+}
+input[type="range"]::-moz-range-thumb { width: 36px; height: 28px; border: 1px solid #b8cbd3; border-radius: 7px; background: var(--thumb); }
+.display-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 10px; }
+.check { display: flex; align-items: center; gap: 6px; min-height: 36px; cursor: pointer; }
+.section-head { margin-bottom: 4px; }
+.section-head h3 { margin: 0; }
+.section-head .check { min-height: 30px; }
+.check input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+#status { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+[hidden] { display: none !important; }
+
+@media (pointer: coarse) {
+  button, .check, .section-head .check { min-height: 44px; }
+}
+@media (max-width: 900px) {
+  .controls {
+    position: relative; top: auto; right: auto; transform: none; max-height: none; overflow: visible;
+    width: auto; margin: 0 var(--gutter) var(--gutter); padding: 14px 17px 17px;
+  }
+  .scroll-edge { display: block; position: absolute; inset: 0 0 auto auto; width: 28px; height: 100dvh; }
+  .controls-jump { display: grid; place-items: center; position: absolute; right: 16px; top: calc(100dvh - 62px); width: 44px; height: 44px; padding: 0; background: var(--panel); }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 22px; align-items: start; }
+  .control-head, .playback { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  :root { --gutter: 16px; }
+  header { top: 18px; }
+  h1 { font-size: clamp(20px, 6vw, 26px); }
+  #chen-seal { left: 12px; top: calc(100dvh - 68px); width: 52px; height: 56px; }
+  input[type="range"]::-webkit-slider-thumb { width: 42px; height: 32px; margin-top: -11px; }
+  input[type="range"]::-moz-range-thumb { width: 40px; height: 30px; }
+}
+</style></head><body><main id="app"><svg id="scene" role="img" tabindex="0" aria-label="圆形磁场和粒子轨迹，可拖动或使用方向键移动视角"></svg><div class="scroll-edge" aria-hidden="true"></div><header><h1>圆形磁场的磁发散与磁聚焦</h1></header>
+<button id="controlsJump" class="controls-jump" aria-label="前往实验控制" title="前往实验控制"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<aside class="controls" aria-label="实验控制">
+  <div class="control-head"><h2>实验控制</h2><button id="full" type="button">全屏</button></div>
+  <section class="control-section playback" aria-label="播放控制">
+    <div class="actions"><button class="primary" id="fire" type="button">释放粒子</button><button id="pause" type="button" disabled>暂停</button><button id="reset" type="button">重置</button></div>
+    <p id="status" role="status"></p>
+  </section>
+  <section class="control-section" aria-label="发射条件">
+    <div class="row section-head"><h3>发射条件</h3><label class="check"><input id="fan" type="checkbox">扇形发射</label></div>
+    <div class="parameter">
+      <div class="row">
+        <div><label for="source">发射点方位</label> <small class="parameter-hint" id="sourceHint">最低点 0°</small></div>
+        <output id="sourceOut" for="source"></output>
+      </div>
+      <input id="source" type="range" min="-180" max="180" step="1" value="0" aria-describedby="sourceHint">
+    </div>
+    <div class="parameter" data-single-ray>
+      <div class="row">
+        <div><label for="angle">入射角 <i class="math">θ</i></label> <small class="parameter-hint" id="angleHint">指向圆心为 0°</small></div>
+        <output id="angleOut" for="angle"></output>
+      </div>
+      <input id="angle" type="range" min="-89.9" max="89.9" step=".1" value="0" aria-describedby="angleHint">
+    </div>
+    <div class="parameter">
+      <div class="row">
+        <div><label for="speed">入射速度 <i class="math">v</i></label> <small class="parameter-hint math" id="speedHint"><i>v</i><sub>0</sub> = <i>qBR</i>/<i>m</i></small></div>
+        <output id="speedOut" for="speed"></output>
+      </div>
+      <input id="speed" type="range" min="70" max="130" value="100" aria-describedby="speedHint">
+    </div>
+  </section>
+  <section class="control-section" aria-label="演示模式">
+    <h3>演示模式</h3>
+    <div class="modes" role="group" aria-label="演示模式">
+      <button data-mode="single" type="button">磁发散</button>
+      <button data-mode="plate" type="button">挡板</button>
+      <button data-mode="focus" type="button">磁聚焦</button>
+    </div>
+    <div class="parameter" id="plateControl" hidden>
+      <div class="row"><label for="length">挡板长度</label><output id="lenOut" for="length"></output></div>
+      <input id="length" type="range" min="20" max="240" value="140">
+    </div>
+  </section>
+  <section class="control-section" aria-label="显示">
+    <h3>显示</h3>
+    <div class="display-options">
+      <label class="check" data-single-ray><input id="circles" type="checkbox">辅助轨迹圆</label>
+      <label class="check" data-single-ray><input id="helpers" type="checkbox">辅助线</label>
+      <button id="preview" type="button">预显示轨迹</button>
+    </div>
+  </section>
+</aside>
+<span id="chen-seal"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 150" role="img" aria-label="陈字印章"><title>陈字篆书风格印章</title><g fill="none" stroke="#a14235" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 8L130 6L132 142L8 144Z" stroke-width="4.2"/><path d="M13 14L124 13L125 137L14 138Z" stroke-width="1.3"/><g stroke-width="3.8"><path d="M23 127V26H54L23 52H54L23 78H54L23 105H51"/><path d="M93 24V128M69 26L93 48L117 25M70 126L93 105L117 126"/><ellipse cx="93" cy="77" rx="26" ry="28"/><path d="M67 77H119"/></g></g></svg></span></main><script>
+'use strict';
+const el=id=>document.getElementById(id), svg=el('scene'), PI=Math.PI,T=2*PI, D=PI/180;
+const add=(a,b,k=1)=>[a[0]+k*b[0],a[1]+k*b[1]], sub=(a,b)=>add(a,b,-1),dot=(a,b)=>a[0]*b[0]+a[1]*b[1],norm=a=>Math.hypot(...a),cw=a=>[a[1],-a[0]],dir=a=>[Math.cos(a),Math.sin(a)],arg=a=>Math.atan2(a[1],a[0]);
+const O=[0,0],O2=[2.8,0],plateX=1.65,panLimit=2.5;
+const sourceBearing=()=>+el('source').value*D-PI/2;
+let mode='single',preview=false,state='ready',travel=0,last=0,raf=0, paths=[],view,flightView,scale,ox,oy,activeLayer;
+let pan=[0,0],drag;
+const blue='#7abfff',velocityRed='#ff4545',trajectoryYellow='#ffdf43',rust='#ffad86',green='#65dfca',ink='#c8d8e9',gold='#f1c878';
+const fanAngles=[-75,-60,-45,-30,-15,0,15,30,45,60,75];
+function orbit(p,u,o,r){
+ const c=add(p,cw(u),r),co=sub(c,o),rel=sub(p,o);
+ // Both intersections lie on the common chord, bisected by the line of centers.
+ const foot=add(o,co,dot(rel,co)/dot(co,co)),q=add(foot,sub(foot,p));
+ const start=arg(sub(p,c)),end=arg(sub(q,c)),turn=(start-end+T)%T;
+ return {type:'arc',p,q,c,o,r,start,turn,len:r*turn,u: cw(add([0,0],sub(q,c),1/r))};
+}
+function line(p,u,len){return {type:'line',p,q:add(p,u,len),u,len}}
+function enter(p,u,o){const d=sub(o,p),t=dot(d,u),perp=d[0]*u[1]-d[1]*u[0],disc=1-perp*perp;if(disc<=1e-12)return null;const hit=t-Math.sqrt(disc);return hit>1e-9?hit:null}
+function edge(p,u){return Math.max(.001,Math.min(...u.map((k,i)=>Math.abs(k)<1e-12?Infinity:((k>0?flightView[i+2]:flightView[i])-p[i])/k)))}
+function build(deg,r){
+ const bearing=sourceBearing(),p=dir(bearing),u=dir(bearing+PI+deg*D),a=orbit(p,u,O,r),segs=[a];let hit=false,b;
+ if(mode==='focus'){const t=enter(a.q,a.u,O2);if(t!==null){const bridge=line(a.q,a.u,t);segs.push(bridge);b=orbit(bridge.q,a.u,O2,r);segs.push(b)}}
+ const end=b||a;let len=edge(end.q,end.u);
+ if(mode==='plate'&&end.u[0]>0){const t=(plateX-end.q[0])/end.u[0];if(t>0&&Math.abs(add(end.q,end.u,t)[1])<=Number(el('length').value)/200+1e-10){len=t;hit=true}}
+ segs.push(line(end.q,end.u,len));return {a,b,u,segs,hit,total:segs.reduce((s,g)=>s+g.len,0)};
+}
+const xy=p=>[ox+p[0]*scale,oy-p[1]*scale],pair=p=>xy(p).join(' ');
+function stroke(p,q,color,w=2,dash=''){return '<path d="M '+pair(p)+' L '+pair(q)+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>'}
+function circle(p,r,attrs){const [x,y]=xy(p);return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" '+attrs+'/>'}
+function arcPath(p,q,r,turn,clockwise=true){return 'M '+pair(p)+' A '+r*scale+' '+r*scale+' 0 '+(turn>PI?1:0)+' '+(clockwise?1:0)+' '+pair(q)}
+function segment(g,f=1){if(g.type==='line')return 'M '+pair(g.p)+' L '+pair(add(g.p,g.u,g.len*f));return arcPath(g.p,add(g.c,dir(g.start-g.turn*f),g.r),g.r,g.turn*f)}
+function pathTag(d,color,w,extra=''){return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+w+'" stroke-linecap="round" '+extra+'/>'}
+function field(o){return circle(o,scale,'fill="#1b3042" stroke="#7c9db6" stroke-width="1.7"')}
+function arrow(p,u,kind,width=2.3){
+ const q=add(p,u,Math.min(.52,Math.max(.28,65/scale)));
+ return pathTag('M '+pair(p)+' L '+pair(q),velocityRed,width,'class="'+kind+'" marker-end="url(#velocity-tip)"');
+}
+function corner(p,c,u){const d=sub(c,p),n=add([0,0],d,Math.min(12/scale,.105)/norm(d)),t=add([0,0],u,norm(n));return pathTag('M '+pair(add(p,n))+' L '+pair(add(add(p,n),t))+' L '+pair(add(p,t)),ink,1.05)}
+function angleMark(c,start,signed,r,col){if(Math.abs(signed)<.005)return '';return pathTag(arcPath(add(c,dir(start),r),add(c,dir(start+signed),r),r,Math.abs(signed),signed<0),col,1.1)}
+function guides(a,u,second=false){
+ const {p,q,c,o}=a;let s='';for(const v of [p,q])s+=stroke(o,v,blue,1.3)+stroke(c,v,gold,1.3);
+ s+=corner(p,c,u)+corner(q,c,a.u)+circle(c,3.5,'fill="'+gold+'"');
+ if(!second){s+=angleMark(c,a.start,-a.turn,.19,gold);s+=angleMark(p,arg(sub(o,p)),Number(el('angle').value)*D,.24,blue)}
+ return s;
+}
+function layout(){
+ const W=svg.clientWidth,H=svg.clientHeight,stacked=matchMedia('(max-width:900px)').matches;
+ const sceneTop=svg.getBoundingClientRect().top;
+ const right=stacked?W-28:document.querySelector('.controls').getBoundingClientRect().left-20,left=stacked?12:W*.025;
+ const titleBottom=document.querySelector('header').getBoundingClientRect().bottom-sceneTop;
+ const sealTop=el('chen-seal').getBoundingClientRect().top-sceneTop;
+ const top=Math.min(titleBottom+12,H*.42),bottom=Math.max(Math.min(H-12,sealTop-8),H*.58);
+ const x0=-1.26,x1=mode==='focus'?4.22:2.05,y0=-1.32,y1=1.32;
+ scale=Math.min((right-left)/(x1-x0),(bottom-top)/(y1-y0));
+ const baseX=(right+left-scale*(x1+x0))/2,baseY=(top+bottom+scale*(y1+y0))/2;
+ ox=baseX+pan[0]*scale;oy=baseY-pan[1]*scale;
+ view=[-ox/scale,(oy-H)/scale,(W-ox)/scale,oy/scale];
+ // Keep flight endpoints stable while panning and cover the full SVG viewport.
+ flightView=[-baseX/scale-panLimit,(baseY-H)/scale-panLimit,
+  (W-baseX)/scale+panLimit,baseY/scale+panLimit];
+}
+function render(){
+ const deg=+el('angle').value,r=+el('speed').value/100,fan=el('fan').checked,circles=el('circles').checked;
+ layout();
+ paths=(fan?fanAngles:[deg]).map(angle=>build(angle,r));
+ if(fan){
+  // The horizontal component orders the initial directions on screen.
+  paths.sort((left,right)=>left.u[0]-right.u[0]);
+  paths.forEach((ray,index)=>{ray.color='hsl('+(120*index/(paths.length-1))+' 90% 60%)'});
+ }else{
+  paths[0].color=green;
+ }
+ const marker='<marker id="velocity-tip" viewBox="0 0 10 5" refX="5.5" refY="2.5" markerWidth="5" markerHeight="2.5" orient="auto"><path d="M0 0L10 2.5L0 5Z" fill="'+velocityRed+'"/></marker>';
+ let s='<defs>'+marker+'</defs>';
+ s+=field(O);if(mode==='focus')s+=field(O2);
+ if(mode==='plate'){const h=+el('length').value/200;s+=stroke([plateX,-h],[plateX,h],ink,6)}
+ if(!fan){
+  const {a,b,u}=paths[0];
+  if(circles){
+   for(const arc of [a,b].filter(Boolean))s+=pathTag(segment(arc),gold,1.8)+pathTag(arcPath(arc.q,arc.p,r,T-arc.turn),gold,1.7,'stroke-dasharray="6 5"');
+  }
+  if(el('helpers').checked){
+   s+=stroke([view[0],0],[view[2],0],'#65788f',.8,'7 6')+stroke(a.p,add(O,a.p,-1.08),'#7c9db6',.85,'6 5');
+   s+=guides(a,u);if(b)s+=guides(b,a.u,true);
+  }
+  if(preview||circles){s+=arrow(a.q,a.u,'outgoing');if(b)s+=arrow(b.q,b.u,'outgoing')}
+  el('angleOut').textContent=deg+'°';
+ }
+ if(preview){
+  for(const ray of paths){
+   for(const g of ray.segs)s+=pathTag(segment(g),fan?ray.color:trajectoryYellow,fan?1.65:3,fan?'opacity=".42"':'opacity=".94"');
+   if(ray.hit)s+=circle(ray.segs.at(-1).q,fan?2.5:4,'fill="'+(fan?ray.color:rust)+'"');
+  }
+ }
+ s+='<g id="moving"></g>';
+ s+=circle(O,3.8,'fill="'+ink+'"');
+ for(const ray of paths)s+=arrow(ray.a.p,ray.u,'incoming',fan?1.5:2.3);
+ if(mode==='focus')s+=circle(O2,3.6,'fill="'+ink+'"');
+ const source=paths[0].a.p;
+ s+=circle(source,6,'fill="'+blue+'" stroke="#101824" stroke-width="2" pointer-events="none"')+
+  circle(source,18,'id="sourceHandle" fill="transparent"');
+ svg.innerHTML=s;activeLayer=el('moving');animateFrame();
+ el('sourceOut').textContent=el('source').value+'°';
+ el('speedOut').textContent=r.toFixed(2)+' v₀';el('lenOut').textContent=(+el('length').value/100).toFixed(2)+' R';
+ el('preview').setAttribute('aria-pressed',preview);document.querySelectorAll('[data-mode]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.mode===mode));
+}
+function animateFrame(){
+ const fan=el('fan').checked,{a}=paths[0];
+ const reachedExit=len=>preview||(state!=='ready'&&travel>=len);
+ let s=!fan&&reachedExit(a.len)?circle(a.q,3.8,'class="exit-point" fill="'+ink+'"'):'';
+ if(mode==='focus'&&a.r===1&&paths.some(({a,b,segs})=>b&&reachedExit(a.len+segs[1].len+b.len))){
+  s+=circle(add(O2,a.p),4,'class="exit-point" fill="'+rust+'"');
+ }
+ if(state==='ready'){activeLayer.innerHTML=s;return}
+ for(const m of paths){
+  let remain=travel,pos=m.a.p;
+  for(const g of m.segs){const part=Math.min(remain,g.len),f=g.len?part/g.len:1;
+  if(part>0)s+=pathTag(segment(g,f),fan?m.color:trajectoryYellow,fan?2:3.6,fan?'opacity=".68"':'');
+  pos=g.type==='line'?add(g.p,g.u,part):add(g.c,dir(g.start-part/g.r),g.r);
+  remain-=part;if(remain<=0)break}
+  if(travel<m.total||m.hit){
+   const color=!fan&&m.hit&&travel>=m.total?rust:m.color;
+   s+=circle(pos,fan?3.8:6,'fill="'+color+'" stroke="white" stroke-width="1.4"');
+  }
+ }
+ activeLayer.innerHTML=s;
+}
+let feedbackAudio,feedbackTone;
+function playButtonClick(){
+ const AudioClass=window.AudioContext||window.webkitAudioContext;
+ if(!AudioClass)return;
+ feedbackAudio??=new AudioClass();
+ if(feedbackAudio.state==='suspended'){feedbackAudio.resume().then(playButtonClick).catch(()=>{});return}
+ if(feedbackAudio.state!=='running')return;
+ feedbackTone?.stop();
+ const tone=feedbackAudio.createOscillator(),gain=feedbackAudio.createGain(),now=feedbackAudio.currentTime;
+ feedbackTone=tone;
+ tone.frequency.setValueAtTime(610,now);
+ tone.frequency.exponentialRampToValueAtTime(420,now+.04);
+ gain.gain.setValueAtTime(.0001,now);
+ gain.gain.exponentialRampToValueAtTime(.034,now+.006);
+ gain.gain.exponentialRampToValueAtTime(.0001,now+.05);
+ tone.connect(gain).connect(feedbackAudio.destination);
+ tone.onended=()=>{if(feedbackTone===tone)feedbackTone=null};
+ tone.start(now);tone.stop(now+.05);
+}
+el('app').addEventListener('click',event=>{
+ const button=event.target.closest('button');
+ if(!button||button.disabled||!event.isTrusted)return;
+ button.classList.remove('activated');
+ void button.offsetWidth;
+ button.classList.add('activated');
+ playButtonClick();
+});
+document.addEventListener('animationend',event=>{
+ if(event.animationName==='release-button')event.target.classList.remove('activated');
+});
+function status(){const f=el('fan').checked;let msg=(f?'粒子束':'单粒子')+' · 正电荷，磁场垂直纸面向外';
+ if(state==='running')msg=f?'粒子束飞行中':'粒子飞行中';if(state==='paused')msg='已暂停';if(state==='done')msg=mode==='plate'?'演示结束 · '+paths.filter(p=>p.hit).length+' / '+paths.length+' 粒子击中挡板':'演示结束 · 可重新释放';
+ el('status').textContent=msg;el('pause').disabled=!['running','paused'].includes(state);el('pause').textContent=state==='paused'?'继续':'暂停';el('fire').textContent=state==='done'?'重放':f?'释放粒子束':'释放粒子';
+}
+function tick(time){if(state!=='running')return;if(last)travel+=(time-last)/1000*.92*(+el('speed').value/100);last=time;animateFrame();if(paths.every(p=>travel>=p.total)){state='done';status()}else raf=requestAnimationFrame(tick)}
+function invalidate(){cancelAnimationFrame(raf);state='ready';travel=last=0;el('plateControl').hidden=mode!=='plate';for(const control of document.querySelectorAll('[data-single-ray]'))control.hidden=el('fan').checked;status();render()}
+document.querySelectorAll('[data-mode]').forEach(btn=>btn.onclick=()=>{mode=btn.dataset.mode;invalidate()});
+const snapTargets={source:[0,3],angle:[0,2],speed:[100,2]};
+function snapValue(id,value){
+ const [target,tolerance]=snapTargets[id];
+ return Math.abs(value-target)<=tolerance?target:value;
+}
+for(const id of ['length','fan'])el(id).oninput=invalidate;
+for(const id of ['helpers','circles'])el(id).oninput=render;
+for(const [id,[target,tolerance]] of Object.entries(snapTargets)){
+ const input=el(id);
+ input.oninput=()=>{input.value=snapValue(id,+input.value);invalidate()};
+ // One arrow-key press can move away from the snapped position.
+ input.onkeydown=event=>{
+  const direction={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[event.key];
+  if(!direction||+input.value!==target)return;
+  event.preventDefault();
+  const step=Number(input.step||1);
+  input.stepUp(direction*(Math.floor(tolerance/step)+1));
+  invalidate();
+ };
+}
+el('preview').onclick=()=>{preview=!preview;render()};
+el('fire').onclick=()=>{cancelAnimationFrame(raf);travel=last=0;state='running';status();animateFrame();raf=requestAnimationFrame(tick)};
+el('pause').onclick=()=>{if(state==='running'){cancelAnimationFrame(raf);state='paused'}else{state='running';last=0;raf=requestAnimationFrame(tick)}status()};
+el('reset').onclick=()=>{mode='single';pan=[0,0];el('source').value=0;el('angle').value=0;el('speed').value=100;el('length').value=140;el('helpers').checked=false;el('fan').checked=el('circles').checked=false;preview=false;invalidate()};
+function moveView(x,y){
+ pan=[x,y].map(value=>Math.max(-panLimit,Math.min(panLimit,value)));
+ render();
+}
+svg.addEventListener('pointerdown',event=>{
+ if(drag||event.button!==0)return;
+ drag={id:event.pointerId,x:event.clientX,y:event.clientY,pan,source:event.target.id==='sourceHandle'};
+ svg.setPointerCapture(event.pointerId);
+ svg.classList.toggle('dragging',!drag.source);
+});
+svg.addEventListener('pointermove',event=>{
+ if(drag?.id!==event.pointerId)return;
+ if(drag.source){
+  const rect=svg.getBoundingClientRect(),x=event.clientX-rect.left-ox,y=oy-(event.clientY-rect.top);
+  if(Math.hypot(x,y)<4)return;
+  const angle=snapValue('source',Math.round(((Math.atan2(y,x)+PI/2+3*PI)%T-PI)/D));
+  if(angle!==+el('source').value){el('source').value=angle;invalidate()}
+ }else{
+  moveView(drag.pan[0]+(event.clientX-drag.x)/scale,drag.pan[1]-(event.clientY-drag.y)/scale);
+ }
+});
+svg.addEventListener('lostpointercapture',event=>{
+ if(drag?.id!==event.pointerId)return;
+ drag=null;
+ svg.classList.remove('dragging');
+});
+svg.addEventListener('keydown',event=>{
+ const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[event.key];
+ if(!delta)return;
+ event.preventDefault();
+ moveView(...add(pan,delta,24/scale));
+});
+el('controlsJump').onclick=()=>{el('full').focus({preventScroll:true});document.querySelector('aside').scrollIntoView({block:'start'})};
+el('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{el('status').textContent='浏览器未允许全屏'}};
+document.addEventListener('fullscreenchange',()=>{
+ el('full').textContent=document.fullscreenElement?'退出全屏':'全屏';
+ if(document.fullscreenElement&&matchMedia('(max-width:900px)').matches)window.scrollTo(0,0);
+});
+document.addEventListener('visibilitychange',()=>{last=0});
+new ResizeObserver(()=>render()).observe(svg);invalidate();
+</script></body></html>

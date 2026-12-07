@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电桥法测电阻</title>
+<style>
+:root {
+  color-scheme: light;
+  --ink:#172e3b; --muted:#506777; --paper:#f3f6f4; --surface:#fff;
+  --edge:#d5e1df; --teal:#087a71; --blue:#2c60b5; --amber:#a04b14;
+  font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0; color:var(--ink); background:var(--paper); min-height:100svh; display:flex; flex-direction:column }
+.shell { width:min(1480px,100%); margin:0 auto; padding:28px 36px 12px; flex:1 }
+header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px }
+h1,h2,p,figure { margin:0 }
+h1 { font-size:clamp(29px,3.6vw,54px); font-weight:750; letter-spacing:.025em }
+h2 { font-size:21px }
+button,input { font:inherit }
+button { cursor:pointer; color:inherit; background:#fff; border:1px solid var(--edge); border-radius:9px; padding:9px 13px; font-weight:650 }
+button:hover { background:#edf5f2 }
+:focus-visible { outline:3px solid #426bd1; outline-offset:3px }
+.layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(268px,328px); gap:18px; align-items:start }
+.panel { border:1px solid var(--edge); border-radius:18px; background:var(--surface) }
+.stage { min-width:0 }
+.viewport { position:relative; width:100%; aspect-ratio:745/558 }
+.viewport svg { display:block; position:absolute; inset:0; width:100%; height:100%; font-variant-numeric:tabular-nums }
+#schematic { pointer-events:none }
+#pipes { touch-action:none; cursor:grab; -webkit-user-select:none; user-select:none }
+#pipes:active { cursor:grabbing }
+.caption { padding:12px 0; min-height:49px; font-size:15px; line-height:1.55 }
+.caption strong { color:var(--teal) }
+.caption strong[data-tone="flow"] { color:var(--amber) }
+.panel { padding:18px; font-variant-numeric:tabular-nums }
+.setting,.readings,.result { margin-top:15px; padding-top:14px; border-top:1px solid var(--edge) }
+.field-label { display:flex; align-items:center; justify-content:space-between; gap:8px; font-weight:700 }
+.number input { width:76px; color:var(--ink); font-weight:750; padding:5px 6px; border:1px solid #a9bdba; border-radius:6px; background:#fff }
+input[type="range"] { width:100%; display:block; margin:12px 0 5px; min-height:28px; accent-color:var(--teal); cursor:pointer }
+.range-labels { display:flex; justify-content:space-between; font-size:12px; color:var(--muted) }
+.actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px }
+.actions button { flex:1; padding:8px 6px; font-size:14px; white-space:nowrap }
+.actions button[aria-pressed="true"] { background:#e9f4ef; border-color:#a8ccc0; color:#086156 }
+.readings { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+.readings div { padding:4px 0; display:grid; gap:2px; min-width:0 }
+.readings span { color:var(--muted); font-size:13px }
+.readings output { font-size:clamp(15px,1.5vw,20px); font-weight:750; white-space:nowrap }
+.result { line-height:1.6; color:var(--muted); font-size:14px }
+.result strong { display:block; color:var(--teal); font-size:19px }
+footer { padding:14px 16px 16px; display:flex; align-items:flex-end }
+#chen-seal,#chen-seal svg { display:block; width:88px; height:96px }
+.schematic .wire { fill:none; stroke:#263e49; stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round }
+.schematic .resistor { fill:#fff; stroke:#263e49; stroke-width:3; rx:4 }
+.schematic text,.pipes text { dominant-baseline:middle }
+.schematic .component { font-size:24px; font-weight:750; fill:var(--ink) }
+.schematic .voltage,.pipes .pipe-data { font-size:22px; font-weight:700 }
+.schematic .node,.pipes .node { font-size:23px; font-weight:750 }
+.pipes .pipe-data,.pipes .axis,.pipes .node { paint-order:stroke; stroke:var(--paper); stroke-width:5; stroke-linejoin:round }
+.pipes .axis { font-size:17px; fill:#486576; font-weight:650 }
+.pipes .water-motion { animation:flow var(--duration,1.5s) linear infinite }
+.schematic .current-shine { animation:flow var(--duration,1.5s) linear infinite }
+@keyframes flow { to { stroke-dashoffset:var(--travel) } }
+@media(prefers-reduced-motion:reduce) {
+  .pipes .water-motion { animation:none }
+  .schematic .current-shine { display:none }
+}
+@media(min-width:731px) {
+  .viewport { max-height:max(365px,calc(100svh - 160px)) }
+}
+@media(max-width:900px) { .shell { padding:22px 20px 10px } .layout { grid-template-columns:minmax(0,1fr) minmax(242px,280px); gap:12px } .panel { padding:14px } }
+@media(max-width:730px) { .layout { grid-template-columns:minmax(0,1fr) } .readings { grid-template-columns:repeat(4,minmax(0,1fr)) } }
+@media(max-width:600px) {
+  .shell { padding:16px 12px 8px } header { flex-wrap:wrap; gap:9px; margin-bottom:9px } h1 { font-size:clamp(21px,6vw,32px) }
+  .panel { border-radius:13px }
+  .caption { padding:9px 0; font-size:13px; min-height:0 }
+  .readings { grid-template-columns:1fr 1fr } footer { padding:8px 12px 12px }
+  #chen-seal,#chen-seal svg { width:68px; height:74px }
+  .schematic .voltage,.pipes .pipe-data { font-size:24px }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <h1>电桥法测电阻</h1>
+</header>
+<main class="layout">
+  <figure class="stage">
+    <div class="viewport">
+      <svg id="pipes" class="pipes" viewBox="55 0 745 558" role="img" tabindex="0" aria-label="三维电桥。高度表示电势，流束粗细表示电流大小。可拖动或用方向键旋转。" hidden></svg>
+      <svg id="schematic" class="schematic" viewBox="55 0 745 558" role="img" aria-label="惠斯通电桥俯视图。电流线的粗细表示电流大小。"></svg>
+    </div>
+    <figcaption class="caption" id="caption"></figcaption>
+  </figure>
+  <aside class="panel" aria-labelledby="controls-heading">
+    <h2 id="controls-heading">电阻箱</h2>
+    <div class="actions" role="group" aria-label="视图">
+      <button id="switch-view" type="button" aria-controls="schematic pipes">切换 3D</button>
+      <button id="fullscreen" type="button">全屏</button>
+    </div>
+    <div class="setting">
+      <div class="field-label">
+        <label for="r3-slider">调节 R₃</label>
+        <label class="number"><input id="r3-value" type="number" min="25" max="450" step="1" value="90" inputmode="numeric" aria-label="R₃ 阻值，单位欧姆"> Ω</label>
+      </div>
+      <input id="r3-slider" type="range" min="25" max="450" step="1" value="90" aria-valuetext="90 Ω">
+      <div class="range-labels" aria-hidden="true"><span>25 Ω</span><span>450 Ω</span></div>
+      <div class="actions">
+        <button id="bridge" type="button" aria-pressed="false" aria-label="接入电桥">电桥已断开</button>
+        <button id="power" type="button" aria-pressed="true" aria-label="闭合电源开关">开关已闭合</button>
+        <button id="reset" type="button">复位</button>
+      </div>
+    </div>
+    <div class="readings" aria-label="电桥读数">
+      <div><span>A 点电势</span><output id="va"></output></div>
+      <div><span>B 点电势</span><output id="vb"></output></div>
+      <div><span>电势差 U<sub>AB</sub></span><output id="uab"></output></div>
+      <div><span>电流 I<sub>G</sub>（A → B 为正）</span><output id="ig"></output></div>
+    </div>
+    <div class="result" id="result" aria-live="polite"></div>
+  </aside>
+</main>
+</div>
+<footer><span id="chen-seal"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 150" role="img" aria-label="陈字印章"><title>陈字篆书风格印章</title><g fill="none" stroke="#a14235" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 8L130 6L132 142L8 144Z" stroke-width="4.2"/><path d="M13 14L124 13L125 137L14 138Z" stroke-width="1.3"/><g stroke-width="3.8"><path d="M23 127V26H54L23 52H54L23 78H54L23 105H51"/><path d="M93 24V128M69 26L93 48L117 25M70 126L93 105L117 126"/><ellipse cx="93" cy="77" rx="26" ry="28"/><path d="M67 77H119"/></g></g></svg></span></footer>
+<script>
+'use strict';
+
+const supply = 3;
+const r1 = 100;
+const r2 = 200;
+const rx = 300;
+const rg = 100;
+const initialR3 = 90;
+const balanceR3 = r1*rx/r2;
+const snapRadius = 6;
+const epsilon = 1e-9;
+const colors = { top:'#087a71', bottom:'#2c60b5', bridge:'#a04b14', neutral:'#627a85' };
+const $ = id => document.getElementById(id);
+const slider = $('r3-slider');
+const resistance = $('r3-value');
+const schematic = $('schematic');
+const pipes = $('pipes');
+const layout = { left:90, junction:400, right:710, upper:109, lower:326, returnY:438, source:178, switchLeft:547, switchRight:600 };
+const defaultCamera = { yaw:-.13, pitch:1.07 };
+const state = { r3:initialR3, bridge:false, power:true, view:'2d', ...defaultCamera };
+const overhead = { yaw:0, pitch:Math.PI/2, spatial:0 };
+let pose = {...overhead};
+let transitionFrame = 0;
+const clamp = (value,min,max) => Math.min(max,Math.max(min,value));
+const lerp = (a,b,t) => a.map((value,index) => value+(b[index]-value)*t);
+
+function solve() {
+  // 负极为 0 V。负极侧开关断开时，网络各点都与正极等势。
+  const left = supply;
+  const right = state.power ? 0 : supply;
+  const drive = left-right;
+  const g = state.bridge ? 1/rg : 0;
+  const ga = 1/r1 + 1/r2 + g;
+  const gb = 1/state.r3 + 1/rx + g;
+  const det = ga*gb - g*g;
+  const a = right + drive*(gb/r1 + g/state.r3)/det;
+  const b = right + drive*(g/r1 + ga/state.r3)/det;
+  const difference = Math.abs(a-b) < epsilon ? 0 : a-b;
+  return {
+    left,right,a,b,difference,
+    i1:(left-a)/r1, i2:(a-right)/r2, i3:(left-b)/state.r3, ix:(b-right)/rx,
+    ig:difference*g, balanced:state.power && state.bridge && difference === 0
+  };
+}
+
+const volts = (value, digits=3) => value.toFixed(digits).replace(/^-0\.0+$/, (zero) => zero.slice(1))+' V';
+const amps = value => (Math.abs(value) < epsilon ? '0.00' : (1000*value).toFixed(2))+' mA';
+const signed = (value,format) => (value>epsilon?'+':'')+format(value);
+const svgText = (x,y,value,cls,fill='currentColor',anchor='middle') =>
+  `<text x="${x}" y="${y}" class="${cls}" style="fill:${fill}" text-anchor="${anchor}">${value}</text>`;
+const line = (a,b,stroke,width=2,extra='') =>
+  `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" ${extra}/>`;
+const circle = (p,r,fill,stroke='none',width=1) =>
+  `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
+const points = array => array.map(p=>p.join(',')).join(' ');
+const fmtDrop = value => volts(Math.abs(value),2);
+
+function arrow(x,y,angle,color,size=8) {
+  return `<path d="M ${-size} ${-size*.65} L 0 0 L ${-size} ${size*.65}" transform="translate(${x} ${y}) rotate(${angle})" fill="none" stroke="${color}" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+function schematicFlow(from,to,current,color) {
+  if (Math.abs(current)<epsilon) return '';
+  const [start,end] = current>0 ? [from,to] : [to,from];
+  const ma = Math.abs(current)*1000;
+  const width = 2.7+ma*.77;
+  return `<g class="current-band">${line(start,end,color,width)}
+    ${line(start,end,'#fff',Math.min(2.7,width*.24),`class="current-shine" stroke-dasharray="10 54" style="--travel:-64;--duration:${1.15/(.55+ma*.06)}s" opacity=".58"`)}</g>`;
+}
+
+function drawSchematic(m) {
+  const {left,junction,right,upper:topY,lower:bottomY,returnY,source,switchLeft,switchRight} = layout;
+  const arms = [
+    {x:225,y:topY,name:'R₁',value:'100 Ω',drop:m.left-m.a,current:m.i1,color:colors.top,from:left,to:junction},
+    {x:574,y:topY,name:'R₂',value:'200 Ω',drop:m.a-m.right,current:m.i2,color:colors.top,from:junction,to:right},
+    {x:225,y:bottomY,name:'R₃',value:state.r3+' Ω',drop:m.left-m.b,current:m.i3,color:colors.bottom,from:left,to:junction},
+    {x:574,y:bottomY,name:'Rₓ',value:'',drop:m.b-m.right,current:m.ix,color:colors.bottom,from:junction,to:right}
+  ];
+  const circuit = [
+    `<path class="wire" d="M${left} ${returnY}V${topY}H${right}V${returnY}H${switchRight} M${left} ${returnY}H${source-11} M${source+12} ${returnY}H${switchLeft} M${left} ${bottomY}H${right}"/>`,
+    svgText(source,391,'3 V','component'),
+    line([switchLeft,returnY],state.power?[switchRight,returnY]:[switchRight-10,returnY-24],'#263e49',3.5),
+    svgText(source-33,416,'+','node','#506777'),svgText(source+34,422,'−','node','#506777')
+  ];
+  for (const [from,to,current,color] of [
+    [[left,bottomY],[left,topY],m.i1,colors.top],
+    [[right,topY],[right,bottomY],m.i2,colors.top],
+    [[left,returnY],[left,bottomY],m.i1+m.i3,colors.neutral],
+    [[right,bottomY],[right,returnY],m.i2+m.ix,colors.neutral],
+    [[source-11,returnY],[left,returnY],m.i1+m.i3,colors.neutral],
+    [[right,returnY],[switchRight,returnY],m.i2+m.ix,colors.neutral],
+    [[switchRight,returnY],[switchLeft,returnY],m.i2+m.ix,colors.neutral],
+    [[switchLeft,returnY],[source+12,returnY],m.i2+m.ix,colors.neutral]
+  ]) circuit.push(schematicFlow(from,to,current,color));
+  circuit.push(`<path class="wire" d="M${source-11} 416V460 M${source+12} 426V450"/>`,
+    circle([switchLeft,returnY],4,'white','#263e49',2.6),circle([switchRight,returnY],4,'white','#263e49',2.6));
+  for (const arm of arms) {
+    const {x,y,name,value,drop,current,color,from,to} = arm;
+    circuit.push(`<rect class="resistor" x="${x-63}" y="${y-18}" width="126" height="36"/>`,
+      svgText(x,y-42,value ? name+' · '+value : name,'component'),
+      svgText(x,y+42,fmtDrop(drop),'voltage',state.power?color:colors.neutral),
+      schematicFlow([from,y],[to,y],current,color));
+  }
+  const meter = [junction,218];
+  if (state.bridge) {
+    circuit.push(`<path class="wire" d="M${junction} ${topY}V${bottomY}"/>`,
+      schematicFlow([junction,topY],[junction,meter[1]-29],m.ig,colors.bridge),
+      schematicFlow([junction,meter[1]+29],[junction,bottomY],m.ig,colors.bridge));
+  } else {
+    circuit.push('<path class="wire" d="M400 109V159 M400 277V326"/>',
+      circle([400,159],4,'white','#263e49',2.6),circle([400,277],4,'white','#263e49',2.6));
+  }
+  circuit.push(circle(meter,29,'white',state.bridge?'#263e49':'#9cadb5',3),
+    svgText(400,219,'G','component',state.bridge?'#172e3b':colors.neutral),
+    circle([400,topY],6.5,colors.top),circle([400,bottomY],6.5,colors.bottom),
+    svgText(400,topY-26,'A','node',colors.top),svgText(400,bottomY+27,'B','node',colors.bottom));
+  schematic.innerHTML = circuit.join('');
+}
+
+// 共同俯视坐标以电路中心为原点。相机始终瞄准这里，高度以电势表示。
+const heightPerVolt = 94;
+const sceneCenter = [400,247.5];
+const at = (x,y,v) => [x-sceneCenter[0],y-sceneCenter[1],v];
+const scenePoint = ([x,y,v]) => [x,y,(v-supply/2)*heightPerVolt];
+const smooth = (from,to,value) => {
+  const t = clamp((value-from)/(to-from),0,1);
+  return t*t*(3-2*t);
+};
+
+function camera({yaw,pitch,spatial}) {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const center = lerp(sceneCenter,[370,272],spatial);
+  const scale = 1-.32*spatial;
+  const perspective = depth => scale/(1-spatial*depth/2450);
+  function rotated([x,y,v]) {
+    const z = (v-supply/2)*heightPerVolt;
+    const depth = sy*x+cy*y;
+    return [cy*x-sy*y,sp*depth-cp*z,cp*depth+sp*z];
+  }
+  const project = p => {
+    const [x,y,depth] = rotated(p);
+    const size = perspective(depth);
+    return [center[0]+size*x,center[1]+size*y];
+  };
+  project.depth = p => rotated(p)[2];
+  project.size = p => perspective(project.depth(p));
+  return project;
+}
+
+const polygon = (p,fill,extra='') =>
+  `<polygon points="${points(p)}" fill="${fill}" ${extra}/>`;
+const dashGuide = 'stroke-dasharray="4 6"';
+const radialAngles = Array.from({length:14},(_,i)=>i*Math.PI/7);
+
+function tubeGeometry(project,start,end,current,color,{gain=.95,base=4.5,collar=false,openStart=false,openEnd=false}={}) {
+  const s = scenePoint(start), e = scenePoint(end);
+  const [dx,dy,dz] = e.map((value,i)=>value-s[i]);
+  const horizontal = Math.hypot(dx,dy);
+  const length = Math.hypot(horizontal,dz);
+  const side = horizontal ? [-dy/horizontal,dx/horizontal,0] : [1,0,0];
+  const normal = horizontal ? [-dx*dz/(horizontal*length),-dy*dz/(horizontal*length),horizontal/length] : [0,1,0];
+  const fan = radialAngles.map(t=>side.map((value,i)=>value*Math.cos(t)+normal[i]*Math.sin(t)));
+  const milliamp = Math.abs(current)*1000;
+  const water = milliamp>epsilon ? 1.5+Math.min(16,gain*milliamp) : 0;
+  const radius = base+water;
+  const rings = (p,r) => fan.map(n=>p.map((value,i)=>value+r*n[i]/(i===2?heightPerVolt:1)));
+  const middle = lerp(start,end,.5);
+  function surface(r,kind) {
+    const a = rings(start,r), b = rings(end,r);
+    const centerDepth = project.depth(middle);
+    return fan.map((n,i)=>{
+      const j = (i+1)%fan.length;
+      const mid = lerp(lerp(a[i],a[j],.5),lerp(b[i],b[j],.5),.5);
+      const depth = project.depth(mid);
+      if ((kind==='back') === (depth>centerDepth)) return '';
+      const light = clamp(.48+.24*(n[2]+fan[j][2])-.11*(n[0]+fan[j][0]),0,1);
+      const shade = kind==='water' ? color : kind==='front' ? '#fff' : '#456573';
+      const over = light>.56 ? '#ffffff' : '#102a38';
+      const mix = `color-mix(in srgb,${shade},${over} ${Math.round(10+26*Math.abs(light-.56))}%)`;
+      return polygon([a[i],a[j],b[j],b[i]].map(project),mix,
+        kind==='water' ? '' : `opacity="${kind==='front'? .15+light*.2 : .30}"`);
+    }).join('');
+  }
+  function rim(center,isOpen) {
+    const outer = rings(center,radius+1.05).map(project);
+    const inner = rings(center,Math.max(1.8,radius-1.7)).map(project);
+    const loop = ring => 'M'+ring.map(p=>p.join(',')).join('L')+'Z';
+    return `${isOpen?polygon(inner,'#495f6b'):''}<path d="${loop(outer)+loop(inner)}" fill="#9fb5be" stroke="#587888" stroke-width=".7" fill-rule="evenodd"/>`;
+  }
+  let movement = '';
+  if (water) {
+    const [from,to] = (current>0 ? [start,end] : [end,start]).map(project);
+    const displayLength = Math.hypot(to[0]-from[0],to[1]-from[1]);
+    if (displayLength>12) {
+      const period = Math.min(42,18+water*1.4);
+      const duration = 1.25/(.73+milliamp*.057);
+      const delay = -(performance.now()/1000%duration);
+      const crest = lerp(from,to,.57);
+      const angle = Math.atan2(to[1]-from[1],to[0]-from[0])*180/Math.PI;
+      movement = line(from,to,'#e0ffff',Math.min(3.5,water*.55)*project.size(middle),
+        `class="water-motion" stroke-dasharray="${period*.32} ${period*.68}" style="--travel:${-period};--duration:${duration}s;animation-delay:${delay}s"`) +
+        (displayLength>61 && water>2 ? arrow(...crest,angle,'#f2ffff',Math.min(8,water*.65)) : '');
+    }
+  }
+  const firstRim = collar||openStart ? rim(start,openStart) : '';
+  const lastRim = collar||openEnd ? rim(end,openEnd) : '';
+  const farFirst = project.depth(start)<project.depth(end);
+  return {
+    depth:project.depth(middle), radius,
+    markup:(farFirst?firstRim:lastRim)+surface(radius,'back')+
+      (water ? surface(water,'water') : '')+movement+surface(radius,'front')+
+      (farFirst?lastRim:firstRim)
+  };
+}
+
+function heightRuler(m) {
+  const x=750;
+  const y=v=>385-(v-1)*128;
+  const markings = [svgText(x,94,'电势 / V','axis','#486576'),line([x,y(1)],[x,y(3)],'#879da6',1.6)];
+  for (const value of [1,2,3]) {
+    markings.push(line([x-4,y(value)],[x+4,y(value)],'#879da6',1.4));
+  }
+  markings.push(svgText(x,y(3)-16,'3','axis','#486576'),svgText(x,y(1)+16,'1','axis','#486576'));
+  for (const [point,name,color,direction] of [[m.a,'A',colors.top,-1],[m.b,'B',colors.bottom,1]]) {
+    const end=x+14*direction;
+    markings.push(line([x,y(point)],[end,y(point)],color,2.8),circle([end,y(point)],3.6,color),
+      svgText(end+7*direction,y(point),name,'node',color,direction<0?'end':'start'));
+  }
+  return `<g class="potential-ruler">${markings.join('')}</g>`;
+}
+
+function drawPipes(m,view) {
+  const project = camera(view);
+  const {left,junction,right,upper,lower,returnY,source,switchLeft,switchRight} = layout;
+  const a = at(junction,upper,m.a), b = at(junction,lower,m.b);
+  const ground = [[left-11,upper-18],[right+11,upper-18],[right+11,returnY+12],[left-11,returnY+12]];
+  const base = [];
+  const groundAlpha = smooth(.16,.60,view.spatial);
+  if (groundAlpha>0) {
+    const tiles = [];
+    for (let i=0;i<ground.length;i++) {
+      const j=(i+1)%ground.length;
+      tiles.push({depth:(project.depth(at(...ground[i],0))+project.depth(at(...ground[j],0)))/2,
+        face:polygon([at(...ground[i],0),at(...ground[j],0),at(...ground[j],-.075),at(...ground[i],-.075)].map(project),
+          i%2?'#c4d3d2':'#d2dfdb')});
+    }
+    tiles.sort((a,b)=>a.depth-b.depth);
+    const grid = [];
+    for (let x=left+80;x<right;x+=90) grid.push(line(project(at(x,ground[0][1],0)),project(at(x,ground[2][1],0)),'#cbdcd8',1));
+    for (let y=upper+52;y<returnY;y+=65) grid.push(line(project(at(ground[0][0],y,0)),project(at(ground[1][0],y,0)),'#cbdcd8',1));
+    base.push(`<g opacity="${groundAlpha}">${tiles.map(tile=>tile.face).join('')}${polygon(ground.map(p=>project(at(...p,0))),'#e8f0ec')}${grid.join('')}</g>`);
+  }
+
+  const referenceAlpha = smooth(.40,.92,view.spatial);
+  const comparisonX = junction+37;
+  const aLevel = at(comparisonX,upper,m.a), bLevel = at(comparisonX,lower,m.a), bHeight = at(comparisonX,lower,m.b);
+  const levelColor = m.difference===0?'#168674':'#387e83';
+  if (referenceAlpha>0 && state.power) {
+    const plane = [[junction-26,upper-15],[junction+61,upper-15],[junction+61,lower+16],[junction-26,lower+16]];
+    base.push(`<g opacity="${referenceAlpha}">${polygon(plane.map(p=>project(at(...p,m.a))),'#72b9b3','fill-opacity=".23"')}
+      ${line(project(at(junction,upper,0)),project(a),'#81969e',1.2,dashGuide)}
+      ${line(project(at(junction,lower,0)),project(b),'#81969e',1.2,dashGuide)}</g>`);
+  }
+
+  const pieces = [];
+  const pipePoints = [];
+  function drawTube(start,end,current,color,options) {
+    pieces.push(tubeGeometry(project,start,end,current,color,options));
+    return pieces[pieces.length-1].radius;
+  }
+  function reservePipe(start,end,radius) {
+    for (let i=0;i<=12;i++) {
+      const p=lerp(start,end,i/12);
+      pipePoints.push([...project(p),radius*project.size(p)]);
+    }
+  }
+  const supplyTop=at(source,returnY,supply), supplyBase=at(source,returnY,0);
+  const rightSwitch=at(switchRight,returnY,m.right), leftSwitch=at(switchLeft,returnY,0);
+  for (const [start,end,current,color] of [
+    [at(left,upper,m.left),at(left,lower,m.left),-m.i1,colors.top],
+    [at(left,lower,m.left),at(left,returnY,m.left),-(m.i1+m.i3),colors.neutral],
+    [at(right,upper,m.right),at(right,lower,m.right),m.i2,colors.top],
+    [at(right,lower,m.right),at(right,returnY,m.right),m.i2+m.ix,colors.neutral],
+    [at(left,returnY,m.left),supplyTop,-(m.i1+m.i3),colors.neutral],
+    [supplyBase,leftSwitch,-(m.i2+m.ix),colors.neutral],
+    [rightSwitch,at(right,returnY,m.right),-(m.i2+m.ix),colors.neutral]
+  ]) drawTube(start,end,current,color,{base:2.35,gain:.23});
+  if (state.power) drawTube(leftSwitch,rightSwitch,-(m.i2+m.ix),colors.neutral,{base:2.35,gain:.23});
+  else {
+    drawTube(leftSwitch,at(switchLeft+41,returnY-24,0),0,colors.neutral,{base:2.8,openEnd:true});
+    pieces.push({depth:project.depth(rightSwitch),markup:circle(project(rightSwitch),4,'#e8efef','#627a85',1.4)});
+  }
+  const pumpRadius=drawTube(supplyBase,supplyTop,m.i1+m.i3,'#527986',{base:6.6,gain:.29,collar:true});
+  reservePipe(supplyBase,supplyTop,pumpRadius);
+
+  const armLabels = [];
+  for (const [start,end,midX,row,name,current,color] of [
+    [at(left,upper,m.left),a,225,upper,'R₁',m.i1,colors.top],
+    [a,at(right,upper,m.right),574,upper,'R₂',m.i2,colors.top],
+    [at(left,lower,m.left),b,225,lower,'R₃',m.i3,colors.bottom],
+    [b,at(right,lower,m.right),574,lower,'Rₓ',m.ix,colors.bottom]
+  ]) {
+    const first = at(midX-63,row,start[2]), last = at(midX+63,row,end[2]);
+    drawTube(start,first,current,color,{base:2.25,gain:.36});
+    drawTube(last,end,current,color,{base:2.25,gain:.36});
+    const radius=drawTube(first,last,current,color,{collar:true});
+    reservePipe(first,last,radius);
+    armLabels.push({anchor:project(lerp(first,last,.5)),clearance:22+radius,
+      text:name+'  '+fmtDrop(start[2]-end[2]),color});
+  }
+  if (state.bridge) {
+    drawTube(a,b,m.ig,colors.bridge,{base:6.4,gain:1.58,collar:true});
+  } else {
+    drawTube(a,at(junction,159,m.a),0,colors.neutral,{base:5.2,openEnd:true});
+    drawTube(at(junction,277,m.b),b,0,colors.neutral,{base:5.2,openStart:true});
+  }
+  pieces.sort((a,b)=>a.depth-b.depth);
+
+  const labels = [], occupied = [];
+  if (referenceAlpha>0) {
+    if (state.power) {
+      labels.push(line(project(aLevel),project(bLevel),levelColor,1.5,dashGuide));
+      if (m.difference!==0) {
+        const [u,w]=project(bLevel), [x,y]=project(bHeight);
+        labels.push(line([u,w],[x,y],levelColor,2),line([u-4,w],[u+4,w],levelColor,1.8),
+          line([x-4,y],[x+4,y],levelColor,1.8));
+      }
+    }
+    for (const [p,name,color,dy] of [[a,'A',colors.top,-23],[b,'B',colors.bottom,23]]) {
+      const [x,y]=project(p);
+      labels.push(circle([x,y],6,color,'#fff',1.6),svgText(x,y+dy,name,'node',color));
+      occupied.push([x,y,7],[x,y+dy,12]);
+    }
+    for (const {anchor:[x,y],clearance,text,color} of armLabels) {
+      const offsets=[[0,-clearance],[0,clearance],[0,-clearance-23],[0,clearance+23],[-60,-clearance],[60,-clearance],[-60,clearance],[60,clearance]];
+      const candidates=offsets.map(([dx,dy])=>[clamp(x+dx,62,654),clamp(y+dy,19,510)]);
+      const avoidsLabels=([u,v])=>occupied.every(([s,t,w])=>Math.abs(u-s)>51+w || Math.abs(v-t)>27);
+      const avoidsPipes=([u,v])=>pipePoints.every(([s,t,r])=>Math.abs(u-s)>52+r || Math.abs(v-t)>12+r);
+      const position=candidates.find(p=>avoidsLabels(p)&&avoidsPipes(p)) ?? candidates.find(avoidsLabels) ?? candidates[0];
+      occupied.push([...position,51]);
+      labels.push(svgText(...position,text,'pipe-data',color));
+    }
+    const [px,py]=project(supplyBase);
+    labels.push(svgText(clamp(px,24,680),clamp(py+21,24,515),'0 V','axis','#486576'),heightRuler(m));
+  }
+  pipes.innerHTML = base.join('')+pieces.map(part=>part.markup).join('')+`<g opacity="${referenceAlpha}">${labels.join('')}</g>`;
+}
+
+function updateReadings(m) {
+  $('va').textContent = volts(m.a);
+  $('vb').textContent = volts(m.b);
+  $('uab').textContent = signed(m.difference,volts);
+  $('ig').textContent = signed(m.ig,amps);
+  const caption = $('caption');
+  const result = $('result');
+  let message = '';
+  let formula = '调节 R₃，使灵敏电流计 G 的读数为零。';
+  if (!state.power) {
+    message = '<strong>电源开关断开。</strong> 各支路电流均为零。';
+    formula = '闭合电源开关后测量。';
+  } else if (!state.bridge) {
+    formula = '接入电桥，通过 G 的读数判断是否平衡。';
+  } else if (m.balanced) {
+    message = `<strong>A、B 等势，电桥无电流。</strong> 上支路 ${amps(m.i1)}，下支路 ${amps(m.i3)}。`;
+    formula = 'U<sub>R₁</sub> = U<sub>R₃</sub>，U<sub>R₂</sub> = U<sub>Rₓ</sub><br><strong>Rₓ = (R₂ / R₁) × R₃</strong>';
+  } else {
+    const from = m.ig > 0 ? 'A' : 'B';
+    const to = m.ig > 0 ? 'B' : 'A';
+    message = `<strong data-tone="flow">${from} 点电势较高。</strong> 电桥电流从 ${from} 流向 ${to}。`;
+  }
+  caption.innerHTML = message;
+  caption.hidden = pose.spatial>0 || state.view==='3d' || !message;
+  if (result.innerHTML !== formula) result.innerHTML = formula;
+}
+
+function renderPose(model = solve()) {
+  const showSchematic = pose.spatial<.25;
+  const showPipes = pose.spatial>0 || state.view==='3d';
+  schematic.toggleAttribute('hidden',!showSchematic);
+  pipes.toggleAttribute('hidden',!showPipes);
+  schematic.style.opacity = 1-smooth(0,.25,pose.spatial);
+  pipes.style.opacity = smooth(0,.23,pose.spatial);
+  pipes.tabIndex = pose.spatial===1 && state.view==='3d' ? 0 : -1;
+  if (showPipes) drawPipes(model,pose);
+}
+
+function render() {
+  const model = solve();
+  drawSchematic(model);
+  renderPose(model);
+  updateReadings(model);
+  $('bridge').textContent = state.bridge?'电桥已接入':'电桥已断开';
+  $('power').textContent = state.power?'开关已闭合':'开关已断开';
+  $('bridge').setAttribute('aria-pressed',state.bridge);
+  $('power').setAttribute('aria-pressed',state.power);
+}
+
+function setResistance(value, syncNumber=true) {
+  state.r3 = clamp(Math.round(value),Number(slider.min),Number(slider.max));
+  slider.value = state.r3;
+  slider.setAttribute('aria-valuetext',state.r3+' Ω');
+  if (syncNumber) resistance.value = state.r3;
+  render();
+}
+
+const viewToggle = $('switch-view');
+function switchView() {
+  const enter3D = state.view==='2d';
+  state.view = enter3D ? '3d' : '2d';
+  if (enter3D) Object.assign(state,defaultCamera);
+  viewToggle.textContent = enter3D ? '切换 2D' : '切换 3D';
+  $('caption').hidden = true;
+  animateView();
+}
+
+function animateView() {
+  cancelAnimationFrame(transitionFrame);
+  const target = state.view==='3d' ? {yaw:state.yaw,pitch:state.pitch,spatial:1} : overhead;
+  const from = {...pose};
+  const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 :
+    1550*Math.max(.24,Math.abs(target.spatial-from.spatial));
+  const start = performance.now();
+  function advance(now) {
+    const progress = duration ? clamp((now-start)/duration,0,1) : 1;
+    if (progress===1) {
+      pose = {...target};
+      transitionFrame = 0;
+      renderPose();
+      updateReadings(solve());
+      return;
+    }
+    pose = transitionPose(from,target,progress);
+    renderPose();
+    transitionFrame = requestAnimationFrame(advance);
+  }
+  if (duration) transitionFrame = requestAnimationFrame(advance);
+  else advance(start);
+}
+
+function transitionPose(from,target,progress) {
+  let turn = Math.atan2(Math.sin(target.yaw-from.yaw),Math.cos(target.yaw-from.yaw));
+  // 回到俯视前先转正电路，避免斜着升高时扫出画面。
+  if (target.spatial===0 && Math.abs(turn)>.16) {
+    const alignTime = Math.min(.48,Math.abs(turn)/Math.PI*.48);
+    if (progress<alignTime) return {...from,yaw:from.yaw+turn*smooth(0,alignTime,progress)};
+    from = {...from,yaw:target.yaw};
+    turn = 0;
+    progress = (progress-alignTime)/(1-alignTime);
+  }
+  const t = smooth(0,1,progress);
+  const yaw = from.yaw+t*turn;
+  return {yaw,pitch:from.pitch+t*(target.pitch-from.pitch),spatial:from.spatial+t*(target.spatial-from.spatial)};
+}
+
+function turn(yaw,pitch=0) {
+  if (transitionFrame || state.view!=='3d') return;
+  state.yaw = (state.yaw-yaw)%(2*Math.PI);
+  state.pitch = clamp(state.pitch+pitch,.16,1.12);
+  pose = {yaw:state.yaw,pitch:state.pitch,spatial:1};
+  renderPose();
+}
+
+viewToggle.addEventListener('click',switchView);
+let sliderPointer = null;
+slider.addEventListener('pointerdown',event=>{
+  if (event.isPrimary && event.button===0) sliderPointer = event.pointerId;
+});
+function finishSliderDrag(event) {
+  if (event.pointerId===sliderPointer) sliderPointer = null;
+}
+window.addEventListener('pointerup',finishSliderDrag);
+window.addEventListener('pointercancel',finishSliderDrag);
+slider.addEventListener('input',()=>{
+  const value = Number(slider.value);
+  const nearBalance = state.power && sliderPointer!==null && Math.abs(value-balanceR3)<=snapRadius;
+  setResistance(nearBalance ? balanceR3 : value);
+});
+resistance.addEventListener('input',()=>{
+  const value = resistance.valueAsNumber;
+  if (value >= Number(slider.min) && value <= Number(slider.max)) setResistance(value,false);
+});
+resistance.addEventListener('change',()=>setResistance(Number.isFinite(resistance.valueAsNumber)?resistance.valueAsNumber:state.r3));
+resistance.addEventListener('keydown',event=>{ if (event.key==='Enter') resistance.blur(); });
+$('bridge').addEventListener('click',()=>{ state.bridge = !state.bridge; render(); });
+$('power').addEventListener('click',()=>{ state.power = !state.power; render(); });
+$('reset').addEventListener('click',()=>{
+  Object.assign(state,{bridge:false,power:true,...defaultCamera});
+  if (state.view==='3d') {
+    if (transitionFrame) animateView();
+    else pose = {...defaultCamera,spatial:1};
+  }
+  setResistance(initialR3);
+});
+pipes.addEventListener('keydown',event=>{
+  const step = Math.PI/12;
+  const direction = {ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step/2],ArrowDown:[0,step/2]}[event.key];
+  if (!direction) return;
+  event.preventDefault();
+  turn(...direction);
+});
+
+const fullscreen = $('fullscreen');
+const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+function updateFullscreen() {
+  fullscreen.textContent = fullscreenElement()?'退出全屏':'全屏';
+}
+fullscreen.addEventListener('click',async()=>{
+  const root = document.documentElement;
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  const enter = root.requestFullscreen || root.webkitRequestFullscreen;
+  const exiting = Boolean(fullscreenElement());
+  try {
+    if (exiting) await exit?.call(document);
+    else if (enter) await enter.call(root);
+    else fullscreen.textContent = '此浏览器不支持全屏';
+  } catch {
+    fullscreen.textContent = exiting?'无法退出全屏':'无法进入全屏';
+  }
+});
+document.addEventListener('fullscreenchange',updateFullscreen);
+document.addEventListener('webkitfullscreenchange',updateFullscreen);
+
+let drag;
+pipes.addEventListener('pointerdown',event=>{
+  if (!event.isPrimary || event.button!==0 || transitionFrame || state.view!=='3d') return;
+  event.preventDefault();
+  pipes.focus({preventScroll:true});
+  drag = [event.clientX,event.clientY];
+  pipes.setPointerCapture(event.pointerId);
+});
+pipes.addEventListener('pointermove',event=>{
+  if (!drag || !event.isPrimary) return;
+  const next = [event.clientX,event.clientY];
+  turn((next[0]-drag[0])*.009,(next[1]-drag[1])*.005);
+  drag = next;
+});
+pipes.addEventListener('lostpointercapture',()=>{ drag = undefined; });
+render();
+</script>
+</body>
+</html>

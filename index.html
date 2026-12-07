@@ -1,288 +1,78 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="陈老师课堂：60 个可调参数的高中物理交互动画。先猜，再拖，最后解释。">
-<meta name="theme-color" content="#F4EFE3">
-<title>物理，可以被看见。 · 陈老师课堂</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%229%22%20fill%3D%22%23a62a23%22/%3E%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%2252%22%20height%3D%2252%22%20rx%3D%225%22%20fill%3D%22none%22%20stroke%3D%22%23fff4df%22%20stroke-width%3D%221.5%22/%3E%3Cpath%20d%3D%22M16%2015l-3%2016%20M15%2024h15%20M22%2013v39%20M12%2041l18-9%20M38%2013l-8%2017%20M35%2022h18l-2%2025q-1%205-7%204%20M42%2022q-3%2012-11%2019%20M48%2022q-4%2018-14%2027%22%20fill%3D%22none%22%20stroke%3D%22%23fff4df%22%20stroke-width%3D%223.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/annual.css">
-<script src="data/manifest.js" defer></script>
-<script src="js/annual.js" defer></script>
+  <meta charset="utf-8">
+  <link rel="icon" href="assets/icons/favicon.ico?v=3" sizes="16x16 32x32 48x48">
+  <link rel="shortcut icon" href="assets/icons/favicon.ico?v=3">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png?v=3">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=3">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="陈老师课堂 · 高中物理动画与课堂工具。">
+  <title>陈老师课堂</title>
+  <link rel="stylesheet" href="assets/css/topic-scene-motion.css">
+  <link rel="stylesheet" href="assets/css/portrait-home.css">
+  <script src="assets/js/topic-scene-motion.js" defer></script>
+  <script src="assets/js/topic-prism-scene.js" defer></script>
+  <script src="assets/js/home-background.js" defer></script>
+  <script src="assets/js/portrait-home.js" defer></script>
 </head>
-<body class="annual">
-<a class="sr-only" href="#questions">跳到正文</a>
-
-<header class="topbar">
-  <div class="topbar-in wrap">
-    <a class="brand" href="index.html" aria-label="陈老师课堂首页">
-      <span class="brand-square" aria-hidden="true"></span>
-      <span class="brand-name">陈老师课堂</span>
-      <span class="brand-sub">物理年鉴 / Physics Annual</span>
-    </a>
-    <p class="topbar-meta">宜兴一中 · 高中物理</p>
-    <p class="topbar-issue">第 07 辑 / 2019—2026</p>
-    <nav data-nav aria-label="页面导航">
-      <a href="#questions">三个问题</a>
-      <a href="#chapters">六个章节</a>
-      <a href="#people">人物</a>
-      <a class="nav-lib" href="library.html">动画库 ↗</a>
-    </nav>
-  </div>
-</header>
-
-<main>
-  <!-- 封面 -->
-  <section class="cover" aria-labelledby="hero-title">
-    <div class="cover-inner wrap">
-      <div class="cover-grid">
-        <div class="cover-copy">
-          <p class="eyebrow"><b>卷首</b> PREFACE / 2026</p>
-          <h1 id="hero-title"><span class="line">物理，</span><span class="line">可以被</span><span class="line"><em>看见</em>。</span></h1>
-          <p class="cover-lede">每一个动画都能改参数。先让学生猜结果，再拖滑块，最后用屏幕上的图解释刚才发生了什么。</p>
-          <div class="cover-actions">
-            <a class="btn-main" href="library.html"><span>打开动画库</span><i aria-hidden="true">↗</i></a>
-            <a class="text-link" href="#questions">先看三个问题 <span aria-hidden="true">↓</span></a>
-          </div>
-          <dl class="cover-facts">
-            <div><dt>个动画 / WORKS</dt><dd data-total>60</dd></div>
-            <div><dt>个章节 / CHAPTERS</dt><dd>06</dd></div>
-            <div><dt>位人物 / LIVES</dt><dd>07</dd></div>
-          </dl>
-        </div>
-
-        <div class="cover-art">
-          <span class="plate-ghost" aria-hidden="true">01</span>
-          <figure class="plate">
-            <div class="plate-head"><span><b>图版 01</b> / 光学</span><span>图 4.1</span></div>
-            <div class="plate-shot">
-              <img src="assets/thumbnails/673c768af2d037a78d76f657.webp" alt="白光双缝干涉的彩色条纹动画画面：双缝装置、彩色条纹与相对光强曲线" width="800" height="450">
+<body>
+  <div class="site">
+    <header class="shell mast">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>陈老师课堂</a>
+      <nav aria-label="网站导航">
+        <a href="assets/modules/physics-board.html">物理白板</a>
+        <a href="assets/modules/question-bank.html">组卷系统</a>
+        <div class="contact" id="contact">
+          <button type="button" id="contact-button" aria-expanded="false" aria-controls="contact-panel">联系我</button>
+          <div class="contact-panel" id="contact-panel" hidden>
+            <div class="contact-codes">
+              <figure><img src="assets/wechat-qr.jpg" alt="陈老师的微信二维码"><figcaption>微信</figcaption></figure>
+              <figure><img src="assets/wechat-group-qr.png" alt="物理视界交流群二维码"><figcaption>交流群</figcaption></figure>
             </div>
-            <figcaption>
-              <b>白光双缝干涉的彩色条纹</b>
-              <span>拖动缝间距，条纹会跟着变宽变窄。</span>
-            </figcaption>
-          </figure>
-        </div>
-      </div>
-
-      <nav class="cover-contents" aria-label="本期目录">
-        <a href="#questions"><b>01</b><span>三个问题</span><i aria-hidden="true">↓</i></a>
-        <a href="#chapters"><b>02</b><span>六个章节</span><i aria-hidden="true">↓</i></a>
-        <a href="#people"><b>03</b><span>人物</span><i aria-hidden="true">↓</i></a>
-        <a class="is-lib" href="library.html"><b>04</b><span>动画库</span><i aria-hidden="true">↗</i></a>
-      </nav>
-    </div>
-  </section>
-
-  <!-- 三个问题：点击切换大图 -->
-  <section class="questions wrap" id="questions">
-    <div class="sec-head reveal">
-      <div>
-        <p class="sec-no">01 / 先回答三个问题</p>
-        <h2 class="sec-title">先猜，再拖。</h2>
-      </div>
-      <p class="sec-aside">点左边的题目，右边会换画面<br>先让学生猜，再打开实验</p>
-    </div>
-
-    <div class="q-layout reveal d1">
-      <div class="q-tabs" role="tablist" aria-label="三个问题" aria-orientation="vertical">
-        <button class="q-tab is-active" role="tab" id="q-tab-0" aria-selected="true" aria-controls="q-panel" tabindex="0"
-          data-title="等时圆" data-desc="沿不同弦下滑，为什么同时到达？" data-meta="力学 / 图 1.27"
-          data-src="assets/thumbnails/40403f2dfa0e76a742d26c41.webp"
-          data-href="animations/mechanics/等时圆：沿不同弦下滑为何同时到达.html"
-          data-alt="等时圆动画画面：圆上不同弦的滑道与实时计时"
-          data-params="弦的倾角|圆半径">
-          <span class="q-no">Q.01</span>
-          <span class="q-text">三条长短不一的滑道同时放手，<br>哪一颗球先滑到底？</span>
-          <span class="q-meta">力学　／　图 1.27</span>
-        </button>
-        <button class="q-tab" role="tab" id="q-tab-1" aria-selected="false" aria-controls="q-panel" tabindex="-1"
-          data-title="马吕斯定律" data-desc="两片偏振片转成垂直，光会一点都不剩吗？" data-meta="光学 / 图 4.2"
-          data-src="assets/thumbnails/802ac0ce23904da00965ae05.webp"
-          data-href="animations/optics/马吕斯定律：偏振片夹角与透射光强.html"
-          data-alt="马吕斯定律动画画面：两片偏振片与透射光强"
-          data-params="偏振片夹角|透射光强">
-          <span class="q-no">Q.02</span>
-          <span class="q-text">把两片偏振片慢慢转成垂直，<br>光会一点都不剩吗？</span>
-          <span class="q-meta">光学　／　图 4.2</span>
-        </button>
-        <button class="q-tab" role="tab" id="q-tab-2" aria-selected="false" aria-controls="q-panel" tabindex="-1"
-          data-title="光电效应实验" data-desc="把灯调亮一倍，飞出来的电子会跑得更快吗？" data-meta="近代物理 / 图 5.2"
-          data-src="assets/thumbnails/dd054ab1ec9f760a5db6424f.webp"
-          data-href="animations/modern/光电效应实验：截止频率与遏止电压.html"
-          data-alt="光电效应实验动画画面：光强、频率与遏止电压"
-          data-params="光强|频率|遏止电压">
-          <span class="q-no">Q.03</span>
-          <span class="q-text">把灯调亮一倍，<br>飞出来的电子会跑得更快吗？</span>
-          <span class="q-meta">近代物理　／　图 5.2</span>
-        </button>
-      </div>
-
-      <div class="q-stage" id="q-panel" role="tabpanel" aria-labelledby="q-tab-0" tabindex="0">
-        <div class="q-stage-head"><span><b id="q-count">Q.01 / 03</b></span><span id="q-meta">力学 / 图 1.27</span></div>
-        <div class="q-frame" id="q-frame">
-          <img id="q-image" src="assets/thumbnails/40403f2dfa0e76a742d26c41.webp" alt="等时圆动画画面：圆上不同弦的滑道与实时计时" width="800" height="450">
-        </div>
-        <div class="q-stage-foot">
-          <div>
-            <b id="q-title">等时圆</b>
-            <span id="q-desc">沿不同弦下滑，为什么同时到达？</span>
           </div>
-          <a class="text-link" id="q-link" href="animations/mechanics/等时圆：沿不同弦下滑为何同时到达.html" target="_blank" rel="noopener noreferrer">打开这个实验 <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="q-params" id="q-params"><span>弦的倾角</span><span>圆半径</span></div>
-        <div class="q-progress" aria-hidden="true"><i id="q-progress"></i></div>
-      </div>
-    </div>
-
-    <p class="q-foot reveal d2">猜错比猜对更有用。<a class="text-link" href="library.html">去动画库挑一个 <span aria-hidden="true">↗</span></a></p>
-  </section>
-
-  <!-- 六个章节：章节墙 -->
-  <section class="chapters wrap" id="chapters">
-    <div class="sec-head reveal">
-      <div>
-        <p class="sec-no">02 / 六个章节</p>
-        <h2 class="sec-title">按章节翻阅</h2>
-      </div>
-      <p class="sec-aside">按高中物理教材编排<br>共 <span data-total>60</span> 个可调参数的动画</p>
-    </div>
-
-    <div class="ch-wall reveal d1">
-      <a class="ch ch--mech" href="library.html#mechanics">
-        <span class="ch-head"><span class="ch-no">01 / MECHANICS</span><span class="ch-cnt"><b data-count="mechanics">30</b>个动画</span></span>
-        <span class="ch-name">力学<em>Mechanics</em></span>
-        <span class="ch-rep">等时圆 · 传送带 · 卫星变轨</span>
-        <span class="ch-shots">
-          <img src="assets/thumbnails/40403f2dfa0e76a742d26c41.webp" alt="等时圆动画画面" loading="lazy">
-          <img src="assets/thumbnails/42f481c2c19169ad9bb17b03.webp" alt="卫星变轨与空间站对接动画画面" loading="lazy">
-        </span>
-      </a>
-
-      <a class="ch ch--em" href="library.html#electromagnetism">
-        <span class="ch-head"><span class="ch-no">02 / ELECTROMAGNETISM</span><span class="ch-cnt"><b data-count="electromagnetism">20</b>个动画</span></span>
-        <span class="ch-name">电磁学<em>Electromagnetism</em></span>
-        <span class="ch-rep">回旋加速器 · 示波器 · 交流电</span>
-        <span class="ch-shots">
-          <img src="assets/thumbnails/490006d7c23256539ff628c7.webp" alt="回旋加速器动画画面" loading="lazy">
-          <img src="assets/thumbnails/01c2e72dfee6d59fff71a949.webp" alt="交流发电机动画画面" loading="lazy">
-        </span>
-      </a>
-
-      <a class="ch ch--thermal" href="library.html#thermal">
-        <span class="ch-head"><span class="ch-no">03 / THERMAL</span><span class="ch-cnt"><b data-count="thermal">4</b>个动画</span></span>
-        <span class="ch-name">热学<em>Thermal</em></span>
-        <span class="ch-rep">油膜法 · 分子碰壁 · 热平衡</span>
-        <span class="ch-shots ch-shots--one">
-          <img src="assets/thumbnails/6a3deb0acedee2fb31043cc1.webp" alt="气体压强的微观解释动画画面" loading="lazy">
-        </span>
-      </a>
-
-      <a class="ch ch--optics" href="library.html#optics">
-        <span class="ch-head"><span class="ch-no">04 / OPTICS</span><span class="ch-cnt"><b data-count="optics">2</b>个动画</span></span>
-        <span class="ch-name">光学<em>Optics</em></span>
-        <span class="ch-rep">双缝干涉 · 马吕斯定律</span>
-        <span class="ch-shots">
-          <img src="assets/thumbnails/673c768af2d037a78d76f657.webp" alt="白光双缝干涉的彩色条纹动画画面" loading="lazy">
-          <img src="assets/thumbnails/802ac0ce23904da00965ae05.webp" alt="马吕斯定律动画画面" loading="lazy">
-        </span>
-      </a>
-
-      <a class="ch ch--modern" href="library.html#modern">
-        <span class="ch-head"><span class="ch-no">05 / MODERN</span><span class="ch-cnt"><b data-count="modern">3</b>个动画</span></span>
-        <span class="ch-name">近代物理<em>Modern Physics</em></span>
-        <span class="ch-rep">光电效应 · 三种射线 · 结合能</span>
-        <span class="ch-shots ch-shots--one">
-          <img src="assets/thumbnails/dd054ab1ec9f760a5db6424f.webp" alt="光电效应实验动画画面" loading="lazy">
-        </span>
-      </a>
-
-      <a class="ch ch--tools" href="library.html#others">
-        <span class="ch-head"><span class="ch-no">06 / TOOLS</span><span class="ch-cnt"><b data-count="others">1</b>项</span></span>
-        <span class="ch-name">其他与工具<em>Tools</em></span>
-        <span class="ch-rep">物理白板 · 组卷系统</span>
-        <span class="ch-tools">
-          <span class="ch-tool-line">物理白板 <i aria-hidden="true">↗</i></span>
-          <span class="ch-tool-line">高中物理组卷系统 <i aria-hidden="true">↗</i></span>
-        </span>
-      </a>
-
-      <a class="ch ch--cta" href="library.html">
-        <span class="ch-no">04 / LIBRARY</span>
-        <span class="cta-title">动画库</span>
-        <span class="cta-sub">60 个可调参数的动画，按章节检索。点开就能拖。</span>
-        <span class="cta-go">进入动画库 <i aria-hidden="true">↗</i></span>
-      </a>
-    </div>
-  </section>
-
-  <!-- 人物 -->
-  <section class="people wrap" id="people">
-    <div class="people-layout reveal">
-      <div class="people-quote">
-        <p class="sec-no">03 / 人物</p>
-        <h2>他们把看不见的，<br>变成了能算的。</h2>
-        <p>上排四位中国物理学家。照片来自 Wikimedia Commons，公有领域或 CC 授权；下排是课本里绕不开的三个名字。</p>
-        <a class="text-link" href="library.html">去动画库看看 <span aria-hidden="true">↗</span></a>
-      </div>
-      <div class="people-grid">
-        <figure class="p"><img src="assets/portraits/qian.jpg" alt="钱学森肖像" loading="lazy"><figcaption><span>N.01</span><b>钱学森</b><i>1911—2009　中国航天事业奠基人</i></figcaption></figure>
-        <figure class="p"><img src="assets/portraits/yang.jpg" alt="杨振宁肖像" loading="lazy"><figcaption><span>N.02</span><b>杨振宁</b><i>1922—2025　宇称不守恒与规范场论</i></figcaption></figure>
-        <figure class="p"><img src="assets/portraits/wu.jpg" alt="吴健雄肖像" loading="lazy"><figcaption><span>N.03</span><b>吴健雄</b><i>1912—1997　实验证实宇称不守恒</i></figcaption></figure>
-        <figure class="p"><img src="assets/portraits/deng.jpg" alt="邓稼先肖像" loading="lazy"><figcaption><span>N.04</span><b>邓稼先</b><i>1924—1986　中国核武器研制奠基者</i></figcaption></figure>
-        <figure class="p"><img src="assets/portraits/newton.jpg" alt="牛顿肖像" loading="lazy"><figcaption><span>N.05</span><b>牛顿</b><i>1643—1727　万有引力与三大运动定律</i></figcaption></figure>
-        <figure class="p"><img src="assets/portraits/einstein.jpg" alt="爱因斯坦肖像" loading="lazy"><figcaption><span>N.06</span><b>爱因斯坦</b><i>1879—1955　相对论与光电效应</i></figcaption></figure>
-        <figure class="p"><img src="assets/portraits/faraday.jpg" alt="法拉第肖像" loading="lazy"><figcaption><span>N.07</span><b>法拉第</b><i>1791—1867　电磁感应与场的概念</i></figcaption></figure>
-      </div>
-    </div>
-  </section>
-
-  <!-- 结尾 -->
-  <section class="outro" aria-labelledby="outro-title">
-    <div class="outro-in wrap">
-      <div>
-        <p class="outro-kicker">04 / 继续翻阅</p>
-        <h2 id="outro-title">去动画库，<br>挑一个实验。</h2>
-      </div>
-      <div class="outro-side">
-        <p>60 个动画，全部可以改参数。课堂投影、课后自学都能直接打开；先猜，再拖，最后解释。</p>
-        <a class="btn-paper" href="library.html"><span>打开动画库</span><i aria-hidden="true">↗</i></a>
-      </div>
-    </div>
-  </section>
-
-  <footer class="foot">
-    <div class="foot-in wrap">
-      <div>
-        <b>陈老师课堂 <span style="color:var(--accent)">●</span></b>
-        <p>宜兴一中 / 高中物理 / 交互动画</p>
-        <p class="sig">© 2026　先猜，再拖，最后解释。</p>
-      </div>
-      <div>
-        <b>导航</b>
-        <ul>
-          <li><a href="library.html">动画库 ↗</a></li>
-          <li><a href="#chapters">六个章节</a></li>
-          <li><a href="#questions">三个问题</a></li>
-          <li><a href="#people">人物</a></li>
-        </ul>
-      </div>
-      <div>
-        <b>联系我</b>
-        <div class="qr-pair">
-          <figure><img src="assets/wechat-qr.jpg" alt="陈老师的微信二维码" loading="lazy"><figcaption>微信</figcaption></figure>
-          <figure><img src="assets/wechat-group-qr.png" alt="物理视界交流群二维码" loading="lazy"><figcaption>交流群</figcaption></figure>
+      </nav>
+    </header>
+    <main id="top">
+      <section class="hero" aria-labelledby="home-title">
+        <canvas id="hero-art" aria-hidden="true"></canvas>
+        <div class="shell hero-inner">
+          <div>
+            <h1 id="home-title"><span>看见</span> <span>物理</span></h1>
+            <a class="primary" href="library.html">进入动画库</a>
+          </div>
+          <button class="motion-control" id="motion-control" type="button">
+            <span class="motion-icon" aria-hidden="true"></span>
+            <span id="motion-label">暂停动态</span>
+          </button>
         </div>
-      </div>
-      <div class="credit">
-        <b>肖像来源</b>
-        <p>Wikimedia Commons：公有领域，或 CC BY 4.0 / CC BY-SA 3.0。作者包括 Godfrey Kneller、Ferdinand Schmutzer、Thomas Phillips、Los Angeles Times、AIP Emilio Segrè Visual Archives 等。</p>
-      </div>
-    </div>
-  </footer>
-</main>
-
+      </section>
+      <section class="shell portraits" aria-label="五个物理专题">
+        <div class="portrait-track">
+          <a class="portrait" data-topic="mechanics" href="library.html#mechanics">
+            <div class="portrait-art"><img class="portrait-poster" src="assets/topic-backgrounds/tiangong.png" alt="" decoding="async"></div>
+            <span class="portrait-title">力学</span>
+          </a>
+          <a class="portrait" data-topic="electromagnetism" href="library.html#electromagnetism">
+            <div class="portrait-art" aria-hidden="true"></div>
+            <span class="portrait-title">电磁学</span>
+          </a>
+          <a class="portrait" data-topic="thermal" href="library.html#thermal">
+            <div class="portrait-art"><img class="portrait-poster" src="assets/topic-backgrounds/dunhuang-solar-thermal.png" alt="" decoding="async"></div>
+            <span class="portrait-title">热学</span>
+          </a>
+          <a class="portrait" data-topic="optics" href="library.html#optics">
+            <div class="portrait-art"><img class="portrait-poster" src="assets/topic-backgrounds/optics-home.webp" alt="" decoding="async"></div>
+            <span class="portrait-title">光学</span>
+          </a>
+          <a class="portrait" data-topic="modern" href="library.html#modern">
+            <div class="portrait-art"><img class="portrait-poster" src="assets/topic-backgrounds/lop-nur-1964-illustration.png" alt="" decoding="async"></div>
+            <span class="portrait-title">近代物理</span>
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
 </body>
 </html>

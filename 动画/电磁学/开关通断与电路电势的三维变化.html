@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把电势画成高度｜3D 电路实验</title>
+<style>
+:root {
+  --ui: max(1px, calc(100vw / 1920));
+  --touch: calc(48 * var(--ui));
+  --control-text: max(15px, calc(100vw / 100));
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+.app {
+  color-scheme: light;
+  --paper: #f1f4f7;
+  --panel: #ffffff;
+  --ink: #172435;
+  --muted: #42546a;
+  --edge: #64778b;
+  --divider: #c6d0db;
+  --button: #f1f4f7;
+  --hover: #e1e8ef;
+  --accent: #07585d;
+  --selected: #d8eff0;
+  --on-accent: #ffffff;
+  --focus: #805000;
+  --range-track: #dce5ee;
+  --detail-strength: 1;
+  --label-boost: 1;
+}
+.app[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #26354a;
+  --panel: #202e40;
+  --ink: #f5f7fa;
+  --muted: #d5e0ee;
+  --edge: #839ab3;
+  --divider: #526781;
+  --button: #2e4157;
+  --hover: #405775;
+  --accent: #8de6e2;
+  --selected: #304e57;
+  --on-accent: #172435;
+  --focus: #ffd166;
+  --range-track: #405774;
+}
+.app[data-theme="contrast"] {
+  color-scheme: dark;
+  --paper: #101827;
+  --panel: #172435;
+  --ink: #ffffff;
+  --muted: #e2e8f0;
+  --edge: #a7bcd2;
+  --divider: #59708a;
+  --button: #22344a;
+  --hover: #344c66;
+  --accent: #99f3ef;
+  --selected: #244c55;
+  --on-accent: #101827;
+  --focus: #ffe36d;
+  --range-track: #3f5571;
+  --detail-strength: 1.22;
+  --label-boost: 1.12;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.app { min-height: 100dvh; color: var(--ink); background: var(--paper); font: var(--control-text)/1.4 var(--sans); }
+.app:fullscreen { width: 100%; height: 100%; overflow: auto; }
+.app:-webkit-full-screen { width: 100%; height: 100%; overflow: auto; }
+button, select, input { font: inherit; }
+button, select, input[type="number"] {
+  min-height: var(--touch); padding: 4px 8px; border: 1px solid var(--edge);
+  background: var(--button); color: var(--ink);
+}
+button, select, summary { cursor: pointer; }
+button:hover:not(:disabled), select:hover { background: var(--hover); }
+button[aria-pressed="true"] { background: var(--selected); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+button:disabled { color: var(--muted); opacity: .58; cursor: default; }
+button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 720; }
+button.primary:hover:not(:disabled) { background: var(--accent); box-shadow: inset 0 0 0 2px var(--on-accent); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.theme-setting { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .75em; }
+.theme-setting select { width: 100%; }
+.control-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.control-header h2 { margin: 0; font-size: 1.12em; font-weight: 720; }
+#fullscreen { min-width: calc(92 * var(--ui)); }
+input[type="range"] {
+  appearance: none; display: block; width: 100%; height: var(--touch); margin: 0;
+  padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: pan-y;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: calc(8 * var(--ui)); border: 1px solid var(--edge);
+  background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--range-track) var(--fill, 0%));
+}
+input[type="range"]::-moz-range-track {
+  height: calc(6 * var(--ui)); border: 1px solid var(--edge);
+  background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--range-track) var(--fill, 0%));
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none; width: calc(30 * var(--ui)); height: calc(26 * var(--ui)); margin-top: calc(-10 * var(--ui));
+  background: var(--accent); border: 1px solid var(--panel);
+}
+input[type="range"]::-moz-range-thumb {
+  width: calc(28 * var(--ui)); height: calc(24 * var(--ui)); background: var(--accent); border: 1px solid var(--panel);
+}
+input[type="range"]:disabled { opacity: .5; cursor: default; }
+input[type="checkbox"] { accent-color: var(--accent); width: 1.12em; height: 1.12em; margin: 0; }
+input[type="number"] { width: 4.4em; text-align: end; font-family: var(--mono); }
+.measure { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); white-space: nowrap; }
+.seal {
+  position: absolute; left: 16px; top: calc(100dvh - 112px);
+  width: 88px; height: 96px; pointer-events: none;
+}
+.seal svg { display: block; width: 100%; height: 100%; }
+@media (max-width: 600px) {
+  .seal { left: 12px; top: calc(100dvh - 86px); width: 68px; height: 74px; }
+}
+.app {
+  --inset: clamp(18px, 2.15vw, calc(44 * var(--ui)));
+  --panel-width: clamp(300px, 20.5vw, calc(402 * var(--ui)));
+  --gap: clamp(14px, 1.2vw, calc(26 * var(--ui)));
+  --math: "Times New Roman", Times, serif;
+  --hot: #a44931;
+  --hot-edge: #823623;
+  --hot-face: #b76043;
+  --idle: #546574;
+  --idle-edge: #435360;
+  --idle-face: #6d7c87;
+  --part: #253344;
+  --part-edge: #172435;
+  --part-face: #47576b;
+  --solid-edge: #253344;
+  --board: #e2e9ec;
+  --board-edge: #7c8d9e;
+  --board-grid: #c5d1d9;
+  --guide: #617284;
+  --force: #1a614e;
+  --positive: #98482f;
+  --positive-side: #753824;
+  --positive-top: #ac6249;
+  --negative: #3b617b;
+  --negative-side: #2d4c64;
+  --negative-top: #50768e;
+  --neutral: #535e67;
+  --neutral-side: #3b444c;
+  --neutral-top: #67737b;
+  --battery: #bfd0c82d;
+  --battery-side: #9cb4a92d;
+  --battery-top: #d5e5db44;
+  --battery-edge: #61776d;
+  --battery-positive: #9b773a;
+  --battery-positive-side: #725822;
+  --battery-positive-top: #ad8b4d;
+  --flow: #ffffff;
+  position: relative;
+  padding: 0 var(--inset) calc(24 * var(--ui));
+}
+.app[data-theme="dark"] {
+  --hot: #ffb197;
+  --hot-edge: #e98565;
+  --hot-face: #ffc8b4;
+  --idle: #94aabf;
+  --idle-edge: #849db6;
+  --idle-face: #b6c6d5;
+  --part: #e6edf6;
+  --part-edge: #b0c0d3;
+  --part-face: #ffffff;
+  --solid-edge: #1d2738;
+  --board: #304359;
+  --board-edge: #7e96ad;
+  --board-grid: #405772;
+  --guide: #99b4c9;
+  --force: #8df0c9;
+  --positive: #aa5843;
+  --positive-side: #8e4839;
+  --positive-top: #cb7359;
+  --negative: #3c6d92;
+  --negative-side: #325775;
+  --negative-top: #5988ad;
+  --neutral: #5e6b7e;
+  --neutral-side: #4b586c;
+  --neutral-top: #738198;
+  --battery: #88c9ad27;
+  --battery-side: #73b39729;
+  --battery-top: #a1e5ca38;
+  --battery-edge: #a1c9b8;
+  --battery-positive: #d4aa64;
+  --battery-positive-side: #ad884b;
+  --battery-positive-top: #f0ca8a;
+  --flow: #172435;
+}
+.app[data-theme="contrast"] {
+  --hot: #ffbc9e;
+  --hot-edge: #ff9b7a;
+  --hot-face: #ffd3bd;
+  --idle: #a7b9cc;
+  --idle-edge: #9eaec2;
+  --idle-face: #c4d0dd;
+  --part: #ffffff;
+  --part-edge: #d4e2f3;
+  --part-face: #ffffff;
+  --solid-edge: #101827;
+  --board: #1b2a3d;
+  --board-edge: #7e96ad;
+  --board-grid: #273a50;
+  --guide: #a9c0d4;
+  --force: #a8ffdc;
+  --positive: #a74d3b;
+  --positive-side: #913f31;
+  --positive-top: #c36752;
+  --negative: #3c6f97;
+  --negative-side: #305b7b;
+  --negative-top: #5687b1;
+  --neutral: #5d6a7c;
+  --neutral-side: #4b5869;
+  --neutral-top: #76869c;
+  --battery: #8bd6bb27;
+  --battery-side: #79cba929;
+  --battery-top: #a0e3c535;
+  --battery-edge: #c0ecda;
+  --battery-positive: #e1b66c;
+  --battery-positive-side: #bc914d;
+  --battery-positive-top: #fcda97;
+  --flow: #101827;
+}
+.app[data-theme="original"] {
+  --paper: #fcfcfa;
+  --panel: #ffffff;
+  --ink: #242724;
+  --muted: #60675d;
+  --edge: #687361;
+  --divider: #d6d6d3;
+  --button: #fcfcfa;
+  --hover: #eef2ec;
+  --accent: #37473a;
+  --selected: #e8ede5;
+  --focus: #98482f;
+  --range-track: #e1e7df;
+  --hot: #b96445;
+  --hot-edge: #98482f;
+  --hot-face: #d3987e;
+  --idle: #909383;
+  --idle-edge: #696d61;
+  --idle-face: #b9bcb0;
+  --part: #2f3930;
+  --part-edge: #242724;
+  --part-face: #646f62;
+  --solid-edge: #2f3930;
+  --board: #f3f4ef;
+  --board-edge: #c9cec3;
+  --board-grid: #dfe3d9;
+  --guide: #909383;
+  --force: #37645b;
+  --positive: #a9583e;
+  --positive-side: #8a462f;
+  --positive-top: #c7876e;
+  --negative: #496a7f;
+  --negative-side: #375466;
+  --negative-top: #7893a2;
+  --neutral: #737a6e;
+  --neutral-side: #565e52;
+  --neutral-top: #9ba294;
+  --battery: #b8d0c626;
+  --battery-side: #b8d0c61a;
+  --battery-top: #dbece42b;
+  --battery-edge: #94a69c;
+  --battery-positive: #ae8948;
+  --battery-positive-side: #846938;
+  --battery-positive-top: #d5b36b;
+}
+.app.presentation-mode { position: fixed; inset: 0; z-index: 10; overflow: auto; }
+.page-header {
+  position: absolute; z-index: 2; pointer-events: none;
+  top: calc(26 * var(--ui)); left: var(--inset); right: calc(var(--panel-width) + 2 * var(--inset));
+}
+h1 { margin: 0; font-size: clamp(24px, 2.35vw, calc(48 * var(--ui))); font-weight: 740; line-height: 1.15; }
+.workspace {
+  display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) var(--panel-width);
+  gap: var(--gap); align-items: center; min-height: calc(100dvh - 24 * var(--ui)); padding-top: calc(88 * var(--ui));
+}
+.figures {
+  display: grid; grid-column: 1 / 3; grid-template-columns: subgrid;
+  grid-template-rows: auto auto auto; row-gap: 0; min-width: 0; pointer-events: none;
+}
+.figure { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; min-width: 0; }
+.figure h2 { z-index: 2; font-size: clamp(17px, 1.3vw, calc(26 * var(--ui))); font-weight: 710; margin: 0; }
+.drawing { display: grid; place-items: center; min-width: 0; align-self: center; }
+.scene-frame { width: 100%; aspect-ratio: 1200 / 740; }
+#scene {
+  position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100dvh;
+  touch-action: none; cursor: grab; user-select: none;
+}
+#scene.dragging { cursor: grabbing; }
+#schematic { display: block; width: 100%; height: auto; overflow: visible; z-index: 2; }
+#scene text, #schematic text {
+  font-family: var(--math); font-size: var(--svg-label, 29px); font-weight: 650;
+  fill: var(--ink); paint-order: stroke fill; stroke: var(--paper);
+  stroke-width: var(--svg-halo, 4px); stroke-linejoin: round;
+}
+#scene .terminal-sign { font-weight: 740; }
+#scene .axis, #schematic .axis { fill: var(--muted); }
+#scene .drop, #schematic .drop { fill: var(--hot-edge); }
+#scene .drop, #schematic .drop, #scene .axis, #schematic .axis { font-size: var(--svg-value, 25px); }
+#scene .charge { font-size: var(--svg-charge, 36px); font-weight: 750; fill: #fff; stroke: none; dominant-baseline: central; }
+.math { font-family: var(--math); }
+.figure-footer { z-index: 2; }
+.force-key { color: var(--force); font-weight: 700; }
+.figure-note, .legend { color: var(--muted); font-size: var(--control-text); margin: 8px 0 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: calc(22 * var(--ui)); border-top: calc(4 * var(--ui)) solid var(--hot); }
+.legend span + span i { border-color: var(--idle); border-top-width: calc(2 * var(--ui)); }
+.controls {
+  position: relative; z-index: 3; align-self: start; min-width: 0;
+  margin-top: calc(-58 * var(--ui)); max-height: calc(100dvh - 58 * var(--ui)); overflow: auto;
+  scrollbar-gutter: stable; background: var(--panel); border: 1px solid var(--edge);
+  border-radius: calc(14 * var(--ui)); padding: calc(17 * var(--ui));
+}
+.controls .theme-setting { margin-top: calc(8 * var(--ui)); }
+.controls h3 { font-size: 1em; margin: 0; font-weight: 700; }
+.control-group { border-top: 1px solid var(--divider); padding-top: calc(10 * var(--ui)); margin-top: calc(10 * var(--ui)); }
+.group-header, .time-label { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.display-group summary { font-weight: 680; align-content: center; min-height: var(--touch); }
+.state-actions, .choices, .camera {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; margin-top: 6px;
+}
+.state-actions button, .choices button, .camera button { padding-inline: 3px; }
+.time-label { margin-top: 10px; }
+#time-readout { color: var(--muted); font: .92em var(--mono); white-space: nowrap; }
+#play { width: 100%; }
+.checkline { display: flex; flex-wrap: wrap; gap: 0 9px; margin-top: 5px; }
+.checkline label { display: inline-flex; align-items: center; gap: 4px; min-height: var(--touch); cursor: pointer; }
+.param-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 12px; margin-top: 5px; }
+.parameter { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 4px; }
+.parameter > label { font-size: 1.16em; }
+.parameter .measure { justify-self: end; }
+.parameter input[type="number"] { width: clamp(3.4em, 3.95vw, 4.15em); padding-inline: 3px; }
+.parameter input[type="range"] { grid-column: 1 / -1; min-width: 0; }
+.seal { z-index: 0; }
+@media (max-width: 1020px) {
+  .app { padding-top: 74px; }
+  .page-header { top: 21px; right: var(--inset); }
+  .workspace { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); min-height: auto; padding-top: 4px; }
+  .controls { grid-column: 1 / -1; margin: 0; max-height: none; }
+  .parameter input[type="number"] { width: 4.4em; }
+}
+@media (max-width: 600px) {
+  .workspace, .figures, .figure { display: block; }
+  .figure + .figure { margin-top: 23px; }
+  .drawing { margin-block: 4px; }
+  .figure h2, .figure-footer { position: relative; }
+  #schematic { position: relative; width: 100%; }
+  .figures { min-height: calc(100dvh - 70px); }
+  .figure:nth-child(2) { margin-left: 68px; }
+  .controls { margin-top: 24px; }
+}
+@media (max-width: 1020px) {
+  #scene { pointer-events: none; }
+  .scene-frame { position: relative; z-index: 2; touch-action: none; pointer-events: auto; cursor: grab; }
+  .scene-frame.dragging { cursor: grabbing; }
+}
+</style>
+</head>
+<body>
+<main class="app" data-theme="light">
+  <header class="page-header">
+    <h1>把电势画成高度</h1>
+  </header>
+  <span class="seal" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 150" role="img" aria-label="陈字印章"><title>陈字篆书风格印章</title><g fill="none" stroke="#a14235" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 8L130 6L132 142L8 144Z" stroke-width="4.2"/><path d="M13 14L124 13L125 137L14 138Z" stroke-width="1.3"/><g stroke-width="3.8"><path d="M23 127V26H54L23 52H54L23 78H54L23 105H51"/><path d="M93 24V128M69 26L93 48L117 25M70 126L93 105L117 126"/><ellipse cx="93" cy="77" rx="26" ry="28"/><path d="M67 77H119"/></g></g></svg></span>
+  <svg id="scene" viewBox="0 0 1200 740" role="img" aria-label="可旋转的三维电势图；接线点距零电势平面的高度表示电势，电容极板之间没有导电连线。"></svg>
+  <div class="workspace">
+    <div class="figures">
+      <section class="figure" aria-labelledby="scene-heading">
+        <h2 id="scene-heading">三维电势图</h2>
+        <div class="drawing">
+          <div class="scene-frame" id="scene-frame" aria-hidden="true"></div>
+        </div>
+        <div class="figure-footer">
+          <p class="figure-note">接线点高度表示电势，底面为 0 V。<br><span class="force-key">↑ 非静电力</span> 将正电荷由负极搬运到正极。</p>
+        </div>
+      </section>
+      <section class="figure" aria-labelledby="schematic-heading">
+        <h2 id="schematic-heading">二维电路图</h2>
+        <div class="drawing">
+          <svg id="schematic" viewBox="140 0 920 734" role="img" aria-label="二维电路图：上支路有 R₁ 和开关 S，下支路有 R₂ 和 R₃，中央有 R₀ 和电容 C。"></svg>
+        </div>
+        <div class="figure-footer">
+          <div class="legend"><span><i></i><span id="highlight-label">主回路</span></span><span><i></i>其余线路</span></div>
+        </div>
+      </section>
+    </div>
+    <aside class="controls" aria-labelledby="controls-heading">
+      <div class="control-header"><h2 id="controls-heading">演示控制</h2><button id="fullscreen" type="button" aria-pressed="false">全屏</button></div>
+      <div class="theme-setting">
+        <label for="theme">显示主题</label>
+        <select id="theme">
+          <option value="light">浅色</option>
+          <option value="dark">深色</option>
+          <option value="contrast">高对比度</option>
+          <option value="original">原版</option>
+        </select>
+      </div>
+      <section class="control-group">
+        <h3>开关 <i class="math">S</i></h3>
+        <div class="state-actions" role="group" aria-label="开关状态">
+          <button id="closed" type="button" aria-pressed="true">闭合稳态</button>
+          <button id="instant" type="button" aria-pressed="false">刚断开</button>
+          <button id="settled" type="button" aria-pressed="false">断开稳态</button>
+        </div>
+        <div class="time-label"><label for="time">断开后进程</label><output id="time-readout" for="time">—</output></div>
+        <input id="time" type="range" min="0" max="1000" step="1" value="0" disabled>
+        <button id="play" class="primary" type="button">断开并慢放</button>
+      </section>
+      <section class="control-group">
+        <div class="group-header"><h3>电路参数</h3><button id="reset" type="button">恢复题设</button></div>
+        <div class="param-grid">
+          <div class="parameter">
+            <label class="math" for="emf-input"><i>E</i></label>
+            <span class="measure"><input id="emf-input-value" aria-label="电源电动势 E（V）" type="number" min="1" max="18" step="0.1" value="6"><span aria-hidden="true">V</span></span>
+            <input id="emf-input" aria-label="电源电动势 E" data-param="emf" data-unit="V" type="range" min="1" max="18" step="0.1" value="6">
+          </div>
+          <div class="parameter">
+            <label class="math" for="internal-input"><i>r</i></label>
+            <span class="measure"><input id="internal-input-value" aria-label="内阻 r（Ω）" type="number" min="0" max="15" step="0.1" value="1"><span aria-hidden="true">Ω</span></span>
+            <input id="internal-input" aria-label="内阻 r" data-param="internal" data-unit="Ω" type="range" min="0" max="15" step="0.1" value="1">
+          </div>
+          <div class="parameter">
+            <label class="math" for="bridge-input"><i>R</i><sub>0</sub></label>
+            <span class="measure"><input id="bridge-input-value" aria-label="电阻 R₀（Ω）" type="number" min="0" max="30" step="0.1" value="3"><span aria-hidden="true">Ω</span></span>
+            <input id="bridge-input" aria-label="电阻 R₀" data-param="bridge" data-unit="Ω" type="range" min="0" max="30" step="0.1" value="3">
+          </div>
+          <div class="parameter">
+            <label class="math" for="top-input"><i>R</i><sub>1</sub></label>
+            <span class="measure"><input id="top-input-value" aria-label="电阻 R₁（Ω）" type="number" min="0.1" max="30" step="0.1" value="7.5"><span aria-hidden="true">Ω</span></span>
+            <input id="top-input" aria-label="电阻 R₁" data-param="top" data-unit="Ω" type="range" min="0.1" max="30" step="0.1" value="7.5">
+          </div>
+          <div class="parameter">
+            <label class="math" for="left-input"><i>R</i><sub>2</sub></label>
+            <span class="measure"><input id="left-input-value" aria-label="电阻 R₂（Ω）" type="number" min="0.1" max="30" step="0.1" value="3"><span aria-hidden="true">Ω</span></span>
+            <input id="left-input" aria-label="电阻 R₂" data-param="left" data-unit="Ω" type="range" min="0.1" max="30" step="0.1" value="3">
+          </div>
+          <div class="parameter">
+            <label class="math" for="right-input"><i>R</i><sub>3</sub></label>
+            <span class="measure"><input id="right-input-value" aria-label="电阻 R₃（Ω）" type="number" min="0.1" max="30" step="0.1" value="2"><span aria-hidden="true">Ω</span></span>
+            <input id="right-input" aria-label="电阻 R₃" data-param="right" data-unit="Ω" type="range" min="0.1" max="30" step="0.1" value="2">
+          </div>
+          <div class="parameter">
+            <label class="math" for="cap-input"><i>C</i></label>
+            <span class="measure"><input id="cap-input-value" aria-label="电容 C（μF）" type="number" min="0.1" max="100" step="0.1" value="2"><span aria-hidden="true">μF</span></span>
+            <input id="cap-input" aria-label="电容 C" data-param="cap" data-unit="μF" type="range" min="0.1" max="100" step="0.1" value="2">
+          </div>
+        </div>
+      </section>
+      <details class="control-group display-group">
+        <summary>显示与视角</summary>
+        <div class="choices" aria-label="高亮线路" role="group">
+          <button id="loop" type="button" aria-pressed="true">主回路</button>
+          <button id="capacitor" type="button" aria-pressed="false">电容支路</button>
+        </div>
+        <div class="camera" aria-label="调整视角" role="group">
+          <button id="left" type="button" aria-label="视角向左转">左转</button>
+          <button id="right" type="button" aria-label="视角向右转">右转</button>
+          <button id="camera-reset" type="button">复位视角</button>
+        </div>
+        <div class="checkline">
+          <label><input id="numbers" type="checkbox" checked>数值</label>
+          <label><input id="labels" type="checkbox">三维标注</label>
+          <label><input id="flow" type="checkbox" checked>电流示踪</label>
+        </div>
+      </details>
+    </aside>
+  </div>
+</main>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const defaults = {emf:6, internal:1, bridge:3, top:7.5, left:3, right:2, cap:2};
+let params = {...defaults};
+const parallel = (first, second) => first * second / (first + second);
+const timeSpan = 8;
+function solve(params, open, progress) {
+  const {emf, internal, bridge, top, left, right, cap} = params;
+  const lowerPath = left + right;
+  const load = parallel(top, lowerPath);
+  const total = emf / (load + internal);
+  const closedRight = total * internal;
+  const closedLower = closedRight + (emf - closedRight) * right / lowerPath;
+  if (!open) {
+    return {bus:closedRight, lower:closedLower, upper:closedRight, junction:closedRight,
+      iTop:(emf - closedRight)/top, iLeft:(emf - closedRight)/lowerPath,
+      iRight:(emf - closedRight)/lowerPath, iBridge:0, iTotal:total, time:0};
+  }
+  const returnPath = right + internal;
+  const capPath = top + bridge;
+  const tau = (capPath + parallel(left, returnPath)) * cap;
+  const initial = closedRight - closedLower;
+  const final = emf * left / (left + returnPath);
+  const time = progress < 1 ? progress * timeSpan * tau : Infinity;
+  const delta = final + (initial - final) * Math.exp(-time/tau);
+  const lower = (emf/left + (emf - delta)/capPath) / (1/left + 1/capPath + 1/returnPath);
+  const upper = lower + delta;
+  const iBridge = progress === 1 ? 0 : (emf - upper)/capPath;
+  const iRight = lower/returnPath;
+  return {bus:iRight * internal, lower, upper, junction:upper + iBridge * bridge,
+    iTop:iBridge, iLeft:(emf - lower)/left, iRight, iBridge, iTotal:iRight, time};
+}
+function axisSteps(params) {
+  return Math.max(3,Math.ceil(3*solve(params,true,0).lower/params.emf));
+}
+
+const scene = get('scene');
+const sceneFrame = get('scene-frame');
+const theme = get('theme');
+const schematic = get('schematic');
+const range = get('time');
+const numbers = get('numbers');
+const flow = get('flow');
+const annotations = get('labels');
+const defaultView = {yaw:0, pitch:0};
+let view = {...defaultView};
+let opened = false, progress = 0, playing = false, focusCap = false;
+let tickCount = axisSteps(params);
+let clock = performance.now(), playStart = clock, animationFrame = 0, lastDraw = 0, dirty = true;
+const duration = 6200;
+const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+const fmt = (value, places = 2) => String(Number(value.toFixed(places))).replace('-', '−');
+const deltaText = value => Math.abs(value) < 0.005 ? '0 V' : (value < 0 ? '−' : '+') + fmt(Math.abs(value)) + ' V';
+const color = name => `var(--${name})`;
+const palette = (...names) => names.map(color);
+const highlighted = palette('hot','hot-edge','hot-face');
+const inactive = palette('idle','idle-edge','idle-face');
+const mainInk = palette('part','part-edge','part-face');
+const positive = palette('positive','positive-side','positive-top');
+const negative = palette('negative','negative-side','negative-top');
+const neutral = palette('neutral','neutral-side','neutral-top');
+const glass = palette('battery','battery-side','battery-top');
+const batteryPositive = palette('battery-positive','battery-positive-side','battery-positive-top');
+const [accent,accentEdge] = highlighted;
+const [auxiliary] = inactive;
+const [objectInk] = mainInk;
+const paper = color('paper');
+let original, detailStrength;
+let sceneUnit = 1, schematicUnit = 1, sceneLabelSpacing = 30, schematicLabelSpacing = 30;
+const worldWidth = 905, depth = 520, middle = 260;
+const viewWidth = 1200, viewHeight = 740;
+const plateWidth = 122, plateHeightFraction = .84;
+function polarities(model) {
+  const delta = model.upper-model.lower;
+  return Math.abs(delta)<1e-9?[0,0]:[Math.sign(delta),-Math.sign(delta)];
+}
+const baseYaw = .56, basePitch = .40, minPitch = -.30, maxPitch = .34;
+const perspective = near => 2450/(2450-near);
+const frames = new Map();
+
+function cameraTransform(yaw,pitch,emf) {
+  const sin = Math.sin(yaw), cos = Math.cos(yaw);
+  const tilt = Math.sin(pitch), upright = Math.cos(pitch);
+  const voltageScale = 47.5*6/emf;
+  return ([x,y,volts]) => {
+    const across = x-worldWidth/2, along = y-depth/2;
+    const height = (volts-emf/2)*voltageScale;
+    const forward = sin*across+cos*along;
+    return [cos*across-sin*along,tilt*forward-upright*height,upright*forward+tilt*height];
+  };
+}
+function orbitFrame(steps) {
+  if(frames.has(steps)) return frames.get(steps);
+  let halfWidth = 0, top = 0, bottom = 0;
+  const corners = [-42,951].flatMap(x=>[-48,554].flatMap(y=>[-.04,steps/3*1.1].map(volts=>[x,y,volts])));
+  const maxPlateTop = (1+steps/3+plateHeightFraction)/2;
+  for(const x of [480-plateWidth/2,480+plateWidth/2]){
+    for(const y of [71,208]) corners.push([x,y,maxPlateTop]);
+  }
+  for(let yawStep=0;yawStep<48;yawStep++){
+    for(let pitchStep=0;pitchStep<=6;pitchStep++){
+      const transform = cameraTransform(yawStep*Math.PI/24,basePitch+minPitch+(maxPitch-minPitch)*pitchStep/6,1);
+      for(const point of corners){
+        const [x,y,near] = transform(point);
+        const factor = perspective(near);
+        halfWidth = Math.max(halfWidth,Math.abs(x*factor));
+        top = Math.min(top,y*factor);
+        bottom = Math.max(bottom,y*factor);
+      }
+    }
+  }
+  const scale = Math.min((viewWidth-72)/(2*halfWidth),(viewHeight-35)/(bottom-top));
+  const frame = {scale,centerX:viewWidth/2,centerY:(viewHeight-scale*(bottom+top))/2,corners};
+  frames.set(steps,frame);
+  return frame;
+}
+function projection(emf) {
+  const cameraPoint = cameraTransform(baseYaw+view.yaw,basePitch+view.pitch,emf);
+  const frame = orbitFrame(tickCount);
+  let zoom = 1.35;
+  for (const [x,y,volts] of frame.corners) {
+    const [across,height,near] = cameraPoint([x,y,volts*emf]);
+    const factor = frame.scale*perspective(near);
+    zoom = Math.min(zoom,(viewWidth/2-46)/Math.abs(across*factor),
+      (viewHeight/2-24)/Math.abs(height*factor+frame.centerY-viewHeight/2));
+  }
+  const project = point => {
+    const [x,y,near] = cameraPoint(point);
+    const factor = frame.scale*perspective(near)*zoom;
+    return [frame.centerX+x*factor,viewHeight/2+(frame.centerY-viewHeight/2)*zoom+y*factor];
+  };
+  project.near = point => cameraPoint(point)[2];
+  return project;
+}
+
+const midpoint = (first, last, amount=.5) => first.map((value, index) => value + (last[index]-value)*amount);
+const xy = point => point.map(value => value.toFixed(2)).join(',');
+const polygon = (points, fill, stroke='none', weight=1) =>
+  `<polygon points="${points.map(xy).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${weight}" stroke-linejoin="round"/>`;
+const line = (first,last,color,weight=1,dash='') =>
+  `<line x1="${first[0]}" y1="${first[1]}" x2="${last[0]}" y2="${last[1]}" stroke="${color}" stroke-width="${weight}" stroke-linecap="round"${dash ? ' stroke-dasharray="'+dash+'"' : ''}/>`;
+const dot = (point, radius, fill, stroke='none', width=1) =>
+  `<circle cx="${point[0]}" cy="${point[1]}" r="${radius}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
+const mathLabel = value => value.replace(/([ERSCr])([₀₁₂₃]?)/g, (_, symbol, sub) =>
+  '<tspan font-style="italic">' + symbol + '</tspan>' + sub);
+const text = (x,y,value,cls='label',anchor='start') =>
+  `<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}">${mathLabel(value)}</text>`;
+const offset = ([x,y], dx,dy) => [x+dx,y+dy];
+function chevron(tip, tx, ty, length, ink) {
+  const back = offset(tip,-length*tx,-length*ty);
+  const notch = offset(tip,-length*.62*tx,-length*.62*ty);
+  const wing = length*.57;
+  return polygon([tip,offset(back,wing*ty,-wing*tx),notch,offset(back,-wing*ty,wing*tx)],ink);
+}
+
+function draw(model, now) {
+  const {emf,internal} = params;
+  const {bus, lower, upper, junction, iLeft, iRight, iTop, iBridge, iTotal} = model;
+  const project = projection(emf);
+  const visual = [];
+  const labels = [];
+  const objects = [];
+  const showLabels = annotations.checked;
+  const object = (point, ...parts) => {
+    objects.push({depth:project.near(point),parts});
+    return parts;
+  };
+  const ground = point => project([point[0],point[1],0]);
+  const loop = focusCap ? inactive : highlighted;
+  const branch = focusCap ? highlighted : inactive;
+  const common = highlighted;
+  const boardCorners = [[-36,-44,0],[948,-44,0],[948,550,0],[-36,550,0]];
+  const board = boardCorners.map(project);
+  visual.push(polygon(board,color('board'),color('board-edge'),1.15*sceneUnit));
+  const gridColor = color('board-grid');
+  for(let x=0;x<=worldWidth;x+=180) visual.push(line(ground([x,-44]), ground([x,550]),gridColor,sceneUnit));
+  for(let y=0;y<=depth;y+=130) visual.push(line(ground([-36,y]), ground([948,y]),gridColor,sceneUnit));
+
+  const leftBack = [0,0,emf], leftMiddle = [0,middle,emf], leftFront = [0,depth,emf];
+  const rightBack = [worldWidth,0,bus], rightMiddle = [worldWidth,middle,bus], rightFront = [worldWidth,depth,bus];
+  const sourcePlus = [295,depth,emf], sourceMinus = [295,depth,0];
+  const topNode = [480,0,junction], bottomNode = [480,middle,lower];
+  const upperPlate = [480,75,upper], lowerPlate = [480,204,lower];
+  const elevations = focusCap?[upperPlate,lowerPlate]:[leftMiddle,bottomNode,rightMiddle];
+  elevations.forEach(point => {
+    visual.push(line(project(point),ground(point),color('guide'),1.65*sceneUnit,`${4*sceneUnit} ${6*sceneUnit}`),
+      dot(ground(point),2.5*sceneUnit,auxiliary));
+  });
+  if(showLabels){
+    const [axisX,axisY] = [leftBack,leftFront,rightBack,rightFront].reduce((left,point)=>
+      ground(point)[0]<ground(left)[0]?point:left);
+    const axisPoint = voltage => offset(project([axisX,axisY,voltage]),-30,0);
+    const axisTop = axisPoint(emf*tickCount/3*1.1);
+    visual.push(line(axisPoint(0),axisTop,color('guide'),1.5*sceneUnit));
+    labels.push(text(axisTop[0],axisTop[1]-12,'电势 / V','axis','middle'));
+    for(let tick=0;tick<=tickCount;tick++){
+      const tickPoint = axisPoint(tick*emf/3);
+      visual.push(line(offset(tickPoint,-5,0),offset(tickPoint,5,0),color('guide'),1.5*sceneUnit));
+      if(numbers.checked) labels.push(text(tickPoint[0]-10,tickPoint[1]+6,fmt(tick*emf/3),'axis','end'));
+    }
+  }
+
+  const voltageUnit = emf/285;
+  function solid(parts,faces,outline) {
+    faces.sort((first,last)=>first.depth-last.depth);
+    parts.push(...faces.map(face=>polygon(face.points.map(project),face.color,outline ?? face.color,outline ? 1.15*sceneUnit*detailStrength : .35)));
+  }
+  function prism(parts,start,end,radius,colors,outline) {
+    const direction = [end[0]-start[0],end[1]-start[1],(end[2]-start[2])/voltageUnit];
+    const horizontal = Math.hypot(direction[0],direction[1]);
+    const length = Math.hypot(...direction);
+    const side = horizontal?[direction[1]/horizontal,-direction[0]/horizontal,0]:[1,0,0];
+    const up = [side[1]*direction[2]/length,-side[0]*direction[2]/length,horizontal/length];
+    const ends = [start,end].map(center=>[[1,1],[-1,1],[-1,-1],[1,-1]].map(([a,b])=>
+      center.map((value,axis)=>value+radius*(a*side[axis]+b*up[axis])*(axis===2?voltageUnit:1))));
+    const faces = [];
+    const face = (points,color) => faces.push({
+      points,color,depth:points.reduce((sum,point)=>sum+project.near(point),0)/points.length
+    });
+    for (const points of ends) face(points,colors[1]);
+    for (let index=0;index<4;index++) {
+      const next=(index+1)%4;
+      face([ends[0][index],ends[0][next],ends[1][next],ends[1][index]],colors[index===0?2:index%2]);
+    }
+    solid(parts,faces,outline);
+  }
+  function track(start,end,width,colors,current=0) {
+    const parts = object(midpoint(start,end));
+    const first=project(start), last=project(end);
+    parts.push(line(first,last,colors[0],original ? 4.5 : (colors===inactive ? 3 : 4.2)*sceneUnit*detailStrength));
+    if(width>16) prism(parts,midpoint(start,end,.18),midpoint(start,end,.82),width*.45,colors,
+      original ? undefined : color('solid-edge'));
+    if(!flow.checked || Math.abs(current) < 1e-7 || colors === inactive) return;
+    const from = project(current > 0 ? start : end), to = project(current > 0 ? end : start);
+    const length = Math.hypot(to[0]-from[0],to[1]-from[1]);
+    if(length < 25) return;
+    const ratio = Math.abs(current) / Math.max(.000001, Math.abs(iTotal), Math.abs(iLeft), Math.abs(iBridge));
+    const part = .16+.68*((now*.00065*(.35+.65*ratio))%1);
+    const [x,y] = midpoint(from,to,part), tx = (to[0]-from[0])/length, ty = (to[1]-from[1])/length;
+    const head = Math.min(length*.2,12*sceneUnit*detailStrength);
+    parts.push(chevron(offset([x,y],head*.4*tx,head*.4*ty),tx,ty,head,color('flow')));
+  }
+  function name(value,point,dx,dy,sub='',cls='label') {
+    if(!showLabels) return;
+    const [x,y]=offset(project(point),dx,dy);
+    labels.push(text(x,y,value,cls));
+    if(sub && numbers.checked) labels.push(text(x,y+sceneLabelSpacing,sub,'drop'));
+  }
+  const topStart = [124,0,emf], topEnd = [355,0,junction];
+  const firstStart = [100,middle,emf], firstEnd = [392,middle,lower];
+  const thirdStart = [615,middle,lower], thirdEnd = [805,middle,bus];
+  const rStart = [795,depth,bus], rEnd = [585,depth,0];
+  const bridgeStart = [480,19,junction], bridgeEnd = [480,57,upper];
+  const switchLeft = [660,0,junction], switchRight = [738,0,bus];
+  track(leftMiddle,leftBack,10,branch,iTop);
+  track(leftBack,topStart,10,branch,iTop);
+  track(topStart,topEnd,25,branch,iTop);
+  track(topEnd,topNode,10,branch,iTop);
+  track(topNode,switchLeft,10,inactive);
+  track(switchRight,rightBack,10,inactive);
+  track(rightBack,rightMiddle,10,inactive);
+  const switchTip = opened ? [724,-25,junction+emf*.05] : switchRight;
+  track(switchLeft,switchTip,10,mainInk);
+  object(switchLeft,dot(project(switchLeft),5,mainInk[0],mainInk[2],1.5));
+  object(switchRight,dot(project(switchRight),5,mainInk[0],mainInk[2],1.5));
+  track(topNode,bridgeStart,8,branch,iBridge);
+  track(bridgeStart,bridgeEnd,23,branch,iBridge);
+  track(bridgeEnd,upperPlate,8,branch,iBridge);
+  track(lowerPlate,bottomNode,8,branch,iBridge);
+  const plateHeight = emf*plateHeightFraction;
+  const plateBottom = Math.max(0,(upper+lower-plateHeight)/2);
+  const plateTop = plateBottom+plateHeight;
+  const plateCenter = (plateTop+plateBottom)/2;
+  const charge = polarities(model);
+  for(const [index,terminal] of [upperPlate,lowerPlate].entries()){
+    const [x,y,volts] = terminal;
+    const polarity = charge[index];
+    const finish = polarity>0 ? positive : polarity<0 ? negative : neutral;
+    const corners = [y-4,y+4].map(faceY=>[
+      [x-plateWidth/2,faceY,plateTop],[x+plateWidth/2,faceY,plateTop],
+      [x+plateWidth/2,faceY,plateBottom],[x-plateWidth/2,faceY,plateBottom]
+    ]);
+    const faces = corners.map(points=>({points,color:finish[0]}));
+    for(let edge=0;edge<4;edge++){
+      const next=(edge+1)%4;
+      faces.push({points:[corners[0][edge],corners[0][next],corners[1][next],corners[1][edge]],color:finish[edge===0?2:1]});
+    }
+    for(const face of faces) face.depth=face.points.reduce((sum,point)=>sum+project.near(point),0)/face.points.length;
+    const parts=object([x,y,plateCenter]);
+    parts.push(`<g data-plate="${index}" data-polarity="${polarity}">`);
+    solid(parts,faces,original ? undefined : color('solid-edge'));
+    const front = Math.cos(baseYaw+view.yaw);
+    const faceY = y+Math.sign(front)*4.1;
+    const markHeight = plateBottom+plateHeight*.72;
+    if(Math.abs(front)>.18){
+      const mark=project([x,faceY,markHeight]);
+      parts.push(text(mark[0],mark[1],polarity>0?'+':polarity<0?'−':'0','charge','middle'));
+    }
+    const contact = project([x,faceY,volts]);
+    const plateContact = clamp(volts,plateBottom,plateTop);
+    if(plateContact!==volts){
+      parts.push(line(project([x,faceY,plateContact]),contact,objectInk,3),dot(contact,4.7,objectInk,'#fff',1.4));
+    }else if(Math.abs(volts-markHeight)<emf*.12){
+      const shifted = project([x+plateWidth*.28,faceY,volts]);
+      parts.push(line(contact,shifted,paper,1.5),dot(shifted,4.7,objectInk,'#fff',1.4));
+    }else{
+      parts.push(dot(contact,4.7,objectInk,'#fff',1.4));
+    }
+    parts.push('</g>');
+  }
+  track(leftFront,leftMiddle,14,common,iTotal);
+  track(leftMiddle,firstStart,12,loop,iLeft);
+  track(firstStart,firstEnd,34,loop,iLeft);
+  track(firstEnd,bottomNode,12,loop,iLeft);
+  track(bottomNode,thirdStart,12,common,iRight);
+  track(thirdStart,thirdEnd,34,common,iRight);
+  track(thirdEnd,rightMiddle,12,common,iRight);
+  track(rightMiddle,rightFront,14,common,iTotal);
+  track(rightFront,rStart,14,common,iTotal);
+  track(rStart,rEnd,30,common,iTotal);
+  track(rEnd,sourceMinus,14,common,iTotal);
+  track(sourcePlus,leftFront,14,common,iTotal);
+
+  const high = project(sourcePlus), low = project(sourceMinus);
+  const battery = object(midpoint(sourcePlus,sourceMinus));
+  const negativeTop = midpoint(sourceMinus,sourcePlus,.075);
+  const positiveBottom = midpoint(sourceMinus,sourcePlus,.973);
+  const terminalWidth = 27;
+  const solidEdge = original ? undefined : color('solid-edge');
+  prism(battery,sourceMinus,negativeTop,terminalWidth,negative,solidEdge);
+  prism(battery,negativeTop,positiveBottom,terminalWidth,glass,color('battery-edge'));
+  prism(battery,positiveBottom,sourcePlus,terminalWidth,batteryPositive,solidEdge);
+
+  const uiUnit = sceneUnit;
+  const forceInk = color('force');
+  const forceStart = offset(midpoint(low,high,.25),-18*uiUnit,0);
+  const forceEnd = offset(midpoint(low,high,.77),-18*uiUnit,0);
+  const forceLength = Math.hypot(forceEnd[0]-forceStart[0],forceEnd[1]-forceStart[1]);
+  const [ux,uy] = forceEnd.map((value,index)=>(value-forceStart[index])/forceLength);
+  const head = Math.min(forceLength*.38,13*uiUnit*detailStrength);
+  const tailOfHead = offset(forceEnd,-head*ux,-head*uy);
+  labels.push(line(forceStart,tailOfHead,forceInk,3*uiUnit*detailStrength),
+    polygon([forceEnd,offset(tailOfHead,-head*.46*uy,head*.46*ux),
+      offset(tailOfHead,head*.46*uy,-head*.46*ux)],forceInk));
+  const motion = flow.checked && iTotal>0 ? now/1650 : 0;
+  for(let index=0;index<3;index++){
+    const part = .12+.79*((motion+(index+.5)/3)%1);
+    const point = project(midpoint(sourceMinus,sourcePlus,part));
+    const radius = 3.8*uiUnit;
+    battery.push(dot(point,radius,paper,accentEdge,uiUnit),
+      line(offset(point,-radius*.55,0),offset(point,radius*.55,0),accentEdge,uiUnit),
+      line(offset(point,0,-radius*.55),offset(point,0,radius*.55),accentEdge,uiUnit));
+  }
+  labels.push(text(high[0]+18*uiUnit,high[1]+3*uiUnit,'+','terminal-sign','middle'),
+    text(low[0]+18*uiUnit,low[1]+3*uiUnit,'−','terminal-sign','middle'));
+  for(const point of [leftMiddle, bottomNode, rightMiddle, topNode]){
+    object(point,dot(project(point),5,point===topNode ? branch[1] : common[1],'#fff',1.3));
+  }
+  const [sourceX,sourceY] = midpoint(high,low);
+  if(showLabels){
+    labels.push(text(sourceX+14*uiUnit,sourceY-5,'理想电源 E'));
+    if(numbers.checked) labels.push(text(sourceX+14*uiUnit,sourceY-5+sceneLabelSpacing,deltaText(emf),'drop'));
+  }
+  name('R₁',midpoint(topStart,topEnd),32,-16,focusCap?deltaText(junction-emf):'','label muted');
+  name('S',midpoint(switchLeft,switchTip),0,-19,'','label muted');
+  name('R₀',midpoint(bridgeStart,bridgeEnd),21,-7,focusCap?deltaText(upper-junction):'','label muted');
+  name('R₂',midpoint(firstStart,firstEnd),9,-29,deltaText(lower-emf));
+  name('R₃',midpoint(thirdStart,thirdEnd),48,-23,deltaText(bus-lower));
+  name(internal===0?'内阻 r（零压降）':'内阻 r',midpoint(rStart,rEnd),5,37,internal?deltaText(-bus):'');
+  objects.sort((first,last)=>first.depth-last.depth);
+  scene.innerHTML = visual.join('')+objects.map(item=>item.parts.join('')).join('')+labels.join('');
+}
+
+function refreshControls(model) {
+  get('closed').setAttribute('aria-pressed', String(!opened));
+  get('instant').setAttribute('aria-pressed', String(opened && progress===0));
+  get('settled').setAttribute('aria-pressed', String(opened && progress===1));
+  get('play').textContent = playing ? '暂停' : !opened ? '断开并慢放' : progress>=1 ? '重播断开' : '慢放';
+  range.disabled = !opened;
+  range.value = Math.round(progress*1000);
+  updateFill(range);
+  const timeLabel = !opened ? '—' : progress===1 ? '稳态' : numbers.checked ? fmt(model.time)+' μs' : '暂态进程';
+  get('time-readout').textContent = timeLabel;
+  range.setAttribute('aria-valuetext', timeLabel);
+
+}
+function drawSchematic(model, now) {
+  const {bus,lower,upper,junction,iTop,iLeft,iRight,iBridge,iTotal}=model;
+  const gray=auxiliary, common=accent;
+  const loopInk=focusCap?gray:accent, capInk=focusCap?accent:gray;
+  const marks=[];
+  const weight = ink => original ? 4 : (ink===gray ? 2.5 : 3.5)*schematicUnit*detailStrength;
+  const wire=(path,ink)=>marks.push(`<path d="${path}" fill="none" stroke="${ink}" stroke-width="${weight(ink)}" stroke-linecap="round" stroke-linejoin="round"/>`);
+  const resistor=(x,y,width,height,ink)=>marks.push(`<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${paper}" stroke="${ink}" stroke-width="${weight(ink)}"/>`);
+  const annotate=(x,y,name,drop)=> {
+    marks.push(text(x,y,name,'label','middle'));
+    if(numbers.checked && drop!==undefined) marks.push(text(x,y+schematicLabelSpacing,deltaText(drop),'drop','middle'));
+  };
+  const direction=(from,to,current,ink)=>{
+    if(!flow.checked || Math.abs(current)<1e-7 || ink===gray) return;
+    const [start,end]=current>0?[from,to]:[to,from];
+    const position=.14+.72*((now*.0007)%1);
+    const [x,y]=midpoint(start,end,position);
+    const length=Math.hypot(end[0]-start[0],end[1]-start[1]);
+    const tx=(end[0]-start[0])/length, ty=(end[1]-start[1])/length;
+    const head = Math.min(length*.42,12*schematicUnit*detailStrength);
+    marks.push(chevron([x,y],tx,ty,head,ink));
+  };
+  wire('M200 430V145H332 M460 145H765',capInk);
+  wire('M845 145H1000V430',gray);
+  wire(opened?'M765 145L834 111':'M765 145H845',gray);
+  wire('M590 145V216 M590 302V346 M590 370V430',capInk);
+  wire('M200 430H332 M460 430H590',loopInk);
+  wire('M590 430H733 M861 430H1000',common);
+  wire('M200 430V588H492 M520 588H733 M861 588H1000V430',common);
+  resistor(332,128,128,34,capInk);
+  resistor(573,216,34,86,capInk);
+  resistor(332,413,128,34,loopInk);
+  resistor(733,413,128,34,common);
+  resistor(733,571,128,34,common);
+  wire('M552 346H628 M552 370H628',focusCap?accent:objectInk);
+  wire('M492 555V621 M520 569V607',objectInk);
+  [[200,430],[590,430],[1000,430]].forEach(point=>marks.push(dot(point,6,common)));
+  marks.push(dot([590,145],6,capInk));
+  [[765,145],[845,145]].forEach(point=>marks.push(dot(point,6,paper,gray,3)));
+  direction([222,145],[319,145],iTop,capInk);
+  direction([590,307],[590,341],iBridge,capInk);
+  direction([222,430],[319,430],iLeft,loopInk);
+  direction([605,430],[718,430],iRight,common);
+  direction([975,588],[877,588],iTotal,common);
+  annotate(396,48,'R₁',junction-params.emf);
+  annotate(668,250,'R₀',upper-junction);
+  annotate(664,368,'C');
+  annotate(805,76,'S');
+  annotate(396,495,'R₂',lower-params.emf);
+  annotate(797,495,'R₃',bus-lower);
+  annotate(797,641,'r',-bus);
+  annotate(506,641,'E',params.emf);
+  marks.push(text(474,554,'+','axis','middle'),text(535,554,'−','axis','middle'));
+  schematic.innerHTML=marks.join('');
+}
+function requestDraw() {
+  dirty = true;
+  if(!animationFrame) animationFrame = requestAnimationFrame(render);
+}
+function render(now) {
+  animationFrame = 0;
+  if(playing) {
+    progress = clamp((now-playStart)/duration,0,1);
+    if(progress>=1) playing = false;
+    dirty = true;
+  }
+  if(dirty || (flow.checked && now-lastDraw>=33)){
+    clock = flow.checked ? now : clock;
+    const model = solve(params,opened,progress);
+    draw(model,clock);
+    drawSchematic(model,clock);
+    if(dirty) refreshControls(model);
+    dirty = false;
+    lastDraw = now;
+  }
+  if(playing || flow.checked) animationFrame = requestAnimationFrame(render);
+}
+function select(open, amount) {
+  opened = open;
+  progress = amount;
+  playing = false;
+  requestDraw();
+}
+get('closed').addEventListener('click',()=>select(false,0));
+get('instant').addEventListener('click',()=>select(true,0));
+get('settled').addEventListener('click',()=>select(true,1));
+get('play').addEventListener('click',()=>{
+  if(playing) playing = false;
+  else {
+    if(!opened || progress>=1) {opened = true; progress = 0;}
+    playStart = performance.now()-progress*duration;
+    playing = true;
+  }
+  requestDraw();
+});
+range.addEventListener('input',()=>select(true,Number(range.value)/1000));
+numbers.addEventListener('change',requestDraw);
+annotations.addEventListener('change',requestDraw);
+flow.addEventListener('change',requestDraw);
+for(const id of ['loop','capacitor']){
+  get(id).addEventListener('click',()=>{
+    focusCap = id==='capacitor';
+    get('loop').setAttribute('aria-pressed',String(!focusCap));
+    get('capacitor').setAttribute('aria-pressed',String(focusCap));
+    get('highlight-label').textContent=focusCap?'电容支路':'主回路';
+    requestDraw();
+  });
+}
+function turn(yaw,pitch=0) {
+  view.yaw = (view.yaw+yaw)%(2*Math.PI);
+  view.pitch = clamp(view.pitch+pitch,minPitch,maxPitch);
+  requestDraw();
+}
+get('left').addEventListener('click',()=>turn(.1));
+get('right').addEventListener('click',()=>turn(-.1));
+get('camera-reset').addEventListener('click',()=>{view={...defaultView};requestDraw();});
+const presentation = document.querySelector('main');
+const fullscreen = get('fullscreen');
+function updateFullscreen() {
+  const active = document.fullscreenElement===presentation || presentation.classList.contains('presentation-mode');
+  fullscreen.setAttribute('aria-pressed',String(active));
+  fullscreen.textContent = active?'退出全屏':'全屏';
+}
+fullscreen.addEventListener('click',async()=>{
+  if(document.fullscreenElement===presentation) await document.exitFullscreen();
+  else if(presentation.classList.contains('presentation-mode')) presentation.classList.remove('presentation-mode');
+  else {
+    try{await presentation.requestFullscreen();}
+    catch{presentation.classList.add('presentation-mode');}
+  }
+  updateFullscreen();
+});
+document.addEventListener('fullscreenchange',updateFullscreen);
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape' && presentation.classList.contains('presentation-mode')){
+    presentation.classList.remove('presentation-mode');
+    updateFullscreen();
+  }
+});
+let drag = null;
+function beginDrag(event) {
+  if(!event.isPrimary || event.button!==0) return;
+  drag = {id:event.pointerId,x:event.clientX,y:event.clientY,scale:550/sceneFrame.clientWidth};
+  event.currentTarget.setPointerCapture(event.pointerId);
+  event.currentTarget.classList.add('dragging');
+}
+function moveDrag(event) {
+  if(drag?.id!==event.pointerId) return;
+  turn((drag.x-event.clientX)*.009*drag.scale,(event.clientY-drag.y)*.005*drag.scale);
+  drag.x=event.clientX;
+  drag.y=event.clientY;
+}
+function finishDrag(event) {
+  if(drag?.id!==event.pointerId) return;
+  drag=null;
+  event.currentTarget.classList.remove('dragging');
+}
+for (const surface of [scene,sceneFrame]) {
+  surface.addEventListener('pointerdown',beginDrag);
+  surface.addEventListener('pointermove',moveDrag);
+  for(const event of ['pointerup','pointercancel','lostpointercapture']) surface.addEventListener(event,finishDrag);
+}
+const fields = Array.from(document.querySelectorAll('[data-param]'));
+function updateFill(field) {
+  const percent = 100*(field.valueAsNumber-Number(field.min))/(Number(field.max)-Number(field.min));
+  field.style.setProperty('--fill',percent+'%');
+}
+function updateSlider(field) {
+  const value=fmt(field.valueAsNumber,1)+' '+field.dataset.unit;
+  get(field.id+'-value').value=field.value;
+  field.setAttribute('aria-valuetext',value);
+  updateFill(field);
+}
+function changeParameter(field) {
+  updateSlider(field);
+  const param = field.dataset.param;
+  const value = field.valueAsNumber;
+  if(!Number.isFinite(value) || value<Number(field.min) || value>Number(field.max) || value===params[param]) return;
+  params[param] = value;
+  tickCount = axisSteps(params);
+  select(false,0);
+}
+for(const field of fields){
+  const box = get(field.id+'-value');
+  updateSlider(field);
+  field.addEventListener('input',()=>changeParameter(field));
+  box.addEventListener('change',()=>{
+    if(Number.isFinite(box.valueAsNumber)) field.value=box.value;
+    changeParameter(field);
+  });
+  box.addEventListener('keydown',event=>{
+    if(event.key==='Enter') box.blur();
+  });
+}
+get('reset').addEventListener('click',()=>{
+  params = {...defaults};
+  tickCount = axisSteps(params);
+  fields.forEach(field=>{
+    field.value=params[field.dataset.param];
+    updateSlider(field);
+  });
+  select(false,0);
+});
+function sizeLabels(svg,width,units) {
+  const base = Math.max(15,window.innerWidth/80);
+  const limit = width/(svg===scene ? 23 : 20);
+  const font = original ? 13 : Math.min(base,Math.max(14,limit));
+  const boost = Number(getComputedStyle(presentation).getPropertyValue('--label-boost'));
+  const size = font*boost*units;
+  svg.style.setProperty('--svg-label',size+'px');
+  svg.style.setProperty('--svg-value',size*.86+'px');
+  svg.style.setProperty('--svg-charge',size*1.14+'px');
+  svg.style.setProperty('--svg-halo',Math.max(2.6*units,size*.15)+'px');
+  return size*1.1;
+}
+function adjustDrawing() {
+  const bounds = scene.getBoundingClientRect();
+  const frame = sceneFrame.getBoundingClientRect();
+  if(!frame.width || !bounds.width) return;
+  // Project into the original framing area while the SVG itself fills the viewport.
+  const scale = viewWidth/frame.width;
+  const x = (bounds.left-frame.left)*scale;
+  const y = (bounds.top-frame.top)*scale;
+  scene.setAttribute('viewBox',`${x} ${y} ${bounds.width*scale} ${bounds.height*scale}`);
+  const schematicWidth = schematic.getBoundingClientRect().width;
+  const schematicScale = schematic.viewBox.baseVal.width/Math.max(1,schematicWidth);
+  const ui = Math.max(1,window.innerWidth/1920);
+  sceneUnit = scale*ui;
+  schematicUnit = schematicScale*ui;
+  sceneLabelSpacing = sizeLabels(scene,frame.width,scale);
+  schematicLabelSpacing = sizeLabels(schematic,schematicWidth,schematicScale);
+  requestDraw();
+}
+function applyTheme() {
+  presentation.dataset.theme = theme.value;
+  original = theme.value==='original';
+  detailStrength = Number(getComputedStyle(presentation).getPropertyValue('--detail-strength'));
+  adjustDrawing();
+}
+theme.addEventListener('change',applyTheme);
+const resize = new ResizeObserver(adjustDrawing);
+resize.observe(scene);
+resize.observe(sceneFrame);
+resize.observe(schematic);
+applyTheme();
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden && playing) {
+    playing = false;
+    requestDraw();
+  }
+});
+requestDraw();
+</script>
+</body>
+</html>

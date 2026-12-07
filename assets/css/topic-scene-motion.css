@@ -1,0 +1,309 @@
+body[data-theme=mechanics] {
+  --bg:#03050d; --ink:#eef7ff; --mute:#b7cdde; --accent:#9ad5ff; --panel:#0e192a; --line:#334962;
+}
+body[data-theme=electromagnetism] {
+  --bg:#0a1723; --ink:#eef7fc; --mute:#b9cdd9; --accent:#9adbe9; --panel:#182b37; --line:#3c5869;
+}
+body[data-theme=thermal] {
+  --bg:#231812; --ink:#fff3e5; --mute:#e2c9b1; --accent:#ffd19c; --panel:#36271e; --line:#69503e;
+}
+body[data-theme=modern] {
+  --bg:#1d1b19; --ink:#f6f0e4; --mute:#d1c7b8; --accent:#e7d3ad; --panel:#302d29; --line:#575046;
+}
+
+.plate.topic-motion {
+  background:
+    radial-gradient(ellipse at 79% 22%, var(--scene-glow), transparent 68%),
+    radial-gradient(ellipse at 8% 88%, color-mix(in srgb, var(--scene-glow) 42%, transparent), transparent 76%),
+    var(--scene-base);
+}
+.plate.topic-motion.mechanics {
+  --scene-base:#03050d;
+  background:
+    radial-gradient(ellipse at 87% 12%, #211e3d80, transparent 46%),
+    radial-gradient(ellipse at 64% 48%, #0d1c32, transparent 63%),
+    var(--scene-base);
+}
+.topic-motion.electromagnetism { --scene-base:#0a1723; --scene-glow:#254962; }
+.topic-motion.thermal { --scene-base:#231812; --scene-glow:#67462f; }
+.topic-motion.modern { --scene-base:#1d1b19; --scene-glow:#574f44; }
+.plate.topic-motion::after {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--scene-base) 71%, transparent) 7%,
+      color-mix(in srgb, var(--scene-base) 38%, transparent) 38%, transparent 70%),
+    linear-gradient(0deg, color-mix(in srgb, var(--scene-base) 52%, transparent), transparent 67%);
+}
+.motion-scenery {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform-origin: 73% 34%;
+}
+.motion-atmosphere {
+  position: absolute;
+  display: block;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  object-position: center 70%;
+  filter: blur(12px) saturate(.8);
+  opacity: .28;
+}
+.motion-frame {
+  position: absolute;
+  width: var(--art-width, 82%);
+  top: var(--art-top, 0px);
+  right: -1.5%;
+  aspect-ratio: 3 / 2;
+  mask-image: linear-gradient(90deg, transparent, #000 40%), linear-gradient(0deg, transparent, #000 42%);
+  mask-composite: intersect;
+}
+.motion-frame > img, .motion-frame > canvas, .test-landscape {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.orbit-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: .88;
+}
+.orbit-twinkles { position: absolute; inset: 0; }
+.orbit-star {
+  position: absolute;
+  width: var(--star-size);
+  height: var(--star-size);
+  border-radius: 50%;
+  background: var(--star-color);
+  box-shadow: 0 0 6px var(--star-color);
+  opacity: .46;
+  animation: orbit-twinkle var(--star-period) ease-in-out var(--star-delay) infinite;
+}
+@keyframes orbit-twinkle {
+  0%, 100% { opacity: .25; }
+  45% { opacity: 1; }
+  75% { opacity: .44; }
+}
+.orbit-earth {
+  position: absolute;
+  width: 112%;
+  left: -5%;
+  top: calc(var(--earth-top, 27vh) - 6vw);
+  aspect-ratio: 1920 / 784;
+  filter: brightness(.69) saturate(.92);
+  mask-image: linear-gradient(90deg, transparent 4%, #000 52%), linear-gradient(#000 23%, transparent 77%);
+  mask-composite: intersect;
+  animation: earth-drift 90s ease-in-out -34s infinite alternate;
+}
+.orbit-station {
+  position: absolute;
+  top: var(--station-top, -3vw);
+  left: 41%;
+  width: var(--station-width, 54%);
+  height: auto;
+  transform-origin: 51% 47%;
+  animation: station-roll 17s ease-in-out -5s infinite alternate;
+}
+@keyframes station-roll {
+  from { transform: rotate(-2.8deg); }
+  to { transform: rotate(2.8deg); }
+}
+@keyframes earth-drift {
+  from { transform: translate3d(-1.25%, .26%, 0); }
+  to { transform: translate3d(1.25%, -.26%, 0); }
+}
+
+.electromagnetism .motion-atmosphere {
+  object-position: center 35%;
+}
+
+.tower-heat {
+  position: absolute;
+  left: 67.7%;
+  top: 5.5%;
+  width: 6%;
+  height: 16%;
+  mask-image: radial-gradient(ellipse at 53% 69%, #000 6%, transparent 74%);
+}
+.tower-heat::before, .tower-heat::after {
+  content: "";
+  position: absolute;
+  inset: 3% 10%;
+  background: repeating-linear-gradient(0deg, transparent 0 14%, #f6bd755c 20%, #fff0b51f 24%, transparent 29%);
+  filter: blur(1.3px);
+  animation: heat-rise 2.9s linear infinite;
+}
+.tower-heat::after { animation-delay: -1.45s; }
+.tower-receiver {
+  position: absolute;
+  left: 70.65%;
+  top: 17.5%;
+  width: 6%;
+  height: 10%;
+  background: radial-gradient(ellipse, #fff0c8a1 0, #f8aa5454 23%, transparent 67%);
+  transform: translate(-50%, -50%);
+  animation: receiver-glow 7.5s ease-in-out -2s infinite;
+}
+.mirror-glint {
+  position: absolute;
+  left: var(--mirror-x);
+  top: var(--mirror-y);
+  width: clamp(8px, 3%, 27px);
+  height: clamp(3px, 1%, 9px);
+  background: radial-gradient(ellipse, #fff4d7e0, #fbd58263 39%, transparent 72%);
+  transform: translate(-50%, -50%) rotate(var(--mirror-angle));
+  animation: mirror-shine 6.5s ease-in-out var(--mirror-delay) infinite;
+}
+.concentration-ray {
+  position: absolute;
+  height: clamp(1px, .26vw, 3px);
+  transform-origin: 0 0;
+  background: linear-gradient(90deg, #ffe7b951 3%, #ffd78346 35%, #fff3c872 100%);
+  opacity: 0;
+  animation: mirror-to-receiver 7.5s linear var(--ray-delay) infinite;
+}
+.concentration-pulse {
+  position: absolute;
+  left: 0;
+  top: -50%;
+  width: 20%;
+  height: 200%;
+  background: radial-gradient(ellipse at 72% 50%, #fff9e2 0%, #ffdc9c9d 35%, transparent 75%);
+  opacity: 0;
+  animation: reflected-highlight 7.5s linear var(--ray-delay) infinite;
+}
+@keyframes mirror-to-receiver {
+  0%, 5%, 55%, 100% { opacity: 0; }
+  17% { opacity: .82; }
+  39% { opacity: .47; }
+}
+@keyframes reflected-highlight {
+  0%, 7% { transform: translate3d(0, 0, 0); opacity: 0; }
+  15% { opacity: .9; }
+  40% { transform: translate3d(400%, 0, 0); opacity: .85; }
+  46%, 100% { transform: translate3d(400%, 0, 0); opacity: 0; }
+}
+@keyframes mirror-shine {
+  0%, 62%, 100% { opacity: 0; }
+  14% { opacity: .82; }
+  29% { opacity: .23; }
+}
+@keyframes receiver-glow {
+  0%, 100% { opacity: .25; }
+  54% { opacity: .89; }
+}
+@keyframes heat-rise {
+  from { transform: translate(5%, 25%) skewX(-6deg); opacity: 0; }
+  34% { opacity: .68; }
+  to { transform: translate(-7%, -31%) skewX(9deg); opacity: 0; }
+}
+
+.test-landscape { overflow: hidden; }
+.test-landscape img {
+  display: block;
+  width: 274%;
+  height: 100%;
+}
+.test-atmosphere {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: .18;
+}
+.test-atmosphere img {
+  width: 274%;
+  height: 100%;
+  display: block;
+  filter: blur(12px);
+}
+.test-cloud {
+  position: absolute;
+  inset: 0;
+  --plume-ease: cubic-bezier(.333333,.666667,.666667,1);
+}
+.test-cloud canvas {
+  position: absolute;
+  display: block;
+}
+.cloud-base { transform-origin: 48% 48%; }
+.cloud-stem { transform-origin: 52% 96%; }
+.cloud-cap { transform-origin: 52% 82%; }
+.cloud-eddy {
+  opacity: 0;
+  transform-origin: 50% 75%;
+}
+.is-expanding .cloud-base,
+.is-expanding .cloud-stem,
+.is-expanding .cloud-cap {
+  will-change: transform;
+  animation-duration: 22s;
+  animation-timing-function: var(--plume-ease);
+  animation-fill-mode: both;
+}
+.is-expanding .cloud-base { animation-name: dust-spread; }
+.is-expanding .cloud-stem { animation-name: plume-rise; }
+.is-expanding .cloud-cap { animation-name: cap-billow; }
+.is-expanding .cloud-eddy {
+  animation: rising-eddy var(--eddy-duration) linear var(--eddy-delay) both;
+}
+@keyframes dust-spread {
+  from { transform: scale(.79, .91); }
+  to { transform: none; }
+}
+@keyframes plume-rise {
+  from { transform: scale(.77, .69) skewX(-2.5deg); }
+  to { transform: none; }
+}
+@keyframes cap-billow {
+  from { transform: translate3d(-1.1%, 17%, 0) scale(.71, .74) rotate(-2deg); }
+  to { transform: none; }
+}
+@keyframes rising-eddy {
+  0% { transform: translate3d(0, 0, 0) scale(.54, .48); opacity: 0; }
+  16% {
+    transform: translate3d(calc(var(--eddy-x) * .13), calc(var(--eddy-y) * .16), 0) scale(.72, .72);
+    opacity: calc(var(--eddy-strength) * .7);
+  }
+  45% {
+    transform: translate3d(calc(var(--eddy-x) * .39), calc(var(--eddy-y) * .45), 0) scale(.86, .91) rotate(-4deg);
+    opacity: var(--eddy-strength);
+  }
+  74% {
+    transform: translate3d(calc(var(--eddy-x) * .71), calc(var(--eddy-y) * .74), 0) scale(1.11, 1.03) rotate(5deg);
+    opacity: calc(var(--eddy-strength) * .55);
+  }
+  100% {
+    transform: translate3d(var(--eddy-x), var(--eddy-y), 0) scale(1.38, .92) rotate(8deg);
+    opacity: 0;
+  }
+}
+.scene-source {
+  display: inline-block;
+  color: var(--mute);
+  margin-top: 7px;
+  font-size: 12px;
+}
+.scene-source[hidden] { display: none; }
+
+@media (max-width:560px) {
+  .plate.topic-motion::after {
+    background: linear-gradient(90deg, var(--scene-base) 5%, color-mix(in srgb, var(--scene-base) 71%, transparent) 36%, transparent 98%),
+      linear-gradient(0deg, color-mix(in srgb, var(--scene-base) 38%, transparent), transparent 55%);
+  }
+  .motion-frame { right: -3%; }
+  .motion-atmosphere { opacity: .23; }
+  .orbit-station { left: 14%; }
+  .orbit-earth { width: 152%; left: -44%; top: calc(var(--earth-top, 27vh) - 13vw); }
+  .scene-source { font-size: 11px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .is-expanding .cloud-base, .is-expanding .cloud-stem, .is-expanding .cloud-cap { will-change: auto; }
+  .tower-heat::before, .tower-heat::after, .mirror-glint { opacity: 0; }
+  .tower-receiver { opacity: .26; }
+}

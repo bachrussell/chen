@@ -1,131 +1,451 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="陈老师课堂动画资源库：按章节检索可调参数的高中物理交互动画。">
-<meta name="theme-color" content="#F4EFE3">
-<title>动画资源库 · 陈老师课堂</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2260%22%20height%3D%2260%22%20rx%3D%229%22%20fill%3D%22%23a62a23%22/%3E%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%2252%22%20height%3D%2252%22%20rx%3D%225%22%20fill%3D%22none%22%20stroke%3D%22%23fff4df%22%20stroke-width%3D%221.5%22/%3E%3Cpath%20d%3D%22M16%2015l-3%2016%20M15%2024h15%20M22%2013v39%20M12%2041l18-9%20M38%2013l-8%2017%20M35%2022h18l-2%2025q-1%205-7%204%20M42%2022q-3%2012-11%2019%20M48%2022q-4%2018-14%2027%22%20fill%3D%22none%22%20stroke%3D%22%23fff4df%22%20stroke-width%3D%223.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/annual.css">
-<link rel="stylesheet" href="css/catalogue.css">
-<script src="data/manifest.js" defer></script>
-<script src="data/thumbnails.js" defer></script>
-<script src="js/catalogue.js" defer></script>
-</head>
-<body class="library" data-thumb-base="" data-anim-base="animations/">
-
-<header class="topbar">
-  <div class="topbar-in wrap">
-    <a class="brand" href="index.html" aria-label="陈老师课堂首页">
-      <span class="brand-square" aria-hidden="true"></span>
-      <span class="brand-name">陈老师课堂</span>
-      <span class="brand-sub">物理年鉴 / Physics Annual</span>
-    </a>
-    <p class="topbar-meta">宜兴一中 · 高中物理</p>
-    <p class="topbar-issue">第 07 辑 / 2019—2026</p>
-    <nav aria-label="页面导航">
-      <a href="index.html">首页</a>
-      <a class="is-current" href="library.html">动画库</a>
-      <a href="modules/physics-board.html">物理白板 ↗</a>
-      <a href="modules/question-bank.html">组卷系统 ↗</a>
-    </nav>
-  </div>
-</header>
-
-<main>
-  <div class="wrap">
-    <header class="lib-hero">
-      <p class="lib-kicker">COLLECTION / 本期片目　·　按章节检索</p>
-      <div class="lib-hero-row">
-        <div>
-          <h1 id="module-title">力学</h1>
-          <p class="lib-desc" id="module-desc"></p>
-        </div>
-        <p class="lib-count"><b id="count">—</b><i>件</i><span id="scope">／ 力学</span></p>
+<html lang="zh-CN"><head><meta charset="utf-8"><link rel="icon" href="assets/icons/favicon.ico?v=3" sizes="16x16 32x32 48x48"><link rel="shortcut icon" href="assets/icons/favicon.ico?v=3"><link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png?v=3"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=3"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>专题动画库 · 陈老师课堂</title>
+<style>
+html{
+  --art-clearance:clamp(112px,23svh,215px);
+  --scene-clearance:max(var(--art-clearance),var(--heading-clearance,0px));
+  --card-fade:clamp(48px,10svh,94px);
+  --card-visibility-top:min(calc(var(--scene-clearance) + var(--card-fade)),var(--collection-start,100vh));
+  scrollbar-width:none;scroll-padding-top:calc(var(--card-visibility-top) + 8px)
+}
+html::-webkit-scrollbar{display:none}
+*{box-sizing:border-box}body{--bg:#10151e;--ink:#f0f2ed;--mute:#a5b3c1;--accent:#b4cde2;--panel:#19212c;--line:#36414d;margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif;isolation:isolate}
+body{--catalogue-font:"Noto Serif SC","Songti SC",SimSun,serif;--catalogue-weight:400}
+body[data-theme=others]{--bg:#14231f;--ink:#f2f1df;--mute:#c0cfc4;--accent:#f2d09a;--panel:#20342c;--line:#50685b}
+a,button{color:inherit}a{text-decoration:none}button,input{font:inherit}button{background:none;border:0;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.wrap{padding-inline:var(--page-gutter)}
+body{--page-gutter:clamp(20px,4vw,76px);--rail-width:clamp(132px,12vw,195px);--mast-height:76px;--rail-top:calc(var(--mast-height) + clamp(12px,3vh,36px))}
+.mast{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:flex-end;min-height:var(--mast-height);pointer-events:none}
+.home-link{font-size:13px;color:var(--mute);white-space:nowrap;pointer-events:auto}
+.home-link:hover{color:var(--accent)}
+.layout{display:grid;grid-template-columns:var(--rail-width) minmax(0,1fr);gap:clamp(18px,3vw,56px);align-items:start;padding-bottom:56px}
+.layout main{grid-column:2;min-width:0}
+.sidebar{position:fixed;z-index:1;top:var(--rail-top);left:var(--page-gutter);width:var(--rail-width);max-height:calc(100dvh - var(--rail-top) - 12px);overflow:auto;scrollbar-width:none}
+#scene{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.plate,.plate svg,.plate::after{position:absolute;inset:0;width:100%;height:100%;display:block}
+.plate svg{transform-origin:70% 36%}
+.plate.optics{background:radial-gradient(ellipse at 77% 46%,#223044 0,transparent 46%),linear-gradient(158deg,#10151f 0%,#161d29 41%,#10151e 64%,#0c1018 100%)}
+.plate.others{
+  background:radial-gradient(ellipse at 76% 18%,#54746670,transparent 59%),
+    linear-gradient(120deg,#13231e,transparent 73%),#14231f;
+}
+.chalk-art{
+  position:absolute;top:clamp(-64px,-7vw,-24px);right:-3%;width:min(75%,900px);height:auto;
+  aspect-ratio:1000/660;
+  mask-image:linear-gradient(90deg,transparent,#000 21%),linear-gradient(#000 76%,transparent);mask-composite:intersect;
+}
+.chalk-art canvas{position:absolute;inset:0;width:100%;height:100%}
+.plate::after{content:"";background:linear-gradient(90deg,var(--veil),transparent 59%),linear-gradient(0deg,var(--floor),transparent 57%)}.plate.optics{--veil:#0a101be6;--floor:#0b1019d9}
+.plate.others::after{content:none}
+#chapters{position:relative;display:grid;gap:8px}
+#chapter-frame{
+  position:absolute;inset:0 2px auto;pointer-events:none;opacity:0;transition:opacity .18s ease;
+  background:
+    conic-gradient(from 90deg at 1px 1px,transparent 25%,var(--accent) 0) 0 0 / 8px 8px no-repeat,
+    conic-gradient(from 180deg at calc(100% - 1px) 1px,transparent 25%,var(--accent) 0) 100% 0 / 8px 8px no-repeat,
+    conic-gradient(from 0deg at 1px calc(100% - 1px),transparent 25%,var(--accent) 0) 0 100% / 8px 8px no-repeat,
+    conic-gradient(from 270deg at calc(100% - 1px) calc(100% - 1px),transparent 25%,var(--accent) 0) 100% 100% / 8px 8px no-repeat,
+    color-mix(in srgb,var(--accent) 7%,transparent);
+}
+#chapters:has(.is-active) #chapter-frame{opacity:1}
+.chapter-tab{position:relative;display:flex;align-items:center;min-height:43px;width:100%;padding:7px 8px 7px 15px;text-align:left;color:var(--mute);font:var(--catalogue-weight) 17px/1.5 var(--catalogue-font);letter-spacing:.03em}
+.chapter-tab:hover,.chapter-tab.is-active{color:var(--ink)}
+.chapter-tab.is-active{font-weight:650}
+.chapter-tab:focus-visible{outline-offset:-2px}
+.chapter-tab:active,.topic-button:active,.search-action:active{transform:scale(.96)}
+.hero{--title-drift:16px;position:sticky;top:var(--mast-height);z-index:2;min-height:clamp(155px,24svh,245px);display:grid;align-content:center;padding-block:18px 24px;pointer-events:none}
+.hero-copy{grid-area:1/1;align-self:center;min-width:0;pointer-events:auto}
+.hero-outgoing{position:absolute;inset-inline:0;top:50%;translate:0 -50%;pointer-events:none}
+.hero .eyebrow{font:12px/1.5 Consolas,monospace;letter-spacing:.27em;color:var(--accent)}
+.hero h1{font:500 clamp(36px,4.7vw,76px)/1.1 "Songti SC",SimSun,serif;letter-spacing:.025em;margin:7px 0 10px;overflow-wrap:anywhere;max-width:min(82%,960px)}
+.hero p{color:var(--mute);margin:0;max-width:min(64%,460px);overflow-wrap:anywhere}
+.collection{padding-top:4px}
+.collection.is-fading{
+  --list-fade-start:calc(var(--list-fade-end) - var(--card-visibility-top) + var(--scene-clearance));
+  mask-image:linear-gradient(transparent var(--list-fade-start),#000 var(--list-fade-end));
+  clip-path:inset(max(-8px,var(--list-fade-start)) -8px -20px);
+}
+.searchbox{display:flex;align-items:center;gap:3px;margin-bottom:14px;padding:2px 3px 2px 10px;border:1px solid var(--line);border-radius:9px;background:color-mix(in srgb,var(--panel) 76%,transparent);color:var(--mute);transition:border-color .2s,box-shadow .2s}
+.searchbox:focus-within{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.searchbox input{flex:1;min-width:0;width:0;color:var(--ink);background:none;border:0;outline:none;padding:5px 0;font-size:14px}
+.searchbox input::placeholder{color:var(--mute)}
+.search-action{display:grid;place-items:center;flex:none;width:34px;height:34px;padding:0;border-radius:6px;color:var(--accent)}
+.search-action:hover{background:color-mix(in srgb,var(--accent) 15%,transparent)}
+.search-action:focus-visible{outline-offset:-2px}.search-action svg{width:17px;height:17px}
+#topics{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}#topics:empty{display:none}
+.topic-button{color:var(--mute);border:1px solid var(--line);border-radius:20px;padding:3px 10px;font-size:12px;background:var(--panel)}
+.topic-button:hover{color:var(--ink);border-color:var(--accent)}
+#entries{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.entry{
+  position:relative;min-width:0;display:block;overflow:hidden;padding:1px;
+  margin:0 clamp(3px,.34vw,5px) 3px;
+  background:color-mix(in srgb,var(--panel) 86%,transparent);background-clip:content-box;
+  box-shadow:0 8px 20px #00000012;transition:transform .26s,box-shadow .26s
+}
+.entry::after{
+  --ambient-edge:linear-gradient(#0002,#0002);
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-color:color-mix(in oklab,var(--mute) 62%,var(--line));
+  mask-image:var(--entry-edge-lights,var(--ambient-edge),var(--ambient-edge),var(--ambient-edge),var(--ambient-edge));
+  mask-position:top,bottom,left,right;
+  mask-size:100% 1px,100% 1px,1px calc(100% - 2px),1px calc(100% - 2px);
+  mask-repeat:no-repeat;transition:background-color .35s ease
+}
+.entry:hover,.entry:focus-visible{transform:translateY(-3px);box-shadow:0 10px 26px #00000026}
+.entry:active{transform:scale(.98)}
+.entry-shot{position:relative;aspect-ratio:16/9;overflow:hidden;background:color-mix(in srgb,var(--bg) 65%,var(--panel))}
+.entry-shot img{width:100%;height:100%;object-fit:contain;display:block;filter:brightness(.83) contrast(.88) saturate(.87);transition:filter .22s}
+.entry:is(:hover,:focus-visible) .entry-shot img{filter:none}
+.entry-shot .entry-loop{position:absolute;inset:0;opacity:0;transition:opacity .24s,filter .22s}.entry-loop.is-loaded{opacity:1}
+.placeholder{display:grid;place-content:center;gap:4px;height:100%;color:var(--mute);text-align:center}.placeholder i{font-size:12px;font-style:normal}
+.entry-body{padding:10px 12px 13px;overflow-wrap:anywhere;font-family:var(--catalogue-font)}
+.entry-title{margin:0;color:color-mix(in srgb,var(--ink) 70%,var(--mute));font-size:15px;line-height:1.45;font-weight:var(--catalogue-weight)}
+.entry-tags{display:flex;flex-wrap:wrap;gap:3px 8px;margin-top:5px}.tag{font-size:11px;color:var(--accent)}.tag:hover{text-decoration:underline}
+#empty{color:var(--mute)}
+.chapter-tab,.topic-button,.search-action{transition:background-color .2s,border-color .2s,transform .15s}
+.chapter-tab,.home-link{transition:color .4s ease,transform .2s ease}
+@media(max-width:1050px){#entries{gap:10px}}
+@media(max-width:850px){#entries{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+  html{--art-clearance:122px;--card-fade:64px}
+  body{--page-gutter:12px;--rail-width:83px;--mast-height:58px;--rail-top:calc(var(--mast-height) + 10px)}
+  .layout{gap:10px}
+  #chapters{gap:3px}.chapter-tab{padding:5px 4px 5px 9px;min-height:38px;font-size:14px}
+  .chalk-art{top:0;right:-6%;width:100%;opacity:.85}
+  .searchbox{margin-bottom:7px;padding-left:6px}.searchbox input{font-size:16px}.searchbox input::-webkit-search-cancel-button{display:none}
+  .search-action{width:30px}.search-action svg{width:15px;height:15px}
+  .hero{--title-drift:8px;min-height:134px;padding-block:10px 16px}.hero h1{font-size:clamp(27px,7.4vw,38px);max-width:100%;margin:5px 0 8px}.hero p{max-width:100%;font-size:12px}
+  .plate::after{background:linear-gradient(90deg,var(--veil),transparent 90%),linear-gradient(0deg,var(--floor),transparent 68%)}
+  #entries{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="assets/css/topic-scene-motion.css">
+<script src="assets/js/topic-scene-motion.js"></script>
+<script src="assets/js/topic-prism-scene.js"></script>
+<script>if(!location.hash)history.replaceState(null,"","#mechanics");</script>
+<script src="assets/data/manifest.js" defer></script><script src="assets/data/thumbnails.js" defer></script><script src="assets/js/catalogue.js" defer></script>
+</head><body data-theme="mechanics" data-thumb-base="" data-anim-base="动画/" data-simple-catalogue-labels>
+<div id="scene" aria-hidden="true"></div>
+<header class="wrap mast"><a class="home-link" href="index.html">← 返回首页</a></header>
+<div class="wrap layout">
+  <aside class="sidebar">
+    <form class="searchbox" id="search" role="search">
+      <input id="q" type="search" aria-label="搜索全部动画" placeholder="搜索">
+      <button class="search-action" type="submit" aria-label="搜索">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4 4"/></svg>
+      </button>
+    </form>
+    <nav id="chapters" aria-label="选择专题"><span id="chapter-frame" aria-hidden="true"></span></nav>
+  </aside>
+  <main>
+    <section class="hero" aria-labelledby="module-title">
+      <div class="hero-copy">
+        <span class="eyebrow" id="english"></span>
+        <h1 id="module-title">力学</h1>
+        <p id="module-desc"></p>
+        <span class="scene-source" id="scene-source" hidden>1964 年罗布泊 · AI 历史情景插图</span>
       </div>
-    </header>
-  </div>
+    </section>
+    <section class="collection" aria-label="动画列表">
+      <div id="topics"></div>
+      <template id="pinned-tools">
+        <a class="entry" role="listitem" data-tool href="assets/modules/physics-board.html">
+          <div class="entry-shot"><img src="assets/tool-previews/physics-board.webp" alt="" decoding="async"></div>
+          <div class="entry-body">
+            <h3 class="entry-title">物理白板</h3>
+          </div>
+        </a>
+        <a class="entry" role="listitem" data-tool href="assets/modules/question-bank.html">
+          <div class="entry-shot"><img src="assets/tool-previews/question-bank.webp" alt="" decoding="async"></div>
+          <div class="entry-body">
+            <h3 class="entry-title">组卷系统</h3>
+          </div>
+        </a>
+      </template>
+      <div id="entries" role="list"></div>
+      <p id="empty" hidden>没有匹配的动画。</p>
+    </section>
+  </main>
+</div>
+<script>
+const entries = document.querySelector('#entries');
+const empty = document.querySelector('#empty');
+const collection = entries.closest('.collection');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
-  <div class="wrap lib-shell">
-    <aside class="lib-side">
-      <div class="side-head">
-        <p>CATALOGUE / 目录</p>
-        <b>动画库</b>
-        <i>按章节检索 · 共 <b data-total>60</b> 个动画</i>
-      </div>
-      <nav class="side-nav" id="chapters" aria-label="章节切换"></nav>
-      <p class="side-note">点击卡片直接进入实验<br>点标签可以继续筛选同类</p>
-    </aside>
+/* Each illustration uses the same coordinates, reframed for the viewport. */
+const stage = document.querySelector('#scene');
+const mast = document.querySelector('.mast');
+const chapterNav = document.querySelector('#chapters');
+const chapterFrame = document.querySelector('#chapter-frame');
+const hero = document.querySelector('.hero-copy');
+const heroSection = hero.parentElement;
+const english = document.querySelector('#english');
+const sceneSource = document.querySelector('#scene-source');
+const sceneTiming = {duration: 1050, easing: 'cubic-bezier(.61, .03, .29, 1)'};
+const arrivalEase = 'cubic-bezier(.19, .65, .26, 1)';
+// Positions are relative to each model's artwork; the prism uses SVG coordinates.
+const lightAnchors = {
+  mechanics: ['.orbit-station', .57, .39],
+  electromagnetism: ['.maglev-scene', .73, .44],
+  thermal: ['.tower-receiver', .5, .5],
+  optics: ['svg', 784, 248],
+  modern: ['.cloud-cap', .53, .5],
+  others: ['.chalk-art', .7, .49]
+};
+let activeIndex = -1;
+let paletteTimer;
+let previousHero;
+let previousLocation = location.href;
+let listMotion;
+let framedChapter;
+let frameMotion;
+let cardVisibilityTop = 0;
+let sceneLight;
+let sceneFade;
+let lightingFrame = 0;
 
-    <div class="lib-main">
-      <form class="search" id="search" role="search">
-        <label class="sr-only" for="q">搜索动画</label>
-        <input id="q" name="q" type="search" autocomplete="off" placeholder="搜索全部模块，如示波器、传送带、双缝">
-        <button type="submit">搜索</button>
-      </form>
+function lightPosition() {
+  if (!sceneLight) return;
+  const {art, x, y} = sceneLight;
+  if (art instanceof SVGSVGElement) {
+    const matrix = art.getScreenCTM();
+    return matrix && new DOMPoint(x, y).matrixTransform(matrix);
+  }
+  const rect = art.getBoundingClientRect();
+  return {x: rect.left + x * rect.width, y: rect.top + y * rect.height};
+}
 
-      <div class="topics" id="topics" aria-label="知识点筛选"></div>
-      <p class="lib-hint" id="hint">点击卡片直接进入实验；点标签可以继续筛选同类问题。</p>
+function edgeLights(rect, light, reach) {
+  function edge(direction, x, y, width, height, normalX, normalY) {
+    const stops = [];
+    for (const fraction of [0, .25, .5, .75, 1]) {
+      const dx = light.x - (x + fraction * width);
+      const dy = light.y - (y + fraction * height);
+      const distance = Math.hypot(dx, dy);
+      const incidence = Math.max(0, (dx * normalX + dy * normalY) / Math.max(1, distance));
+      const falloff = 1 / (1 + (distance / reach) ** 2);
+      const opacity = .14 + falloff * (.025 + .47 * incidence);
+      stops.push(`rgb(0 0 0 / ${Math.round(opacity * 100)}%)`);
+    }
+    return `linear-gradient(to ${direction},${stops.join(',')})`;
+  }
+  return [
+    edge('right', rect.left, rect.top, rect.width, 0, 0, -1),
+    edge('right', rect.left, rect.bottom, rect.width, 0, 0, 1),
+    edge('bottom', rect.left, rect.top, 0, rect.height, -1, 0),
+    edge('bottom', rect.right, rect.top, 0, rect.height, 1, 0)
+  ].join(',');
+}
 
-      <section class="tools" id="tools" hidden aria-label="课堂工具">
-        <div class="tools-head">
-          <p class="tools-label">附　／　课堂工具</p>
-          <h2>这两件，上课直接能用</h2>
-        </div>
-        <div class="tool-grid">
-          <a class="tool-card" href="modules/physics-board.html">
-            <span class="tool-badge" aria-hidden="true">01</span>
-            <span class="tool-icon" aria-hidden="true">板</span>
-            <b>物理白板</b>
-            <i>Windows 触屏板书、物理绘图、桌面批注。课堂投影打开就能写。</i>
-            <span class="tool-go">软件介绍与下载　↗</span>
-          </a>
-          <a class="tool-card" href="modules/question-bank.html">
-            <span class="tool-badge" aria-hidden="true">02</span>
-            <span class="tool-icon" aria-hidden="true">卷</span>
-            <b>高中物理组卷系统</b>
-            <i>按知识点、模型、方法选题，编排试卷，一键导出 Word。</i>
-            <span class="tool-go">打开软件介绍　↗</span>
-          </a>
-        </div>
-      </section>
+function updateCardLighting() {
+  lightingFrame = 0;
+  const light = lightPosition();
+  if (!light) return;
+  const reach = Math.max(250, Math.min(innerWidth * .43, 620));
+  const updates = [];
+  for (const entry of entries.children) {
+    const rect = entry.getBoundingClientRect();
+    if (rect.bottom < cardVisibilityTop - 120 || rect.top > innerHeight + 120) continue;
+    updates.push([entry, edgeLights(rect, light, reach)]);
+  }
+  for (const [entry, mask] of updates) entry.style.setProperty('--entry-edge-lights', mask);
+  if (sceneFade?.playState === 'running') scheduleCardLighting();
+}
 
-      <div class="entries" id="entries" role="list"></div>
-      <p class="empty" id="empty" hidden>没有匹配的动画，换个关键词试试。</p>
-    </div>
-  </div>
-</main>
+function scheduleCardLighting() {
+  if (!lightingFrame) lightingFrame = requestAnimationFrame(updateCardLighting);
+}
 
-<footer class="foot">
-  <div class="foot-in wrap">
-    <div>
-      <b>陈老师课堂 <span style="color:var(--accent)">●</span></b>
-      <p>宜兴一中 / 高中物理 / 交互动画</p>
-      <p class="sig">© 2026　先猜，再拖，最后解释。</p>
-    </div>
-    <div>
-      <b>导航</b>
-      <ul>
-        <li><a href="index.html">首页</a></li>
-        <li><a href="index.html#chapters">六个章节</a></li>
-        <li><a href="modules/physics-board.html">物理白板 ↗</a></li>
-        <li><a href="modules/question-bank.html">组卷系统 ↗</a></li>
-      </ul>
-    </div>
-    <div>
-      <b>联系我</b>
-      <div class="qr-pair">
-        <figure><img src="assets/wechat-qr.jpg" alt="陈老师的微信二维码" loading="lazy"><figcaption>微信</figcaption></figure>
-        <figure><img src="assets/wechat-group-qr.png" alt="物理视界交流群二维码" loading="lazy"><figcaption>交流群</figcaption></figure>
-      </div>
-    </div>
-    <div class="credit">
-      <b>说明</b>
-      <p>动画均为原创交互页面，参数可自由调整；课堂投影、课后自学均可直接使用。</p>
-    </div>
-  </div>
-</footer>
+function updateCardFade() {
+  const fadeEnd = cardVisibilityTop - collection.getBoundingClientRect().top;
+  collection.classList.toggle('is-fading', fadeEnd > 0);
+  if (fadeEnd > 0) collection.style.setProperty('--list-fade-end', `${fadeEnd}px`);
+  scheduleCardLighting();
+}
 
-</body>
-</html>
+function measureCardFade() {
+  const root = document.documentElement;
+  const mastHeight = mast.offsetHeight;
+  // Keep card content below the fixed heading, including when the text wraps.
+  root.style.setProperty('--heading-clearance', `${mastHeight + hero.offsetTop + hero.offsetHeight + 2}px`);
+  root.style.setProperty('--collection-start', `${mastHeight + heroSection.offsetHeight}px`);
+  cardVisibilityTop = parseFloat(getComputedStyle(root).scrollPaddingTop) - 8;
+  updateCardFade();
+}
+
+window.addEventListener('scroll', updateCardFade, {passive: true});
+collection.addEventListener('focusin', ({target}) => {
+  if (!target.matches(':focus-visible')) return;
+  const top = target.getBoundingClientRect().top;
+  const visibleTop = cardVisibilityTop + 8;
+  if (top < visibleTop) window.scrollBy(0, top - visibleTop);
+});
+
+function makeScene(theme) {
+  return window.topicScenes.create(theme) || window.createTopicPrism();
+}
+function frameScene(plate) {
+  if (plate.classList.contains('others')) return;
+  const w = stage.clientWidth;
+  const h = stage.clientHeight;
+  if (!w || !h) return;
+  if (plate.classList.contains("topic-motion")) {
+    const leadBottom = mast.offsetHeight + heroSection.offsetHeight;
+    window.topicScenes.frame(plate, w, h, leadBottom);
+    return;
+  }
+  const compact = w <= 560;
+  const span = compact ? 655 : Math.max(990, Math.min(1700, w * 1.03));
+  const height = h * span / w;
+  const left = 850 - span * (compact ? .74 : .69);
+  const top = 248 - height * (compact ? .20 : .27);
+  plate.firstElementChild.setAttribute('viewBox', [left, top, span, height].join(' '));
+}
+
+function moveChapterFrame() {
+  const selected = chapterNav.querySelector('.is-active');
+  if (!selected) {
+    frameMotion?.cancel();
+    framedChapter = null;
+    return;
+  }
+  const destination = `translateY(${selected.offsetTop}px)`;
+  chapterFrame.style.height = `${selected.offsetHeight}px`;
+  if (selected === framedChapter && chapterFrame.style.transform === destination) return;
+
+  const animate = framedChapter && framedChapter !== selected && !reduced.matches;
+  const origin = animate ? getComputedStyle(chapterFrame).transform : '';
+  frameMotion?.cancel();
+  framedChapter = selected;
+  chapterFrame.style.transform = destination;
+  if (animate) {
+    frameMotion = chapterFrame.animate([
+      {transform: origin, easing: 'cubic-bezier(.23,.72,.25,1)'},
+      {transform: `${destination} scale(1.018,1.1)`, offset: .74, easing: 'ease-out'},
+      {transform: destination}
+    ], {duration: 460});
+  }
+}
+
+function switchScene(theme, animate, direction) {
+  clearTimeout(paletteTimer);
+  const previous = [...stage.children];
+  const next = makeScene(theme);
+  stage.append(next);
+  const [selector, x, y] = lightAnchors[theme];
+  sceneLight = {art: next.querySelector(selector), x, y};
+  if (theme === 'optics' && reduced.matches) next.firstElementChild.pauseAnimations();
+  frameScene(next);
+  if (!animate) {
+    document.body.dataset.theme = theme;
+    previous.forEach(plate => plate.remove());
+    return;
+  }
+
+  // Hold the current blend in place when another chapter is chosen mid-transition.
+  for (const plate of previous) {
+    for (const fade of plate.getAnimations()) {
+      fade.commitStyles();
+      fade.cancel();
+    }
+  }
+  const outgoingArt = previous.at(-1).firstElementChild;
+  for (const motion of outgoingArt.getAnimations()) {
+    motion.commitStyles();
+    motion.cancel();
+  }
+  const outgoingOpacity = Number(getComputedStyle(outgoingArt).opacity);
+  outgoingArt.animate([{opacity: outgoingOpacity}, {opacity: outgoingOpacity * .2}],
+    {duration: 560, easing: 'cubic-bezier(.52, 0, .36, 1)', fill: 'forwards'});
+
+  const fade = next.animate([{opacity: 0}, {opacity: 1}], sceneTiming);
+  sceneFade = fade;
+  next.firstElementChild.animate([
+    {opacity: .35, transform: `translateX(${26 * direction}px) scale(1.055)`},
+    {opacity: 1, transform: 'none'}
+  ], {...sceneTiming, easing: 'cubic-bezier(.25, .57, .22, 1)'});
+  paletteTimer = setTimeout(() => { document.body.dataset.theme = theme; }, sceneTiming.duration * .45);
+  fade.onfinish = () => {
+    if (stage.lastElementChild === next) previous.forEach(plate => plate.remove());
+  };
+}
+
+function revealChapterHeading(direction) {
+  const previousOpacity = Number(getComputedStyle(hero).opacity);
+  hero.getAnimations().forEach(animation => animation.cancel());
+  if (previousHero && previousOpacity > .1) {
+    hero.parentElement.querySelector('.hero-outgoing')?.remove();
+    previousHero.classList.add('hero-outgoing');
+    previousHero.setAttribute('aria-hidden', 'true');
+    previousHero.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+    hero.before(previousHero);
+    const outgoing = previousHero;
+    outgoing.animate([
+      {opacity: previousOpacity, transform: 'none'},
+      {opacity: 0, transform: `translate(calc(var(--title-drift) * ${-direction}), -10px)`, filter: 'blur(3px)'}
+    ], {duration: 280, easing: 'cubic-bezier(.54, .04, .54, 1)', fill: 'forwards'}).onfinish = () => outgoing.remove();
+  }
+  hero.animate([
+    {opacity: 0, transform: `translate(calc(var(--title-drift) * ${direction}), 14px)`, filter: 'blur(3px)'},
+    {opacity: 1, transform: 'none', filter: 'none'}
+  ], {duration: 495, delay: 320, easing: arrivalEase, fill: 'backwards'});
+}
+
+function syncLibrary() {
+  const chapters = window.__MANIFEST__?.chapters;
+  if (!chapters?.length) return;
+  const index = Math.max(0, chapters.findIndex(chapter => chapter.id === location.hash.slice(1)));
+  const chapter = chapters[index];
+  if (activeIndex !== index) {
+    const animate = activeIndex !== -1 && !reduced.matches;
+    const direction = index > activeIndex ? 1 : -1;
+    switchScene(chapter.id, animate, direction);
+    english.textContent = chapter.en.toUpperCase();
+    sceneSource.hidden = chapter.id !== "modern";
+    if (animate) revealChapterHeading(direction);
+    activeIndex = index;
+  }
+  previousHero = hero.cloneNode(true);
+  if (previousLocation !== location.href) {
+    listMotion?.cancel();
+    if (!reduced.matches) {
+      const results = empty.hidden ? entries : empty;
+      listMotion = results.animate([
+        {opacity: .8},
+        {opacity: 1}
+      ], {duration: 220, easing: 'cubic-bezier(.25, .55, .35, 1)'});
+    }
+    previousLocation = location.href;
+  }
+  moveChapterFrame();
+  scheduleCardLighting();
+}
+
+const resize = new ResizeObserver(() => {
+  for (const plate of stage.children) frameScene(plate);
+  moveChapterFrame();
+  measureCardFade();
+});
+resize.observe(stage);
+resize.observe(chapterNav);
+resize.observe(heroSection);
+resize.observe(hero);
+resize.observe(entries);
+reduced.addEventListener('change', () => {
+  if (reduced.matches) frameMotion?.cancel();
+  for (const svg of stage.querySelectorAll('.plate.optics svg')) {
+    if (reduced.matches) svg.pauseAnimations();
+    else svg.unpauseAnimations();
+  }
+});
+document.addEventListener('DOMContentLoaded', () => {
+  measureCardFade();
+  syncLibrary();
+  const updates = new MutationObserver(syncLibrary);
+  updates.observe(entries, {childList: true});
+  updates.observe(document.querySelector('#module-title'), {childList: true});
+});
+</script></body></html>

@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>配速法与参考系</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0d141e;
+    --glow: #192b3d;
+    --panel: #151f2c;
+    --surface: #1e2c3c;
+    --line: #344456;
+    --text: #f0f4fa;
+    --muted: #aebfd2;
+    --soft: #90a5bb;
+    --field: #334a63;
+    --axis: #52667c;
+    --guide: #687f97;
+    --track: #ffce76;
+    --relative: #cfea8b;
+    --speed: #75e9dd;
+    --drift: #9abfff;
+    --constant-force: #ff9d8b;
+    --magnetic: #dabbff;
+    --button: #ffce76;
+    --button-text: #231b0e;
+    --shadow: #080e1655;
+    --pad: clamp(20px, 3.5vw, 58px);
+    --panel-width: clamp(310px, 25vw, 356px);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f5f7fb;
+    --glow: #e6eef7;
+    --panel: #fdfdff;
+    --surface: #eaf0f7;
+    --line: #cbd6e3;
+    --text: #172438;
+    --muted: #425870;
+    --soft: #536880;
+    --field: #bdcddd;
+    --axis: #8a9eb5;
+    --guide: #75869d;
+    --track: #925710;
+    --relative: #4b6519;
+    --speed: #006f66;
+    --drift: #2457a1;
+    --constant-force: #ac3d33;
+    --magnetic: #69449c;
+    --button: #81500e;
+    --button-text: #fffaf1;
+    --shadow: #23395516;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-width: 0; min-height: 100%; overflow-x: clip; }
+  body {
+    color: var(--text);
+    background: radial-gradient(ellipse at 32% 42%, var(--glow), transparent 67%), var(--bg);
+    background-attachment: fixed;
+  }
+  button, input { font: inherit; }
+  button {
+    min-height: 36px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button:hover { border-color: var(--soft); }
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--drift);
+    outline-offset: 3px;
+  }
+  #scene {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+  }
+  #scene.dragging { cursor: grabbing; }
+  .stage {
+    position: relative;
+    width: calc(100% - var(--panel-width) - 20px);
+    height: 100dvh;
+    pointer-events: none;
+  }
+  .field-text { position: absolute; inset: 0; }
+  .intro {
+    position: absolute;
+    inset: clamp(23px, 5.5vh, 66px) var(--pad) auto;
+  }
+  h1 {
+    margin: 0 0 10px;
+    font-size: clamp(30px, 3.7vw, 55px);
+    line-height: 1.12;
+    font-weight: 690;
+    letter-spacing: -.055em;
+  }
+  .view-heading {
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    top: clamp(126px, 24vh, 230px);
+  }
+  .view-heading h2 {
+    margin: 0 0 7px;
+    color: var(--track);
+    font-size: clamp(19px, 2vw, 28px);
+    font-weight: 640;
+    line-height: 1.15;
+  }
+  .view-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+  .view-heading.guiding { top: clamp(105px, 16vh, 166px); }
+  .view-heading.guiding h2 { font-size: clamp(23px, 2.75vw, 39px); }
+  .view-heading.guiding p {
+    max-width: 34em;
+    color: var(--text);
+    font-size: clamp(17px, 2vw, 29px);
+    line-height: 1.42;
+  }
+  .view-heading.guiding .scene-formulas { font-size: clamp(19px, 2vw, 29px); }
+  .scene-formulas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    margin-top: 7px;
+    font: 18px/1.3 "Times New Roman", serif;
+    align-items: center;
+  }
+  .scene-formulas span { white-space: nowrap; }
+  .scene-formulas sub { font-style: normal; }
+  .fraction {
+    display: inline-grid;
+    align-items: center;
+    text-align: center;
+    vertical-align: middle;
+    line-height: 1.12;
+  }
+  .fraction > span { padding: 0 .18em; }
+  .fraction > span:first-child { border-bottom: 1px solid currentColor; }
+  .scene-key {
+    position: absolute;
+    left: var(--pad);
+    right: 18px;
+    bottom: 139px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px 17px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .key-item { display: inline-flex; gap: 7px; align-items: center; white-space: nowrap; }
+  .swatch { width: 19px; border-top: 2px solid currentColor; }
+  .swatch.dashed { border-top-style: dashed; }
+  .track { color: var(--track); }
+  .relative { color: var(--relative); }
+  .speed { color: var(--speed); }
+  .drift { color: var(--drift); }
+  .constant-force { color: var(--constant-force); }
+  .magnetic { color: var(--magnetic); }
+  .guide { color: var(--guide); }
+  .seal { position: absolute; left: 16px; bottom: 16px; width: 88px; height: 96px; }
+  .panel {
+    position: fixed;
+    top: 20px;
+    right: 0;
+    bottom: 20px;
+    width: var(--panel-width);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+    border: 1px solid var(--line);
+    border-right: 0;
+    border-radius: 16px 0 0 16px;
+    padding: 21px 22px 23px;
+    background: var(--panel);
+    box-shadow: 0 12px 40px var(--shadow);
+  }
+  .panel-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+  .panel h2, .panel h3 { margin: 0; }
+  .panel h2 { font-size: 17px; font-weight: 680; }
+  .panel h3 { font-size: 14px; font-weight: 630; }
+  .tools { display: flex; gap: 7px; }
+  .tools button { padding: 0 8px; font-size: 12px; }
+  .section { margin-top: 17px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .section.first { margin-top: 22px; padding-top: 0; border: 0; }
+  .modes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; margin: 9px 0; }
+  .modes button { padding: 0 4px; font-size: 13px; }
+  .guide-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .guide-controls button:disabled { opacity: .5; cursor: default; }
+  .panel button[aria-pressed="true"] { color: var(--track); border-color: var(--track); }
+  .transport { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .transport button { padding: 0 11px; font-size: 13px; }
+  .playback-rates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+  .playback-rates button { padding: 0 4px; font-size: 13px; }
+  #play { background: var(--button); color: var(--button-text); border-color: var(--button); font-weight: 700; }
+  #play:hover { filter: brightness(.92); }
+  .scene-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  .scene-options button { padding: 3px 5px; font-size: 12px; white-space: normal; }
+  .scene-options button:disabled { opacity: .5; cursor: default; }
+  .vector-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 9px;
+  }
+  .panel .vector-options button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 7px;
+    color: var(--muted);
+    font-size: 12px;
+    white-space: normal;
+    text-align: left;
+  }
+  .vector-options button::before {
+    content: "";
+    flex: 0 0 9px;
+    border-top: 2px solid var(--vector-color);
+  }
+  .panel .vector-options button[aria-pressed="true"] {
+    color: var(--vector-color);
+    border-color: var(--vector-color);
+  }
+  [data-vector="velocity"] { --vector-color: var(--speed); }
+  [data-vector="v1"] { --vector-color: var(--drift); }
+  [data-vector="v2"] { --vector-color: var(--relative); }
+  [data-vector="force"] { --vector-color: var(--constant-force); }
+  [data-vector="lorentz1"] { --vector-color: var(--drift); }
+  [data-vector="lorentz2"] { --vector-color: var(--relative); }
+  .field-options { display: grid; gap: 9px; margin-top: 10px; }
+  .field-options label { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; color: var(--muted); font-size: 13px; }
+  .field-options input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--track); }
+  .field-options output { color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+  [hidden] { display: none !important; }
+  @media (min-width: 761px) and (max-height: 690px) {
+    .panel { top: 12px; bottom: 12px; padding: 15px 17px; }
+    .section { margin-top: 12px; padding-top: 11px; }
+    .section.first { margin-top: 12px; }
+    .intro { top: 23px; }
+    .view-heading { top: 119px; }
+  }
+  @media (max-width: 760px) {
+    :root { --pad: 20px; }
+    .stage { width: 100%; height: clamp(354px, 60dvh, 550px); }
+    .stage:has(.guiding) { min-height: 420px; }
+    .intro { top: 23px; }
+    .view-heading { top: 108px; }
+    .view-heading.guiding { top: 76px; }
+    .scene-key { bottom: 132px; gap: 6px 12px; font-size: 12px; }
+    .panel { position: relative; width: auto; inset: auto; margin: 0 12px 12px; border: 1px solid var(--line); border-radius: 15px; }
+  }
+  @media (max-width: 600px) {
+    .seal { left: 12px; bottom: 12px; width: 68px; height: 74px; }
+    .scene-key { bottom: 110px; }
+    .panel { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene" role="img" aria-label="正电小球在平面恒力和匀强磁场中的运动"></canvas>
+
+<main class="stage">
+  <div class="field-text">
+    <header class="intro">
+      <h1>配速法与参考系</h1>
+    </header>
+    <div class="view-heading">
+      <h2 id="viewTitle" hidden></h2>
+      <p id="viewNote" hidden></p>
+      <div id="guideFormula" class="scene-formulas" aria-live="polite" hidden></div>
+    </div>
+    <div id="sceneKey" class="scene-key" aria-label="图例"></div>
+  </div>
+  <div class="seal">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 150" role="img" aria-label="陈字印章"><title>陈字篆书风格印章</title><g fill="none" stroke="#a14235" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 8L130 6L132 142L8 144Z" stroke-width="4.2"/><path d="M13 14L124 13L125 137L14 138Z" stroke-width="1.3"/><g stroke-width="3.8"><path d="M23 127V26H54L23 52H54L23 78H54L23 105H51"/><path d="M93 24V128M69 26L93 48L117 25M70 126L93 105L117 126"/><ellipse cx="93" cy="77" rx="26" ry="28"/><path d="M67 77H119"/></g></g></svg>
+  </div>
+</main>
+
+<aside class="panel" aria-label="控制面板">
+  <div class="panel-top">
+    <h2>演示控制</h2>
+    <div class="tools">
+      <button id="theme" type="button">浅色模式</button>
+      <button id="fullscreen" type="button">进入全屏</button>
+    </div>
+  </div>
+
+  <section class="section first">
+    <h3 id="modeLabel">观察方式</h3>
+    <div class="modes" role="group" aria-labelledby="modeLabel">
+      <button type="button" data-mode="guide" aria-pressed="true">分步引导</button>
+      <button type="button" data-mode="raw" aria-pressed="false">直接观察</button>
+    </div>
+  </section>
+
+  <section id="guideControls" class="section guide-controls" aria-label="引导步骤">
+    <button id="guideBack" type="button" disabled>上一步</button>
+    <button id="guideNext" type="button">下一步</button>
+  </section>
+
+  <section class="section">
+    <div class="transport">
+      <button id="play" type="button">播放</button>
+      <button id="reset" type="button">回到起点</button>
+    </div>
+    <div class="playback-rates" role="group" aria-label="播放倍速">
+      <button type="button" data-rate="0.2" aria-pressed="false">0.2×</button>
+      <button type="button" data-rate="0.5" aria-pressed="false">0.5×</button>
+      <button type="button" data-rate="1" aria-pressed="true">1×</button>
+      <button type="button" data-rate="2" aria-pressed="false">2×</button>
+    </div>
+    <div class="scene-options">
+      <button id="showOrbit" type="button" aria-pressed="false">显示虚线回旋圆</button>
+      <button id="showBounds" type="button" aria-pressed="false">显示平行边界</button>
+    </div>
+  </section>
+
+  <section class="section">
+    <h3 id="vectorLabel">矢量显示</h3>
+    <div class="vector-options" role="group" aria-labelledby="vectorLabel">
+      <button type="button" data-vector="velocity" aria-pressed="false"><span>合速度 <i>v</i></span></button>
+      <button type="button" data-vector="force" aria-pressed="false"><span>恒力 <span><i>F</i><sub>恒</sub></span></span></button>
+      <button type="button" data-vector="v1" aria-pressed="false"><span>分速度 v₁</span></button>
+      <button type="button" data-vector="lorentz1" aria-pressed="false"><span>v₁ 的洛伦兹力 F₁</span></button>
+      <button type="button" data-vector="v2" aria-pressed="false"><span>分速度 v₂</span></button>
+      <button type="button" data-vector="lorentz2" aria-pressed="false"><span>v₂ 的洛伦兹力 F₂</span></button>
+    </div>
+  </section>
+
+  <section class="section">
+    <h3>恒力</h3>
+    <div class="field-options">
+      <label for="forceStrength">大小<output id="forceStrengthValue" for="forceStrength">10 N</output>
+        <input id="forceStrength" type="range" min="0" max="25" step="0.5" value="10">
+      </label>
+      <label for="forceAngle">方向<output id="forceAngleValue" for="forceAngle">270°</output>
+        <input id="forceAngle" type="range" min="0" max="359" step="1" value="270" aria-describedby="angleConvention">
+      </label>
+    </div>
+  </section>
+
+  <section class="section">
+    <h3>初速度</h3>
+    <div class="field-options">
+      <label for="initialSpeed">大小<output id="initialSpeedValue" for="initialSpeed">0 m/s</output>
+        <input id="initialSpeed" type="range" min="0" max="15" step="0.25" value="0">
+      </label>
+      <label for="initialAngle">方向<output id="initialAngleValue" for="initialAngle">0°</output>
+        <input id="initialAngle" type="range" min="0" max="359" step="1" value="0" aria-describedby="angleConvention">
+      </label>
+      <small id="angleConvention">0° 向右 · 90° 向上</small>
+    </div>
+  </section>
+</aside>
+
+<script>
+(() => {
+  'use strict';
+
+  const byId = id => document.getElementById(id);
+  const canvas = byId('scene');
+  const ctx = canvas.getContext('2d');
+  const stage = document.querySelector('.stage');
+  const theme = byId('theme');
+  const fullscreen = byId('fullscreen');
+  const play = byId('play');
+  const showOrbit = byId('showOrbit');
+  const showBounds = byId('showBounds');
+  const vectorControls = [...document.querySelectorAll('[data-vector]')];
+  const vectorOverrides = new Map();
+  const forceStrength = byId('forceStrength');
+  const forceAngle = byId('forceAngle');
+  const initialSpeed = byId('initialSpeed');
+  const initialAngle = byId('initialAngle');
+  const modeButtons = [...document.querySelectorAll('[data-mode]')];
+  const rateButtons = [...document.querySelectorAll('[data-rate]')];
+
+  const turn = 2 * Math.PI;
+  const forceUnit = 10; // N, with the model particle mass set to 1 kg.
+  const angularSpeed = 2;
+  const speedUnit = forceUnit / angularSpeed;
+  const maxInitialSpeed = Number(initialSpeed.max) / speedUnit;
+  const maxDriftSpeed = Number(forceStrength.max) / forceUnit;
+  // Span of the fastest supported ground velocity and its perpendicular total Lorentz force.
+  const maxVectorSpan = Math.SQRT2 * (maxInitialSpeed + 2 * maxDriftSpeed);
+  const arrowStyle = { width: 1.12, headLength: 9, headAngle: 30, labelSize: 20, labelGap: 12, magnification: 2.5, lengthScale: 3 };
+  const guideSteps = [
+    {
+      title: '求平衡恒力的分速度',
+      note: '要从合速度中分解出一个分速度 v₁，该分速度产生的洛伦兹力和恒力抵消，求该分速度 v₁ 的大小和方向。',
+      formula: ''
+    },
+    {
+      title: '求另一分速度',
+      note: '已知小球的初速度 v₀，减去 v₁ 后，剩下的初始分速度大小和方向各是什么？静止释放时，它与 v₁ 有什么关系？',
+      formula: '<span><b><i>F</i></b><sub>1</sub> = −<b><i>F</i></b><sub>恒</sub></span><span><i>v</i><sub>1</sub> = <span class="fraction"><span><i>F</i><sub>恒</sub></span><span><i>qB</i></span></span></span><span id="driftResult"></span>'
+    },
+    {
+      title: '由合力判断相对运动',
+      note: '恒力与 v₁ 对应的洛伦兹力抵消后，合力由哪个分速度产生？它能否改变 v₂ 的大小？据此判断随 v₁ 平移的参考系中，小球怎样运动。',
+      formula: '<span><b><i>v</i></b><sub>2</sub> = <b><i>v</i></b> − <b><i>v</i></b><sub>1</sub></span>'
+    },
+    {
+      title: '比较一周后的位移',
+      note: '打开「显示虚线回旋圆」。小球相对圆心回到原处时，在地面上移动了多少？相邻两段轨迹的间距由什么决定？',
+      formula: '<span><i>r</i> = <span class="fraction"><span><i>mv</i><sub>2</sub></span><span><i>qB</i></span></span></span><span><i>T</i> = <span class="fraction"><span>2π<i>m</i></span><span><i>qB</i></span></span></span>'
+    },
+    {
+      title: '检验圆周运动消失的条件',
+      note: '将初速度的大小和方向调为与 v₁ 相同，再播放。此时小球怎样运动？洛伦兹力和恒力分别存在吗？',
+      formula: '<span>一周后地面系 Δ<b><i>r</i></b> = <b><i>v</i></b><sub>1</sub><i>T</i></span><span>随圆心系 Δ<b><i>r</i></b> = 0</span>'
+    }
+  ];
+  const paletteNames = [
+    'axis', 'field', 'guide', 'track', 'speed', 'drift', 'constant-force', 'magnetic', 'relative', 'panel'
+  ];
+  const modes = {
+    raw: {
+      title: '直接观察',
+      note: '观察小球的速度与受力怎样变化。',
+      legend: [['track', '运动轨迹']]
+    }
+  };
+
+  let mode = 'guide';
+  let force;
+  let drift;
+  let guideStep = 0;
+  let initial = { speed: 0, angle: 0 };
+  let phase = 0;
+  let playing = false;
+  let previousFrame = null;
+  let playbackRate = 1;
+  let pending = false;
+  let pan = { x: 0, y: 0 };
+  let followStart = null;
+  let zoom = 1;
+  let fixedScale = null;
+  let tuningCamera = null;
+  const pointers = new Map();
+  let touchScroll = null;
+  let view;
+  let colors;
+
+  function refreshPalette() {
+    const style = getComputedStyle(document.documentElement);
+    colors = Object.fromEntries(paletteNames.map(name => [name, style.getPropertyValue('--' + name).trim()]));
+  }
+
+  function resize() {
+    const { width, height } = canvas.getBoundingClientRect();
+    const ratio = Math.min(window.devicePixelRatio || 1, 3);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+
+    layoutPlot();
+  }
+
+  function layoutPlot() {
+    const bounds = stage.getBoundingClientRect();
+    const { width, height } = canvas.getBoundingClientRect();
+    const heading = stage.querySelector('.view-heading');
+    const mobile = matchMedia('(max-width: 760px)').matches;
+    const displayScale = Math.max(1, Math.min(width / 1920, height / 1080));
+    const plotTop = mode === 'raw' ? stage.querySelector('.intro').offsetTop + 64
+      : heading.offsetTop + Math.max(heading.offsetHeight + 8, mobile ? 53 : 61);
+    const plotBottom = bounds.height - (mobile ? 82 : 108);
+    const availableWidth = bounds.width - (mobile ? 54 : 100);
+    const plotHeight = Math.max(95, plotBottom - plotTop);
+    const baseScale = Math.min(availableWidth / Math.max(8.8, 5 + 2.1 * initial.radius),
+      plotHeight / Math.max(2.95, 2.3 * initial.radius + .65), 166 * displayScale);
+    view = {
+      width, height, stageWidth: bounds.width, displayScale,
+      viewportTop: Math.max(0, bounds.top), viewportBottom: Math.min(height, bounds.bottom),
+      top: bounds.top + (plotTop + plotBottom) / 2,
+      plotTop: bounds.top + plotTop, plotBottom: bounds.top + plotBottom,
+      plotHeight, baseScale, gutter: (mobile ? 16 : 24) * displayScale,
+      firstTurn: trajectoryBounds(0, turn)
+    };
+    updateCamera();
+    invalidate();
+  }
+
+  // Use speedUnit/ω, speedUnit and forceUnit as the length, velocity and force units.
+  // With the field into the page, the magnetic force rotates the velocity direction by 90° counterclockwise.
+  function sample(angle) {
+    const sin = Math.sin(angle);
+    const cos = Math.cos(angle);
+    const dvx = initial.vx * cos - initial.vy * sin;
+    const dvy = initial.vx * sin + initial.vy * cos;
+    const x = initial.vx * sin + initial.vy * (cos - 1) + drift.x * angle;
+    const y = initial.vx * (1 - cos) + initial.vy * sin + drift.y * angle;
+    return {
+      x, y, dvx, dvy, vx: dvx + drift.x, vy: dvy + drift.y,
+      fx: -(dvy + drift.y), fy: dvx + drift.x
+    };
+  }
+
+  function trajectoryBounds(start, end) {
+    const bounds = { left: Infinity, right: -Infinity, bottom: Infinity, top: -Infinity };
+    for (let i = 0; i <= 96; i++) {
+      const p = sample(start + (end - start) * i / 96);
+      bounds.left = Math.min(bounds.left, p.x);
+      bounds.right = Math.max(bounds.right, p.x);
+      bounds.bottom = Math.min(bounds.bottom, p.y);
+      bounds.top = Math.max(bounds.top, p.y);
+    }
+    return bounds;
+  }
+
+  function updateCamera(followParticle = false) {
+    const bounds = view.firstTurn;
+    const displayScale = view.displayScale;
+    const fittedScale = fixedScale === null ? Math.min(
+      .84 * view.baseScale,
+      (view.stageWidth - 2 * view.gutter) / Math.max(1, bounds.right - bounds.left),
+      view.plotHeight / Math.max(1, bounds.top - bounds.bottom)
+    ) : fixedScale * displayScale;
+    view.scale = (tuningCamera ? tuningCamera.fitScale * displayScale : fittedScale) * zoom;
+    const trackedPhase = followStart === null ? 0 : phase - followStart;
+    view.cameraLeft = (tuningCamera?.left ?? bounds.left) + drift.x * trackedPhase;
+    view.cameraY = (tuningCamera?.y ?? (bounds.bottom + bounds.top) / 2) + drift.y * trackedPhase;
+    if (!followParticle || followStart !== null || !drift.magnitude || pointers.size
+      || view.viewportBottom - view.viewportTop < 4 * view.gutter) return;
+
+    const edge = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+    function include(point, padX, padY) {
+      edge.left = Math.min(edge.left, point.x - padX);
+      edge.right = Math.max(edge.right, point.x + padX);
+      edge.top = Math.min(edge.top, point.y - padY);
+      edge.bottom = Math.max(edge.bottom, point.y + padY);
+    }
+    // Reserve room for the next few frames of motion, including arrowheads and labels.
+    for (const at of [phase, phase + .44 * playbackRate]) {
+      const particle = sample(at);
+      const point = project(particle.x, particle.y);
+      include(point, 10 * displayScale, 10 * displayScale);
+      for (const { start, end } of particleVectors(point, particle)) {
+        if (Math.hypot(end.x - start.x, end.y - start.y) < 1.5 * displayScale) continue;
+        include(end, 45 * displayScale, 32 * displayScale);
+      }
+    }
+    let minY = Math.max(view.plotTop, view.viewportTop + view.gutter);
+    let maxY = Math.min(view.plotBottom, view.viewportBottom - view.gutter);
+    if (edge.bottom - edge.top > maxY - minY) {
+      minY = view.viewportTop + view.gutter;
+      maxY = view.viewportBottom - view.gutter;
+    }
+    const nearSide = (drift.x > 1e-8 && edge.right > view.stageWidth - view.gutter)
+      || (drift.x < -1e-8 && edge.left < view.gutter);
+    const nearVerticalEdge = (drift.y > 1e-8 && edge.top < minY) || (drift.y < -1e-8 && edge.bottom > maxY);
+    if (nearSide || nearVerticalEdge) followStart = phase;
+  }
+
+  function project(x, y) {
+    return {
+      x: view.gutter + pan.x + (x - view.cameraLeft) * view.scale,
+      y: view.top + pan.y - (y - view.cameraY) * view.scale
+    };
+  }
+
+  function line(start, end) {
+    ctx.moveTo(start.x, start.y);
+    ctx.lineTo(end.x, end.y);
+  }
+
+  function fieldPosition() {
+    return {
+      x: pan.x - view.cameraLeft * view.scale,
+      y: pan.y + view.cameraY * view.scale
+    };
+  }
+
+  function drawField() {
+    const gap = 55 * view.displayScale * zoom;
+    const cross = 3.5 * view.displayScale;
+    const { x: shiftX, y: shiftY } = fieldPosition();
+    const offsetX = ((shiftX % gap) + gap) % gap;
+    const offsetY = ((shiftY % gap) + gap) % gap;
+    ctx.beginPath();
+    for (let x = offsetX + gap / 2 - gap; x < view.width + 8; x += gap) {
+      for (let y = offsetY + gap / 2 - gap; y < view.height + 8; y += gap) {
+        line({ x: x - cross, y: y - cross }, { x: x + cross, y: y + cross });
+        line({ x: x - cross, y: y + cross }, { x: x + cross, y: y - cross });
+      }
+    }
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = colors.field;
+    ctx.stroke();
+  }
+
+  function drawBounds() {
+    if (showBounds.getAttribute('aria-pressed') !== 'true' || drift.magnitude < 1e-8) return;
+    const center = project(initial.cx, initial.cy);
+    const dx = drift.x / drift.magnitude;
+    const dy = -drift.y / drift.magnitude;
+    const extent = Math.hypot(view.width, view.height);
+    const nearest = (view.width / 2 - center.x) * dx + (view.height / 2 - center.y) * dy;
+    const offset = initial.radius * view.scale;
+    ctx.save();
+    ctx.strokeStyle = colors.guide;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([9, 6]);
+    ctx.beginPath();
+    for (const distance of offset < .1 ? [0] : [-offset, offset]) {
+      const x = center.x + dx * nearest - dy * distance;
+      const y = center.y + dy * nearest + dx * distance;
+      line({ x: x - dx * extent, y: y - dy * extent }, { x: x + dx * extent, y: y + dy * extent });
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawOrbit(center) {
+    ctx.save();
+    ctx.strokeStyle = colors.guide;
+    ctx.lineWidth = 1.5 * view.displayScale;
+    ctx.setLineDash([6 * view.displayScale, 5 * view.displayScale]);
+    ctx.beginPath();
+    ctx.arc(center.x, center.y, initial.radius * view.scale, 0, turn);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawTrack(color, width) {
+    let start = 0;
+    let end = Math.min(phase, turn);
+    if (drift.magnitude) {
+      // Draw only the portion that can reach the viewport, even after long runs.
+      const origin = project(0, 0);
+      const dx = drift.x / drift.magnitude;
+      const dy = -drift.y / drift.magnitude;
+      const middle = ((view.width / 2 - origin.x) * dx + (view.height / 2 - origin.y) * dy) / view.scale;
+      const margin = Math.hypot(view.width, view.height) / (2 * view.scale) + 2 * initial.radius;
+      start = Math.max(0, (middle - margin) / drift.magnitude);
+      end = Math.min(phase, (middle + margin) / drift.magnitude);
+    }
+    if (end <= start) return [];
+    const steps = Math.min(2400, Math.max(1, Math.ceil(240 * (end - start) / turn)));
+    const points = [];
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const p = sample(start + (end - start) * i / steps);
+      const screen = project(p.x, p.y);
+      points.push(screen);
+      if (i === 0) ctx.moveTo(screen.x, screen.y);
+      else ctx.lineTo(screen.x, screen.y);
+    }
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+    return points;
+  }
+
+  function vector(start, x, y, unit, color, label) {
+    return { start, end: { x: start.x + x * unit, y: start.y - y * unit }, color, label };
+  }
+
+  function drawArrow({ start, end, color }) {
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const length = Math.hypot(dx, dy);
+    const ux = dx / length;
+    const uy = dy / length;
+    const head = Math.min(arrowStyle.headLength * arrowStyle.magnification * view.displayScale, .4 * length);
+    const halfWidth = head * Math.tan(arrowStyle.headAngle * Math.PI / 360);
+    const base = { x: end.x - ux * head, y: end.y - uy * head };
+
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = Math.min(arrowStyle.width * arrowStyle.magnification * view.displayScale, 1.5 * halfWidth);
+    ctx.lineCap = 'butt';
+    ctx.beginPath();
+    line(start, { x: base.x + ux * head * .18, y: base.y + uy * head * .18 });
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(end.x, end.y);
+    ctx.lineTo(base.x - uy * halfWidth, base.y + ux * halfWidth);
+    ctx.lineTo(base.x + uy * halfWidth, base.y - ux * halfWidth);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function arrowDistance(point, { start, end }) {
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const at = Math.max(0, Math.min(1, ((point.x - start.x) * dx + (point.y - start.y) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(point.x - start.x - at * dx, point.y - start.y - at * dy);
+  }
+
+  function drawVectors(vectors, track) {
+    const scale = view.displayScale;
+    const visible = vectors.filter(({ start, end }) => Math.hypot(end.x - start.x, end.y - start.y) >= 1.5 * scale);
+    // Draw shorter arrows on top so collinear components keep their arrowheads.
+    const ordered = [...visible].sort((a, b) =>
+      Math.hypot(b.end.x - b.start.x, b.end.y - b.start.y) - Math.hypot(a.end.x - a.start.x, a.end.y - a.start.y));
+    for (const arrow of ordered) drawArrow(arrow);
+    const placed = [];
+    ctx.font = `italic ${arrowStyle.labelSize * scale}px "Times New Roman", serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    for (const arrow of visible) {
+      const { start, end, label, color } = arrow;
+      const length = Math.hypot(end.x - start.x, end.y - start.y);
+      const ux = (end.x - start.x) / length;
+      const uy = (end.y - start.y) / length;
+      const hasSubscript = label === 'F恒';
+      const mainWidth = ctx.measureText(hasSubscript ? label[0] : label).width;
+      const halfText = (mainWidth + (hasSubscript ? 12 * scale : 0)) / 2;
+      let best;
+      for (const step of [9, 18, -9]) {
+        const along = step * scale;
+        for (const side of [1, -1, 2, -2]) {
+          const offset = arrowStyle.labelGap * scale + halfText * Math.abs(uy);
+          const position = { x: end.x + ux * along - uy * side * offset, y: end.y + uy * along + ux * side * offset };
+          const crowded = placed.some(p => Math.abs(p.x - position.x) < p.halfText + halfText + 7 * scale
+            && Math.abs(p.y - position.y) < 23 * scale);
+          const arrowConflict = visible.some(other => arrowDistance(position, other) < Math.max(10 * scale, halfText + 5 * scale));
+          const trackConflict = track.some(p => Math.abs(p.x - position.x) < halfText + 5 * scale && Math.abs(p.y - position.y) < 10 * scale);
+          const edge = position.x < halfText || position.x > view.stageWidth - halfText
+            || position.y < view.viewportTop + 12 * scale || position.y > view.viewportBottom - 12 * scale;
+          const score = (crowded ? 1000 : 0) + (arrowConflict ? 100 : 0) + (trackConflict ? 50 : 0)
+            + (edge ? 10000 : 0) + Math.hypot(along, side * offset) / scale;
+          if (!best || score < best.score) best = { ...position, halfText, score, side };
+        }
+      }
+      if (Math.abs(best.side) > 1) {
+        const dx = best.x - end.x;
+        const dy = best.y - end.y;
+        const length = Math.hypot(dx, dy);
+        ctx.beginPath();
+        line({ x: end.x + dx * 4 * scale / length, y: end.y + dy * 4 * scale / length },
+          { x: best.x - dx * .5, y: best.y - dy * .5 });
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+      ctx.fillStyle = color;
+      if (hasSubscript) {
+        ctx.save();
+        ctx.textAlign = 'left';
+        ctx.fillText(label[0], best.x - halfText, best.y);
+        ctx.font = `${12 * scale}px sans-serif`;
+        ctx.fillText('恒', best.x - halfText + mainWidth, best.y + 5 * scale);
+        ctx.restore();
+      } else {
+        ctx.fillText(label, best.x, best.y);
+      }
+      placed.push(best);
+    }
+    ctx.textAlign = 'start';
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  function drawParticle(point) {
+    const scale = view.displayScale;
+    const cross = 3.6 * scale;
+    ctx.beginPath();
+    ctx.arc(point.x, point.y, 8.5 * scale, 0, turn);
+    ctx.fillStyle = colors.track;
+    ctx.fill();
+    ctx.strokeStyle = colors.panel;
+    ctx.lineWidth = 1.5 * scale;
+    ctx.beginPath();
+    line({ x: point.x - cross, y: point.y }, { x: point.x + cross, y: point.y });
+    line({ x: point.x, y: point.y - cross }, { x: point.x, y: point.y + cross });
+    ctx.stroke();
+  }
+
+  function syncVectorControls() {
+    const guiding = mode === 'guide';
+    const defaults = {
+      velocity: true,
+      v1: guiding && guideStep >= 1,
+      v2: guiding && guideStep >= 2,
+      force: guiding || mode === 'raw',
+      lorentz1: guiding && guideStep >= 1,
+      lorentz2: guiding && guideStep >= 3
+    };
+    for (const input of vectorControls) {
+      const vector = input.dataset.vector;
+      input.setAttribute('aria-pressed', String(vectorOverrides.get(vector) ?? defaults[vector]));
+    }
+  }
+
+  function particleVectors(point, p) {
+    const scale = view.displayScale;
+    const guiding = mode === 'guide';
+    const span = Math.min(view.stageWidth, view.height) - 2 * (view.gutter + 45 * scale);
+    // Keep one conversion for all modes and all physical settings at this viewport and zoom.
+    const unit = Math.min(140 * scale * arrowStyle.magnification, Math.max(1, span) / maxVectorSpan) * arrowStyle.lengthScale * zoom;
+    const vectors = {
+      velocity: [p.vx, p.vy, colors.speed, guiding && phase === 0 ? 'v₀' : 'v'],
+      v1: [drift.x, drift.y, colors.drift, 'v₁'],
+      v2: [p.dvx, p.dvy, colors.relative, 'v₂'],
+      force: [force.x, force.y, colors['constant-force'], 'F恒'],
+      lorentz1: [-drift.y, drift.x, colors.drift, 'F₁'],
+      lorentz2: [-p.dvy, p.dvx, colors.relative, 'F₂']
+    };
+    const arrows = vectorControls.filter(button => button.getAttribute('aria-pressed') === 'true')
+      .map(input => {
+        const [x, y, color, label] = vectors[input.dataset.vector];
+        return vector(point, x, y, unit, color, label);
+      });
+    if (mode === 'raw' && !vectorOverrides.has('lorentz1') && !vectorOverrides.has('lorentz2')) {
+      arrows.unshift(vector(point, p.fx, p.fy, unit, colors.magnetic, 'Fₘ'));
+    }
+    return arrows;
+  }
+
+  function drawRightAngle(velocity, magneticForce, size) {
+    if (!velocity || !magneticForce) return;
+    const { start } = velocity;
+    const vx = velocity.end.x - start.x;
+    const vy = velocity.end.y - start.y;
+    const fx = magneticForce.end.x - start.x;
+    const fy = magneticForce.end.y - start.y;
+    const vLength = Math.hypot(vx, vy);
+    const fLength = Math.hypot(fx, fy);
+    const side = Math.min(size, .42 * vLength, .42 * fLength);
+    if (side < 5 * view.displayScale) return;
+    const a = { x: vx * side / vLength, y: vy * side / vLength };
+    const b = { x: fx * side / fLength, y: fy * side / fLength };
+    ctx.beginPath();
+    ctx.moveTo(start.x + a.x, start.y + a.y);
+    ctx.lineTo(start.x + a.x + b.x, start.y + a.y + b.y);
+    ctx.lineTo(start.x + b.x, start.y + b.y);
+    ctx.lineWidth = 1.5 * view.displayScale;
+    ctx.strokeStyle = velocity.color;
+    ctx.stroke();
+  }
+
+  function render(followParticle) {
+    updateCamera(followParticle);
+    const p = sample(phase);
+    const point = project(p.x, p.y);
+    const center = project(initial.cx + drift.x * phase, initial.cy + drift.y * phase);
+    ctx.clearRect(0, 0, view.width, view.height);
+    drawField();
+    drawBounds();
+    if (showOrbit.getAttribute('aria-pressed') === 'true' && initial.radius > 1e-8) drawOrbit(center);
+    const track = drawTrack(colors.track, 3 * view.displayScale);
+    const arrows = particleVectors(point, p);
+    const velocity = arrows.find(arrow => arrow.label === 'v' || arrow.label === 'v₀');
+    const driftArrow = arrows.find(arrow => arrow.label === 'v₁');
+    const relative = arrows.find(arrow => arrow.label === 'v₂');
+    if (mode === 'guide' && velocity && driftArrow && relative
+      && Math.abs(drift.x * p.dvy - drift.y * p.dvx) > 1e-8) {
+      ctx.save();
+      ctx.strokeStyle = colors.guide;
+      ctx.lineWidth = 1.5 * view.displayScale;
+      ctx.setLineDash([6 * view.displayScale, 5 * view.displayScale]);
+      ctx.beginPath();
+      line(driftArrow.end, velocity.end);
+      line(relative.end, velocity.end);
+      ctx.stroke();
+      ctx.restore();
+    }
+    drawRightAngle(driftArrow, arrows.find(arrow => arrow.label === 'F₁'), 16 * view.displayScale);
+    drawRightAngle(relative, arrows.find(arrow => arrow.label === 'F₂'), 24 * view.displayScale);
+    drawVectors(arrows, track);
+    drawParticle(point);
+  }
+
+  function invalidate() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(tick);
+  }
+
+  function tick(now) {
+    pending = false;
+    const followParticle = playing;
+    if (playing) {
+      if (previousFrame !== null) {
+        const elapsed = Math.min((now - previousFrame) / 1000, .065);
+        phase += angularSpeed * elapsed * playbackRate;
+      }
+      previousFrame = now;
+    }
+    render(followParticle);
+    if (playing) invalidate();
+  }
+
+  function setPlaying(next) {
+    playing = next;
+    previousFrame = null;
+    play.textContent = playing ? '暂停' : '播放';
+    invalidate();
+  }
+
+  function setMode(next) {
+    if (next !== mode) {
+      tuningCamera = null;
+      fixedScale = null;
+      followStart = null;
+    }
+    if (next === 'guide' && mode !== 'guide') {
+      phase = 0;
+      setPlaying(false);
+    }
+    mode = next;
+    syncVectorControls();
+    const guiding = mode === 'guide';
+    const info = guiding ? guideSteps[guideStep] : modes[mode];
+    byId('guideControls').hidden = !guiding;
+    byId('guideBack').disabled = guideStep === 0;
+    byId('guideNext').disabled = guideStep === guideSteps.length - 1;
+    const formula = byId('guideFormula');
+    formula.hidden = !guiding || !info.formula;
+    if (guiding) {
+      formula.innerHTML = info.formula;
+      if (guideStep === 1) {
+        const speed = drift.magnitude * speedUnit;
+        const angle = (Number(forceAngle.value) + 90) % 360;
+        byId('driftResult').textContent = speed
+          ? `本例 v₁ = ${speed} m/s，方向 ${angle}°` : '本例 v₁ = 0';
+      }
+    }
+    stage.querySelector('.view-heading').classList.toggle('guiding', guiding);
+    byId('viewTitle').textContent = guiding ? `${guideStep + 1}. ${info.title}` : info.title;
+    byId('viewTitle').hidden = mode === 'raw';
+    let note = info.note;
+    if (guiding && guideStep === 3 && initial.radius < 1e-8) {
+      note = '此时 v₂ 为零。改变初速度，使 v₂ 不为零，再比较回旋一周后两个参考系中的位移。';
+    }
+    byId('viewNote').textContent = note;
+    byId('viewNote').hidden = mode === 'raw';
+    canvas.setAttribute('aria-label', info.title + '。' + note);
+    for (const button of modeButtons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+    const legend = info.legend || [];
+    const markers = legend.map(([color, label, dashed]) => {
+      const item = document.createElement('span');
+      item.className = 'key-item';
+      const swatch = document.createElement('span');
+      swatch.className = `swatch ${color}${dashed ? ' dashed' : ''}`;
+      item.append(swatch, label);
+      return item;
+    });
+    byId('sceneKey').replaceChildren(...markers);
+    layoutPlot();
+  }
+
+  function setInitial(speed, angle, { keepCamera = false } = {}) {
+    tuningCamera = keepCamera ? {
+      fitScale: view.scale / zoom / view.displayScale, left: view.cameraLeft, y: view.cameraY
+    } : null;
+    const anchor = keepCamera ? project(0, 0) : null;
+    fixedScale = tuningCamera?.fitScale ?? null;
+    followStart = null;
+    initialSpeed.value = speed;
+    initialAngle.value = angle;
+    byId('initialSpeedValue').value = speed + ' m/s';
+    byId('initialAngleValue').value = angle + '°';
+    const radians = angle * Math.PI / 180;
+    const vx = speed / speedUnit * Math.cos(radians) - drift.x;
+    const vy = speed / speedUnit * Math.sin(radians) - drift.y;
+    initial = { speed, angle, vx, vy, radius: Math.hypot(vx, vy), cx: -vy, cy: vx };
+    phase = 0;
+    if (!keepCamera) pan = { x: 0, y: 0 };
+    setPlaying(false);
+    setMode(mode);
+    if (anchor) {
+      const release = project(0, 0);
+      pan.x += anchor.x - release.x;
+      pan.y += anchor.y - release.y;
+    }
+  }
+
+  function setForce() {
+    const current = view && sample(phase);
+    const anchor = current && project(current.x, current.y);
+    const priorCamera = view && {
+      fitScale: view.scale / zoom / view.displayScale, left: view.cameraLeft, y: view.cameraY
+    };
+    const magnitude = Number(forceStrength.value) / forceUnit;
+    const angle = Number(forceAngle.value);
+    const radians = angle * Math.PI / 180;
+    force = { x: magnitude * Math.cos(radians), y: magnitude * Math.sin(radians) };
+    drift = { x: -force.y, y: force.x, magnitude };
+    byId('forceStrengthValue').value = forceStrength.value + ' N';
+    byId('forceAngleValue').value = forceAngle.value + '°';
+    showBounds.disabled = magnitude === 0;
+    setInitial(initial.speed, initial.angle);
+    if (priorCamera) {
+      tuningCamera = priorCamera;
+      fixedScale = priorCamera.fitScale;
+      updateCamera();
+      const release = project(0, 0);
+      pan.x += anchor.x - release.x;
+      pan.y += anchor.y - release.y;
+    }
+  }
+
+  byId('guideBack').addEventListener('click', () => {
+    guideStep--;
+    setMode('guide');
+  });
+  byId('guideNext').addEventListener('click', () => {
+    guideStep++;
+    setMode('guide');
+  });
+
+  play.addEventListener('click', () => {
+    if (tuningCamera) {
+      const anchor = project(0, 0);
+      tuningCamera = null;
+      updateCamera();
+      const release = project(0, 0);
+      pan.x += anchor.x - release.x;
+      pan.y += anchor.y - release.y;
+    }
+    if (!playing) fixedScale ??= view.scale / zoom / view.displayScale;
+    setPlaying(!playing);
+  });
+  for (const button of rateButtons) {
+    button.addEventListener('click', () => {
+      playbackRate = Number(button.dataset.rate);
+      for (const option of rateButtons) option.setAttribute('aria-pressed', String(option === button));
+    });
+  }
+  byId('reset').addEventListener('click', () => {
+    phase = 0;
+    followStart = null;
+    setPlaying(false);
+  });
+  for (const button of [showOrbit, showBounds]) {
+    button.addEventListener('click', () => {
+      button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+      invalidate();
+    });
+  }
+  for (const button of vectorControls) {
+    button.addEventListener('click', () => {
+      vectorOverrides.set(button.dataset.vector, button.getAttribute('aria-pressed') !== 'true');
+      setMode(mode);
+    });
+  }
+  for (const slider of [forceStrength, forceAngle]) slider.addEventListener('input', setForce);
+  for (const input of [initialSpeed, initialAngle]) {
+    input.addEventListener('input', () => {
+      setInitial(initialSpeed.valueAsNumber, initialAngle.valueAsNumber, { keepCamera: true });
+    });
+  }
+  for (const button of modeButtons) button.addEventListener('click', () => setMode(button.dataset.mode));
+
+  theme.addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    document.documentElement.dataset.theme = dark ? 'light' : 'dark';
+    theme.textContent = dark ? '深色模式' : '浅色模式';
+    refreshPalette();
+    invalidate();
+  });
+
+  function syncFullscreen() {
+    fullscreen.textContent = document.fullscreenElement ? '退出全屏' : '进入全屏';
+    requestAnimationFrame(resize);
+  }
+
+  fullscreen.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      fullscreen.textContent = '全屏不可用';
+    }
+  });
+
+  function zoomFrom(start, end, factor) {
+    const origin = project(0, 0);
+    const previousScale = view.scale;
+    zoom = Math.min(3.5, Math.max(.4, zoom * factor));
+    layoutPlot();
+    const nextOrigin = project(0, 0);
+    const ratio = view.scale / previousScale;
+    pan.x += end.x - (nextOrigin.x + (start.x - origin.x) * ratio);
+    pan.y += end.y - (nextOrigin.y + (start.y - origin.y) * ratio);
+    invalidate();
+  }
+
+  canvas.addEventListener('wheel', event => {
+    event.preventDefault();
+    const point = { x: event.clientX, y: event.clientY };
+    const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? view.height : 1;
+    zoomFrom(point, point, Math.exp(-event.deltaY * units * .002));
+  }, { passive: false });
+
+  function twoFingerGeometry() {
+    const [first, second] = pointers.values();
+    return {
+      midpoint: { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 },
+      distance: Math.hypot(first.x - second.x, first.y - second.y)
+    };
+  }
+
+  canvas.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || pointers.size >= 2) return;
+    canvas.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    touchScroll = null;
+    canvas.classList.add('dragging');
+  });
+  canvas.addEventListener('pointermove', event => {
+    const last = pointers.get(event.pointerId);
+    if (!last) return;
+    const point = { x: event.clientX, y: event.clientY };
+    if (pointers.size === 2) {
+      const previous = twoFingerGeometry();
+      pointers.set(event.pointerId, point);
+      const next = twoFingerGeometry();
+      if (previous.distance > 2 && next.distance > 2) {
+        zoomFrom(previous.midpoint, next.midpoint, next.distance / previous.distance);
+      }
+      return;
+    }
+    const dx = point.x - last.x;
+    const dy = point.y - last.y;
+    if (touchScroll === null && event.pointerType === 'touch' && matchMedia('(max-width: 760px)').matches) {
+      if (Math.hypot(dx, dy) < 5) return;
+      touchScroll = Math.abs(dy) > Math.abs(dx);
+    }
+    pointers.set(event.pointerId, point);
+    if (touchScroll) {
+      window.scrollBy(0, -dy);
+      return;
+    }
+    pan.x += dx;
+    pan.y += dy;
+    invalidate();
+  });
+  canvas.addEventListener('lostpointercapture', event => {
+    pointers.delete(event.pointerId);
+    if (pointers.size === 0) canvas.classList.remove('dragging');
+  });
+  canvas.addEventListener('dblclick', () => {
+    tuningCamera = null;
+    fixedScale = null;
+    followStart = null;
+    pan = { x: 0, y: 0 };
+    zoom = 1;
+    layoutPlot();
+  });
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('scroll', layoutPlot, { passive: true });
+  document.addEventListener('fullscreenchange', syncFullscreen);
+  refreshPalette();
+  setForce();
+  resize();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>旋转圆问题</title>
+<style>
+:root {
+  --ui: max(1px, calc(100vw / 1920));
+  --touch: calc(48 * var(--ui));
+  --control-text: max(15px, calc(100vw / 100));
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+.app {
+  color-scheme: light;
+  --paper: #f1f4f7;
+  --panel: #ffffff;
+  --ink: #172435;
+  --muted: #42546a;
+  --edge: #64778b;
+  --divider: #c6d0db;
+  --button: #f1f4f7;
+  --hover: #e1e8ef;
+  --accent: #07585d;
+  --selected: #d8eff0;
+  --on-accent: #ffffff;
+  --focus: #805000;
+  --range-track: #dce5ee;
+  --detail-strength: 1;
+  --label-boost: 1;
+}
+.app[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #26354a;
+  --panel: #202e40;
+  --ink: #f5f7fa;
+  --muted: #d5e0ee;
+  --edge: #839ab3;
+  --divider: #526781;
+  --button: #2e4157;
+  --hover: #405775;
+  --accent: #8de6e2;
+  --selected: #304e57;
+  --on-accent: #172435;
+  --focus: #ffd166;
+  --range-track: #405774;
+}
+.app[data-theme="contrast"] {
+  color-scheme: dark;
+  --paper: #101827;
+  --panel: #172435;
+  --ink: #ffffff;
+  --muted: #e2e8f0;
+  --edge: #a7bcd2;
+  --divider: #59708a;
+  --button: #22344a;
+  --hover: #344c66;
+  --accent: #99f3ef;
+  --selected: #244c55;
+  --on-accent: #101827;
+  --focus: #ffe36d;
+  --range-track: #3f5571;
+  --detail-strength: 1.22;
+  --label-boost: 1.12;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.app { min-height: 100dvh; color: var(--ink); background: var(--paper); font: var(--control-text)/1.4 var(--sans); }
+.app:fullscreen { width: 100%; height: 100%; overflow: auto; }
+.app:-webkit-full-screen { width: 100%; height: 100%; overflow: auto; }
+button, select, input { font: inherit; }
+button, select, input[type="number"] {
+  min-height: var(--touch); padding: 4px 8px; border: 1px solid var(--edge);
+  background: var(--button); color: var(--ink);
+}
+button, select, summary { cursor: pointer; }
+button:hover:not(:disabled), select:hover { background: var(--hover); }
+button[aria-pressed="true"] { background: var(--selected); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+button:disabled { color: var(--muted); opacity: .58; cursor: default; }
+button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 720; }
+button.primary:hover:not(:disabled) { background: var(--accent); box-shadow: inset 0 0 0 2px var(--on-accent); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.theme-setting { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .75em; }
+.theme-setting select { width: 100%; }
+.control-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.control-header h2 { margin: 0; font-size: 1.12em; font-weight: 720; }
+#fullscreen { min-width: calc(92 * var(--ui)); }
+input[type="range"] {
+  appearance: none; display: block; width: 100%; height: var(--touch); margin: 0;
+  padding: 0; border: 0; background: transparent; cursor: pointer; touch-action: pan-y;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: calc(8 * var(--ui)); border: 1px solid var(--edge);
+  background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--range-track) var(--fill, 0%));
+}
+input[type="range"]::-moz-range-track {
+  height: calc(6 * var(--ui)); border: 1px solid var(--edge);
+  background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--range-track) var(--fill, 0%));
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none; width: calc(30 * var(--ui)); height: calc(26 * var(--ui)); margin-top: calc(-10 * var(--ui));
+  background: var(--accent); border: 1px solid var(--panel);
+}
+input[type="range"]::-moz-range-thumb {
+  width: calc(28 * var(--ui)); height: calc(24 * var(--ui)); background: var(--accent); border: 1px solid var(--panel);
+}
+input[type="range"]:disabled { opacity: .5; cursor: default; }
+input[type="checkbox"] { accent-color: var(--accent); width: 1.12em; height: 1.12em; margin: 0; }
+input[type="number"] { width: 4.4em; text-align: end; font-family: var(--mono); }
+.measure { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); white-space: nowrap; }
+.seal {
+  position: absolute; left: 16px; top: calc(100dvh - 112px);
+  width: 88px; height: 96px; pointer-events: none;
+}
+.seal svg { display: block; width: 100%; height: 100%; }
+@media (max-width: 600px) {
+  .seal { left: 12px; top: calc(100dvh - 86px); width: 68px; height: 74px; }
+}
+.app {
+  --inset: clamp(18px, 2.4vw, calc(48 * var(--ui)));
+  --panel-width: clamp(300px, 20vw, calc(398 * var(--ui)));
+  --field: #48747b;
+  --axes: #42546a;
+  --axis-text: var(--ink);
+  --board: #83475f;
+  --track: #006e66;
+  --preview: #08756d;
+  --particle: #00544f;
+  --source: var(--ink);
+  --velocity: #92500a;
+  --radius: #623b99;
+  --hit-radius: #9c2858;
+  --chord: #6c5c00;
+  --right: #984705;
+  --left: #6438a0;
+  position: relative;
+}
+.app[data-theme="dark"] {
+  --field: #9ac5d0;
+  --axes: #b8cbe3;
+  --axis-text: var(--ink);
+  --board: #d3a4ba;
+  --track: #84efe1;
+  --preview: #99ddd6;
+  --particle: #d7fff8;
+  --source: var(--ink);
+  --velocity: #ffd183;
+  --radius: #d2c0ff;
+  --hit-radius: #ffadca;
+  --chord: #fff1a1;
+  --right: #ffc088;
+  --left: #d2c0ff;
+}
+.app[data-theme="contrast"] {
+  --field: #8eb7c4;
+  --axes: #dce9f8;
+  --axis-text: var(--ink);
+  --board: #f2a9c6;
+  --track: #91fff0;
+  --preview: #a8eee9;
+  --particle: #ddfff8;
+  --source: var(--ink);
+  --velocity: #ffe36d;
+  --radius: #dfcdff;
+  --hit-radius: #ffb8d6;
+  --chord: #fff7b0;
+  --right: #ffbf87;
+  --left: #dfcdff;
+}
+.app[data-theme="original"] {
+  color-scheme: dark;
+  --paper: #090f1c;
+  --panel: #111b2b;
+  --ink: #e4eef8;
+  --muted: #9cb0c6;
+  --edge: #6d86a2;
+  --divider: #2a3a50;
+  --button: #18283d;
+  --hover: #223953;
+  --accent: #77eddf;
+  --selected: #173f47;
+  --on-accent: #071f22;
+  --focus: #ffce83;
+  --range-track: #33465e;
+  --field: #77e2d8;
+  --axes: #a5bad2;
+  --axis-text: #d7e6f5;
+  --board: #a56077;
+  --track: #77eddf;
+  --preview: #7be9e0;
+  --particle: #d7fff8;
+  --source: #edf5ff;
+  --velocity: #ffce83;
+  --radius: #bfb0ff;
+  --hit-radius: #ff9ab9;
+  --chord: #f7f2bc;
+  --right: #ffad68;
+  --left: #bfb0ff;
+}
+.app[data-theme="original"] .scene {
+  background: linear-gradient(#4da4c310, #4da4c310), radial-gradient(ellipse at 53% 40%, #142338, #090f1c 71%);
+}
+.app.presentation-mode { position: fixed; inset: 0; z-index: 10; height: 100%; overflow: auto; }
+.scene { height: 100dvh; position: relative; }
+#plot { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#plot:active { cursor: grabbing; }
+header {
+  position: absolute; z-index: 2; top: clamp(18px, 3vh, calc(36 * var(--ui))); left: var(--inset);
+  right: var(--inset); pointer-events: none;
+}
+h1 { font-size: clamp(24px, 2.35vw, calc(48 * var(--ui))); line-height: 1.15; margin: 0; font-weight: 740; }
+.field-key { display: flex; gap: 8px; align-items: center; margin: 6px 0 0; color: var(--muted); font-size: calc(18 * var(--ui)); }
+.field-dot { color: var(--accent); font-size: 1.25em; line-height: 1; }
+.panel {
+  position: absolute; z-index: 3; top: var(--inset); right: var(--inset); width: var(--panel-width);
+  max-height: calc(100dvh - var(--inset) - var(--touch) - 30px);
+  overflow: auto; scrollbar-gutter: stable; padding: calc(18 * var(--ui)); border: 1px solid var(--edge);
+  border-radius: calc(14 * var(--ui)); background: var(--panel);
+}
+.control { margin-block: calc(12 * var(--ui)); }
+.control-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mode-control select { display: block; width: 100%; margin-top: 5px; }
+.scale-ends { display: flex; justify-content: space-between; color: var(--muted); font: .86em var(--mono); }
+.toggles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
+.toggle { min-height: var(--touch); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.actions { display: grid; gap: calc(7 * var(--ui)); }
+.fire-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.fire-actions button { padding-inline: 4px; }
+.toggles { margin-top: calc(8 * var(--ui)); }
+.secondary-actions, .rate-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.secondary-actions button, .rate-controls button { padding-inline: 4px; }
+.rate-controls span { grid-column: 1 / -1; color: var(--muted); }
+.rate-controls button { font-family: var(--mono); }
+.theme-setting { margin-top: calc(8 * var(--ui)); }
+.problem {
+  position: absolute; z-index: 2; left: var(--inset); top: clamp(82px, 17vh, calc(138 * var(--ui)));
+  width: min(28vw, calc(450 * var(--ui)), var(--problem-space, 28vw));
+  font-size: clamp(16px, 1.46vw, calc(29 * var(--ui))); font-weight: 570; line-height: 1.48;
+  pointer-events: none; overflow-wrap: anywhere;
+}
+.problem p { margin: 0; }
+.problem details { font-size: .83em; max-height: 37dvh; overflow: auto; }
+.problem summary { display: list-item; align-content: center; min-height: var(--touch); color: var(--accent); pointer-events: auto; }
+.problem details[open] { pointer-events: auto; }
+.problem details p { padding-block: 2px 5px; background: var(--paper); }
+.problem .answer { font-size: 1.23em; font-weight: 740; }
+.problem .left-face { color: var(--left); }
+.problem .right-face { color: var(--right); }
+.zoom {
+  position: absolute; z-index: 2; right: var(--inset); bottom: 14px;
+  display: flex; gap: 5px;
+}
+.zoom button { min-width: var(--touch); }
+#zoom-reset { min-width: 4.7em; font-family: var(--mono); }
+.controls-link { display: none; }
+.readouts {
+  position: absolute; z-index: 2; left: max(118px, var(--inset)); bottom: 22px;
+  right: calc(var(--panel-width) + var(--inset) + 14px);
+  display: flex; flex-wrap: wrap; gap: 4px 22px; pointer-events: none;
+  color: var(--muted); font-size: clamp(15px, 1.16vw, calc(23 * var(--ui)));
+}
+.readouts b { font: 700 1.14em var(--mono); color: var(--ink); }
+.readouts i { font-family: Georgia, serif; }
+.readouts [hidden] { display: none; }
+@media (max-width: 900px) {
+  header { top: 16px; }
+  .field-key { font-size: 15px; }
+  .problem { top: 75px; width: min(calc(100% - 2 * var(--inset)), 620px); font-size: clamp(15px, 2.5vw, 21px); }
+  .controls-link {
+    position: absolute; z-index: 2; right: var(--inset); bottom: calc(var(--touch) + 21px);
+    display: grid; align-items: center; min-height: 44px; color: var(--accent); background: var(--paper);
+  }
+  .panel { position: relative; top: auto; right: auto; width: auto; max-height: none; margin: 0 14px 16px; }
+  .readouts { left: var(--inset); right: var(--inset); bottom: calc(var(--touch) + 76px); }
+}
+@media (max-width: 600px) {
+  .readouts { flex-direction: column; right: auto; gap: 2px; }
+}
+</style>
+</head>
+<body>
+<main class="app" id="app" data-theme="light">
+  <section class="scene" aria-label="粒子运动示意图">
+    <canvas id="plot" aria-label="xOy 坐标系，P 位于正 x 轴，整个平面的磁场垂直纸面向外"></canvas>
+    <header>
+      <div>
+        <h1>旋转圆问题</h1>
+        <p class="field-key"><span class="field-dot" aria-hidden="true">⊙</span> 磁场垂直纸面向外</p>
+      </div>
+    </header>
+    <div id="problem-full" class="problem">
+      <p>问题 1　电子从 P 点向各个方向等速率发射，圆周运动半径 R = OP。y 轴上有足够长的挡板，挡板上接收到电子的区域有多长？</p>
+      <details>
+        <summary>查看答案</summary>
+        <p>长度为 <strong class="answer">(1 + √3)OP</strong>。电子从右侧首次接触挡板，落点纵坐标从 −OP 到 √3 OP。最低点由与 y 轴相切的轨迹达到，最高点对应直径为 2OP 的弦。</p>
+      </details>
+    </div>
+    <div id="problem-lower" class="problem" hidden>
+      <p>问题 2　电子从 P 点向各个方向等速率发射，圆周运动半径 R = OP。挡板只放在 y 轴负半轴，挡板左、右两侧各有多长的区域能接收到电子？</p>
+      <details>
+        <summary>查看答案</summary>
+        <p><span class="left-face answer">左侧 √3 OP</span>，<span class="right-face answer">右侧 OP</span>。第一次接触 y 轴在 O 点或其下方的电子从右侧撞上挡板。部分电子从 O 点上方穿过 y 轴，继续转弯后从左侧撞上挡板，落点可逼近 −√3 OP。</p>
+      </details>
+    </div>
+    <a class="controls-link" href="#controls">实验控制 ↓</a>
+    <div class="zoom" role="group" aria-label="场景缩放">
+      <button type="button" id="zoom-out" aria-label="缩小场景">−</button>
+      <button type="button" id="zoom-reset" title="恢复原始缩放" aria-label="恢复原始缩放，当前 100%">100%</button>
+      <button type="button" id="zoom-in" aria-label="放大场景">+</button>
+    </div>
+    <div class="seal" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 150" role="img" aria-label="陈字印章"><title>陈字篆书风格印章</title><g fill="none" stroke="#a14235" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 8L130 6L132 142L8 144Z" stroke-width="4.2"/><path d="M13 14L124 13L125 137L14 138Z" stroke-width="1.3"/><g stroke-width="3.8"><path d="M23 127V26H54L23 52H54L23 78H54L23 105H51"/><path d="M93 24V128M69 26L93 48L117 25M70 126L93 105L117 126"/><ellipse cx="93" cy="77" rx="26" ry="28"/><path d="M67 77H119"/></g></g></svg></div>
+    <div class="readouts">
+      <span id="radius-readout" hidden>半径 <i>R/OP</i> <b id="radius-value"></b></span>
+      <span id="chord-readout" hidden>弦长 <i>ℓ/OP</i> <b id="chord-value"></b></span>
+    </div>
+  </section>
+  <aside class="panel" id="controls" aria-label="实验控制">
+    <div class="control-header">
+      <h2>实验控制</h2>
+      <button type="button" id="fullscreen" aria-pressed="false">全屏</button>
+    </div>
+    <div class="theme-setting">
+      <label for="theme">显示主题</label>
+      <select id="theme">
+        <option value="light">浅色</option>
+        <option value="dark">深色</option>
+        <option value="contrast">高对比度</option>
+        <option value="original">原版</option>
+      </select>
+    </div>
+    <div class="control mode-control">
+      <label for="mode">实验模式</label>
+      <select id="mode">
+        <option value="full">问题 1 · 全 y 轴挡板</option>
+        <option value="lower">问题 2 · y 轴负半轴挡板</option>
+      </select>
+    </div>
+    <div class="control">
+      <div class="control-line"><label for="angle">发射方向 <i>θ</i></label><span class="measure"><input type="number" id="angle-value" aria-label="发射方向角度" min="0" max="360" step="1" value="90">°</span></div>
+      <input id="angle" type="range" min="0" max="360" value="90" step="1">
+      <div class="scale-ends" aria-hidden="true"><span>0°</span><span>180°</span><span>360°</span></div>
+    </div>
+    <div class="actions">
+      <div class="fire-actions">
+        <button type="button" id="single" class="primary">单方向发射</button>
+        <button type="button" id="multiple">向各个方向发射</button>
+      </div>
+      <button type="button" id="impact" aria-pressed="false">绘制撞击区域</button>
+      <div class="secondary-actions">
+        <button type="button" id="playback" disabled>暂停</button>
+        <button type="button" id="clear" disabled>清除轨迹</button>
+        <button type="button" id="reset">重置场景</button>
+      </div>
+      <div class="rate-controls" role="group" aria-labelledby="rate-label">
+        <span id="rate-label">播放倍速</span>
+        <button type="button" data-rate="0.25" aria-pressed="false">0.25×</button>
+        <button type="button" data-rate="0.5" aria-pressed="false">0.5×</button>
+        <button type="button" data-rate="1" aria-pressed="true">1×</button>
+      </div>
+    </div>
+    <div class="toggles">
+      <label class="toggle">辅助圆<input id="preview" type="checkbox" role="switch"></label>
+      <label class="toggle">显示圆心和半径<input id="radii" type="checkbox" role="switch"></label>
+      <label class="toggle">显示弦长<input id="chord" type="checkbox" role="switch" aria-controls="chord-readout"></label>
+    </div>
+  </aside>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const canvas = $("plot");
+const ctx = canvas.getContext("2d");
+const panel = document.querySelector(".panel");
+const header = document.querySelector("header");
+const seal = document.querySelector(".seal");
+const zoomOut = $("zoom-out");
+const zoomReset = $("zoom-reset");
+const zoomIn = $("zoom-in");
+const impact = $("impact");
+const mode = $("mode");
+const angle = $("angle");
+const theme = $("theme");
+const angleValue = $("angle-value");
+const minZoom = 0.25;
+const maxZoom = 4;
+const narrowScreen = matchMedia("(max-width: 900px)");
+const [preview, radii, chord] = ["preview", "radii", "chord"].map($);
+const tau = 2 * Math.PI;
+const epsilon = 1e-9;
+const specialAngles = [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330, 360];
+const sceneColors = {
+  field: "field", axes: "axes", axisText: "axis-text", board: "board", track: "track",
+  preview: "preview", particle: "particle", source: "source", velocity: "velocity",
+  radius: "radius", hitRadius: "hit-radius", chord: "chord", right: "right", left: "left", paper: "paper"
+};
+let palette, emphasis, labelBoost, original, fieldOpacity;
+const tracks = [];
+const impactStrokes = [];
+let latest = [];
+let impactEnabled = false;
+let impactAngle = null;
+let impactStroke = null;
+let paused = false;
+let playbackRate = 1;
+let frame = 0;
+let previousTime = 0;
+let width, height, pixelRatio;
+let zoom = 1;
+let panX = 0;
+let panY = 0;
+let drag = null;
+let anglePointer = null;
+let displayedAngle = Number(angle.value);
+let targetAngle = displayedAngle;
+let view;
+
+function normalize(value) {
+  return (value % tau + tau) % tau;
+}
+
+// OP, m and |q| are the units of length, mass and charge. Motion is CCW throughout the plane.
+function orbit(direction) {
+  const radius = 1;
+  const cx = 1 - radius * Math.sin(direction);
+  const cy = radius * Math.cos(direction);
+  const start = direction - Math.PI / 2;
+  const axisHits = [];
+  const gap = radius - Math.abs(cx);
+  const rounding = 16 * Number.EPSILON * Math.max(1, radius);
+  if (gap >= -rounding) {
+    const rise = gap > rounding ? Math.sqrt(gap * (radius + Math.abs(cx))) : 0;
+    for (const offset of rise === 0 ? [0] : [rise, -rise]) {
+      const y = cy + offset;
+      axisHits.push({
+        y: Math.abs(y) < epsilon ? 0 : y,
+        at: normalize(Math.atan2(offset, -cx) - start),
+        side: offset < 0 ? "left" : "right"
+      });
+    }
+  }
+  const hit = axisHits.find(contact => mode.value !== "lower" || contact.y <= 0);
+  return {
+    direction, radius, cx, cy, start, axisHits,
+    hitY: hit?.y ?? null, hitSide: hit?.side ?? null, hitAt: hit?.at ?? null,
+    arcEnd: hit?.at ?? tau,
+    sweep: 0, done: false
+  };
+}
+
+function pointOn(track, sweep) {
+  const a = track.start + sweep;
+  return { x: track.cx + track.radius * Math.cos(a), y: track.cy + track.radius * Math.sin(a) };
+}
+
+function position(track) {
+  if (track.done && track.arcEnd === track.hitAt) return { x: 0, y: track.hitY };
+  return pointOn(track, track.sweep);
+}
+
+function pushShot(directions) {
+  latest = directions.map((direction, i) => ({ ...orbit(direction), focus: i === 0 }));
+  tracks.push(...latest);
+  paused = false;
+  previousTime = 0;
+  updatePlayback();
+  draw();
+  schedule();
+}
+
+function fireMany() {
+  const selected = normalize(Number(angle.value) * Math.PI / 180);
+  const directions = [selected];
+  const add = direction => {
+    direction = normalize(direction);
+    if (directions.every(existing => Math.abs(Math.sin((existing - direction) / 2)) > epsilon)) {
+      directions.push(direction);
+    }
+  };
+  const samples = 72;
+  for (let i = 0; i < samples; i++) add(i * tau / samples);
+  pushShot(directions);
+}
+
+function updatePlayback() {
+  $("playback").textContent = paused ? "继续" : "暂停";
+  $("playback").disabled = !tracks.some(track => !track.done);
+  $("clear").disabled = tracks.length === 0 && impactStrokes.length === 0;
+}
+
+function stopImpactStroke() {
+  impactAngle = null;
+  impactStroke = null;
+}
+
+function clearImpactStrokes() {
+  impactStrokes.length = 0;
+  stopImpactStroke();
+}
+
+function recordImpactAt(direction) {
+  const { hitY, hitSide } = orbit(normalize(direction * Math.PI / 180));
+  if (hitY === null) {
+    impactStroke = null;
+  } else if (impactStroke?.side === hitSide) {
+    impactStroke.min = Math.min(impactStroke.min, hitY);
+    impactStroke.max = Math.max(impactStroke.max, hitY);
+  } else {
+    impactStroke = { min: hitY, max: hitY, side: hitSide };
+    impactStrokes.push(impactStroke);
+  }
+}
+
+function recordImpactSweep() {
+  if (!impactEnabled || !preview.checked) {
+    stopImpactStroke();
+    return;
+  }
+  const direction = displayedAngle;
+  const start = impactAngle ?? direction;
+  if (direction > start) {
+    for (let sample = Math.floor(start) + 1; sample < direction; sample++) recordImpactAt(sample);
+  } else {
+    for (let sample = Math.ceil(start) - 1; sample > direction; sample--) recordImpactAt(sample);
+  }
+  recordImpactAt(direction);
+  impactAngle = direction;
+}
+
+function schedule() {
+  if (frame) return;
+  if (displayedAngle !== targetAngle || (!paused && tracks.some(track => !track.done))) {
+    frame = requestAnimationFrame(tick);
+  } else {
+    previousTime = 0;
+  }
+}
+
+function tick(time) {
+  frame = 0;
+  const dt = previousTime ? Math.min((time - previousTime) / 1000, 0.045) : 0;
+  previousTime = time;
+  if (displayedAngle !== targetAngle) {
+    const elapsed = dt || 1 / 60;
+    const remaining = targetAngle - displayedAngle;
+    const step = Math.min(Math.abs(remaining) * (1 - Math.exp(-elapsed / 0.028)), 900 * elapsed);
+    displayedAngle = Math.abs(remaining) < 0.05 ? targetAngle : displayedAngle + Math.sign(remaining) * step;
+    recordImpactSweep();
+  }
+  if (!paused) {
+    for (const track of tracks) {
+      if (track.done) continue;
+      track.sweep = Math.min(track.arcEnd, track.sweep + dt * playbackRate * 1.25);
+      track.done = track.sweep >= track.arcEnd;
+    }
+  }
+  draw();
+  updatePlayback();
+  schedule();
+}
+
+function resize() {
+  const box = canvas.getBoundingClientRect();
+  width = box.width;
+  height = box.height;
+  pixelRatio = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * pixelRatio);
+  canvas.height = Math.round(height * pixelRatio);
+  view = fit();
+  draw();
+}
+
+function selectedTrack() {
+  const direction = normalize(displayedAngle * Math.PI / 180);
+  const focus = latest[0];
+  return focus?.direction === direction ? focus : orbit(direction);
+}
+
+function fit() {
+  const mobile = narrowScreen.matches;
+  const panelBox = panel.getBoundingClientRect();
+  const headerBox = header.getBoundingClientRect();
+  const canvasBox = canvas.getBoundingClientRect();
+  const sealBox = seal.getBoundingClientRect();
+  const left = mobile ? 23 : 40;
+  const right = mobile ? width - 23 : panelBox.left - canvasBox.left - 22;
+  const question = mode.value === "lower" ? $("problem-lower") : $("problem-full");
+  const questionBottom = question.querySelector("summary").getBoundingClientRect().bottom - canvasBox.top;
+  const top = mobile ? Math.min(height * 0.48, questionBottom + 12) : headerBox.bottom - canvasBox.top;
+  const bottom = height - (mobile ? 100 : 122);
+  // These insets position the initial view without limiting the canvas drawing area.
+  const baseScale = Math.min((right - left) / 5.2, Math.max(height * 0.35, bottom - top - 21) / 4.7);
+  const scale = Math.max(1, baseScale) * zoom;
+  const baseOriginX = Math.max(
+    mobile ? width * 0.49 : Math.min(width / 2, sealBox.right - canvasBox.left + 20),
+    (left + right) / 2 - 0.75 * baseScale
+  );
+  const minOriginX = Math.min(width * 0.42, 220);
+  const maxOriginX = mobile ? width - 20 : Math.max(minOriginX, right - 30);
+  const originX = Math.min(maxOriginX, Math.max(minOriginX, baseOriginX + panX));
+  const upwardShift = Math.min(48, height * 0.06);
+  const baseOriginY = Math.min(height * 0.78, (top + 21 + bottom) / 2 + 0.65 * baseScale) - upwardShift;
+  const originY = Math.min(height - 24, Math.max(24, baseOriginY + panY));
+  panX = originX - baseOriginX;
+  panY = originY - baseOriginY;
+  const sceneInset = headerBox.left - canvasBox.left;
+  canvas.parentElement.style.setProperty("--problem-space", `${Math.max(0, originX - sceneInset - 16)}px`);
+  const axisRight = width - 14;
+  return {
+    scale, originX, originY, axisRight, axisTop: Math.min(top + 10, originY - 12),
+    sealX: sealBox.left - canvasBox.left, sealY: sealBox.top - canvasBox.top,
+    sealWidth: sealBox.width, sealHeight: sealBox.height,
+    x: value => originX + value * scale,
+    y: value => originY - value * scale
+  };
+}
+
+function setZoom(value) {
+  zoom = Math.max(minZoom, Math.min(maxZoom, value));
+  const percent = `${Math.round(zoom * 100)}%`;
+  zoomReset.textContent = percent;
+  zoomReset.setAttribute("aria-label", `恢复原始缩放，当前 ${percent}`);
+  zoomOut.disabled = zoom === minZoom;
+  zoomIn.disabled = zoom === maxZoom;
+  view = fit();
+  draw();
+}
+
+zoomOut.addEventListener("click", () => setZoom(zoom / 1.25));
+zoomReset.addEventListener("click", () => setZoom(1));
+zoomIn.addEventListener("click", () => setZoom(zoom * 1.25));
+canvas.addEventListener("pointerdown", event => {
+  if (drag || event.button !== 0) return;
+  drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener("pointermove", event => {
+  if (event.pointerId !== drag?.id) return;
+  panX += event.clientX - drag.x;
+  panY += event.clientY - drag.y;
+  drag.x = event.clientX;
+  drag.y = event.clientY;
+  view = fit();
+  draw();
+});
+canvas.addEventListener("lostpointercapture", event => {
+  if (event.pointerId === drag?.id) drag = null;
+});
+canvas.addEventListener("wheel", event => {
+  if (narrowScreen.matches || event.ctrlKey || !event.deltaY) return;
+  event.preventDefault();
+  setZoom(zoom * (event.deltaY < 0 ? 1.12 : 1 / 1.12));
+}, { passive: false });
+
+function line(x1, y1, x2, y2, color, weight = 1, dash = []) {
+  ctx.beginPath();
+  ctx.setLineDash(dash);
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.lineWidth = weight;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function dot(x, y, size, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, size, 0, tau);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function label(text, x, y, color, font, align = "left") {
+  ctx.textAlign = align;
+  ctx.font = font;
+  ctx.fillStyle = color;
+  ctx.lineJoin = "round";
+  ctx.lineWidth = strokeSize(3.5);
+  ctx.strokeStyle = palette.paper;
+  ctx.strokeText(text, x, y);
+  ctx.fillText(text, x, y);
+}
+
+function strokeSize(size) {
+  return size * Math.max(1, width / 1920);
+}
+
+function diagramFont() {
+  const size = (original ? 19 : Math.max(18, width / 76)) * labelBoost;
+  return `italic 600 ${size}px Georgia`;
+}
+
+function arrow(x1, y1, x2, y2, color, weight, head) {
+  const angle = Math.atan2(y2 - y1, x2 - x1);
+  const shaftEnd = head * Math.cos(0.48) * 0.84;
+  const length = Math.hypot(x2 - x1, y2 - y1);
+  if (length > shaftEnd) line(x1, y1, x2 - shaftEnd * Math.cos(angle), y2 - shaftEnd * Math.sin(angle), color, weight);
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - head * Math.cos(angle - 0.48), y2 - head * Math.sin(angle - 0.48));
+  ctx.lineTo(x2 - head * Math.cos(angle + 0.48), y2 - head * Math.sin(angle + 0.48));
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function fieldAndAxes() {
+  const { axisRight, axisTop, originX, originY, scale } = view;
+  const bottom = height - 14;
+  const unit = strokeSize(1);
+  const spacing = (original ? (width <= 600 ? 24 : 30) : (width <= 600 ? 25 : 36)) * unit;
+  const dotRadius = (original ? 1.25 : theme.value === "contrast" ? 1.15 : 1.5) * unit;
+  ctx.beginPath();
+  for (let x = (originX + spacing * 0.5) % spacing; x < width; x += spacing) {
+    for (let y = originY % spacing; y < height; y += spacing) {
+      if (Math.abs(y - originY) <= 5) continue;
+      if (x >= view.sealX && x <= view.sealX + view.sealWidth &&
+          y >= view.sealY && y <= view.sealY + view.sealHeight) continue;
+      ctx.moveTo(x + dotRadius, y);
+      ctx.arc(x, y, dotRadius, 0, tau);
+    }
+  }
+  ctx.fillStyle = palette.field + fieldOpacity;
+  ctx.fill();
+  const axes = palette.axes;
+  const weight = strokeSize(original ? 1.2 : 2.15) * emphasis;
+  arrow(8, originY, axisRight, originY, axes, weight, 10 * unit);
+  arrow(originX, bottom, originX, axisTop, axes, weight, 10 * unit);
+  const font = diagramFont();
+  label("x", axisRight - 3 * unit, originY + 22 * unit, palette.axisText, font, "right");
+  label("y", originX + 11 * unit, axisTop + 13 * unit, palette.axisText, font);
+  label("O", originX - 10 * unit, originY + 23 * unit, palette.axisText, font, "right");
+  const step = scale < 39 ? Math.ceil(39 / scale) : 1;
+  for (let value = -Math.floor((bottom - originY - 7) / (step * scale)) * step;
+       view.y(value) > axisTop + 22; value += step) {
+    if (value === 0) continue;
+    const y = view.y(value);
+    line(originX - 4 * unit, y, originX + 4 * unit, y, axes, strokeSize(1.5));
+  }
+  const boardTop = mode.value === "lower" ? originY : axisTop + 9;
+  line(originX, boardTop, originX, bottom, palette.board, strokeSize(6) * emphasis);
+}
+
+function drawArc(track, sweep, color, weight, dashed = false) {
+  if (sweep <= epsilon) return;
+  ctx.beginPath();
+  ctx.arc(view.x(track.cx), view.y(track.cy), track.radius * view.scale, -track.start, -(track.start + sweep), true);
+  ctx.lineWidth = weight;
+  ctx.strokeStyle = color;
+  ctx.setLineDash(dashed ? [strokeSize(8), strokeSize(6)] : []);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function drawPreview(track, emphasized) {
+  const color = palette.preview + (emphasized ? "ff" : "62");
+  const arcColor = original ? palette.preview + (emphasized ? "97" : "48") : color;
+  const arcWeight = original ? (emphasized ? 1.5 : 1) : (emphasized ? 2.15 : 1.2);
+  drawArc(track, tau, arcColor, strokeSize(arcWeight) * emphasis, true);
+  for (const contact of track.axisHits) {
+    if (contact.at !== track.hitAt) {
+      dot(view.originX, view.y(contact.y), strokeSize(emphasized ? 3.5 : 2), color);
+    }
+  }
+  if (track.hitY !== null) {
+    const hitColor = mode.value === "lower" ? palette[track.hitSide] : palette.track;
+    dot(view.originX, view.y(track.hitY), strokeSize(emphasized ? 5 : 2.7), emphasized ? hitColor : hitColor + "81");
+  }
+  const pixelRadius = track.radius * view.scale;
+  const remaining = tau - track.sweep;
+  const head = Math.min(strokeSize(emphasized ? 11 : 6), pixelRadius * 0.55);
+  if (remaining * pixelRadius < head * 2) return;
+
+  const candidates = emphasized ? [tau / 5, tau / 2, 4 * tau / 5] : [tau / 2];
+  const ahead = candidates.filter(sweep => (sweep - track.sweep) * pixelRadius > head);
+  if (!ahead.length) ahead.push(track.sweep + remaining / 2);
+
+  for (const sweep of ahead) {
+    const angle = track.start + sweep;
+    const tip = pointOn(track, sweep);
+    const x = view.x(tip.x);
+    const y = view.y(tip.y);
+    arrow(x + Math.sin(angle) * head, y + Math.cos(angle) * head, x, y, color, strokeSize(1.5), head);
+  }
+}
+
+function drawImpactStrokes() {
+  if (!impactEnabled || !preview.checked) return;
+  for (const stroke of impactStrokes) {
+    const color = palette[stroke.side];
+    const x = view.originX + (mode.value === "lower" ? strokeSize(stroke.side === "left" ? -6 : 6) * emphasis : 0);
+    const top = view.y(stroke.max);
+    const bottom = view.y(stroke.min);
+    line(x, top, x, bottom, color, strokeSize(5) * emphasis);
+    dot(x, top, strokeSize(3.5), color);
+    if (bottom - top > 2) dot(x, bottom, strokeSize(3.5), color);
+  }
+}
+
+function drawChord(track) {
+  $("chord-value").textContent = track.hitY === null ? "无交点" : number(Math.hypot(1, track.hitY));
+  if (track.hitY === null) return;
+  const x = view.originX;
+  const y = view.y(track.hitY);
+  line(view.x(1), view.originY, x, y, palette.chord, strokeSize(2.75) * emphasis);
+  dot(x, y, strokeSize(4), palette.chord);
+}
+
+function drawTrack(track, emphasized) {
+  const indexColor = palette.track + (emphasized ? "ff" : track.focus ? "a6" : "60");
+  const weight = strokeSize(original ? (emphasized ? 2.8 : 1.35) : (emphasized ? 3.8 : 1.8)) * emphasis;
+  drawArc(track, track.sweep, indexColor, weight);
+}
+
+function drawRadii(track) {
+  const cx = view.x(track.cx);
+  const cy = view.y(track.cy);
+  line(view.x(1), view.originY, cx, cy, palette.velocity, strokeSize(2));
+  const atAxis = track.done && track.arcEnd === track.hitAt;
+  if (!atAxis) {
+    const particle = position(track);
+    line(cx, cy, view.x(particle.x), view.y(particle.y), palette.radius, strokeSize(2.2), [strokeSize(6), strokeSize(5)]);
+  }
+  if (track.hitY !== null) {
+    const hitY = view.y(track.hitY);
+    line(cx, cy, view.originX, hitY, palette.hitRadius, strokeSize(2.6));
+    dot(view.originX, hitY, strokeSize(4), palette.hitRadius);
+  }
+  dot(cx, cy, strokeSize(4), palette.velocity);
+  label("C", cx + strokeSize(10), cy + strokeSize(19), palette.velocity, diagramFont());
+}
+
+function drawAim(track) {
+  const x = view.x(1);
+  const y = view.originY;
+  const theta = track.direction;
+  const unit = strokeSize(1);
+  const length = Math.min(84 * unit, Math.max(44 * unit, view.scale * 0.65));
+  if (theta > 0.015) {
+    ctx.beginPath();
+    ctx.arc(x, y, 23 * unit, 0, -theta, true);
+    ctx.strokeStyle = palette.velocity + "c4";
+    ctx.lineWidth = 1.7 * unit;
+    ctx.stroke();
+  }
+  const endX = x + length * Math.cos(theta);
+  const endY = y - length * Math.sin(theta);
+  arrow(x, y, endX, endY, palette.velocity, (original ? 1.8 : 3.4) * unit * emphasis, (original ? 9 : 13) * unit);
+  label("v", endX + (Math.cos(theta) < -0.3 ? -9 : 9) * unit, endY + (Math.sin(theta) > 0.1 ? -6 : 19) * unit,
+    palette.velocity, diagramFont(), Math.cos(theta) < -0.3 ? "right" : "left");
+  dot(x, y, 5 * unit, palette.source);
+  label("P", x + 8 * unit, y + (Math.sin(theta) < -0.2 ? -10 : 24) * unit, palette.source, diagramFont());
+}
+
+function draw() {
+  if (!width || !height) return;
+  const selected = selectedTrack();
+  const focus = latest[0];
+  const radiusTrack = !preview.checked && focus && !focus.done ? focus : selected;
+  ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  fieldAndAxes();
+  drawImpactStrokes();
+  if (preview.checked) {
+    for (const track of tracks) {
+      if (track !== selected) drawPreview(track, false);
+    }
+    drawPreview(selected, true);
+  }
+  for (const track of tracks) {
+    if (track !== selected) drawTrack(track, false);
+  }
+  if (tracks.includes(selected)) drawTrack(selected, true);
+  if (radii.checked) {
+    drawRadii(radiusTrack);
+    $("radius-value").textContent = number(radiusTrack.radius);
+  }
+  if (chord.checked) drawChord(selected);
+  for (const track of tracks) {
+    const emphasized = track === selected;
+    if (track.done && track.arcEnd !== track.hitAt) continue;
+    const particle = position(track);
+    const color = track.done && mode.value === "lower" ? palette[track.hitSide] : palette.particle + (emphasized ? "ff" : "bb");
+    dot(view.x(particle.x), view.y(particle.y), strokeSize(emphasized ? 5 : 2.65), color);
+  }
+  drawAim(selected);
+}
+
+function number(value) {
+  return Number(value.toFixed(2)).toString().replace("-", "−");
+}
+
+function updateControls(event) {
+  if (event?.target === angle && anglePointer !== null) {
+    const current = Number(angle.value);
+    angle.value = specialAngles.find(value => Math.abs(value - current) <= 3) ?? current;
+  }
+  if (event?.target === preview) recordImpactSweep();
+  targetAngle = Number(angle.value);
+  angle.style.setProperty("--fill", `${Number(angle.value) / 3.6}%`);
+  if (angleValue.value !== angle.value) angleValue.value = angle.value;
+  angle.setAttribute("aria-valuetext", `${angle.value}°`);
+  schedule();
+  if (event?.target === angle) return;
+  $("radius-readout").hidden = !radii.checked;
+  $("chord-readout").hidden = !chord.checked;
+  updatePlayback();
+  draw();
+}
+
+angleValue.addEventListener("change", () => {
+  if (Number.isFinite(angleValue.valueAsNumber)) angle.value = angleValue.value;
+  updateControls();
+});
+angleValue.addEventListener("keydown", event => {
+  if (event.key === "Enter") angleValue.blur();
+});
+angle.addEventListener("pointerdown", event => {
+  if (event.button === 0) anglePointer = event.pointerId;
+});
+for (const type of ["pointerup", "pointercancel"]) {
+  window.addEventListener(type, event => {
+    if (event.pointerId === anglePointer) anglePointer = null;
+  });
+}
+for (const input of [angle, preview, radii, chord]) {
+  input.addEventListener("input", updateControls);
+}
+$("single").addEventListener("click", () => pushShot([normalize(Number(angle.value) * Math.PI / 180)]));
+$("multiple").addEventListener("click", fireMany);
+impact.addEventListener("click", () => {
+  impactEnabled = !impactEnabled;
+  impact.setAttribute("aria-pressed", String(impactEnabled));
+  recordImpactSweep();
+  updatePlayback();
+  draw();
+});
+$("playback").addEventListener("click", () => {
+  paused = !paused;
+  previousTime = 0;
+  if (paused) {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  }
+  updatePlayback();
+  schedule();
+});
+const rateButtons = document.querySelectorAll(".rate-controls button");
+function setPlaybackRate(rate) {
+  playbackRate = rate;
+  for (const button of rateButtons) {
+    button.setAttribute("aria-pressed", String(Number(button.dataset.rate) === rate));
+  }
+}
+for (const button of rateButtons) {
+  button.addEventListener("click", () => setPlaybackRate(Number(button.dataset.rate)));
+}
+
+function clearTracks() {
+  tracks.length = 0;
+  latest = [];
+  paused = false;
+  previousTime = 0;
+  cancelAnimationFrame(frame);
+  frame = 0;
+  updatePlayback();
+}
+
+mode.addEventListener("change", () => {
+  for (const problem of ["full", "lower"]) {
+    const section = $("problem-" + problem);
+    section.hidden = mode.value !== problem;
+    section.querySelector("details").open = false;
+  }
+  clearImpactStrokes();
+  clearTracks();
+  if (narrowScreen.matches) view = fit();
+  updateControls();
+});
+
+$("clear").addEventListener("click", () => {
+  clearImpactStrokes();
+  clearTracks();
+  draw();
+  schedule();
+});
+
+$("reset").addEventListener("click", () => {
+  clearImpactStrokes();
+  impactEnabled = false;
+  impact.setAttribute("aria-pressed", "false");
+  clearTracks();
+  angle.value = angle.defaultValue;
+  displayedAngle = targetAngle = Number(angle.value);
+  for (const input of [preview, radii, chord]) input.checked = input.defaultChecked;
+  setPlaybackRate(1);
+  panX = 0;
+  panY = 0;
+  setZoom(1);
+  updateControls();
+});
+
+const app = $("app");
+function applyTheme() {
+  app.dataset.theme = theme.value;
+  const style = getComputedStyle(app);
+  palette = Object.fromEntries(Object.entries(sceneColors).map(([key, token]) =>
+    [key, style.getPropertyValue(`--${token}`).trim()]));
+  emphasis = Number(style.getPropertyValue("--detail-strength"));
+  labelBoost = Number(style.getPropertyValue("--label-boost"));
+  original = theme.value === "original";
+  fieldOpacity = original ? "57" : theme.value === "contrast" ? "43" : "69";
+  draw();
+}
+theme.addEventListener("change", applyTheme);
+const fullscreen = $("fullscreen");
+function isFullscreen() {
+  return Boolean(document.fullscreenElement || document.webkitFullscreenElement || app.classList.contains("presentation-mode"));
+}
+function updateFullscreen() {
+  const active = isFullscreen();
+  const name = active ? "退出全屏" : "全屏";
+  fullscreen.textContent = name;
+  fullscreen.title = name;
+  fullscreen.setAttribute("aria-label", name);
+  fullscreen.setAttribute("aria-pressed", String(active));
+}
+fullscreen.addEventListener("click", async () => {
+  if (app.classList.contains("presentation-mode")) {
+    app.classList.remove("presentation-mode");
+  } else if (isFullscreen()) {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    await exit.call(document);
+  } else {
+    try {
+      const enter = app.requestFullscreen || app.webkitRequestFullscreen;
+      await enter.call(app);
+    } catch {
+      app.classList.add("presentation-mode");
+    }
+  }
+  updateFullscreen();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && app.classList.contains("presentation-mode")) {
+    app.classList.remove("presentation-mode");
+    updateFullscreen();
+  }
+});
+document.addEventListener("fullscreenchange", updateFullscreen);
+document.addEventListener("webkitfullscreenchange", updateFullscreen);
+applyTheme();
+new ResizeObserver(resize).observe(canvas);
+updateControls();
+resize();
+</script>
+</body>
+</html>
