@@ -202,6 +202,11 @@
       "loopDigest": "96eb0fafdceac748d2ddd618863c562dd75c62b962fcf2ad3cb18423bf2186d2",
       "loop": "assets/thumbnails/96eb0fafdceac748d2ddd618-loop.webp"
     },
+    "electromagnetism/半偏法.html": {
+      "sha256": "89b3ebe8eb9874f017200f18dbd705e72fe3c293dbaa973f0cd50951115cfbce",
+      "image": "assets/thumbnails/89b3ebe8eb9874f017200f18.webp",
+      "loopDigest": "3a5ae3674cb7718f2e27cf689877e717dce7595ecfa3aabd4efd69a6b01cd2b4"
+    },
     "electromagnetism/回旋加速器的加速过程与回旋周期.html": {
       "sha256": "490006d7c23256539ff628c70739adcaec03475ea6e6a4808220b6352c369124",
       "image": "assets/thumbnails/490006d7c23256539ff628c7.webp",
@@ -226,6 +231,11 @@
       "loopDigest": "9c73a8e126557c81fb6d57cc965ed3cf857df131ed3923e2490a5ea56a78c1ef",
       "loop": "assets/thumbnails/9c73a8e126557c81fb6d57cc-loop.webp"
     },
+    "electromagnetism/多用电表.html": {
+      "sha256": "407a6bcdc346ff182f4b16c9f306d050cb3f33ac8ed0acc47fef0fe97bc0c8f0",
+      "image": "assets/thumbnails/407a6bcdc346ff182f4b16c9.webp",
+      "loopDigest": "b0bb1587bae9b825154fd68af6fa2b0e50095f02d3ff099d01c50ec2b14cdff7"
+    },
     "electromagnetism/带电粒子在匀强磁场中螺旋上升.html": {
       "sha256": "6e4b773e242e09b2484dceecc18cc1af80d80bd27131e957f34f69fc7ca72d37",
       "image": "assets/thumbnails/6e4b773e242e09b2484dceec.webp",
@@ -242,6 +252,11 @@
       "image": "assets/thumbnails/0e4ac26ea783527317effadc.webp",
       "loopDigest": "7ede290ac7f5d6cd325ae994e676c0a2e7b1cf6150117b40a1c93204290fa1af",
       "loop": "assets/thumbnails/7ede290ac7f5d6cd325ae994-loop.webp"
+    },
+    "electromagnetism/楞次定律交互实验.html": {
+      "sha256": "5d1403c310878c167e5d38dcc6429431bef7f03ad11aed7a8f9a15ada5170a6c",
+      "image": "assets/thumbnails/5d1403c310878c167e5d38dc.webp",
+      "loopDigest": "ef38b25631e1365f24bd48eccc33d1b24544b3332f2201b3bb80eb900e99ad8a"
     },
     "electromagnetism/洛伦兹力演示仪.html": {
       "sha256": "1bd9046a57eac7a0c46751a177771599ad17df6913e1287589575a5f3bc4e77e",
@@ -284,16 +299,44 @@
       "loopDigest": "58fe335ecd53dd9e562e546f48ee73ec9152648b75171194370d8dfe22b80cd6",
       "loop": "assets/thumbnails/58fe335ecd53dd9e562e546f-loop.webp"
     },
+    "electromagnetism/电表改装.html": {
+      "sha256": "b6f4c221471ada7f9315b7536da7f99eb48900d8fb254e124cc4e1d09c4a0754",
+      "image": "assets/thumbnails/b6f4c221471ada7f9315b753.webp",
+      "loopDigest": "49c1501fa0afebd903817185ec85be5a6dc3fa1b7bcad40d18ccbdb5e199e864",
+      "loop": "assets/thumbnails/49c1501fa0afebd903817185-loop.webp"
+    },
     "electromagnetism/电路搭建实验台.html": {
       "sha256": "796ab49683d5ba66be9f7e3c6a72d676c520e1fe89e555174250dba1a3141a77",
       "image": "assets/thumbnails/796ab49683d5ba66be9f7e3c.webp",
       "loopDigest": "17aae654f5ad67bf32dae28408f1c3f9e7da7e74d9cc2d8f569254bb456c170c",
       "loop": "assets/thumbnails/17aae654f5ad67bf32dae284-loop.webp"
     },
+    "electromagnetism/直线加速器.html": {
+      "sha256": "675cde9fe9e16b5d449055d94930561eb4f8a2d49a39a90a61157b6f82ffaa5e",
+      "image": "assets/thumbnails/675cde9fe9e16b5d449055d9.webp",
+      "loopDigest": "04cddca13e9dd70313bfc1779e11e3d18e28e554d62d7ffe8510b3e06812d122",
+      "loop": "assets/thumbnails/04cddca13e9dd70313bfc177-loop.webp"
+    },
+    "electromagnetism/磁发散与磁聚焦.html": {
+      "sha256": "e8c8fbab24cf4a0c0d5d0a06d3b9dba7ac0f09cf9ba6233c92016e2207fd442a",
+      "image": "assets/thumbnails/e8c8fbab24cf4a0c0d5d0a06.webp",
+      "loopDigest": "a006b94ca36d555b432856e6486721da486b7af4dde81c22495a051b4529078d"
+    },
     "electromagnetism/磁电式电流表.html": {
       "sha256": "ebb2d2ef4eb16cdac10f8439e0cdbb316a8da533da98adbb782a9540a55694e5",
       "image": "assets/thumbnails/ebb2d2ef4eb16cdac10f8439.webp",
       "loopDigest": "32c0bf02a1deda96a3564c1d2e8cdb233fce0160f26532e59287b932ece10e84"
+    },
+    "electromagnetism/示波器.html": {
+      "sha256": "e9fc06c7c51b54db57c435c93c64dd632b69a49ad1810d3652beb08e24c37fc0",
+      "image": "assets/thumbnails/e9fc06c7c51b54db57c435c9.webp",
+      "loopDigest": "9e942986c81ef5e6f3c77a7c2af22e3b74672448ea31596675e74a0451cd4764"
+    },
+    "electromagnetism/配速法.html": {
+      "sha256": "b55ae4df08b253bd2f50061db9c755b3e6e0dc8d9ed22f5d92bd6554e8001274",
+      "image": "assets/thumbnails/b55ae4df08b253bd2f50061d.webp",
+      "loopDigest": "a967f030771b78a394055de9cad93a970950e0029551cb72817c2275aafe9af7",
+      "loop": "assets/thumbnails/a967f030771b78a394055de9-loop.webp"
     },
     "thermal/气体压强的微观解释：分子碰壁.html": {
       "sha256": "6a3deb0acedee2fb31043cc115646a040e34e6b83f09a2fcae2bbdbdcf367543",
@@ -348,48 +391,36 @@
       "loopDigest": "13a8628a1bd45bbbde127b3abdd3b61b2c11ece7162892fd0e5ef44435394fe1",
       "loop": "assets/thumbnails/13a8628a1bd45bbbde127b3a-loop.webp"
     },
-    "electromagnetism/多用电表.html": {
-      "sha256": "407a6bcdc346ff182f4b16c9f306d050cb3f33ac8ed0acc47fef0fe97bc0c8f0",
-      "image": "assets/thumbnails/407a6bcdc346ff182f4b16c9.webp",
-      "loopDigest": "b0bb1587bae9b825154fd68af6fa2b0e50095f02d3ff099d01c50ec2b14cdff7"
+    "electromagnetism/电磁感应：多匝线圈.html": {
+      "sha256": "3d268af4b378a6a518af60cdcc714fc98460c003cd512248c060bed300e60296",
+      "image": "assets/thumbnails/3d268af4b378a6a518af60cd.webp",
+      "loopDigest": "205b397b31867efb56ab1e7c75d3fa16e6688f9df902d4b61da513b80a7ed48a"
     },
-    "electromagnetism/半偏法.html": {
-      "sha256": "89b3ebe8eb9874f017200f18dbd705e72fe3c293dbaa973f0cd50951115cfbce",
-      "image": "assets/thumbnails/89b3ebe8eb9874f017200f18.webp",
-      "loopDigest": "3a5ae3674cb7718f2e27cf689877e717dce7595ecfa3aabd4efd69a6b01cd2b4"
+    "electromagnetism/洛伦兹力演示仪_三渲二.html": {
+      "sha256": "795331c7cc6b5d188d4b4b2272293f3ed93971f2d67a2a62dca0cf9ef09a9812",
+      "image": "assets/thumbnails/795331c7cc6b5d188d4b4b22.webp",
+      "loopDigest": "de1d8f13d9ca9d383a6e61176e39a8f6f62a2ece07cc9185bbb401c692ae32bc"
     },
-    "electromagnetism/楞次定律交互实验.html": {
-      "sha256": "5d1403c310878c167e5d38dcc6429431bef7f03ad11aed7a8f9a15ada5170a6c",
-      "image": "assets/thumbnails/5d1403c310878c167e5d38dc.webp",
-      "loopDigest": "ef38b25631e1365f24bd48eccc33d1b24544b3332f2201b3bb80eb900e99ad8a"
+    "electromagnetism/电磁感应：感应电流的产生（三维）.html": {
+      "sha256": "d290886bb5f28082c90bba7790875ee85cfc2273e1e5fa551306afe752fdda4c",
+      "image": "assets/thumbnails/d290886bb5f28082c90bba77.webp",
+      "loopDigest": "f13fcdbecdbad56dcfc4f113731620062d8534b19f2ae673498a6c9e8f0a18b3"
     },
-    "electromagnetism/电表改装.html": {
-      "sha256": "b6f4c221471ada7f9315b7536da7f99eb48900d8fb254e124cc4e1d09c4a0754",
-      "image": "assets/thumbnails/b6f4c221471ada7f9315b753.webp",
-      "loopDigest": "49c1501fa0afebd903817185ec85be5a6dc3fa1b7bcad40d18ccbdb5e199e864",
-      "loop": "assets/thumbnails/49c1501fa0afebd903817185-loop.webp"
+    "electromagnetism/电磁感应：探究感应电流产生（二维）.html": {
+      "sha256": "00a8db9a016bbbb5b4b9b2075c24771f9cd4fb497aac20305aa6d1e386476aca",
+      "image": "assets/thumbnails/00a8db9a016bbbb5b4b9b207.webp",
+      "loopDigest": "f8b8b50b01c9e3518aad0953f2c8c45f3751f281b0bebabff9cf169d224b3362"
     },
-    "electromagnetism/直线加速器.html": {
-      "sha256": "675cde9fe9e16b5d449055d94930561eb4f8a2d49a39a90a61157b6f82ffaa5e",
-      "image": "assets/thumbnails/675cde9fe9e16b5d449055d9.webp",
-      "loopDigest": "04cddca13e9dd70313bfc1779e11e3d18e28e554d62d7ffe8510b3e06812d122",
-      "loop": "assets/thumbnails/04cddca13e9dd70313bfc177-loop.webp"
+    "electromagnetism/磁通量.html": {
+      "sha256": "b0651f3b1128dc6f83e36b1becad3e3835a791280f697512a4ef233fc0929531",
+      "image": "assets/thumbnails/b0651f3b1128dc6f83e36b1b.webp",
+      "loopDigest": "94e94341bd9fd3558d4e97c4379ca5ddce4631a7e47c9a0f8581e9ad450388b0",
+      "loop": "assets/thumbnails/94e94341bd9fd3558d4e97c4-loop.webp"
     },
-    "electromagnetism/磁发散与磁聚焦.html": {
-      "sha256": "e8c8fbab24cf4a0c0d5d0a06d3b9dba7ac0f09cf9ba6233c92016e2207fd442a",
-      "image": "assets/thumbnails/e8c8fbab24cf4a0c0d5d0a06.webp",
-      "loopDigest": "a006b94ca36d555b432856e6486721da486b7af4dde81c22495a051b4529078d"
-    },
-    "electromagnetism/示波器.html": {
-      "sha256": "e9fc06c7c51b54db57c435c93c64dd632b69a49ad1810d3652beb08e24c37fc0",
-      "image": "assets/thumbnails/e9fc06c7c51b54db57c435c9.webp",
-      "loopDigest": "9e942986c81ef5e6f3c77a7c2af22e3b74672448ea31596675e74a0451cd4764"
-    },
-    "electromagnetism/配速法.html": {
-      "sha256": "b55ae4df08b253bd2f50061db9c755b3e6e0dc8d9ed22f5d92bd6554e8001274",
-      "image": "assets/thumbnails/b55ae4df08b253bd2f50061d.webp",
-      "loopDigest": "a967f030771b78a394055de9cad93a970950e0029551cb72817c2275aafe9af7",
-      "loop": "assets/thumbnails/a967f030771b78a394055de9-loop.webp"
+    "electromagnetism/磁电式电流表（三渲二风格）.html": {
+      "sha256": "deabc21175333e48a974a4daf4cdf2b19274483afbdaa4e77434ea5014b22b2b",
+      "image": "assets/thumbnails/deabc21175333e48a974a4da.webp",
+      "loopDigest": "3a81828935b461b87d041988b87bea353368c70aeb5eb416c64c9144c83ffafa"
     }
   },
   "errors": {

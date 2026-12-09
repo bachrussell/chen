@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script>
+(() => {
+    const { protocol, hostname } = location;
+    if (protocol === 'https:' &&
+        (hostname === 'wuli-lab.pages.dev' || hostname.endsWith('.wuli-lab.pages.dev'))) {
+        document.addEventListener('contextmenu', event => event.preventDefault(), true);
+        return;
+    }
+
+    const policy = document.createElement('meta');
+    policy.httpEquiv = 'Content-Security-Policy';
+    policy.content = "default-src 'none'; base-uri 'none'; form-action 'none'";
+    document.head.append(policy);
+    document.documentElement.style.setProperty('display', 'none', 'important');
+    document.addEventListener('DOMContentLoaded', () => {
+        const title = '请在网站上打开';
+        const message = document.createElement('p');
+        message.textContent = '此页面请通过物理实验室网站使用。';
+        const link = document.createElement('a');
+        link.href = 'https://wuli-lab.pages.dev/';
+        link.textContent = '打开陈老师的物理实验室';
+        document.head.replaceChildren();
+        document.title = title;
+        const body = document.createElement('body');
+        body.append(message, link);
+        document.body.replaceWith(body);
+        document.documentElement.removeAttribute('style');
+    }, { once: true });
+})();
+</script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多匝线圈，为什么要乘 N？</title>
+<style>
+:root{
+  color-scheme:light;
+  --paper:#fcfcfa;--panel:#ffffff;--ink:#242724;--muted:#747474;
+  --object:#2f3930;--accent:#b96445;--aux:#909383;--line:#d6d6d3;
+  --panel-line:#cbd3c3;--grid:#e3e3df;--axis:#adada8;--orbit:#b2b2ad;
+  --force:#4a6b82;
+  /* 匝间按“冷暖交替”排序，相邻两匝色相差 135°–180° */
+  --turn1:#c62828;--turn2:#0090a0;--turn3:#e06c00;--turn4:#1e56c8;
+  --turn5:#7ba300;--turn6:#8a2bb8;--turn7:#12904e;--turn8:#c2185b;
+  --btn:#2f3930;--btn-fg:#ffffff;
+  --sans:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --math:"Times New Roman",Times,serif;
+  --mono:Consolas,"SFMono-Regular",monospace;
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --paper:#191c1a;--panel:#222624;--ink:#e8e8e2;--muted:#9c9c95;
+  --object:#d2d8d1;--accent:#e08d6c;--aux:#6b7067;--line:#333835;
+  --panel-line:#3b423d;--grid:#262b28;--axis:#5a605b;--orbit:#4a514c;
+  --force:#8fb4cf;
+  --turn1:#ff6a5e;--turn2:#2ecdd6;--turn3:#f7a03a;--turn4:#5f9dff;
+  --turn5:#c2dd3c;--turn6:#b07de8;--turn7:#3fd193;--turn8:#ff6fae;
+  --btn:#d2d8d1;--btn-fg:#191c1a;
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font-family:var(--sans);-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+
+/* 三维场景铺满整个视口，标题与控制面板覆盖其上 */
+#world{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none;cursor:grab;z-index:0;background:var(--paper)}
+#worldLabels{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;pointer-events:none;overflow:hidden;z-index:1}
+.wl{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1}
+.wl.o{font-family:var(--sans);font-size:12px;color:var(--muted)}
+.wl.t{font-family:var(--math);font-size:13px}
+.wl.m{font-family:var(--math);font-size:18px;font-style:italic}
+.wl.a{font-family:var(--math);font-size:20px;font-style:italic}
+.wl.a.v{font-weight:700}
+.wl.x{display:grid;place-items:center}
+
+.app{position:relative;z-index:2;pointer-events:none;max-width:2240px;min-height:max(700px,100svh);margin:0 auto;--page-inset:28px;padding:0 var(--page-inset) 16px;display:flex;flex-direction:column}
+.page-header{min-height:92px;display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:0}
+.title-copy h1{margin:0;font-size:31px;font-weight:600;letter-spacing:1px}
+.workspace{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 248px 248px;gap:20px;padding-top:18px;align-items:start;align-content:start}
+.scene-panel,.graph-panel{min-width:0;display:flex;flex-direction:column;background:transparent;border:0;border-radius:0;box-shadow:none}
+.figure-heading{margin-bottom:12px}
+.figure-heading h2{margin:0;font-size:14px;font-weight:400}
+.visual-area{position:relative;flex:none;height:clamp(400px,calc(100svh - 262px),820px)}
+.visual-area>svg{display:block;width:100%;height:100%}
+/* 等效电路是窄条模块，与右侧控制面板同宽并竖向居中 */
+.graph-panel{align-self:start}
+.graph-panel .visual-area{height:clamp(330px,calc(100svh - 500px),470px)}
+#scene text{font-family:var(--sans);font-size:12px}
+#scene text.lb{font-size:11px}
+#scene text.v{font-family:var(--mono);font-size:11px;font-variant-numeric:tabular-nums}
+#scene text.m{font-family:var(--math);font-size:17px}
+#scene text.big{font-family:var(--math);font-size:23px}
+
+.scene-note,.graph-note{margin:10px 0 0;font-size:11px;line-height:1.5;color:var(--muted)}
+
+.controls{min-width:0;align-self:start;padding:17px;background:var(--panel);border:1px solid var(--panel-line);border-radius:2px;box-shadow:none;pointer-events:auto}
+.panel-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.panel-top h3{margin:0;font-size:13px;font-weight:600}
+.mini-row{display:flex;gap:5px}
+button{background:transparent;border:1px solid var(--line);border-radius:2px;padding:6px 9px;cursor:pointer;touch-action:manipulation;transition:transform .08s ease,background-color .12s,border-color .12s,color .12s}
+button:hover{border-color:var(--object)}
+button:active{transform:scale(.96)}
+button.tap{animation:tap .17s ease-out}
+@keyframes tap{0%{transform:scale(.94)}55%{transform:scale(1.03)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){button{transition:none}button.tap{animation:none}button:active{transform:none}}
+button:focus-visible,input:focus-visible{outline:2px solid var(--object);outline-offset:2px}
+button.mini{font-size:11px;padding:4px 7px;min-height:26px}
+button[aria-pressed=true],button.primary{background:var(--btn);border-color:var(--btn);color:var(--btn-fg)}
+button:disabled{opacity:.42;cursor:default}
+button.primary:disabled,button[aria-pressed=true]:disabled{background:transparent;border-color:var(--line);color:var(--muted);opacity:.75}
+.group{padding:10px 0 1px;border-top:1px solid var(--line)}
+.group:first-of-type{border-top:0;padding-top:6px}
+.group h4{margin:0 0 6px;font-size:12px;font-weight:500;color:var(--muted)}
+.tiles{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+.tiles button{flex:1 1 0;min-width:36px;font-size:12px;padding:6px 4px;min-height:32px}
+.wide{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;min-height:34px;margin-bottom:6px}
+.ico{width:11px;height:11px;fill:currentColor;flex:none}
+.check{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin-top:2px;cursor:pointer}
+.check input{width:15px;height:15px;accent-color:var(--btn)}
+
+#chen-seal{display:block;flex:none;align-self:flex-start;width:88px;height:96px;margin-left:calc(16px - var(--page-inset));transform:none;opacity:.94}
+#chen-seal>svg{display:block;width:100%;height:100%}
+.worlderror{position:absolute;left:0;top:40%;margin:0;font-size:13px;color:var(--muted)}
+
+@media (min-width:901px) and (max-width:1250px){
+  .app{--page-inset:20px;padding-inline:var(--page-inset)}
+  .page-header{gap:13px}
+  .workspace{grid-template-columns:minmax(0,1fr) 216px 222px;gap:13px}
+}
+@media (max-width:900px){
+  .app{--page-inset:20px;padding-inline:var(--page-inset)}
+  .page-header{gap:16px;min-height:82px}
+  .workspace{grid-template-columns:minmax(0,1fr) 232px}
+  .controls{grid-column:1/-1;align-self:stretch;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px;align-content:start}
+  .controls .panel-top{grid-column:1/-1}
+  #world{touch-action:pan-y}
+}
+@media (max-width:600px){
+  .app{--page-inset:18px;padding-inline:var(--page-inset);padding-bottom:12px}
+  .workspace{grid-template-columns:minmax(0,1fr);gap:18px}
+  .title-copy h1{font-size:clamp(18px,5.8vw,26px)}
+  #chen-seal{width:68px;height:74px;margin-left:calc(12px - var(--page-inset))}
+  .scene-panel .visual-area{height:clamp(320px,calc(100svh - 230px),520px)}
+  .graph-panel .visual-area{height:clamp(300px,60svh,400px)}
+  .controls{grid-column:auto;padding:20px;grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:1800px) and (min-height:850px){
+  .app{--page-inset:45px;padding-inline:var(--page-inset)}
+  .workspace{grid-template-columns:minmax(0,1fr) 300px 300px;gap:30px}
+  .controls{padding:24px}
+  .title-copy h1{font-size:36px}
+}
+@media (pointer:coarse){.tiles button,.wide,button.mini{min-height:44px}}
+</style>
+</head>
+<body>
+<canvas id="world" aria-label="可旋转的三维多匝线圈"></canvas>
+<div id="worldLabels" aria-hidden="true"></div>
+
+<main class="app">
+  <header class="page-header">
+    <div class="title-copy"><h1>多匝线圈，为什么要乘 N？</h1></div>
+  </header>
+
+  <div class="workspace">
+    <section class="scene-panel" aria-labelledby="sceneTitle">
+      <div class="figure-heading"><h2 id="sceneTitle">同一根导线，绕成 N 匝</h2></div>
+      <div class="visual-area" id="sceneArea">
+        <p class="worlderror" id="worldError" hidden>当前浏览器无法使用三维绘图功能，请更换浏览器。</p>
+      </div>
+      <p class="scene-note" id="sceneNote">默认按紧密绕制绘制，展开后间距放大。</p>
+    </section>
+
+    <section class="graph-panel" aria-labelledby="graphTitle">
+      <div class="figure-heading"><h2 id="graphTitle">串联等效电路</h2></div>
+      <div class="visual-area" id="graphArea"><svg id="scene" role="img" aria-label="逐匝累加等效示意"></svg></div>
+      <p class="graph-note" id="graphNote"></p>
+    </section>
+
+    <aside class="controls" aria-label="动画控制">
+      <div class="panel-top">
+        <h3>参数</h3>
+        <div class="mini-row">
+          <button id="fullscreen" class="mini" title="进入或退出全屏">全屏</button>
+          <button id="theme" class="mini" title="切换日间与暗夜">暗夜</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="tiles" id="modeTiles">
+          <button data-mode="emf" aria-pressed="true">感应电动势</button>
+          <button data-mode="force" aria-pressed="false">安培力</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <h4>逐匝观察</h4>
+        <button id="next" class="primary wide">下一匝</button>
+        <div class="tiles">
+          <button id="expand">展开</button>
+          <button id="reset">重置</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <button id="motion" class="wide">
+          <svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path id="motionIcon" d="M3 1.5l8 4.5-8 4.5z"/></svg>
+          <span id="motionText">运动示意</span>
+        </button>
+        <label class="check"><input type="checkbox" id="showCurrent" checked><span>显示电动势 / 电流方向</span></label>
+      </div>
+    </aside>
+  </div>
+
+  <span id="chen-seal" aria-label="陈字印章"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 150" role="img" aria-label="陈字印章"><title>陈字篆书风格印章</title><g fill="none" stroke="#a14235" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 8L130 6L132 142L8 144Z" stroke-width="4.2"/><path d="M13 14L124 13L125 137L14 138Z" stroke-width="1.3"/><g stroke-width="3.8"><path d="M23 127V26H54L23 52H54L23 78H54L23 105H51"/><path d="M93 24V128M69 26L93 48L117 25M70 126L93 105L117 126"/><ellipse cx="93" cy="77" rx="26" ry="28"/><path d="M67 77H119"/></g></g></svg></span>
+</main>
+
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('world'),overlay=$('worldLabels'),sceneArea=$('sceneArea'),graphArea=$('graphArea'),svg=$('scene');
+const DEF={yaw:.66,pitch:.47};
+/* 箭头默认参数：与《动画制作规范》一致 */
+const ARROW={width:2,widthB:1,widthI:1,widthF:1,headLength:20,headAngle:30,labels:true,labelSize:20,labelGap:12,threshold:20,symbolSize:16};
+const P={B:.8,L:.5,v:1,I:1.5};
+const S={mode:'emf',k:0,n:5,shift:0,p:0,pt:0,motion:false,f:0,last:0,raf:0,theme:'light'};
+const N=()=>S.n;
+const fmt=n=>Number(n.toFixed(3)).toString();
+const value=()=>P.B*P.L*(S.mode==='emf'?P.v:P.I);
+const sub=n=>String(n).split('').map(c=>'₀₁₂₃₄₅₆₇₈₉'[+c]).join('');
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const root=document.documentElement;
+const cssVar=n=>getComputedStyle(root).getPropertyValue(n).trim();
+const hex3=c=>{const h=c.replace('#','');return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255)};
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+function theme(){const s={},a={};for(const k of ['paper','object','accent','aux','grid','orbit','force','muted','ink','line']){s[k]=cssVar('--'+k);a[k]=hex3(s[k])}
+  s.turn=[];a.turn=[];
+  for(let i=1;i<=8;i++){const v=cssVar('--turn'+i)||s.accent;s.turn.push(v);a.turn.push(hex3(v))}
+  return{s,a}}
+
+/* 轻量点击音与按钮回弹 */
+let actx=null,lastTick=0;
+function tick(){const now=performance.now();if(now-lastTick<70)return;lastTick=now;
+  try{if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+    const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
+    o.type='triangle';o.frequency.setValueAtTime(620,t);o.frequency.exponentialRampToValueAtTime(380,t+.06);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.09);
+    o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.1);}catch(e){}}
+function tap(b){if(!b)return;b.classList.remove('tap');void b.offsetWidth;b.classList.add('tap')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;tick();tap(b)});
+
+/* ---------- 三维场景 ---------- */
+const gl=canvas.getContext('webgl',{antialias:true,alpha:false});
+const ctx=gl?null:canvas.getContext('2d');
+if(!gl&&!ctx)$('worldError').hidden=false;
+const V=(a,b)=>a.map((x,i)=>x+b[i]),D=(a,b)=>a.map((x,i)=>x-b[i]),M=(a,s)=>a.map(x=>x*s);
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const unit=a=>M(a,1/(Math.hypot(...a)||1));
+const camera={yaw:DEF.yaw,pitch:DEF.pitch,zoom:1,target:[.15,0,0],ortho:false};
+const view={cx:0,cy:0,ppu:60,dist:13};
+let basis=null;
+const ppu=()=>view.ppu*camera.zoom;
+function setBasis(){const out=[Math.sin(camera.yaw)*Math.cos(camera.pitch),Math.sin(camera.pitch),Math.cos(camera.yaw)*Math.cos(camera.pitch)];
+  const f=M(out,-1),r=unit(cross(f,[0,1,0])),u=cross(r,f);basis={eye:V(camera.target,M(out,view.dist)),f,r,u}}
+function toView(p){const d=D(p,basis.eye);return [dot(d,basis.r),dot(d,basis.u),dot(d,basis.f)]}
+function toScreen(v){
+  if(camera.ortho)return [view.cx+v[0]*ppu(),view.cy-v[1]*ppu(),(v[2]-.1)/79.9*2-1];
+  const s=view.dist/v[2];
+  return [view.cx+v[0]*s*ppu(),view.cy-v[1]*s*ppu(),(80.1/79.9*v[2]-16/79.9)/v[2]]}
+
+let pos=[],norm=[],rgb=[];
+function tri(a,b,c,na,nb,nc,col){pos.push(...a,...b,...c);norm.push(...na,...nb,...nc);rgb.push(...col,...col,...col)}
+function cylinder(a,b,r,c,r2=r,sides=12){const axis=unit(D(b,a)),u=unit(cross(axis,Math.abs(axis[1])>.9?[1,0,0]:[0,1,0])),v=cross(axis,u);
+  for(let i=0;i<sides;i++){const t=i*2*Math.PI/sides,t2=(i+1)*2*Math.PI/sides,n=V(M(u,Math.cos(t)),M(v,Math.sin(t))),m=V(M(u,Math.cos(t2)),M(v,Math.sin(t2)));
+    const p=V(a,M(n,r)),q=V(a,M(m,r)),s=V(b,M(n,r2)),w=V(b,M(m,r2));
+    tri(p,q,s,n,m,n,c);tri(q,w,s,m,m,n,c);if(r2<r)tri(a,q,p,M(axis,-1),M(axis,-1),M(axis,-1),c)}}
+function sphere(p,r,c){for(let i=0;i<8;i++)for(let j=0;j<12;j++){const f=(i,j)=>{const t=Math.PI*i/8,k=2*Math.PI*j/12;return [Math.sin(t)*Math.cos(k),Math.cos(t),Math.sin(t)*Math.sin(k)]};
+  const a=f(i,j),b=f(i+1,j),d=f(i,j+1),e=f(i+1,j+1);
+  tri(V(p,M(a,r)),V(p,M(b,r)),V(p,M(d,r)),a,b,d,c);tri(V(p,M(d,r)),V(p,M(b,r)),V(p,M(e,r)),d,b,e,c)}}
+function tube3(points,r,c){for(let i=1;i<points.length;i++){cylinder(points[i-1],points[i],r,c);if(i<points.length-1)sphere(points[i],r,c)}}
+function dashed(a,b,c){const delta=D(b,a),len=Math.hypot(...delta),n=Math.ceil(len/.25);
+  for(let j=0;j<n;j++)cylinder(V(a,M(delta,j/n)),V(a,M(delta,(j+.58)/n)),.012,c,.012,6)}
+
+const arrows=[],worldLabels=[];
+function arrow(a,b,key,col,fill,label,labelCol,bold){arrows.push({a,b,key,col,fill,w:ARROW.width*(ARROW['width'+key]||1),label:ARROW.labels?label:null,labelCol,bold})}
+function wlabel(p,t,cls,c){worldLabels.push({p,t,cls,c})}
+
+function buildScene(T){
+  const n=N(),e=S.mode==='emf',shift=S.shift/75,L=2.8+P.L*.8,z=L/2;
+  const left=-2.65+shift,right=1.48+shift,radius=.056,floorY=-2.12;
+  /* 紧绕时匝间只留一层导线厚度（间距≈0），展开后为便于观察的放大间距 */
+  const open=ease(S.p),dyOpen=n>1?2*Math.min(1.55,(n-1)*.30)/(n-1):0,dyTight=2*radius;
+  const dy=dyTight+(dyOpen-dyTight)*open,half=(n-1)*dy/2,top=half;
+  for(let i=-5;i<=5;i++)for(let j=-4;j<4;j++)cylinder([i,floorY,j],[i,floorY,j+1],.007,T.a.grid,.007,6);
+  for(let j=-4;j<=4;j++)for(let i=-5;i<5;i++)cylinder([i,floorY,j],[i+1,floorY,j],.007,T.a.grid,.007,6);
+  const fy=2.12,low=-1.95,x0=0,x1=3.55,zz=2.2;
+  for(const x of [x0,x1])for(const s of [-zz,zz])dashed([x,low,s],[x,fy,s],T.a.orbit);
+  for(const y of [low,fy]){for(const s of [-zz,zz])dashed([x0,y,s],[x1,y,s],T.a.orbit);for(const x of [x0,x1])dashed([x,y,-zz],[x,y,zz],T.a.orbit)}
+  wlabel([3.55,2.3,-2.2],'磁场边界','o');
+  /* 磁感线方向箭头，只标注一支典型矢量 */
+  for(const x of [.35,2.55,3.23])for(const q of [-1.8,0,1.8]){if(x===.35&&q===0)continue;
+    const mark=x===3.23&&q===1.8;arrow([x,1.83,q],[x,-1.65,q],'B',T.a.muted,T.s.muted,mark?'B':null,T.s.muted,true)}
+  for(let j=0;j<n;j++){
+    const y=half-j*dy,next=j<n-1?y-dy:y,col=j<S.k?T.a.turn[j%8]:T.a.aux,cc=j<S.k?T.s.turn[j%8]:T.s.aux;
+    const a=[left,y,z],b=[right,y,z],c1=[right,y,-z],d=[left,y,-z],last=[left,next,j===n-1?z-.34:z];
+    tube3([a,b,c1,d,last],radius,col);
+    if(j===0){const t=[left-.65,y+.27,z];tube3([t,[left-.18,y+.27,z],a],radius,col);sphere(t,.08,col);wlabel([t[0]-.13,t[1]+.15,t[2]],'首端','o')}
+    if(j===n-1){const t=[left-.65,y-.30,last[2]];tube3([last,[left-.18,y-.30,last[2]],t],radius,col);sphere(t,.08,col);wlabel([t[0]-.13,t[1]-.42,t[2]],'末端','o')}
+    /* 紧绕时匝号挤在一起读不出，展开后才标注 */
+    if(open>.55)wlabel([left-.45,y,z],String(j+1),'t',cc);
+    /* 紧绕时匝间没有空隙，电流/安培力箭头会叠成一团，展开后再画 */
+    if(j<S.k&&open>.55){
+      if($('showCurrent').checked)arrow([right,y+.12,z*.65],[right,y+.12,-z*.25],'I',T.a.object,T.s.object,j===0?(e?'ε':'I'):null,T.s.object,false);
+      if(!e){const fa=[right,y-.14,z*.35],fb=[right-1.12,y-.14,z*.35];arrow(fa,fb,'F',T.a.force,T.s.force,'F'+sub(j+1),T.s.force,true)}
+    }
+  }
+  if(e)arrow([left,top+.54,0],[left+1.55,top+.54,0],'v',T.a.object,T.s.object,'v',T.s.object,true);
+}
+
+/* 屏幕朝向的细线实心箭头：粗细与尖角恒定，按三维深度被实物遮挡 */
+function buildArrows(){
+  const polys=[],alabels=[],axial=[],half=Math.tan(ARROW.headAngle*Math.PI/360)*ARROW.headLength;
+  for(const A of arrows){
+    const va=toView(A.a),vb=toView(A.b);if(va[2]<.15||vb[2]<.15)continue;
+    const sa=toScreen(va),sb=toScreen(vb),dx=sb[0]-sa[0],dy=sb[1]-sa[1],len=Math.hypot(dx,dy);
+    if(len<ARROW.threshold){
+      axial.push({x:(sa[0]+sb[0])/2,y:(sa[1]+sb[1])/2,toward:dot(unit(D(A.b,A.a)),unit(D(basis.eye,M(V(A.a,A.b),.5))))>0,col:A.labelCol});
+      continue}
+    const ux=dx/len,uy=dy/len,nx=-uy,ny=ux,hw=A.w/2,t=1-ARROW.headLength/len,zb=sa[2]+(sb[2]-sa[2])*t;
+    const hx=sb[0]-ux*ARROW.headLength,hy=sb[1]-uy*ARROW.headLength,vz=(va[2]+vb[2])/2;
+    const bias=v=>{const w=[v[0],v[1],v[2]-.09];return toScreen(w)};
+    const za=bias(va)[2],zc=bias(vb)[2],zbb=za+(zc-za)*t;
+    polys.push({vz,fill:A.fill,rgb:A.col,pts:[[sa[0]+nx*hw,sa[1]+ny*hw,za],[sa[0]-nx*hw,sa[1]-ny*hw,za],[hx-nx*hw,hy-ny*hw,zbb],[hx+nx*hw,hy+ny*hw,zbb]]});
+    polys.push({vz,fill:A.fill,rgb:A.col,pts:[[hx+nx*half,hy+ny*half,zbb],[hx-nx*half,hy-ny*half,zbb],[sb[0],sb[1],zc]]});
+    if(A.label)alabels.push({x:sa[0],y:sa[1],dx:-ux,dy:-uy,mx:(sa[0]+sb[0])/2,my:(sa[1]+sb[1])/2,nx,ny,text:A.label,col:A.labelCol,bold:A.bold});
+  }
+  return{polys,alabels,axial};
+}
+
+let prog,aprog,buf,abuf,attrs,uniforms,aattrs,auniforms;
+if(gl){
+  const sh=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};
+  const link=(vs,fs)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p};
+  prog=link(
+   `attribute vec3 p,n,c;uniform vec3 eye,right,up,forward;uniform vec2 ctr,kp;uniform float dist,ortho;varying vec3 N,C,V;
+    void main(){vec3 d=p-eye;float z=dot(d,forward);float zz=max(z,0.06);float w=mix(zz/dist,1.0,ortho);
+      vec2 xy=vec2(dot(d,right),dot(d,up));vec2 ndc=ctr+xy*kp*mix(dist/zz,1.0,ortho);
+      float zc=mix((80.1/79.9*z-16.0/79.9)/dist,(z-0.1)/79.9*2.0-1.0,ortho);
+      gl_Position=vec4(ndc*w,zc,w);N=n;C=c;V=normalize(eye-p);}`,
+   `precision mediump float;varying vec3 N,C,V;
+    void main(){vec3 n=normalize(N);float d=max(0.0,dot(n,normalize(vec3(-0.5,1.0,0.8))));gl_FragColor=vec4(C*(0.84+0.16*d),1.0);}`);
+  aprog=link(
+   `attribute vec2 axy;attribute float az;attribute vec3 ac;uniform vec2 size;varying vec3 C;
+    void main(){gl_Position=vec4(axy.x/size.x*2.0-1.0,1.0-axy.y/size.y*2.0,az,1.0);C=ac;}`,
+   `precision mediump float;varying vec3 C;void main(){gl_FragColor=vec4(C,1.0);}`);
+  gl.useProgram(prog);
+  buf=[gl.createBuffer(),gl.createBuffer(),gl.createBuffer()];
+  attrs=['p','n','c'].map(n=>gl.getAttribLocation(prog,n));
+  uniforms=Object.fromEntries(['eye','right','up','forward','ctr','kp','dist','ortho'].map(n=>[n,gl.getUniformLocation(prog,n)]));
+  gl.useProgram(aprog);abuf=gl.createBuffer();
+  aattrs=['axy','az','ac'].map(n=>gl.getAttribLocation(aprog,n));
+  auniforms={size:gl.getUniformLocation(aprog,'size')};
+  gl.enable(gl.DEPTH_TEST);
+}
+
+function drawGL(w,h,T,polys){
+  gl.viewport(0,0,canvas.width,canvas.height);
+  gl.clearColor(T.a.paper[0],T.a.paper[1],T.a.paper[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(prog);
+  [pos,norm,rgb].forEach((a,i)=>{gl.bindBuffer(gl.ARRAY_BUFFER,buf[i]);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(attrs[i]);gl.vertexAttribPointer(attrs[i],3,gl.FLOAT,false,0,0)});
+  for(const [k,v] of Object.entries({eye:basis.eye,right:basis.r,up:basis.u,forward:basis.f}))gl.uniform3fv(uniforms[k],v);
+  gl.uniform2f(uniforms.ctr,view.cx*2/w-1,1-view.cy*2/h);
+  gl.uniform2f(uniforms.kp,ppu()/(w/2),ppu()/(h/2));
+  gl.uniform1f(uniforms.dist,view.dist);gl.uniform1f(uniforms.ortho,camera.ortho?1:0);
+  gl.drawArrays(gl.TRIANGLES,0,pos.length/3);
+  attrs.forEach(i=>gl.disableVertexAttribArray(i));
+  if(!polys.length)return;
+  const flat=new Float32Array(polys.length*18);
+  polys.forEach((P,i)=>P.pts.forEach((p,j)=>flat.set([p[0],p[1],p[2],P.rgb[0],P.rgb[1],P.rgb[2]],i*18+j*6)));
+  gl.useProgram(aprog);gl.bindBuffer(gl.ARRAY_BUFFER,abuf);gl.bufferData(gl.ARRAY_BUFFER,flat,gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(aattrs[0]);gl.vertexAttribPointer(aattrs[0],2,gl.FLOAT,false,24,0);
+  gl.enableVertexAttribArray(aattrs[1]);gl.vertexAttribPointer(aattrs[1],1,gl.FLOAT,false,24,8);
+  gl.enableVertexAttribArray(aattrs[2]);gl.vertexAttribPointer(aattrs[2],3,gl.FLOAT,false,24,12);
+  gl.uniform2f(auniforms.size,w,h);
+  gl.drawArrays(gl.TRIANGLES,0,polys.length*3);
+  aattrs.forEach(i=>gl.disableVertexAttribArray(i));
+}
+function draw2D(w,h,dpr,T,polys){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=T.s.paper;ctx.fillRect(0,0,w,h);
+  const faces=[],light=unit([-.5,1,.8]);
+  for(let i=0;i<pos.length;i+=9){
+    const a=pos.slice(i,i+3),b=pos.slice(i+3,i+6),c=pos.slice(i+6,i+9),va=toView(a),vb=toView(b),vc=toView(c);
+    if(Math.min(va[2],vb[2],vc[2])<.15)continue;
+    const av=unit([norm[i]+norm[i+3]+norm[i+6],norm[i+1]+norm[i+4]+norm[i+7],norm[i+2]+norm[i+5]+norm[i+8]]);
+    if(dot(av,D(basis.eye,M(V(V(a,b),c),1/3)))<-.02)continue;
+    const d=Math.max(0,dot(av,light)),col=rgb.slice(i,i+3).map(x=>Math.round(255*clamp(x*(.84+.16*d),0,1)));
+    faces.push({z:(va[2]+vb[2]+vc[2])/3,pts:[toScreen(va),toScreen(vb),toScreen(vc)],fill:'rgb('+col.join(',')+')',s:1});
+  }
+  for(const P of polys)faces.push({z:P.vz,pts:P.pts,fill:P.fill,s:0});
+  faces.sort((a,b)=>b.z-a.z);ctx.lineWidth=.6;ctx.lineJoin='round';
+  for(const f of faces){ctx.beginPath();ctx.moveTo(f.pts[0][0],f.pts[0][1]);for(let i=1;i<f.pts.length;i++)ctx.lineTo(f.pts[i][0],f.pts[i][1]);ctx.closePath();ctx.fillStyle=f.fill;ctx.fill();if(f.s){ctx.strokeStyle=f.fill;ctx.stroke()}}
+}
+
+function placeOverlay(w,h,alabels,axial){
+  overlay.replaceChildren();
+  const placed=[],hit=r=>placed.some(p=>!(r[2]<p[0]||r[0]>p[2]||r[3]<p[1]||r[1]>p[3]));
+  const add=(x,y,t,cls,c)=>{const el=document.createElement('span');el.className=cls;if(t)el.textContent=t;el.style.left=x+'px';el.style.top=y+'px';if(c)el.style.color=c;overlay.append(el)};
+  for(const L of alabels){
+    const tw=L.text.length*ARROW.labelSize*.6,th=ARROW.labelSize,g=ARROW.labelGap;
+    const cands=[[L.x+L.dx*(g+tw/2),L.y+L.dy*(g+th/2)],[L.mx+L.nx*(g+th/2),L.my+L.ny*(g+th/2)],[L.mx-L.nx*(g+th/2),L.my-L.ny*(g+th/2)]];
+    for(const [cx,cy] of cands){
+      const r=[cx-tw/2,cy-th/2,cx+tw/2,cy+th/2];
+      if(r[0]<4||r[2]>w-4||r[1]<4||r[3]>h-4||hit(r))continue;
+      placed.push(r);add(cx,cy,L.text,'wl a'+(L.bold?' v':''),L.col);break;
+    }
+  }
+  for(const L of worldLabels){const v=toView(L.p);if(v[2]<.2)continue;const s=toScreen(v);if(s[0]<6||s[0]>w-6||s[1]<6||s[1]>h-6)continue;add(s[0],s[1],L.t,'wl '+L.cls,L.c)}
+  const sz=ARROW.symbolSize;
+  for(const A of axial){
+    const el=document.createElement('span');el.className='wl x';el.style.left=A.x+'px';el.style.top=A.y+'px';
+    el.innerHTML=`<svg width="${sz}" height="${sz}" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="${A.col}" stroke-width="1.6"/>`+
+      (A.toward?`<circle cx="8" cy="8" r="2.2" fill="${A.col}"/>`:`<path d="M4.3 4.3l7.4 7.4M11.7 4.3l-7.4 7.4" stroke="${A.col}" stroke-width="1.6"/>`)+`</svg>`;
+    overlay.append(el);
+  }
+}
+
+const BOX=[[-3.5,-2.2,-2.25],[3.6,-2.2,-2.25],[-3.5,-2.2,2.25],[3.6,-2.2,2.25],[-3.5,2.35,-2.25],[3.6,2.35,-2.25],[-3.5,2.35,2.25],[3.6,2.35,2.25]];
+let fitKey='';
+function ensureFit(){
+  const r=sceneArea.getBoundingClientRect();
+  const key=[r.left,r.top,r.width,r.height,canvas.clientWidth,canvas.clientHeight].join(',');
+  if(key===fitKey)return;fitKey=key;
+  const pad=8,aw=Math.max(120,r.width-pad*2),ah=Math.max(120,r.height-pad*2);
+  const sv={yaw:camera.yaw,pitch:camera.pitch,ortho:camera.ortho};
+  camera.yaw=DEF.yaw;camera.pitch=DEF.pitch;camera.ortho=false;setBasis();
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(const p of BOX){const v=toView(p),s=view.dist/v[2],sx=v[0]*s,sy=-v[1]*s;x0=Math.min(x0,sx);x1=Math.max(x1,sx);y0=Math.min(y0,sy);y1=Math.max(y1,sy)}
+  camera.yaw=sv.yaw;camera.pitch=sv.pitch;camera.ortho=sv.ortho;setBasis();
+  view.ppu=clamp(Math.min(aw/(x1-x0),ah/(y1-y0)),16,300);
+  view.cx=r.left+r.width/2-(x0+x1)/2*view.ppu;
+  view.cy=r.top+r.height/2-(y0+y1)/2*view.ppu;
+}
+
+function render3(){
+  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
+  setBasis();
+  const T=theme();
+  pos=[];norm=[];rgb=[];arrows.length=0;worldLabels.length=0;
+  buildScene(T);
+  const{polys,alabels,axial}=buildArrows();
+  if(gl)drawGL(w,h,T,polys);else if(ctx)draw2D(w,h,dpr,T,polys);
+  placeOverlay(w,h,alabels,axial);
+}
+
+/* ---------- 逐匝累加示意图 ---------- */
+const ln=(x1,y1,x2,y2,c,w=1)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;
+const node=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="3" fill="var(--paper)" stroke="${c}" stroke-width="1.4"/>`;
+const tx=(x,y,t,cls,c)=>`<text x="${x}" y="${y}" class="${cls}" fill="${c}">${t}</text>`;
+function arrow2(x1,y1,x2,y2,c,w){
+  const a=Math.atan2(y2-y1,x2-x1),hl=ARROW.headLength,hw=hl*Math.tan(ARROW.headAngle*Math.PI/360),bx=x2-hl*Math.cos(a),by=y2-hl*Math.sin(a);
+  return ln(x1,y1,bx,by,c,w||ARROW.width)+`<path d="M${x2} ${y2}L${bx-hw*Math.sin(a)} ${by+hw*Math.cos(a)}L${bx+hw*Math.sin(a)} ${by-hw*Math.cos(a)}Z" fill="${c}"/>`;
+}
+function renderGraph(){
+  const w=graphArea.clientWidth,h=graphArea.clientHeight;if(!w||!h)return;
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  const n=N(),k=S.k,e=S.mode==='emf',u=value(),T=theme().s;
+  /* 整个模块做成约 176 px 宽的竖条，在窄栏内水平居中 */
+  const x0=Math.round(Math.max(6,(w-176)/2)),mid=x0+84,block=108;
+  /* 电路在横条内竖向居中，底部留出总计读数 */
+  const avail=h-block-16,step=clamp(avail/n,26,56),y0=16+(avail-n*step)/2,end=y0+n*step;
+  let s='';
+  if(e){
+    s+=ln(mid,y0-12,mid,y0,T.muted,1.6)+node(mid,y0-12,T.muted)+tx(mid+8,y0-6,'−','m',T.muted);
+    for(let j=0;j<n;j++){
+      const yy=y0+j*step,c=j<k?T.turn[j%8]:T.aux,a=j<k,m=yy+step/2;
+      s+=ln(mid,yy,mid,m-5,c,1.6)+ln(mid-9,m-5,mid+9,m-5,c,3)+ln(mid-16,m+5,mid+16,m+5,c,1.6)+ln(mid,m+5,mid,yy+step,c,1.6);
+      s+=tx(x0,m+4,`第 ${j+1} 匝`,'lb',c);
+      if(a)s+=tx(mid+22,m+4,fmt(u)+' V','v',T.ink);
+    }
+    s+=ln(mid,end,mid,end+12,T.muted,1.6)+node(mid,end+12,T.muted)+tx(mid+8,end+17,'+','m',T.muted);
+  }else{
+    for(let j=0;j<n;j++){
+      const yy=y0+j*step+step/2,tc=j<k?T.turn[j%8]:T.aux,a=j<k;
+      s+=tx(x0,yy+4,`第 ${j+1} 匝`,'lb',tc)+arrow2(mid+34,yy,mid-34,yy,T.force);
+      if(a)s+=tx(mid+42,yy+4,fmt(u)+' N','v',T.ink);
+    }
+  }
+  const sy=h-block;
+  s+=ln(x0,sy,x0+176,sy,T.line,1);
+  s+=tx(x0,sy+18,k?'已计入 '+k+' 匝':'尚未计入','lb',T.muted);
+  s+=tx(x0,sy+46,fmt(k*u)+(e?' V':' N'),'big',e?T.accent:T.force);
+  if(!e&&k>0){const L=Math.min(22*k,x0+176-x0-8);s+=arrow2(x0+168,sy+68,x0+168-L,sy+68,T.force)}
+  s+=tx(x0,sy+92,k===n?(e?'同向串联，电动势相加':'同向受力，矢量相加'):'','lb',T.muted);
+  svg.innerHTML=s;
+}
+
+function render(){
+  const n=N(),k=S.k,e=S.mode==='emf';
+  $('sceneTitle').textContent=e?'同一根导线，绕成 N 匝':'同一电流，流过 N 条有效边';
+  $('graphTitle').textContent=e?'串联等效电路':'同方向力的叠加';
+  $('graphNote').textContent=e?'每匝等效为一个小电源。':'每匝有效边受到大小相同的安培力。';
+  $('next').disabled=k>=n;
+  $('expand').textContent=S.pt<1?'展开':'收拢';
+  $('motionText').textContent=S.motion?'停止运动':'运动示意';
+  $('motionIcon').setAttribute('d',S.motion?'M3 1.5h2.4v9H3zM6.6 1.5H9v9H6.6z':'M3 1.5l8 4.5-8 4.5z');
+  $('motion').hidden=!e;
+  ensureFit();render3();renderGraph();
+}
+
+/* ---------- 动画循环：展开/合拢与运动示意 ---------- */
+function frame(t){
+  S.raf=0;
+  const dt=S.last?Math.min(100,t-S.last):0;S.last=t;
+  let dirty=false;
+  if(S.p!==S.pt){const v=dt/420;S.p=Math.abs(S.pt-S.p)<=v?S.pt:S.p+Math.sign(S.pt-S.p)*v;dirty=true}
+  if(S.motion){S.f+=dt*P.v/4000;if(S.f>=1){S.f=1;S.motion=false}S.shift=-30+60*S.f;dirty=true}
+  if(dirty)render();
+  if(S.p!==S.pt||S.motion)S.raf=requestAnimationFrame(frame);
+}
+const ensureLoop=()=>{if(!S.raf){S.last=0;S.raf=requestAnimationFrame(frame)}};
+function stopMotion(){S.motion=false;S.f=0;S.shift=0}
+function nextTurn(){if(S.k>=N())return;S.k++;if(S.pt<1){S.pt=1;S.last=0;ensureLoop()}render()}
+function toggleOpen(){
+  S.last=0;
+  S.pt=S.pt<1?1:0;
+  ensureLoop();render();
+}
+/* 重置：回到紧密绕制、零匝计入的初始状态 */
+function resetAll(){
+  stopMotion();S.last=0;S.pt=0;S.p=0;S.k=0;
+  render();
+}
+function switchMode(mode){
+  if(S.mode===mode)return;stopMotion();S.mode=mode;S.k=0;
+  document.querySelectorAll('#modeTiles button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+  render();
+}
+
+/* ---------- 视角：拖动旋转、滚轮缩放 ---------- */
+const scrollable=()=>document.documentElement.scrollHeight>innerHeight+2;
+const inScene=y=>{const r=sceneArea.getBoundingClientRect();return y>=r.top-8&&y<=r.bottom+8};
+function zoomAt(px,py,z){
+  const nz=clamp(z,.45,3.5),dx=px-view.cx,dy=py-view.cy,p0=ppu(),p1=view.ppu*nz;
+  const np=V(camera.target,V(M(basis.r,dx/p0),M(basis.u,-dy/p0)));
+  camera.zoom=nz;camera.target=V(np,V(M(basis.r,-dx/p1),M(basis.u,dy/p1)));
+}
+const pointers=new Map();let last=null;
+function gesture(){const p=[...pointers.values()];return p.length>1?{x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2,d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y),pan:true}:{x:p[0].x,y:p[0].y,d:0,pan:p[0].pan}}
+canvas.onpointerdown=e=>{if(scrollable()&&!inScene(e.clientY))return;e.preventDefault();canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,pan:e.button===2||e.button===1||e.shiftKey});last=gesture();canvas.style.cursor='grabbing'};
+canvas.onpointermove=e=>{
+  if(!pointers.has(e.pointerId))return;
+  const o=pointers.get(e.pointerId);pointers.set(e.pointerId,{...o,x:e.clientX,y:e.clientY});
+  const g=gesture(),dx=g.x-last.x,dy=g.y-last.y;
+  if(g.pan){if(g.d&&last.d)zoomAt(g.x,g.y,camera.zoom*g.d/last.d);else camera.target=V(camera.target,V(M(basis.r,-dx/ppu()),M(basis.u,dy/ppu())))}
+  else{camera.yaw-=dx*.009;camera.pitch=clamp(camera.pitch+dy*.009,-1.5,1.5)}
+  last=g;render3();
+};
+function endPointer(e){pointers.delete(e.pointerId);last=pointers.size?gesture():null;canvas.style.cursor=pointers.size?'grabbing':'grab'}
+canvas.onpointerup=endPointer;canvas.onpointercancel=endPointer;canvas.onlostpointercapture=endPointer;
+canvas.oncontextmenu=e=>e.preventDefault();
+canvas.addEventListener('wheel',e=>{if(scrollable()&&!inScene(e.clientY))return;e.preventDefault();zoomAt(e.clientX,e.clientY,camera.zoom*Math.exp(-e.deltaY*.0012));render3()},{passive:false});
+
+/* ---------- 控件绑定 ---------- */
+document.querySelectorAll('#modeTiles button').forEach(b=>b.onclick=()=>switchMode(b.dataset.mode));
+$('next').onclick=nextTurn;
+$('expand').onclick=toggleOpen;
+$('reset').onclick=resetAll;
+$('motion').onclick=()=>{if(S.motion){stopMotion();render();return}S.motion=true;S.f=0;S.last=0;ensureLoop();render()};
+$('showCurrent').onchange=render;
+$('theme').onclick=()=>{S.theme=S.theme==='dark'?'light':'dark';root.dataset.theme=S.theme;$('theme').textContent=S.theme==='dark'?'日间':'暗夜';render()};
+$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){}};
+document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'退出全屏':'全屏'});
+window.addEventListener('keydown',e=>{
+  if(e.target.matches('input,button'))return;
+  if(e.key==='ArrowRight'){e.preventDefault();nextTurn()}
+  if(e.key==='ArrowLeft'){e.preventDefault();if(S.pt>0)toggleOpen()}
+  if(e.code==='Space'){e.preventDefault();toggleOpen()}
+});
+let lastKey='',resizeRaf=0;
+function onResize(){
+  const key=[canvas.clientWidth,canvas.clientHeight,sceneArea.clientWidth,sceneArea.clientHeight,graphArea.clientWidth,graphArea.clientHeight].join(',');
+  if(key===lastKey)return;lastKey=key;
+  if(resizeRaf)cancelAnimationFrame(resizeRaf);
+  resizeRaf=requestAnimationFrame(()=>{resizeRaf=0;render()});
+}
+new ResizeObserver(onResize).observe(canvas);
+new ResizeObserver(onResize).observe(sceneArea);
+new ResizeObserver(onResize).observe(graphArea);
+window.addEventListener('scroll',()=>{ensureFit();render3()},{passive:true});
+render();
+})();
+</script>
+</body>
+</html>

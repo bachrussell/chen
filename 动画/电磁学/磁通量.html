@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<script>
+(() => {
+    const { protocol, hostname } = location;
+    if (protocol === 'https:' &&
+        (hostname === 'wuli-lab.pages.dev' || hostname.endsWith('.wuli-lab.pages.dev'))) {
+        document.addEventListener('contextmenu', event => event.preventDefault(), true);
+        return;
+    }
+
+    const policy = document.createElement('meta');
+    policy.httpEquiv = 'Content-Security-Policy';
+    policy.content = "default-src 'none'; base-uri 'none'; form-action 'none'";
+    document.head.append(policy);
+    document.documentElement.style.setProperty('display', 'none', 'important');
+    document.addEventListener('DOMContentLoaded', () => {
+        const title = '请在网站上打开';
+        const message = document.createElement('p');
+        message.textContent = '此页面请通过物理实验室网站使用。';
+        const link = document.createElement('a');
+        link.href = 'https://wuli-lab.pages.dev/';
+        link.textContent = '打开陈老师的物理实验室';
+        document.head.replaceChildren();
+        document.title = title;
+        const body = document.createElement('body');
+        body.append(message, link);
+        document.body.replaceWith(body);
+        document.documentElement.removeAttribute('style');
+    }, { once: true });
+})();
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>匀强磁场中的磁通量</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1421;--glow:#182b40;--text:#f1f6ff;--muted:#a6b9ce;--panel:#132235;--edge:#344a61;--blue:#78b8ff;--orange:#ffc06f;--field:#62e3ca;--blue-dot:#d6efff;--orange-dot:#ffe3ad;--grid:#465e76;--panel-width:clamp(260px,23vw,360px)}
+:root.light{color-scheme:light;--bg:#edf4fb;--glow:#fff;--text:#17283d;--muted:#445971;--panel:#f8fbff;--edge:#b2c2d4;--blue:#125eaf;--orange:#a44d00;--field:#007564;--blue-dot:#004a98;--orange-dot:#853c00;--grid:#9bacbf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 39% 46%,var(--glow),var(--bg) 75%);color:var(--text);font:16px/1.45 system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+main{position:relative;height:100dvh;pointer-events:none}
+h1{position:absolute;top:clamp(20px,4vh,44px);left:clamp(20px,4vw,76px);margin:0;font-size:clamp(24px,3vw,54px);line-height:1.12;letter-spacing:.035em}
+#readouts{position:absolute;bottom:5vh;left:clamp(119px,10vw,192px);display:flex;gap:clamp(22px,3vw,54px);font-variant-numeric:tabular-nums}
+#readouts div{display:grid;gap:2px}#readouts .caption{font-size:clamp(13px,1.2vw,22px);color:var(--muted)}
+#readouts span:last-child{font-size:clamp(22px,2.7vw,48px);line-height:1.15}#areaReading{color:var(--orange)}
+#seal{position:absolute;left:16px;bottom:16px;width:88px;height:96px}
+#seal svg{width:100%;height:100%}
+aside{pointer-events:auto;position:absolute;right:0;top:50%;transform:translateY(-50%);width:var(--panel-width);max-height:100dvh;overflow:auto;background:var(--panel);border:1px solid var(--edge);border-right:0;border-radius:17px 0 0 17px;padding:clamp(15px,2vw,26px);display:grid;gap:15px}
+.row{display:flex;gap:6px}.row button{flex:1}.top{justify-content:flex-end}.top button{flex:0 1 auto}
+button{min-height:34px;border:1px solid var(--edge);background:transparent;color:var(--text);padding:4px 8px;font:inherit;font-size:clamp(13px,1vw,17px);cursor:pointer}
+button:hover,button[aria-pressed="true"]{border-color:var(--field);color:var(--field)}
+:focus-visible{outline:2px solid var(--field);outline-offset:3px}
+.controls label{display:block;font-weight:650}.controls input{width:100%;margin:7px 0 0;accent-color:var(--field)}
+.field-style{border-block:1px solid var(--edge)}
+.field-style summary{cursor:pointer;padding:6px 0;font-weight:650}
+.field-style-body{display:grid;gap:8px;padding:3px 0 9px}
+.field-color{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.field-color input{width:48px;height:34px;padding:2px;border:1px solid var(--edge);background:transparent;cursor:pointer}
+.field-style .ticks{margin-bottom:0}
+.ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:6px}
+.vector{font-weight:bold;font-style:italic}
+@media(max-width:760px) and (orientation:portrait){
+canvas{touch-action:pan-y}
+main{height:auto;min-height:100dvh;padding-top:calc(100dvh - 28px)}
+h1{top:22px;left:16px;font-size:clamp(23px,6.2vw,40px)}
+#readouts{top:calc(100dvh - 104px);bottom:auto;left:95px;gap:18px}
+#readouts span:last-child{font-size:clamp(18px,5vw,24px)}
+#seal{top:calc(100dvh - 99px);bottom:auto;left:12px;width:68px;height:74px}
+aside{position:relative;top:auto;transform:none;width:100%;max-height:none;border:1px solid var(--edge);border-radius:16px 16px 0 0;gap:10px}
+}
+@media(max-height:540px) and (orientation:landscape){aside{gap:5px;padding:7px 12px}button{min-height:25px}.ticks{margin-bottom:1px}}
+
+#moduleTabs{position:absolute;top:calc(clamp(20px,4vh,44px) + clamp(24px,3vw,54px)*1.18 + 12px);left:clamp(20px,4vw,76px);display:flex;gap:6px;pointer-events:auto}
+#moduleTabs button{border-radius:6px;padding:6px 15px;background:var(--panel)}
+#moduleTabs button[aria-pressed=true]{background:color-mix(in srgb,var(--field) 13%,var(--panel));font-weight:650}
+[hidden]{display:none!important}
+#changeControls{display:grid;gap:11px}
+.controlValue{float:right;color:var(--field);font-variant-numeric:tabular-nums}
+#changeReadouts{position:absolute;left:clamp(100px,9vw,165px);right:calc(var(--panel-width) + 24px);bottom:4vh;display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:12px;font-variant-numeric:tabular-nums}
+#changeReadouts>div{min-width:0;display:grid;gap:4px;border-top:1px solid var(--edge);padding-top:9px}
+#changeReadouts .caption{color:var(--muted);font-size:clamp(12px,1.1vw,20px)}
+#changeReadouts strong{font-size:clamp(20px,2.5vw,43px);font-weight:600;white-space:nowrap;line-height:1.1}
+#deltaReading{color:var(--field)}
+#changeReadouts small{grid-column:1/-1;color:var(--muted);font-size:clamp(12px,1.05vw,17px)}
+#changeLegend{position:absolute;top:calc(clamp(20px,4vh,44px) + clamp(24px,3vw,54px)*1.18 + 65px);left:clamp(20px,4vw,76px);display:flex;gap:16px;align-items:center;color:var(--muted);font-size:clamp(12px,1vw,17px)}
+#changeLegend span{display:flex;align-items:center;gap:6px}#changeLegend i{display:inline-block;width:12px;height:12px;border-radius:2px;background:var(--blue)}#changeLegend span:nth-child(2) i{background:var(--orange)}
+@media(max-width:760px) and (orientation:portrait){#moduleTabs{top:75px;left:16px}#changeLegend{top:125px;left:16px;gap:10px}#changeReadouts{top:calc(100dvh - 125px);bottom:auto;left:86px;right:12px;gap:6px}#changeReadouts strong{font-size:clamp(15px,4vw,22px)}#changeReadouts .caption{font-size:11px}#changeReadouts small{font-size:11px}}
+@media(max-height:540px) and (orientation:landscape){#changeLegend{top:92px}#moduleTabs{top:49px}#changeReadouts{bottom:2vh}#changeReadouts strong{font-size:19px}#changeReadouts small{font-size:11px}#changeControls{gap:4px}}
+</style>
+<canvas id="scene" aria-label="矩形面沿匀强磁场方向在垂直平面上的三维投影"></canvas>
+<main>
+  <h1>匀强磁场中的磁通量</h1>
+  <nav id="moduleTabs" aria-label="演示模块"><button id="calcTab" aria-pressed="true">磁通量计算</button><button id="changeTab" aria-pressed="false">磁通量变化量</button></nav>
+  <div id="changeLegend" hidden><span><i></i>蓝面</span><span><i></i>橙面</span></div>
+  <div id="changeReadouts" hidden>
+    <div><span class="caption">初始磁通量 Φ₁</span><strong id="initialFlux"></strong></div>
+    <div><span class="caption">当前磁通量 Φ₂</span><strong id="currentFlux"></strong></div>
+    <div><span class="caption">变化量 ΔΦ = Φ₂ − Φ₁</span><strong id="deltaReading"></strong></div>
+    <small id="changeHint"></small>
+  </div>
+  <div id="readouts">
+    <div><span class="caption">投影面积</span><span id="areaReading"></span></div>
+    <div><span class="caption">磁通量</span><span id="fluxReading"></span></div>
+  </div>
+  <div id="seal"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 150" role="img" aria-label="陈字印章"><title>陈字篆书风格印章</title><g fill="none" stroke="#a14235" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 8L130 6L132 142L8 144Z" stroke-width="4.2"/><path d="M13 14L124 13L125 137L14 138Z" stroke-width="1.3"/><g stroke-width="3.8"><path d="M23 127V26H54L23 52H54L23 78H54L23 105H51"/><path d="M93 24V128M69 26L93 48L117 25M70 126L93 105L117 126"/><ellipse cx="93" cy="77" rx="26" ry="28"/><path d="M67 77H119"/></g></g></svg></div>
+  <aside aria-label="控制面板">
+    <div class="row top"><button id="theme">浅色模式</button><button id="full">进入全屏</button></div>
+    <div class="controls" id="calcControls">
+      <label for="angle">面板倾转</label>
+      <input type="range" id="angle" min="0" max="90" value="45" step="1">
+      <div class="ticks"><span>0°</span><span>90°</span></div>
+      <div class="row" id="angles"><button data-angle="0">0°</button><button data-angle="60">60°</button><button data-angle="90">90°</button></div>
+    </div>
+    <div id="changeControls" hidden>
+      <div class="controls"><label>规定正方向</label><div class="row" id="signChoice"><button data-sign="1">从蓝面穿入为正</button><button data-sign="-1">从橙面穿入为正</button></div></div>
+      <div class="controls"><label for="initialAngle">初始夹角 θ₀ <span class="controlValue" id="initialAngleValue"></span></label><input type="range" id="initialAngle" min="0" max="180" value="0" step="1"><div class="ticks"><span>0°</span><span>180°</span></div></div>
+      <div class="controls"><label for="turnAngle">目标转角 <span class="controlValue" id="turnAngleValue"></span></label><input type="range" id="turnAngle" min="0" max="360" value="180" step="1"><div class="row" id="turnPresets"><button data-turn="30">30°</button><button data-turn="90">90°</button><button data-turn="180">180°</button><button data-turn="360">360°</button></div></div>
+      <div class="controls"><label for="turnProgress">已转角度 <span class="controlValue" id="turnProgressValue"></span></label><input type="range" id="turnProgress" min="0" max="180" value="0" step="0.1"><div class="ticks"><span>初态</span><span>目标位置</span></div></div>
+    </div>
+    <div class="controls">
+      <label for="field">磁感应强度（T）</label>
+      <input type="range" id="field" min="0.10" max="2" value="1" step="0.01">
+      <div class="ticks"><span>0.10 T</span><span>2.00 T</span></div>
+    </div>
+    <div class="controls">
+      <label for="density">磁感线密度</label>
+      <input type="range" id="density" min="1" max="5" step="1" value="3">
+      <div class="ticks"><span>疏</span><span>密</span></div>
+    </div>
+    <details class="field-style">
+      <summary>磁感线调色盘</summary>
+      <div class="field-style-body">
+        <div class="field-color"><label for="lineColor">颜色</label><input type="color" id="lineColor" value="#62e3ca"></div>
+        <div class="controls">
+          <label for="lineOpacity">不透明度</label>
+          <input type="range" id="lineOpacity" min="0" max="100" value="92">
+          <div class="ticks"><span>0%</span><span>100%</span></div>
+        </div>
+        <div class="controls">
+          <label for="lineGlow">发光亮度</label>
+          <input type="range" id="lineGlow" min="0" max="100" value="0">
+          <div class="ticks"><span>关闭</span><span>最亮</span></div>
+        </div>
+      </div>
+    </details>
+    <div class="row"><button id="play">播放</button><button id="reset">复位</button></div>
+    <div class="row" id="speeds" aria-label="播放倍速"><button data-rate=".2">0.2×</button><button data-rate=".5">0.5×</button><button data-rate="1">1×</button><button data-rate="2">2×</button></div>
+    <div class="row"><button id="perspective">立体视图</button><button id="along">沿磁场看</button></div>
+    <div class="row"><button id="left">向左旋转</button><button id="right">向右旋转</button></div>
+  </aside>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const canvas = $('scene');
+const ctx = canvas.getContext('2d');
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const rad = degrees => degrees * Math.PI / 180;
+const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
+const defaultView = {yaw: -.58, pitch: .34, zoom: 1, panX: 0, panY: 0, along: false};
+let view = {...defaultView};
+let mode = 'calc', initialAngle = 0, turnAngle = 180, turnProgress = 0, positiveSign = 1;
+const changeDefaultView = {...defaultView, yaw: rad(-55), pitch: rad(24)};
+let calcView = {...defaultView}, changeView = {...changeDefaultView};
+let angle = 45, field = 1, speed = 1, running = false, direction = 1, previousTime = 0;
+let w, h, originX, originY, scale, right, up, toward;
+const eyeDistance = 7;
+const target = [0, .76, 0];
+const halfWidth = .65, halfDepth = 1 / (4 * halfWidth), centerHeight = 1.52;
+const densitySpacings = [.205, .16, .126, .101, .082];
+const defaultDensity = 3;
+const magneticGrids = densitySpacings.map(spacing => {
+  function axis(halfExtent) {
+    const halfCount = Math.floor(halfExtent / spacing + .5);
+    return Array.from({length: 2 * halfCount}, (_, i) => (i - halfCount + .5) * spacing);
+  }
+  return {columns: axis(.72), rows: axis(.45)};
+});
+let density = defaultDensity;
+const fieldLineWidth = 1.15;
+const defaultLineAppearance = {color: null, opacity: .92, glow: 0};
+let lineAppearance = {...defaultLineAppearance};
+const colors = {};
+function palette() {
+  const style = getComputedStyle(document.documentElement);
+  for (const name of ['blue','orange','field','blue-dot','orange-dot','grid']) {
+    colors[name] = style.getPropertyValue('--' + name).trim();
+  }
+}
+function configureCamera() {
+  const portrait = matchMedia('(max-width:760px) and (orientation:portrait)').matches;
+  const available = w - (portrait ? 0 : document.querySelector('aside').offsetWidth);
+  originX = (portrait ? w * .5 : available * .54) + view.panX;
+  originY = h * (portrait || mode === 'change' ? .47 : .52) + view.panY;
+  scale = Math.min(available * (portrait ? .30 : .235), h * (portrait ? .245 : .275)) * view.zoom;
+  const {yaw, pitch} = view;
+  right = view.along ? [1, 0, 0] : [Math.cos(yaw), 0, -Math.sin(yaw)];
+  up = view.along ? [0, 0, -1] : [-Math.sin(yaw)*Math.sin(pitch), Math.cos(pitch), -Math.cos(yaw)*Math.sin(pitch)];
+  toward = view.along ? [0, 1, 0] : [Math.sin(yaw)*Math.cos(pitch), Math.sin(pitch), Math.cos(yaw)*Math.cos(pitch)];
+}
+function project(point) {
+  const relative = point.map((v, i) => v - target[i]);
+  const depth = dot(relative, toward);
+  const distance = mode === 'change' ? coilEyeDistance : eyeDistance;
+  const factor = view.along ? scale : scale * distance / (distance - depth);
+  return [originX + factor * dot(relative, right), originY - factor * dot(relative, up), depth];
+}
+function path(points, close = false) {
+  ctx.beginPath();
+  points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  if (close) ctx.closePath();
+}
+function stroke(points, color, width, alpha = 1, dash = []) {
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.setLineDash(dash);
+  path(points);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 1;
+}
+function face(points, color, alpha, outline = true) {
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  path(points, true);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  if (outline) stroke([...points, points[0]], color, 2);
+}
+function label(text, point, color, size = 22, align = 'left') {
+  ctx.font = `italic ${size}px "Times New Roman", serif`;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = color;
+  ctx.fillText(text, point[0], point[1]);
+}
+function markIntersection(point, color, diameter = fieldLineWidth + .5) {
+  const [x, y] = project(point);
+  ctx.beginPath();
+  ctx.arc(x, y, diameter / 2, 0, 2 * Math.PI);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+function magneticLines(cosine, sine) {
+  const {columns, rows} = magneticGrids[density - 1];
+  return columns.flatMap(x => {
+    const localX = clamp(x / cosine, -halfWidth, halfWidth);
+    const height = centerHeight + localX * sine;
+    return rows.map(z => ({
+      projection: [x, 0, z],
+      surface: [x, height, z],
+      through: cosine > 0 && Math.abs(x) <= halfWidth * cosine && Math.abs(z) <= halfDepth
+    }));
+  });
+}
+function draw() {
+  if (mode === "change") {drawChange(); return;}
+  configureCamera();
+  ctx.clearRect(0, 0, w, h);
+  const cosine = angle === 90 ? 0 : Math.cos(rad(angle));
+  const sine = Math.sin(rad(angle));
+  const corners = [[-halfWidth,-halfDepth],[halfWidth,-halfDepth],[halfWidth,halfDepth],[-halfWidth,halfDepth]];
+  const source = corners.map(([x,z]) => [x*cosine, centerHeight+x*sine,z]);
+  const shadow = source.map(([x,,z]) => [x,0,z]);
+  const plane = [[-.79,0,-.50],[.79,0,-.50],[.79,0,.50],[-.79,0,.50]];
+  const sourceScreen = source.map(project), shadowScreen = shadow.map(project);
+  const layers = [{depth:project([0,centerHeight,0])[2], paint() {
+    face(sourceScreen, colors.blue, view.along ? .09 : .35, !view.along);
+  }}, {depth:project([0,0,0])[2], paint() {
+    const screen = plane.map(project);
+    face(screen, colors.grid, .13, false);
+    stroke([...screen, screen[0]], colors.grid, 1, .66);
+    if (cosine) face(shadowScreen, colors.orange, .36);
+    else stroke([shadowScreen[0], shadowScreen[2]], colors.orange, 3);
+  }}];
+  const lines = magneticLines(cosine, sine);
+  const lineColor = lineAppearance.color ?? colors.field;
+  const mutedOpacity = lineAppearance.opacity * .185;
+  const glowAlpha = Math.round(230 * lineAppearance.glow).toString(16).padStart(2, '0');
+  const glowColor = lineColor + glowAlpha;
+  const glowBlur = (4 + 12 * lineAppearance.glow) * (devicePixelRatio || 1);
+  if (!view.along) {
+    const normal = [-sine, cosine, 0];
+    const eyeFromPlate = target.map((v, i) => v + eyeDistance * toward[i] - (i === 1 ? centerHeight : 0));
+    const eyeSide = dot(normal, eyeFromPlate);
+    for (const {surface, projection, through} of lines) {
+      const midpointFromPlate = [surface[0], surface[1] / 2 - centerHeight, surface[2]];
+      const inFront = dot(normal, midpointFromPlate) * eyeSide >= 0;
+      const depth = layers[0].depth + (inFront ? .001 : -.001);
+      const endpoints = [project(projection), project(surface)];
+      layers.push({depth, paint() {
+        if (through && lineAppearance.glow > 0) {
+          ctx.shadowBlur = glowBlur;
+          ctx.shadowColor = glowColor;
+        }
+        stroke(endpoints, lineColor, fieldLineWidth, through ? lineAppearance.opacity : mutedOpacity);
+        ctx.shadowBlur = 0;
+        ctx.shadowColor = 'transparent';
+      }});
+    }
+  }
+  layers.sort((a,b) => a.depth-b.depth).forEach(layer => layer.paint());
+  for (const {surface, projection, through} of lines) {
+    if (!through) continue;
+    markIntersection(projection, colors['orange-dot'], view.along ? 3 : undefined);
+    markIntersection(surface, colors['blue-dot'], view.along ? 1.5 : undefined);
+  }
+  const sourceLabel = project(source[3]), shadowLabel = project(shadow[2]);
+  if (!view.along) label('S', [sourceLabel[0]-12, sourceLabel[1]-13], colors.blue, 23, 'right');
+  label('S⊥', [shadowLabel[0]+10, shadowLabel[1]+14], colors.orange, 23);
+
+}
+
+function cleanZero(n){return Math.abs(n)<1e-10?0:n;}
+function fluxAt(a){return cleanZero(positiveSign*field*Math.cos(rad(a)));}
+function signed(n){n=Math.abs(n)<.005?0:n;return (n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(2);}
+function fluxColor(n){return n>1e-10?colors.blue:n< -1e-10?colors.orange:colors.grid;}
+const coilRadius = Math.sqrt(1 / Math.PI);
+const wireRadius = .034;
+const coilEyeDistance = 3.2;
+const fieldExtent = 1.22;
+const wireRings = 104;
+const wireSides = 16;
+const circle = count => Array.from({length:count}, (_, i) => {
+  const angle = 2 * Math.PI * i / count;
+  return [Math.cos(angle), Math.sin(angle)];
+});
+const wireCircle = circle(wireRings);
+const wireSection = circle(wireSides);
+const wireLight = unit([-0.44, 0.74, 0.51]);
+const wireIndices = [];
+for (let i = 0; i < wireRings; i++) {
+  for (let j = 0; j < wireSides; j++) {
+    const row = i * wireSides, next = ((i + 1) % wireRings) * wireSides;
+    const k = (j + 1) % wireSides;
+    wireIndices.push(row + j, next + j, next + k, row + j, next + k, row + k);
+  }
+}
+let changeRenderer;
+
+function unit(vector) {
+  const length = Math.hypot(...vector);
+  return vector.map(component => component / length);
+}
+
+function rgb(hex) {
+  return [1, 3, 5].map(start => parseInt(hex.slice(start, start + 2), 16) / 255);
+}
+
+// Each vertex carries its CSS-pixel position, camera depth and RGBA color.
+function vertex(point, color, alpha = 1) {
+  return [...point, ...color, alpha];
+}
+
+function addTriangle(mesh, a, b, c) {
+  mesh.push(a, b, c);
+}
+
+function addQuad(mesh, a, b, c, d) {
+  mesh.push(a, b, c, a, c, d);
+}
+
+function addFieldStrip(mesh, a, b, width, color, alpha, glow = 0, endAlpha = alpha) {
+  if (!alpha && !endAlpha) return;
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const length = Math.hypot(dx, dy);
+  if (length < .01) return;
+
+  const at = (point, offset, opacity) => vertex(
+    [point[0] - dy / length * offset, point[1] + dx / length * offset, point[2]],
+    color, opacity
+  );
+  const half = width / 2;
+  if (glow) {
+    const reach = half + 2 + 7 * glow;
+    const innerAlpha = alpha * glow * .31, endGlow = endAlpha * glow * .31;
+    addQuad(mesh, at(a, -reach, 0), at(b, -reach, 0),
+      at(b, -half, endGlow), at(a, -half, innerAlpha));
+    addQuad(mesh, at(a, half, innerAlpha), at(b, half, endGlow),
+      at(b, reach, 0), at(a, reach, 0));
+  }
+  addQuad(mesh, at(a, -half, alpha), at(b, -half, endAlpha),
+    at(b, half, endAlpha), at(a, half, alpha));
+}
+
+const symbolCircle = circle(20);
+function addAxialField(mesh, point, color, alpha, towardEye) {
+  const [x, y, depth] = point;
+  for (let i = 0; i < symbolCircle.length; i++) {
+    const [c, s] = symbolCircle[i];
+    const [nextC, nextS] = symbolCircle[(i + 1) % symbolCircle.length];
+    const at = (r, u, v) => vertex([x + r * u, y + r * v, depth], color, alpha);
+    addQuad(mesh, at(7.5, c, s), at(7.5, nextC, nextS), at(6.5, nextC, nextS), at(6.5, c, s));
+    if (towardEye) addTriangle(mesh, at(0, c, s), at(2, c, s), at(2, nextC, nextS));
+  }
+  if (!towardEye) {
+    addFieldStrip(mesh, [x - 2.8, y - 2.8, depth], [x + 2.8, y + 2.8, depth], 1.2, color, alpha);
+    addFieldStrip(mesh, [x - 2.8, y + 2.8, depth], [x + 2.8, y - 2.8, depth], 1.2, color, alpha);
+  }
+}
+
+function buildWire(c, s, blue, orange) {
+  const vertices = [];
+  for (const [u, z] of wireCircle) {
+    for (const [sectionCos, sectionSin] of wireSection) {
+      const radius = coilRadius + wireRadius * sectionCos;
+      const offset = wireRadius * sectionSin;
+      const position = [-s * u * radius - c * offset, c * u * radius - s * offset, z * radius];
+      const normal = [
+        -s * u * sectionCos - c * sectionSin,
+        c * u * sectionCos - s * sectionSin,
+        z * sectionCos
+      ];
+      const screen = project([position[0], position[1] + target[1], position[2]]);
+      const toEye = view.along ? toward : unit(toward.map((value, i) => value * coilEyeDistance - position[i]));
+      const halfLight = unit(wireLight.map((value, i) => value + toEye[i]));
+      const diffuse = Math.max(0, dot(normal, wireLight));
+      const specular = Math.max(0, dot(normal, halfLight)) ** 20;
+      const reflected = (1 - Math.max(0, dot(normal, toEye))) ** 3;
+      const lit = .47 + .50 * diffuse + .10 * clamp(screen[2] / coilRadius, -1, 1);
+      const faceMix = clamp(.5 + .9 * sectionSin, 0, 1);
+      const color = blue.map((channel, i) => {
+        const enamel = channel * faceMix + orange[i] * (1 - faceMix);
+        return clamp(enamel * lit + .37 * specular + .10 * reflected, 0, 1);
+      });
+      vertices.push(vertex(screen, color));
+    }
+  }
+  return wireIndices.map(index => vertices[index]);
+}
+
+function buildCoilField(c, s, eyeSide) {
+  const back = [], front = [];
+  const color = rgb(lineAppearance.color ?? colors.field);
+  const count = density + 2, spacing = 1.20 / (count - 1);
+  const meshAt = (x, y) => (-c * x - s * y) * eyeSide >= 0 ? front : back;
+
+  for (let yi = 0; yi < count; yi++) {
+    for (let zi = 0; zi < count; zi++) {
+      const y = (yi - (count - 1) / 2) * spacing;
+      const z = (zi - (count - 1) / 2) * spacing;
+      const split = Math.abs(c) > 1e-7 ? -s * y / c : Infinity;
+      const intersects = Math.abs(split) < fieldExtent && (y / c) ** 2 + z * z <= coilRadius ** 2;
+      const emphasis = intersects ? Math.min(1, Math.abs(c) * 6) : 0;
+      const alpha = lineAppearance.opacity * (.43 + .44 * emphasis);
+      const at = x => project([x, y + target[1], z]);
+      const start = at(-fieldExtent), end = at(fieldExtent);
+      const dx = end[0] - start[0], dy = end[1] - start[1];
+      const length = Math.hypot(dx, dy);
+      const arrowX = fieldExtent * .2;
+      if (length < 20) {
+        addAxialField(meshAt(arrowX, y), at(arrowX), color, alpha, toward[0] > 0);
+        continue;
+      }
+
+      const fadeStart = .74;
+      const opacityAt = x => alpha * clamp((fieldExtent - Math.abs(x)) / (fieldExtent - fadeStart), 0, 1);
+      const edges = [-fieldExtent, -fadeStart, fadeStart, fieldExtent];
+      if (Math.abs(split) < fieldExtent) edges.push(split);
+      edges.sort((a, b) => a - b);
+      for (let i = 1; i < edges.length; i++) {
+        const x0 = edges[i - 1], x1 = edges[i];
+        // Subdivide depth for the Canvas fallback as well as WebGL interpolation.
+        const sections = changeRenderer ? 1 : Math.ceil((x1 - x0) / .11);
+        const mesh = meshAt((x0 + x1) / 2, y);
+        for (let j = 0; j < sections; j++) {
+          const startX = x0 + (x1 - x0) * j / sections;
+          const endX = x0 + (x1 - x0) * (j + 1) / sections;
+          addFieldStrip(mesh, at(startX), at(endX), 1, color,
+            opacityAt(startX), lineAppearance.glow, opacityAt(endX));
+        }
+      }
+
+      const tip = at(arrowX);
+      const ux = dx / length, uy = dy / length;
+      const headLength = Math.min(20, length * .33);
+      const half = headLength * Math.tan(Math.PI / 12);
+      const bx = tip[0] - ux * headLength, by = tip[1] - uy * headLength;
+      const baseDistance = (bx - start[0]) * ux + (by - start[1]) * uy;
+      const fraction = baseDistance / length;
+      const factor0 = coilEyeDistance - start[2], factor1 = coilEyeDistance - end[2];
+      const baseDepth = coilEyeDistance - 1 / ((1 - fraction) / factor0 + fraction / factor1);
+      const base = side => vertex([bx - side * uy * half, by + side * ux * half, baseDepth], color, alpha);
+      addTriangle(meshAt(arrowX, y), vertex(tip, color, alpha), base(1), base(-1));
+    }
+  }
+  return [back, front];
+}
+
+function makeChangeRenderer() {
+  const surface = document.createElement('canvas');
+  const gl = surface.getContext('webgl', {antialias:true, alpha:true, depth:true});
+  if (!gl) return null;
+  const shader = (kind, source) => {
+    const result = gl.createShader(kind);
+    gl.shaderSource(result, source);
+    gl.compileShader(result);
+    return result;
+  };
+  const program = gl.createProgram();
+  gl.attachShader(program, shader(gl.VERTEX_SHADER, [
+    'attribute vec3 point;',
+    'attribute vec4 color;',
+    'uniform vec2 viewport;',
+    'uniform float eye;',
+    'uniform bool orthographic;',
+    'varying vec4 pigment;',
+    'void main() {',
+    '  vec2 screen = point.xy / viewport * vec2(2., -2.) + vec2(-1., 1.);',
+    '  float distance = eye - point.z;',
+    '  gl_Position = orthographic ? vec4(screen, -point.z * .25, 1.)',
+    '    : vec4(screen * distance, (16. + .2) * distance / (16. - .2) - (2. * 16. * .2) / (16. - .2), distance);',
+    '  pigment = color;',
+    '}'
+  ].join('\n')));
+  gl.attachShader(program, shader(gl.FRAGMENT_SHADER, [
+    'precision mediump float;',
+    'varying vec4 pigment;',
+    'void main() { gl_FragColor = pigment; }'
+  ].join('\n')));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+
+  const point = gl.getAttribLocation(program, 'point');
+  const color = gl.getAttribLocation(program, 'color');
+  const viewport = gl.getUniformLocation(program, 'viewport');
+  const eye = gl.getUniformLocation(program, 'eye');
+  const orthographic = gl.getUniformLocation(program, 'orthographic');
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.enableVertexAttribArray(point);
+  gl.enableVertexAttribArray(color);
+  gl.vertexAttribPointer(point, 3, gl.FLOAT, false, 28, 0);
+  gl.vertexAttribPointer(color, 4, gl.FLOAT, false, 28, 12);
+  gl.enable(gl.DEPTH_TEST);
+  gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+  function paint(mesh) {
+    if (!mesh.length) return;
+    const data = new Float32Array(mesh.length * 7);
+    mesh.forEach((vertex, i) => data.set(vertex, i * 7));
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STREAM_DRAW);
+    gl.drawArrays(gl.TRIANGLES, 0, mesh.length);
+  }
+
+  return (wire, back, disk, front) => {
+    if (gl.isContextLost()) return false;
+    if (surface.width !== canvas.width || surface.height !== canvas.height) {
+      surface.width = canvas.width;
+      surface.height = canvas.height;
+    }
+    gl.viewport(0, 0, surface.width, surface.height);
+    gl.uniform2f(viewport, w, h);
+    gl.uniform1f(eye, coilEyeDistance);
+    gl.uniform1i(orthographic, view.along ? 1 : 0);
+    gl.depthMask(true);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.disable(gl.BLEND);
+    paint(wire);
+    // The translucent area colors only the field behind its plane. The wire
+    // keeps its opaque depth, so both the near and far wire occlude correctly.
+    gl.enable(gl.BLEND);
+    gl.depthMask(false);
+    paint(back);
+    paint(disk);
+    paint(front);
+    ctx.drawImage(surface, 0, 0, w, h);
+    return true;
+  };
+}
+
+function paintCoilFallback(wire, back, disk, front) {
+  const triangles = [];
+  for (const mesh of [wire, back, disk, front]) {
+    for (let i = 0; i < mesh.length; i += 3) {
+      const a = mesh[i], b = mesh[i + 1], c = mesh[i + 2];
+      triangles.push({vertices:[a, b, c], depth:(a[2] + b[2] + c[2]) / 3});
+    }
+  }
+  triangles.sort((a, b) => a.depth - b.depth);
+  for (const {vertices} of triangles) {
+    const [r, g, b, alpha] = [3, 4, 5, 6].map(i =>
+      (vertices[0][i] + vertices[1][i] + vertices[2][i]) / 3
+    );
+    if (alpha <= 0) continue;
+    const pigment = 'rgb(' + [r, g, b].map(channel => Math.round(channel * 255)).join(',') + ')';
+    face(vertices, pigment, alpha, false);
+    if (alpha === 1) stroke([...vertices, vertices[0]], pigment, .55);
+  }
+}
+
+function drawCoil(angle) {
+  const c = cleanZero(Math.cos(rad(angle))), s = cleanZero(Math.sin(rad(angle)));
+  const blue = rgb(colors.blue), orange = rgb(colors.orange);
+  const eyeSide = -c * toward[0] - s * toward[1];
+  const diskColor = eyeSide >= 0 ? blue : orange;
+  const diskAlpha = document.documentElement.classList.contains('light') ? .15 : .22;
+  const disk = [], center = vertex(project(target), diskColor, diskAlpha);
+  const rim = wireCircle.map(([u, z]) => vertex(
+    project([-s * u * coilRadius, target[1] + c * u * coilRadius, z * coilRadius]),
+    diskColor, diskAlpha
+  ));
+  for (let i = 0; i < rim.length; i++) addTriangle(disk, center, rim[i], rim[(i + 1) % rim.length]);
+
+  if (changeRenderer === undefined) changeRenderer = makeChangeRenderer();
+  const wire = buildWire(c, s, blue, orange);
+  const [back, front] = buildCoilField(c, s, eyeSide);
+  if (changeRenderer && changeRenderer(wire, back, disk, front)) return;
+  if (changeRenderer) {
+    changeRenderer = null;
+    const [fallbackBack, fallbackFront] = buildCoilField(c, s, eyeSide);
+    paintCoilFallback(wire, fallbackBack, disk, fallbackFront);
+  } else {
+    paintCoilFallback(wire, back, disk, front);
+  }
+}
+
+function drawChange(){
+  configureCamera();ctx.clearRect(0,0,w,h);
+  if(view.along){right=[0,0,-1];up=[0,1,0];toward=[-1,0,0];}
+  scale *= 1.22;
+  drawCoil(initialAngle+turnProgress);
+}
+function updateChange(){
+  document.querySelectorAll('[data-sign]').forEach(b=>pressed(b,+b.dataset.sign===positiveSign));
+  $('initialAngle').value=initialAngle;$('initialAngleValue').textContent=initialAngle+'°';
+  $('turnAngle').value=turnAngle;$('turnAngleValue').textContent=turnAngle+'°';
+  $('turnProgress').max=turnAngle;$('turnProgress').value=turnProgress;$('turnProgressValue').textContent=Number(turnProgress.toFixed(1))+'°';
+  const a=fluxAt(initialAngle),b=fluxAt(initialAngle+turnProgress),delta=cleanZero(b-a);
+  $('initialFlux').textContent=signed(a)+' Wb';$('initialFlux').style.color=fluxColor(a);
+  $('currentFlux').textContent=signed(b)+' Wb';$('currentFlux').style.color=fluxColor(b);
+  $('deltaReading').textContent=signed(delta)+' Wb';
+  let hint=`|ΔΦ| = ${Math.abs(delta).toFixed(2)} Wb · S = 1 m² · θ₀ 为初始线框相对垂直磁场位置的转角`;
+  if(Math.abs(turnProgress-180)<1e-8)hint='半周：Φ₂ = −Φ₁，|ΔΦ| = 2|Φ₁| = '+Math.abs(delta).toFixed(2)+' Wb';
+  if(Math.abs(turnProgress-360)<1e-8)hint='一周：Φ₂ = Φ₁，ΔΦ = 0（只取决于初、末状态）';
+  $('changeHint').textContent=hint;
+  document.querySelectorAll('[data-turn]').forEach(b=>pressed(b,+b.dataset.turn===turnAngle));
+  $('play').textContent=running?'暂停':turnProgress>=turnAngle&&turnAngle>0?'重新播放':'播放';
+}
+function stop(){running=false;cancelAnimationFrame(animation);previousTime=0;}
+function switchMode(next){if(next===mode)return;stop();if(mode==='calc')calcView={...view};else changeView={...view};mode=next;view={...(mode==='calc'?calcView:changeView)};const change=mode==='change';for(const id of ['changeControls','changeReadouts','changeLegend'])$(id).hidden=!change;for(const id of ['calcControls','readouts'])$(id).hidden=change;pressed($('calcTab'),!change);pressed($('changeTab'),change);canvas.setAttribute('aria-label',change?'圆形线圈在水平磁场中的磁通量变化':'矩形面沿匀强磁场方向在垂直平面上的三维投影');update();}
+$('calcTab').onclick=()=>switchMode('calc');$('changeTab').onclick=()=>switchMode('change');
+$('signChoice').onclick=e=>{if(e.target.dataset.sign){positiveSign=+e.target.dataset.sign;update();}};
+$('initialAngle').oninput=e=>{stop();initialAngle=+e.target.value;turnProgress=0;update();};
+$('turnAngle').oninput=e=>{stop();turnAngle=+e.target.value;turnProgress=0;update();};
+$('turnProgress').oninput=e=>{stop();turnProgress=+e.target.value;update();};
+$('turnPresets').onclick=e=>{if(e.target.dataset.turn===undefined)return;stop();turnAngle=+e.target.dataset.turn;turnProgress=0;update();if(turnAngle>0)$('play').click();};
+
+function resize() {
+  w = innerWidth; h = innerHeight;
+  const ratio = devicePixelRatio || 1;
+  canvas.width = Math.round(w*ratio);
+  canvas.height = Math.round(h*ratio);
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  draw();
+}
+const pressed = (node, on) => node.setAttribute('aria-pressed',String(on));
+function updateLineControls() {
+  $('lineColor').value = lineAppearance.color ?? colors.field;
+  $('lineOpacity').value = Math.round(lineAppearance.opacity * 100);
+  $('lineGlow').value = Math.round(lineAppearance.glow * 100);
+  $('lineOpacity').setAttribute('aria-valuetext', $('lineOpacity').value + '%');
+  $('lineGlow').setAttribute('aria-valuetext', $('lineGlow').value + '%');
+}
+function update() {
+  const displayAngle = Number(angle.toFixed(1));
+  const projection = angle === 90 ? 0 : Math.cos(rad(angle));
+  $('angle').value = Math.round(angle);
+  $('field').value = field;
+  $('density').value = density;
+  $('density').setAttribute('aria-valuetext', `第 ${density} 档，共 ${densitySpacings.length} 档`);
+  $('angle').setAttribute('aria-valuetext', displayAngle + '°');
+  $('field').setAttribute('aria-valuetext', field.toFixed(2) + ' T');
+  $('areaReading').textContent = `${projection.toFixed(2)} m²`;
+  $('fluxReading').textContent = `${(field*projection).toFixed(2)} Wb`;
+  $('play').textContent = running ? '暂停' : '播放';
+  if(mode==='change')updateChange();
+  pressed($('play'),running);
+  pressed($('along'),view.along);
+  pressed($('perspective'),!view.along);
+  document.querySelectorAll('[data-angle]').forEach(button => pressed(button,angle === +button.dataset.angle));
+  document.querySelectorAll('[data-rate]').forEach(button => pressed(button,speed === +button.dataset.rate));
+  draw();
+}
+function setAngle(value) {
+  running = false;
+  angle = value;
+  direction = angle === 90 ? -1 : 1;
+  update();
+}
+$('angle').oninput = event => setAngle(+event.target.value);
+for (const [id, property] of [['lineColor', 'color'], ['lineOpacity', 'opacity'], ['lineGlow', 'glow']]) {
+  $(id).oninput = ({target}) => {
+    lineAppearance[property] = property === 'color' ? target.value : target.valueAsNumber / 100;
+    updateLineControls();
+    draw();
+  };
+}
+$('field').oninput = event => {field = +event.target.value; update();};
+$('density').oninput = event => {density = +event.target.value; update();};
+$('angles').onclick = event => {if (event.target.dataset.angle !== undefined) setAngle(+event.target.dataset.angle);};
+$('speeds').onclick = event => {if (event.target.dataset.rate) {speed = +event.target.dataset.rate; update();}};
+function frame(time) {
+  if (!running) return;
+  if (previousTime) {
+    if(mode==='change'){
+      turnProgress=Math.min(turnAngle,turnProgress+Math.min(64,time-previousTime)*speed*.060);
+      if(turnProgress>=turnAngle){running=false;update();previousTime=0;return;}
+      update();
+    } else {
+    angle += direction * Math.min(64,time-previousTime) * speed * .027;
+    if (angle >= 90 || angle <= 0) {
+      angle = clamp(angle,0,90);
+      direction *= -1;
+    }
+    update();
+    }
+  }
+  previousTime = time;
+  animation = requestAnimationFrame(frame);
+}
+let animation;
+$('play').onclick = () => {
+  if(mode==='change'&&!running){if(turnAngle===0)return;if(turnProgress>=turnAngle)turnProgress=0;}
+  running = !running;
+  cancelAnimationFrame(animation);
+  if (running) {
+    previousTime = 0;
+    animation = requestAnimationFrame(frame);
+  }
+  update();
+};
+$('reset').onclick = () => {
+  stop();
+  if(mode==='change'){initialAngle=0;turnAngle=180;turnProgress=0;positiveSign=1;}
+  field = speed = 1;
+  density = defaultDensity;
+  lineAppearance = {...defaultLineAppearance};
+  updateLineControls();
+  view = {...(mode==='change'?changeDefaultView:defaultView)};
+  if(mode==='change')update();else setAngle(45);
+};
+$('perspective').onclick = () => {view = {...(mode==='change'?changeDefaultView:defaultView)}; update();};
+$('along').onclick = () => {view = {...defaultView,along:true}; update();};
+function rotate(horizontal, vertical = 0) {
+  view.along = false;
+  view.yaw = (view.yaw + horizontal) % (2*Math.PI);
+  view.pitch = clamp(view.pitch + vertical,-1.31,1.31);
+  update();
+}
+$('left').onclick = () => rotate(.18);
+$('right').onclick = () => rotate(-.18);
+function zoomAt(x,y,factor) {
+  configureCamera();
+  const next = clamp(view.zoom*factor,.55,3.0);
+  const ratio = next/view.zoom;
+  view.panX += (1-ratio)*(x-originX);
+  view.panY += (1-ratio)*(y-originY);
+  view.zoom = next;
+  draw();
+}
+canvas.addEventListener('wheel', event => {
+  event.preventDefault();
+  zoomAt(event.clientX,event.clientY,Math.exp(-event.deltaY*.002));
+},{passive:false});
+const pointers = new Map();
+canvas.onpointerdown = event => {
+  if(mode==='change'&&running){stop();update();}
+  canvas.setPointerCapture(event.pointerId);
+  pointers.set(event.pointerId,[event.clientX,event.clientY]);
+};
+canvas.onpointermove = event => {
+  const old = pointers.get(event.pointerId);
+  if (!old) return;
+  const point = [event.clientX,event.clientY];
+  pointers.set(event.pointerId,point);
+  if (pointers.size === 2) {
+    const other = [...pointers.entries()].find(([id]) => id !== event.pointerId)[1];
+    const before = Math.hypot(old[0]-other[0],old[1]-other[1]);
+    const after = Math.hypot(point[0]-other[0],point[1]-other[1]);
+    if (before > 1 && after > 1) zoomAt((point[0]+other[0])/2,(point[1]+other[1])/2,after/before);
+  } else if (pointers.size === 1 && !view.along) {
+    rotate((old[0]-point[0])*.008,(point[1]-old[1])*.006);
+  }
+};
+canvas.onlostpointercapture = canvas.onpointerup = canvas.onpointercancel = event => pointers.delete(event.pointerId);
+$('theme').onclick = () => {
+  const light = document.documentElement.classList.toggle('light');
+  $('theme').textContent = light ? '深色模式' : '浅色模式';
+  palette();
+  updateLineControls();
+  draw();
+};
+const activeFullscreen = () => document.fullscreenElement || document.webkitFullscreenElement;
+function fullscreenChanged() {
+  $('full').textContent = activeFullscreen() ? '退出全屏' : '进入全屏';
+  resize();
+}
+$('full').onclick = async () => {
+  const root = document.documentElement;
+  const enter = root.requestFullscreen || root.webkitRequestFullscreen;
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  try {
+    if (activeFullscreen()) await exit.call(document);
+    else await enter.call(root);
+    fullscreenChanged();
+  } catch {
+    $('full').textContent = '全屏不可用';
+  }
+};
+document.addEventListener('fullscreenchange',fullscreenChanged);
+document.addEventListener('webkitfullscreenchange',fullscreenChanged);
+addEventListener('resize',resize);
+palette();
+updateLineControls();
+resize();
+update();
+</script>
+</html>
