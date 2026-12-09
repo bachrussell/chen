@@ -53,11 +53,60 @@
   button, select { font: inherit; }
   button:focus-visible, select:focus-visible, canvas:focus-visible { outline: 2px solid #627661; outline-offset: 3px; }
   header {
-    position: absolute; z-index: 1; inset: 0 0 auto; padding: 0 28px;
+    position: absolute; z-index: 3; inset: 0 0 auto; padding: 0 28px;
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     min-height: 80px; pointer-events: none;
   }
-  header .screen { pointer-events: auto; }
+  header button { pointer-events: auto; }
+  .screen-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
+  #jump-controls, #return-scene { display: none; }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #151e24; --ink: #f0f5f7; --object: #254456;
+    --line: #465764; --panel-line: #546a78;
+  }
+  [data-theme="dark"] .controls { background: #1b2832; }
+  [data-theme="dark"] button, [data-theme="dark"] #module-select {
+    background: #243541; border-color: #546a78;
+  }
+  [data-theme="dark"] button:hover:not(:disabled) { background: #344b5a; }
+  [data-theme="dark"] button[aria-pressed="true"] { color: #fff; background: #3c5770; border-color: #9ebacc; }
+  [data-theme="dark"] button:disabled { color: #a3adb4; background: #23313a; }
+  [data-theme="dark"] .display:not(#induction-display) {
+    --paper: #fcfcfa;
+    color: #242724; background: var(--paper);
+  }
+  [data-theme="dark"] #induction-guidance .warning { color: #ffac96; }
+  [data-theme="dark"] .controls .force-ink, [data-theme="dark"] #wire-one { color: #9cd0ff; }
+  [data-theme="dark"] #wire-two { color: #ffac96; }
+  [data-theme="dark"] .force-result { color: #dbb5f1; }
+  #induction-display {
+    --induction-b: #39434b; --induction-v: #0077ed; --induction-i: #e91532; --induction-f: #8525ae;
+    --induction-rail: #65777c; --induction-rod: #ae7a43;
+    --induction-bg-top: #f3f6f6; --induction-bg-bottom: #fcfcfa;
+  }
+  [data-theme="dark"] #induction-display {
+    --induction-b: #bfccd4; --induction-v: #48adff; --induction-i: #ff4d62; --induction-f: #ed9bff;
+    --induction-rail: #849ca9; --induction-rod: #f5bc77;
+    --induction-bg-top: #182832; --induction-bg-bottom: #10191f;
+  }
+  #induction-scene { background: linear-gradient(var(--induction-bg-top), var(--induction-bg-bottom)); }
+  #induction-canvas { touch-action: none; }
+  #induction-canvas, #induction-labels, #induction-guidance { z-index: 2; }
+  body:has(#induction-display:not([hidden])) #chen-seal { z-index: 3; }
+  #induction-labels text {
+    font: bold italic 20px var(--math);
+    text-anchor: middle; dominant-baseline: central;
+  }
+  #induction-guidance {
+    position: absolute; left: 112px; right: 300px; bottom: 26px; pointer-events: none;
+  }
+  #induction-guidance .caption { color: #223039; }
+  [data-theme="dark"] #induction-guidance .caption { color: #e4edf2; }
+  #induction-charge-caption .math { font: 20px var(--math); white-space: nowrap; }
+  #induction-charge-caption .math b { font-style: italic; }
+  .buttons.induction-speeds { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .induction-speeds button { padding-inline: 2px; }
   h1 { margin: 0; font-size: 31px; font-weight: 600; letter-spacing: 1px; }
   .workspace { position: relative; }
   .display { position: relative; }
@@ -86,7 +135,7 @@
   .scene-error { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; pointer-events: none; }
   [hidden] { display: none !important; }
   .controls {
-    position: absolute; z-index: 1; top: 80px; right: 20px; width: 264px;
+    position: absolute; z-index: 3; top: 80px; right: 20px; width: 264px;
     max-height: calc(100dvh - 96px); overflow: auto; padding: 17px;
     background: #fff; border: 1px solid var(--panel-line); border-radius: 2px;
   }
@@ -99,7 +148,7 @@
   .buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
   button {
     min-height: 42px; min-width: 0; padding: 5px 7px; border: 1px solid #d4d9d0;
-    color: var(--ink); background: #fff; border-radius: 2px; cursor: pointer;
+    color: var(--ink); background: #fff; cursor: pointer;
     white-space: nowrap; font-size: 15px;
   }
   button:hover:not(:disabled) { border-color: #879582; background: #f3f5f1; }
@@ -169,6 +218,9 @@
   @media (max-width: 900px) {
     header { padding-inline: 20px; }
     .scene canvas { touch-action: pan-y; }
+    #jump-controls:not([hidden]), #return-scene:not([hidden]) { display: inline-block; }
+    #return-scene { width: 100%; margin-top: 8px; }
+    #induction-guidance { right: 16px; }
     .controls {
       position: relative; inset: auto; width: min(calc(100% - 28px), 480px);
       max-height: none; margin: 0 auto 16px;
@@ -181,6 +233,7 @@
     #labels .vector { font-size: 19px; }
     .scene-key, #caption, #notice, .force-guidance { inset-inline: 88px 12px; }
     #chen-seal { width: 68px; height: 74px; left: 12px; top: calc(100dvh - 86px); }
+    #induction-guidance { left: 88px; right: 12px; bottom: 18px; }
   }
   @media (min-width: 1800px) and (min-height: 850px) {
     .controls { width: 300px; padding: 24px; }
@@ -200,7 +253,7 @@
 <main class="app">
   <header>
     <h1>电流、磁场与安培力</h1>
-    <button id="screen" class="screen" type="button">全屏</button>
+    <button id="jump-controls" class="screen" type="button" hidden>控制面板</button>
   </header>
   <div class="workspace">
     <section class="display" id="right-display" aria-label="电流与磁场演示">
@@ -240,6 +293,20 @@
         <p class="warning" id="force-notice" role="status" hidden></p>
       </div>
       <!-- 手部模型改编自 <a href="https://www.libhand.org/" target="_blank" rel="noopener">Marin Šarić 的 LibHand</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a> -->
+    </section>
+    <section class="display" id="induction-display" aria-label="右手定则演示" hidden>
+      <div class="scene" id="induction-scene">
+        <canvas id="induction-canvas" tabindex="0" aria-label="导体切割磁感线的三维示意图"></canvas>
+        <svg id="induction-labels" aria-hidden="true"></svg>
+        <div id="induction-guidance">
+          <p class="caption" id="induction-hand-caption">右手手心迎向磁场，拇指指向导体运动方向，四指指向感应电流方向。</p>
+          <p class="caption" id="induction-charge-caption" hidden>
+            以正电荷示意。<span class="math"><b>F</b> = <i>q</i><b>v</b> × <b>B</b></span>。
+            正电荷随棒运动，并沿磁力方向在棒内偏移。接入闭合回路时，棒内的感应电流与这一偏移同向。
+          </p>
+          <p class="warning" id="induction-notice" role="status" hidden></p>
+        </div>
+      </div>
     </section>
     <section class="display" id="ampere-display" aria-label="通电导线受力演示" hidden>
       <div class="scene">
@@ -281,10 +348,15 @@
       </div>
     </section>
 
-    <aside class="controls" aria-label="演示控制">
+    <aside class="controls" id="controls" aria-label="演示控制">
+      <div class="screen-tools">
+        <button id="theme" class="screen" type="button">深色</button>
+        <button id="screen" class="screen" type="button">全屏</button>
+      </div>
       <select id="module-select" aria-label="演示模块">
         <option value="right">右手螺旋定则</option>
         <option value="left">左手定则</option>
+        <option value="induction">右手定则</option>
         <option value="bar">条形磁铁</option>
         <option value="parallel">平行导线</option>
         <option value="equivalent">弯曲导线等效</option>
@@ -357,6 +429,32 @@
           <button id="force-reset-view" class="view-reset" type="button">复位视角</button>
           <button id="force-turn-right" type="button" aria-label="向右转动视角">→</button>
         </div>
+      </div>
+      <div id="induction-settings" hidden>
+        <div class="group buttons" role="group" aria-label="方向与显示">
+          <button id="induction-reverse-motion" type="button">反转运动</button>
+          <button id="induction-reverse-field" type="button">反转磁场</button>
+          <button id="induction-hand" type="button" aria-pressed="true">隐藏右手</button>
+          <button id="induction-lorentz" type="button" aria-pressed="false">洛伦兹力方向</button>
+        </div>
+        <div class="group">
+          <div class="buttons" role="group" aria-label="导体运动">
+            <button id="induction-play" class="primary" type="button">播放</button>
+            <button id="induction-reset-motion" type="button">复位运动</button>
+          </div>
+          <div class="buttons followup induction-speeds" role="group" aria-label="播放倍速">
+            <button data-induction-speed="0.2" type="button" aria-pressed="false">0.2×</button>
+            <button data-induction-speed="0.5" type="button" aria-pressed="false">0.5×</button>
+            <button data-induction-speed="1" type="button" aria-pressed="true">1×</button>
+            <button data-induction-speed="2" type="button" aria-pressed="false">2×</button>
+          </div>
+        </div>
+        <div class="group view-controls" role="group" aria-label="旋转观察">
+          <button id="induction-left" type="button" aria-label="向左转动视角">←</button>
+          <button id="induction-reset-view" class="view-reset" type="button">复位视角</button>
+          <button id="induction-right" type="button" aria-label="向右转动视角">→</button>
+        </div>
+        <button id="return-scene" type="button" hidden>返回场景</button>
       </div>
       <div id="bar-settings" class="group" hidden>
         <div class="buttons">
@@ -4333,46 +4431,14 @@ const labBench = {
     [[x - .15, y - .15, -2.33], [x + .15, y + .15, -.18]])),
   gridSpacing: .5
 };
-const labSchoolName = '江苏省宜兴第一中学';
 const labCornerAzimuth = -.54;
 
 // Both renderers share room geometry in Z-up coordinates, with +Y toward the rear wall.
 const labPalette = {
   wall: '#e4e3dc', ceiling: '#d9dcd6', floor: '#b1b4ae', floorLine: '#8d928c',
   seam: '#a7aba4', baseboard: '#8f948e', door: '#b8ae9c', doorFrame: '#9a9d97',
-  glass: '#cfdfe3', windowFrame: '#f1f2ee', plaqueFrame: '#b5b9b3',
   wood: '#d6b98f', woodEdge: '#c6a77c', metal: '#a8aca7', woodGrid: '#b39a72'
 };
-
-const labPlaqueFont = '"Source Han Serif SC","Noto Serif CJK SC","Songti SC","STZhongsong","SimSun","PingFang SC","Microsoft YaHei",serif';
-
-function makeLabPlaqueTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 2048;
-  canvas.height = 512;
-  const ctx = canvas.getContext('2d');
-  // 素面浅底、细边、灰字：只是墙上的一个标识，不抢桌子。
-  ctx.fillStyle = '#ecebe6';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = '#c2c5bf';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(14, 14, canvas.width - 28, canvas.height - 28);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#6b7472';
-  const limit = canvas.width - 144;
-  // 超长校名按宽度缩小字号，而不是被 fillText 横向压扁。
-  const fit = (text, size, y) => {
-    ctx.font = `600 ${size}px ${labPlaqueFont}`;
-    const width = ctx.measureText(text).width;
-    if (width > limit) size = Math.floor(size * limit / width);
-    ctx.font = `600 ${size}px ${labPlaqueFont}`;
-    ctx.fillText(text, canvas.width / 2, y, limit);
-  };
-  fit(labSchoolName, 180, 170);
-  fit('物理实验室', 170, 366);
-  return canvas;
-}
 
 function createLabRoomSurfaces() {
   const r = 13.5, floor = labBench.legs[0][0][2], ceiling = 7.3;
@@ -4402,28 +4468,16 @@ function createLabRoomSurfaces() {
     const [c0,c1] = inset(.009);
     face([[...c0,floor+.45],[...c1,floor+.45],[...c1,floor],[...c0,floor]],normal,labPalette.baseboard);
   }
-  // 门和两扇窗沿右墙排列。
+  // 右墙的门。
   face([[r-.01,11.95,floor+4.75],[r-.01,9.15,floor+4.75],[r-.01,9.15,floor],[r-.01,11.95,floor]],
     [-1,0,0],labPalette.doorFrame);
   face([[r-.016,11.8,floor+4.6],[r-.016,9.3,floor+4.6],[r-.016,9.3,floor],[r-.016,11.8,floor]],
     [-1,0,0],labPalette.door);
-  for (const centre of [0, 6]) {
-    face([[r-.01,centre+2,floor+7],[r-.01,centre-2,floor+7],[r-.01,centre-2,floor+3.4],[r-.01,centre+2,floor+3.4]],
-      [-1,0,0],labPalette.windowFrame);
-    face([[r-.016,centre+1.8,floor+6.8],[r-.016,centre-1.8,floor+6.8],[r-.016,centre-1.8,floor+3.6],[r-.016,centre+1.8,floor+3.6]],
-      [-1,0,0],labPalette.glass);
-  }
   for (let t = -10; t <= 10; t += 5) {
     const z = floor + .004, d = .009;
     face([[t-d,-r,z],[t+d,-r,z],[t+d,r,z],[t-d,r,z]],[0,0,1],labPalette.floorLine);
     face([[-r,t-d,z],[r,t-d,z],[r,t+d,z],[-r,t+d,z]],[0,0,1],labPalette.floorLine);
   }
-  // Centre the plaque on the rear wall, above the bench. UV order starts at top left.
-  const y = r - .035, z = 3.0, w = 6.4, h = 1.6;
-  face([[-w/2-.04,y,z+h/2+.04],[w/2+.04,y,z+h/2+.04],
-    [w/2+.04,y,z-h/2-.04],[-w/2-.04,y,z-h/2-.04]], [0,-1,0], labPalette.plaqueFrame);
-  face([[-w/2,y-.04,z+h/2],[w/2,y-.04,z+h/2],
-    [w/2,y-.04,z-h/2],[-w/2,y-.04,z-h/2]], [0,-1,0], '#ffffff', 'plaque');
   return faces;
 }
 
@@ -4449,10 +4503,8 @@ function createLabEnvironment({anisotropy = 2} = {}) {
   const toThree = ([x,y,z]) => [x,z,-y];
   const room = new THREE.Group(), table = new THREE.Group();
   group.add(room, table);
-  const plaque = new THREE.CanvasTexture(makeLabPlaqueTexture());
-  plaque.colorSpace = THREE.SRGBColorSpace;
-  plaque.anisotropy = anisotropy;
-  const textures = { plaque, floor: makeLabFloorTexture() };
+  const floorTexture = makeLabFloorTexture();
+  floorTexture.anisotropy = anisotropy;
   for (const {points, normal, color, shade, texture} of labRoomSurfaces) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position',new THREE.Float32BufferAttribute(points.flatMap(toThree),3));
@@ -4462,11 +4514,9 @@ function createLabEnvironment({anisotropy = 2} = {}) {
     geometry.setIndex(ordered ? [0,1,2,0,2,3] : [0,2,1,0,3,2]);
     if (shade) geometry.setAttribute('color', new THREE.Float32BufferAttribute(shade.flatMap(s => [s, s, s]), 3));
     const material = new THREE.MeshBasicMaterial({
-      color, map: textures[texture] ?? null, fog: false, vertexColors: Boolean(shade)
+      color, map: texture === 'floor' ? floorTexture : null, fog: false, vertexColors: Boolean(shade)
     });
-    const mesh = new THREE.Mesh(geometry, material);
-    if (texture === 'plaque') mesh.name = labSchoolName;
-    room.add(mesh);
+    room.add(new THREE.Mesh(geometry, material));
   }
   const floorShadow = new THREE.Mesh(new THREE.PlaneGeometry(27,27),new THREE.ShadowMaterial({
     color: '#3e4746', opacity: .23, depthWrite: false, transparent: true, fog: false
@@ -4771,7 +4821,6 @@ const ampereLab = (() => {
     `, `
       ${derivativeDirective}
       precision ${precision} float;
-      uniform sampler2D inscription;
       uniform float opacity;
       uniform vec2 fogRange;
       uniform vec3 floorColor;
@@ -4823,10 +4872,6 @@ const ampereLab = (() => {
           // Same radial fade as the template's floor texture.
           float fade = clamp((length(vertexColor.xy - vec2(0.5)) - 0.15625) / 0.5859375, 0.0, 1.0);
           base = vec4(floorColor * (1.0 - fade * 0.13725), opacity);
-        } else if (vertexColor.z < 0.0) {
-          vec4 lettering = texture2D(inscription, vertexColor.xy);
-          if (lettering.a < .015) discard;
-          base = lettering;
         } else {
           base = vec4(vertexColor.xy, vertexColor.z - (receivesShadow ? 2.0 : 0.0), opacity);
         }
@@ -4894,16 +4939,6 @@ const ampereLab = (() => {
     gl.depthFunc(gl.LEQUAL);
     gl.enable(gl.BLEND);
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    const inscription = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, inscription);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, makeLabPlaqueTexture());
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.uniform1i(gl.getUniformLocation(program, 'inscription'), 0);
     gl.uniform3fv(gl.getUniformLocation(program, 'floorColor'), rgb(labPalette.floor));
     gl.clearColor(0, 0, 0, 0);
 
@@ -4979,7 +5014,6 @@ const ampereLab = (() => {
     return { points, normal, colors, texture };
   });
   const roomUVs = [[0, 0], [1, 0], [1, 1], [0, 1]];
-  const roomTextureMarkers = { plaque: -1, floor: -2 };
   let fittedFrame;
 
   function sceneFrame() {
@@ -5130,7 +5164,7 @@ const ampereLab = (() => {
     function surface(points, color, texture = null) {
       const cornerColors = Array.isArray(color[0]) ? color : [color, color, color, color];
       for (const i of [0, 1, 2, 0, 2, 3]) {
-        const ink = texture ? [...roomUVs[i], roomTextureMarkers[texture]] : cornerColors[i];
+        const ink = texture ? [...roomUVs[i], -2] : cornerColors[i];
         vertices.push(...camera.worldVertex(points[i]), ...ink);
       }
     }
@@ -7937,7 +7971,7 @@ const handRules = (() => {
   }
 
   // LibHand by Marin Šarić (CC BY 3.0), mirrored, reposed and simplified for this demonstration.
-  function createForceHand(anisotropy) {
+  function createForceHand(anisotropy, onTextureReady) {
     const bytes = Uint8Array.from(atob($('force-hand-mesh').textContent), character => character.charCodeAt(0));
     const [vertexCount, indexCount] = new Uint32Array(bytes.buffer, 0, 2);
     let offset = 8;
@@ -7963,7 +7997,7 @@ const handRules = (() => {
       material.color.set('#ffffff');
       material.map = texture;
       material.needsUpdate = true;
-      forceNeedsRender = true;
+      onTextureReady();
     });
     const hand = new THREE.Mesh(geometry, material);
     hand.castShadow = true;
@@ -8064,7 +8098,9 @@ const handRules = (() => {
       Array.from({ length: 65 }, () => vector(0, 0, 0))
     ), new THREE.LineBasicMaterial({ color: '#376b69' }));
     angleArc.frustumCulled = false;
-    const hand = createForceHand(Math.min(renderer.capabilities.getMaxAnisotropy(), 4));
+    const hand = createForceHand(
+      Math.min(renderer.capabilities.getMaxAnisotropy(), 4), () => { forceNeedsRender = true; }
+    );
     const apparatus = new THREE.Group();
     // Keep the default viewing angle on the hand and all three vectors in the new room.
     const handViewAzimuth = .60;
@@ -8491,7 +8527,541 @@ const handRules = (() => {
     syncInterface();
   });
 
-  return { show };
+  return { show, createForceHand };
+})();
+
+const inductionRule = (() => {
+  const byId = id => document.getElementById(id);
+  const display = byId('induction-display');
+  const canvas = byId('induction-canvas');
+  const labels = byId('induction-labels');
+  const play = byId('induction-play');
+  const handToggle = byId('induction-hand');
+  const lorentzToggle = byId('induction-lorentz');
+  const seal = byId('chen-seal');
+  const clamp = THREE.MathUtils.clamp;
+  const point = (x, y, z) => new THREE.Vector3(x, y, z);
+  const initialView = { yaw: .57, pitch: .28, magnification: 1 };
+  const view = { ...initialView, target: point(-.42, -.30, 0) };
+  const limit = 1.40;
+  const railY = 1.17;
+  const rodLength = 2 * railY + .095;
+  const chargeLimit = .91;
+  const faintChargeLimit = 1.06;
+  const vectorScale = 3;
+  const headSlope = Math.tan(Math.PI / 12);
+  const quantities = ['B', 'I', 'v', 'F'];
+  const motion = {
+    x: 0, chargeY: 0, chargeTravel: 0, direction: 1, field: 1, speed: 1,
+    playing: false, started: false, hand: true, lorentz: false
+  };
+  let model, active = false, contextLost = false, pendingFrame = 0, previousTime = null;
+
+  const labelNodes = new Map();
+  for (const quantity of quantities) {
+    const ns = labels.namespaceURI;
+    const text = document.createElementNS(ns, 'text');
+    const leader = document.createElementNS(ns, 'line');
+    const ink = 'var(--induction-' + quantity.toLowerCase() + ')';
+    text.setAttribute('fill', ink);
+    text.textContent = quantity;
+    leader.setAttribute('stroke', ink);
+    leader.style.display = text.style.display = 'none';
+    labels.append(leader, text);
+    labelNodes.set(quantity, { text, leader });
+  }
+
+  function makeArrow(scene, quantity, material, scale = 1) {
+    const geometry = new THREE.BufferGeometry();
+    const vertices = new THREE.Float32BufferAttribute(new Float32Array(15 * 3), 3);
+    vertices.setUsage(THREE.DynamicDrawUsage);
+    geometry.setAttribute('position', vertices);
+    geometry.setDrawRange(0, 0);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    return { quantity, mesh, geometry, vertices, scale, start: point(), end: point() };
+  }
+
+  function makeChargeMarkers() {
+    const image = document.createElement('canvas');
+    image.width = image.height = 64;
+    const ctx = image.getContext('2d');
+    ctx.fillStyle = '#f49b2b';
+    ctx.beginPath();
+    ctx.arc(32, 32, 29, 0, 2 * Math.PI);
+    ctx.fill();
+    ctx.fillStyle = '#382006';
+    ctx.fillRect(16, 29, 32, 6);
+    ctx.fillRect(29, 16, 6, 32);
+    const texture = new THREE.CanvasTexture(image);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const group = new THREE.Group();
+    const make = (size, opacity) => {
+      const marker = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: texture, opacity, depthWrite: false, toneMapped: false
+      }));
+      marker.scale.set(size, size, 1);
+      marker.renderOrder = opacity === 1 ? 3 : 2;
+      group.add(marker);
+      return marker;
+    };
+    const selected = make(.158, 1);
+    const faint = [-.80, -.40, .40, .80].map((initialY, index) => {
+      const charge = make(.105, .28);
+      charge.position.set(index % 2 ? .022 : -.022, initialY, index % 2 ? -.018 : .018);
+      return { charge, initialY };
+    });
+    return { group, selected, faint };
+  }
+
+  function setup() {
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
+    const camera = new THREE.PerspectiveCamera(36, 1, .1, 75);
+    const scene = new THREE.Scene();
+    const ambient = new THREE.HemisphereLight('#fff4eb', '#aabecb', 1.6);
+    const key = new THREE.DirectionalLight('#fff6ed', 2.1);
+    key.position.set(-3, 5, 6);
+    const environment = createLabEnvironment({ anisotropy: Math.min(renderer.capabilities.getMaxAnisotropy(), 2) });
+    environment.position.y = -3.73;
+    environment.updateMatrix();
+    environment.matrixAutoUpdate = false;
+    scene.add(ambient, key, environment);
+    const roomMaterials = new Set();
+    environment.traverse(object => {
+      if (object.material) {
+        for (const material of [].concat(object.material)) {
+          if (material.color) roomMaterials.add(material);
+        }
+      }
+    });
+    const roomColors = [...roomMaterials].map(material => [material.color, material.color.clone()]);
+    const railMat = new THREE.MeshStandardMaterial({ roughness: .48, metalness: .21 });
+    const rodMat = new THREE.MeshStandardMaterial({ roughness: .38, metalness: .12 });
+    const chargeRodMat = new THREE.MeshStandardMaterial({ roughness: .42, transparent: true, opacity: .28, depthWrite: false });
+    const rails = new THREE.Group();
+    for (const y of [-railY, railY]) {
+      const rail = new THREE.Mesh(new THREE.CylinderGeometry(.042, .042, 5.15, 16), railMat);
+      rail.rotation.z = Math.PI / 2;
+      rail.position.y = y;
+      rails.add(rail);
+    }
+    const returnWire = new THREE.Mesh(new THREE.CylinderGeometry(.042, .042, 2 * railY, 16), railMat);
+    returnWire.position.x = -2.575;
+    rails.add(returnWire);
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(.087, .087, rodLength, 24), rodMat);
+    const charges = makeChargeMarkers();
+    const hand = handRules.createForceHand(Math.min(renderer.capabilities.getMaxAnisotropy(), 4), invalidate);
+    hand.scale.set(-.57, .57, .57);
+    scene.add(rails, rod, charges.group, hand);
+
+    const inks = Object.fromEntries(quantities.map(quantity => [quantity,
+      new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, toneMapped: false })
+    ]));
+    const fieldArrows = [];
+    for (const x of [-1.55, 0, 1.55]) {
+      for (const y of [-.74, .74]) {
+        const arrow = makeArrow(scene, 'B', inks.B);
+        fieldArrows.push({ arrow, x, y });
+      }
+    }
+    const current = makeArrow(scene, 'I', inks.I, vectorScale);
+    const velocity = makeArrow(scene, 'v', inks.v, vectorScale);
+    const force = makeArrow(scene, 'F', inks.F);
+    return {
+      renderer, camera, scene, roomColors, rails, rod, charges, hand, ambient, key, railMat, rodMat, chargeRodMat,
+      inks, fieldArrows, current, velocity, force
+    };
+  }
+
+  function updateTheme() {
+    if (!model) return;
+    const style = getComputedStyle(display);
+    const color = name => style.getPropertyValue('--induction-' + name).trim();
+    for (const [quantity, material] of Object.entries(model.inks)) material.color.set(color(quantity.toLowerCase()));
+    model.railMat.color.set(color('rail'));
+    model.rodMat.color.set(color('rod'));
+    model.chargeRodMat.color.copy(model.rodMat.color);
+    const dark = document.documentElement.dataset.theme === 'dark';
+    const roomTint = new THREE.Color(dark ? '#617888' : '#ffffff');
+    for (const [materialColor, original] of model.roomColors) materialColor.copy(original).multiply(roomTint);
+    model.ambient.intensity = dark ? 1.25 : 1.6;
+    model.key.intensity = dark ? 1.7 : 2.1;
+    invalidate();
+  }
+
+  function updateCamera(width, height) {
+    const { camera, renderer } = model;
+    if (model.width !== width || model.height !== height) {
+      model.width = width;
+      model.height = height;
+      renderer.setSize(width, height, false);
+    }
+    const desktop = width > 900;
+    const sceneWidth = desktop ? width - (width >= 1800 && height >= 850 ? 320 : 284) : width;
+    const fit = Math.min(.94, sceneWidth / height / (desktop ? 1.53 : 1.65));
+    camera.aspect = width / height;
+    camera.zoom = fit * view.magnification;
+    camera.updateProjectionMatrix();
+    // Reserve space for the controls while keeping the drawing area at viewport size.
+    camera.projectionMatrix.elements[8] += desktop ? 1 - .90 * sceneWidth / width : .07;
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    const radial = Math.cos(view.pitch);
+    camera.position.copy(view.target).addScaledVector(point(
+      Math.sin(view.yaw) * radial, Math.sin(view.pitch), Math.cos(view.yaw) * radial
+    ), 12.45);
+    camera.lookAt(view.target);
+    camera.updateMatrixWorld();
+  }
+
+  function project(position, width, height) {
+    const p = position.clone().project(model.camera);
+    return { x: (1 + p.x) * width / 2, y: (1 - p.y) * height / 2, z: p.z };
+  }
+
+  function drawArrow(arrow, width, height, guide = false) {
+    const a = project(arrow.start, width, height);
+    const b = project(arrow.end, width, height);
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const distance = Math.hypot(dx, dy);
+    // The head shortens with the projection. A perfectly end-on arrow has no planar direction.
+    if (distance < .8 || a.z >= 1 || b.z >= 1) {
+      arrow.geometry.setDrawRange(0, 0);
+      return null;
+    }
+    const at = guide ? distance * .60 : distance;
+    const length = Math.min(20 * arrow.scale, at * .85);
+    const halfWidth = length * headSlope;
+    const shaft = Math.min(arrow.scale, halfWidth * .4);
+    const world = point();
+    let count = 0;
+    function vertex(forward, sideways) {
+      const t = forward / distance;
+      const x = a.x + dx * t - dy * sideways / distance;
+      const y = a.y + dy * t + dx * sideways / distance;
+      const z = a.z + (b.z - a.z) * t;
+      world.set(x * 2 / width - 1, 1 - y * 2 / height, z).unproject(model.camera);
+      arrow.vertices.setXYZ(count++, world.x, world.y, world.z);
+    }
+    function shaftBetween(start, end) {
+      vertex(start, -shaft); vertex(start, shaft); vertex(end, shaft);
+      vertex(start, -shaft); vertex(end, shaft); vertex(end, -shaft);
+    }
+    shaftBetween(0, at - length + Math.min(length * .2, 1));
+    vertex(at, 0); vertex(at - length, -halfWidth); vertex(at - length, halfWidth);
+    if (guide && distance > at + 1) shaftBetween(at + 1, distance);
+    arrow.vertices.needsUpdate = true;
+    arrow.geometry.setDrawRange(0, count);
+    return { quantity: arrow.quantity, a, b, tip: { x: a.x + dx * at / distance, y: a.y + dy * at / distance } };
+  }
+
+  function drawLabels(arrows, representatives, width, height) {
+    const occupied = [];
+    function distanceFrom(x, y, { a, b }) {
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const t = clamp(((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+      return Math.hypot(x - a.x - t * dx, y - a.y - t * dy);
+    }
+    for (const { text, leader } of labelNodes.values()) text.style.display = leader.style.display = 'none';
+    const offsets = [[1, 0], [-1, 0], [0, -1], [0, 1], [.71, -.71], [-.71, -.71], [.71, .71], [-.71, .71]];
+    for (const { quantity, tip } of representatives) {
+      if (tip.x < 0 || tip.x > width || tip.y < 0 || tip.y > height) continue;
+      let place;
+      findPosition: for (const gap of [20, 30, 42]) {
+        for (const [dx, dy] of offsets) {
+          const x = tip.x + dx * gap, y = tip.y + dy * gap;
+          if (x < 12 || x > width - 12 || y < 12 || y > height - 12) continue;
+          const clearance = Math.min(
+            ...arrows.map(arrow => distanceFrom(x, y, arrow)),
+            ...occupied.map(other => Math.hypot(x - other.x, y - other.y) - 9)
+          );
+          if (!place || clearance > place.clearance) place = { x, y, gap, clearance };
+          if (clearance >= 15) break findPosition;
+        }
+      }
+      if (!place) continue;
+      const { x, y, gap } = place;
+      occupied.push(place);
+      const { text, leader } = labelNodes.get(quantity);
+      text.setAttribute('x', x.toFixed(1));
+      text.setAttribute('y', y.toFixed(1));
+      text.style.display = '';
+      if (gap > 20) {
+        const dx = (x - tip.x) / gap, dy = (y - tip.y) / gap;
+        leader.setAttribute('x1', tip.x + dx * 3);
+        leader.setAttribute('y1', tip.y + dy * 3);
+        leader.setAttribute('x2', x - dx * 10);
+        leader.setAttribute('y2', y - dy * 10);
+        leader.style.display = '';
+      }
+    }
+    return occupied;
+  }
+
+  function avoidSeal(arrows, apparatus, textPositions, width, height) {
+    const narrow = width <= 600;
+    const right = narrow ? 80 : 104, top = height - (narrow ? 86 : 112);
+    const overlaps = (a, b) =>
+      Math.min(a.x, b.x) <= right + 9 && Math.max(a.x, b.x) >= 3 &&
+      Math.max(a.y, b.y) >= top - 9 && Math.min(a.y, b.y) < height;
+    const covered = arrows.some(({ a, b }) => overlaps(a, b))
+      || apparatus.some(([a, b]) => overlaps(project(a, width, height), project(b, width, height)))
+      || textPositions.some(p => overlaps(p, p));
+    seal.style.visibility = covered ? 'hidden' : '';
+  }
+
+  function draw() {
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    if (!width || !height) return;
+    updateCamera(width, height);
+    const { camera, renderer, scene, rod, hand, charges, current, velocity, force, fieldArrows } = model;
+    const { x, chargeY, chargeTravel, direction, field, lorentz } = motion;
+    const v = point(direction, 0, 0);
+    const B = point(0, 0, -field);
+    const I = v.clone().cross(B);
+    rod.position.x = x;
+    rod.material = lorentz ? model.chargeRodMat : model.rodMat;
+    charges.group.visible = lorentz;
+    if (lorentz) {
+      charges.group.position.x = x;
+      charges.selected.position.y = chargeY;
+      for (const { charge, initialY } of charges.faint) {
+        // Fade each tracer at the end contacts as it re-enters the visible section of the circuit.
+        const y = THREE.MathUtils.euclideanModulo(initialY + chargeTravel + faintChargeLimit, 2 * faintChargeLimit)
+          - faintChargeLimit;
+        charge.position.y = y;
+        charge.material.opacity = .28 * clamp((faintChargeLimit - Math.abs(y)) / .15, 0, 1);
+      }
+    }
+    hand.visible = motion.hand && !lorentz;
+    hand.position.set(x, -.12 * I.y, .45 * field);
+    // The embedded model is mirrored along X so the thumb belongs to the right hand.
+    hand.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(v, I, B.clone().negate()));
+    hand.updateMatrix();
+
+    current.mesh.visible = motion.started;
+    if (lorentz) {
+      current.start.set(x - .36 * direction, 0, .18 * field);
+      velocity.start.set(x, chargeY, 0);
+    } else {
+      current.start.set(.04, .62, .31).applyMatrix4(hand.matrix);
+      velocity.start.set(-.75, -.15, .50).applyMatrix4(hand.matrix);
+    }
+    current.end.copy(current.start).addScaledVector(I, rodLength);
+    velocity.end.copy(velocity.start).addScaledVector(v, rodLength);
+    force.mesh.visible = lorentz;
+    force.start.set(x, chargeY, 0);
+    force.end.copy(force.start).addScaledVector(I, 1.30);
+
+    for (const entry of fieldArrows) {
+      entry.arrow.start.set(entry.x, entry.y, 1.35 * field);
+      entry.arrow.end.set(entry.x, entry.y, -1.35 * field);
+    }
+    const projectedField = fieldArrows.map(({ arrow }) => drawArrow(arrow, width, height, true)).filter(Boolean);
+    const keyArrows = [current, velocity, force].filter(arrow => arrow.mesh.visible)
+      .map(arrow => drawArrow(arrow, width, height)).filter(Boolean);
+    const fieldLabel = projectedField.slice().reverse().find(({ tip }) =>
+      tip.x >= 18 && tip.x <= width - 18 && tip.y >= 18 && tip.y <= height - 18 &&
+      keyArrows.every(other => Math.hypot(tip.x - other.tip.x, tip.y - other.tip.y) > 55));
+    const allArrows = [...projectedField, ...keyArrows];
+    const textPositions = drawLabels(allArrows, fieldLabel ? [...keyArrows, fieldLabel] : keyArrows, width, height);
+    const apparatus = [[point(x, -railY, 0), point(x, railY, 0)]];
+    for (const y of [-railY, railY]) apparatus.push([point(-2.575, y, 0), point(2.575, y, 0)]);
+    apparatus.push([point(-2.575, -railY, 0), point(-2.575, railY, 0)]);
+    avoidSeal(allArrows, apparatus, textPositions, width, height);
+    renderer.render(scene, camera);
+  }
+
+  function invalidate() {
+    if (active && model && !contextLost && !pendingFrame) pendingFrame = requestAnimationFrame(renderFrame);
+  }
+
+  function setPlaying(playing) {
+    motion.playing = playing;
+    previousTime = null;
+    play.textContent = playing ? '暂停' : '播放';
+    invalidate();
+  }
+
+  function renderFrame(time) {
+    pendingFrame = 0;
+    if (!active || contextLost) return;
+    if (motion.playing) {
+      const elapsed = previousTime === null ? 0 : Math.min((time - previousTime) / 1000, .10);
+      previousTime = time;
+      const step = Math.min(elapsed * motion.speed * .62, limit - motion.x * motion.direction);
+      motion.x += step * motion.direction;
+      if (motion.lorentz) {
+        const drift = step * .90 * motion.direction * motion.field;
+        motion.chargeY = clamp(motion.chargeY + drift, -chargeLimit, chargeLimit);
+        motion.chargeTravel += drift;
+      }
+      if (motion.x * motion.direction >= limit - 1e-8) setPlaying(false);
+    }
+    draw();
+    if (motion.playing) invalidate();
+  }
+
+  function show(enabled) {
+    active = enabled;
+    if (!active) {
+      seal.style.visibility = '';
+      previousTime = null;
+      if (pendingFrame) cancelAnimationFrame(pendingFrame);
+      pendingFrame = 0;
+      return;
+    }
+    if (!model) {
+      try {
+        model = setup();
+        updateTheme();
+        new ResizeObserver(invalidate).observe(canvas);
+      } catch (error) {
+        setNotice('此浏览器无法启用右手定则的三维场景。');
+        console.warn(error);
+      }
+    }
+    invalidate();
+  }
+
+  function setNotice(message) {
+    const notice = byId('induction-notice');
+    notice.textContent = message;
+    notice.hidden = !message;
+    for (const button of byId('induction-settings').querySelectorAll('button:not(#return-scene)')) {
+      button.disabled = Boolean(message);
+    }
+  }
+
+  function resetMotion() {
+    motion.x = motion.chargeY = motion.chargeTravel = 0;
+    motion.started = false;
+    setPlaying(false);
+  }
+
+  play.addEventListener('click', () => {
+    if (!motion.playing) {
+      if (motion.x * motion.direction >= limit - 1e-8) {
+        motion.x = -limit * motion.direction;
+        motion.chargeY = motion.chargeTravel = 0;
+      }
+      motion.started = true;
+    }
+    setPlaying(!motion.playing);
+  });
+  byId('induction-reset-motion').addEventListener('click', resetMotion);
+  byId('induction-reverse-motion').addEventListener('click', () => {
+    motion.direction *= -1;
+    invalidate();
+  });
+  byId('induction-reverse-field').addEventListener('click', () => {
+    motion.field *= -1;
+    invalidate();
+  });
+  handToggle.addEventListener('click', () => {
+    motion.hand = !motion.hand;
+    handToggle.setAttribute('aria-pressed', motion.hand);
+    handToggle.textContent = motion.hand ? '隐藏右手' : '显示右手';
+    invalidate();
+  });
+  lorentzToggle.addEventListener('click', () => {
+    motion.lorentz = !motion.lorentz;
+    lorentzToggle.setAttribute('aria-pressed', motion.lorentz);
+    handToggle.hidden = motion.lorentz;
+    lorentzToggle.classList.toggle('wide', motion.lorentz);
+    byId('induction-hand-caption').hidden = motion.lorentz;
+    byId('induction-charge-caption').hidden = !motion.lorentz;
+    resetMotion();
+  });
+  const speeds = [...document.querySelectorAll('[data-induction-speed]')];
+  for (const button of speeds) button.addEventListener('click', () => {
+    motion.speed = Number(button.dataset.inductionSpeed);
+    for (const option of speeds) option.setAttribute('aria-pressed', option === button);
+  });
+
+  function rotate(yaw, pitch = 0) {
+    view.yaw = (view.yaw + yaw) % (2 * Math.PI);
+    view.pitch = clamp(view.pitch + pitch, -1.44, 1.44);
+    invalidate();
+  }
+  byId('induction-left').addEventListener('click', () => rotate(.24));
+  byId('induction-right').addEventListener('click', () => rotate(-.24));
+  byId('induction-reset-view').addEventListener('click', () => {
+    Object.assign(view, initialView);
+    view.target.set(-.42, -.30, 0);
+    invalidate();
+  });
+  canvas.addEventListener('keydown', event => {
+    const angles = { ArrowLeft: [.16, 0], ArrowRight: [-.16, 0], ArrowUp: [0, -.15], ArrowDown: [0, .15] }[event.key];
+    if (!model || contextLost || !angles) return;
+    event.preventDefault();
+    rotate(...angles);
+  });
+
+  function zoomAt(from, to, factor) {
+    const bounds = canvas.getBoundingClientRect();
+    const { camera } = model;
+    updateCamera(bounds.width, bounds.height);
+    const depth = view.target.clone().project(camera).z;
+    const unproject = p => point(
+      2 * (p.x - bounds.left) / bounds.width - 1, 1 - 2 * (p.y - bounds.top) / bounds.height, depth
+    ).unproject(camera);
+    const anchor = unproject(from);
+    view.magnification = clamp(view.magnification * factor, .55, 3.8);
+    updateCamera(bounds.width, bounds.height);
+    view.target.add(anchor.sub(unproject(to)));
+    invalidate();
+  }
+
+  canvas.addEventListener('wheel', event => {
+    if (!model || contextLost) return;
+    event.preventDefault();
+    const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
+    const position = { x: event.clientX, y: event.clientY };
+    zoomAt(position, position, Math.exp(-event.deltaY * units * .0012));
+  }, { passive: false });
+
+  const touches = new Map();
+  const positionOf = event => ({ x: event.clientX, y: event.clientY });
+  const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  const separation = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  canvas.addEventListener('pointerdown', event => {
+    if (!model || contextLost || event.button !== 0 || touches.size === 2) return;
+    touches.set(event.pointerId, positionOf(event));
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (!touches.has(event.pointerId) || contextLost) return;
+    const before = touches.get(event.pointerId), after = positionOf(event);
+    touches.set(event.pointerId, after);
+    const other = [...touches.entries()].find(([id]) => id !== event.pointerId)?.[1];
+    if (other) {
+      zoomAt(midpoint(before, other), midpoint(after, other), separation(after, other) / Math.max(1, separation(before, other)));
+    } else if (event.shiftKey) {
+      zoomAt(before, after, 1);
+    } else {
+      rotate((before.x - after.x) * .009, (after.y - before.y) * .007);
+    }
+  });
+  for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    canvas.addEventListener(name, event => touches.delete(event.pointerId));
+  }
+
+  canvas.addEventListener('webglcontextlost', event => {
+    event.preventDefault();
+    contextLost = true;
+    setPlaying(false);
+    for (const { text, leader } of labelNodes.values()) text.style.display = leader.style.display = 'none';
+    setNotice('三维图形连接已中断。');
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    contextLost = false;
+    setNotice('');
+    invalidate();
+  });
+
+  return { show, updateTheme };
 })();
 
 const moduleSelect = document.getElementById('module-select');
@@ -8506,13 +9076,35 @@ function showModule(mode) {
   }
   document.getElementById('right-display').hidden = mode !== 'right';
   document.getElementById('left-display').hidden = mode !== 'left';
-  document.getElementById('ampere-display').hidden = handModule;
-  ampereLab.show(handModule ? null : mode);
+  const induction = mode === 'induction';
+  document.getElementById('induction-display').hidden = !induction;
+  document.getElementById('jump-controls').hidden = !induction;
+  document.getElementById('return-scene').hidden = !induction;
+  document.getElementById('ampere-display').hidden = handModule || induction;
+  ampereLab.show(handModule || induction ? null : mode);
+  inductionRule.show(induction);
   handRules.show(handModule ? mode : null);
 }
 
 moduleSelect.addEventListener('change', () => showModule(moduleSelect.value));
 showModule(moduleSelect.value);
+
+const themeButton = document.getElementById('theme');
+themeButton.addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  themeButton.textContent = dark ? '浅色' : '深色';
+  inductionRule.updateTheme();
+});
+
+document.getElementById('jump-controls').addEventListener('click', () => {
+  themeButton.focus({ preventScroll: true });
+  document.getElementById('controls').scrollIntoView({ block: 'start' });
+});
+document.getElementById('return-scene').addEventListener('click', () => {
+  document.getElementById('jump-controls').focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+});
 
 const screenButton = document.getElementById('screen');
 const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement;
@@ -8527,6 +9119,7 @@ screenButton.addEventListener('click', async () => {
     (target.requestFullscreen || target.webkitRequestFullscreen);
   try {
     await action.call(target);
+    if (!active && matchMedia('(max-width: 900px)').matches) window.scrollTo(0, 0);
     syncFullscreen();
   } catch {
     screenButton.textContent = '全屏不可用';
