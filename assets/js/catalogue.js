@@ -5,6 +5,9 @@
   var M = window.__MANIFEST__;
   var THUMBS = window.__THUMBNAILS__ || {};
   var LOOPS = window.__PREVIEW_LOOPS__ || {};
+  var updatedAt = window.__ANIMATION_UPDATES__ || {};
+  var nameOrder = new Intl.Collator("zh-CN-u-co-pinyin", { numeric: true });
+  var recentWindow = 7 * 24 * 60 * 60 * 1000;
   var body = document.body;
   var thumbBase = body.getAttribute("data-thumb-base") || "";
   var animBase = body.getAttribute("data-anim-base") || "动画/";
@@ -24,6 +27,7 @@
   var pinnedTools = document.getElementById("pinned-tools");
   var form = document.getElementById("search");
   var qInput = document.getElementById("q");
+  var sortSelect = document.getElementById("animation-sort");
 
   if (!M || !M.chapters || !M.chapters.length || !entriesEl) return;
 
@@ -33,7 +37,8 @@
   M.chapters.forEach(function (chapter) {
     chapters[chapter.id] = chapter;
     chapter.figures.forEach(function (item) {
-      var entry = { chapterId: chapter.id, chapterName: chapter.name, item: item };
+      var timestamp = Date.parse(updatedAt[chapter.id + "/" + item.file]);
+      var entry = { chapterId: chapter.id, chapterName: chapter.name, item: item, updated: timestamp || 0 };
       catalog.push(entry);
       (item.tags || []).forEach(function (tag) {
         if (!tagIndex[tag]) tagIndex[tag] = [];
@@ -107,6 +112,15 @@
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       if (qInput) navigate("q", qInput.value.trim(), "", false);
+    });
+  }
+  if (sortSelect) {
+    sortSelect.addEventListener("change", function () {
+      var url = new URL(location.href);
+      if (sortSelect.value === "name") url.searchParams.set("sort", "name");
+      else url.searchParams.delete("sort");
+      if (url.href !== location.href) history.pushState(null, "", url);
+      render();
     });
   }
   /* 边打边筛：输入停顿 360ms 后原地更新，不写历史 */
@@ -189,7 +203,7 @@
   });
   if (reducedMotion && reducedMotion.addEventListener) reducedMotion.addEventListener("change", updatePreviews);
 
-  function entryHTML(entry, index, showChapter) {
+  function entryHTML(entry, index, showChapter, now) {
     var item = entry.item;
     var src = THUMBS[entry.chapterId + "/" + item.file];
     var loop = LOOPS[entry.chapterId + "/" + item.file];
@@ -201,6 +215,8 @@
     var tags = (item.tags || []).slice(0, 4).map(function (tag) {
       return '<span class="tag" data-tag="' + esc(tag) + '">' + esc(tag) + "</span>";
     }).join("");
+    var recent = entry.updated > 0 && entry.updated <= now && now - entry.updated < recentWindow;
+    var updateBadge = recent ? '<span class="entry-recent">最近更新</span>' : "";
     var chapterLabel = showChapter ? '<span class="entry-chapter">' + esc(entry.chapterName) + "</span>" : "";
     var meta = simpleLabels ? "" :
       '<span class="entry-fig">' + esc(item.figNo || pad(index + 1)) + "</span>" + chapterLabel +
@@ -210,6 +226,7 @@
       '<div class="entry-body">' +
       (meta ? '<div class="entry-top">' + meta + "</div>" : "") +
       '<h3 class="entry-title">' + esc(item.title) + "</h3>" +
+      updateBadge +
       (!simpleLabels && item.desc ? '<p class="entry-desc">' + esc(item.desc) + "</p>" : "") +
       (tags ? '<div class="entry-tags">' + tags + "</div>" : "") +
       "</div></a>";
@@ -220,12 +237,14 @@
     var query = (params.get("q") || "").trim();
     var tag = params.get("tag");
     var topic = params.get("topic");
+    var sort = params.get("sort") === "name" ? "name" : "updated";
     var moduleId = chapters[location.hash.slice(1)] ? location.hash.slice(1) : M.chapters[0].id;
     var chapter = chapters[moduleId];
     var filtering = Boolean(query || tag || topic);
     var entries = catalog.slice();
 
     if (qInput && qInput.value !== query) qInput.value = query;
+    if (sortSelect) sortSelect.value = sort;
     tabs.forEach(function (tab) {
       tab.classList.toggle("is-active", !filtering && tab.dataset.module === moduleId);
       tab.setAttribute("aria-pressed", (!filtering && tab.dataset.module === moduleId) ? "true" : "false");
@@ -239,11 +258,16 @@
         return terms.every(function (term) { return text.indexOf(term) !== -1; });
       });
     } else if (tag) {
-      entries = tagIndex[tag] || [];
+      entries = (tagIndex[tag] || []).slice();
     } else {
       entries = entries.filter(function (entry) { return entry.chapterId === moduleId; });
       if (topic) entries = entries.filter(function (entry) { return (entry.item.tags || []).indexOf(topic) !== -1; });
     }
+
+    entries.sort(function (a, b) {
+      var dateOrder = sort === "updated" ? b.updated - a.updated : 0;
+      return dateOrder || nameOrder.compare(a.item.title, b.item.title);
+    });
 
     if (titleEl) {
       if (query) titleEl.textContent = "搜索：" + query;
@@ -293,8 +317,9 @@
 
     clearTimeout(previewTimer);
     playingPreviews.forEach(function (image, shot) { stopPreview(shot, image); });
+    var now = Date.now();
     entriesEl.innerHTML = entries.map(function (entry, index) {
-      return entryHTML(entry, index, filtering);
+      return entryHTML(entry, index, filtering, now);
     }).join("");
     if (pinnedTools && moduleId === "others") entriesEl.prepend(pinnedTools.content.cloneNode(true));
     scheduleUpdate();
