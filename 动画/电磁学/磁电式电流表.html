@@ -95,6 +95,8 @@ svg.ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;st
 .actions{gap:7px;margin-top:10px}
 .actions button{flex:1;min-height:30px;padding:5px 4px;border:1px solid var(--p-line);border-radius:6px;background:transparent;font-size:12px;font-weight:600}
 .actions button:hover,.actions button.active{border-color:var(--p-accent);background:var(--p-accent-soft);color:var(--p-accent)}
+.actions button[aria-pressed=true]{border-color:var(--p-accent);background:var(--p-accent-soft);color:var(--p-accent)}
+#hideMagnet{min-height:44px}
 /* 整行和分项文字都可点击。 */
 .row,.part{gap:10px;min-height:44px;font-size:15px;color:var(--p-ink);cursor:pointer}
 .row{justify-content:space-between;padding:0 4px}
@@ -123,9 +125,9 @@ svg.ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;st
 /* 分项勾选：挂在总开关下面，用一条竖线标出从属关系 */
 .parts{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;margin:0 0 6px 4px;padding-left:10px;border-left:2px solid var(--p-line)}
 .part{display:flex;align-items:center;padding:0 3px;white-space:nowrap}
-#teaching,.step-nav button{min-height:44px;padding:0 12px;border:1px solid var(--p-accent);background:transparent;color:var(--p-ink);font-size:15px;font-weight:650}
-#teaching{display:block;width:100%;margin:0 0 10px;background:var(--p-accent-soft)}
-#teaching:hover,#teaching[aria-pressed=true],.step-nav button:hover:not(:disabled){background:var(--p-accent);color:var(--p-accent-ink)}
+#teaching,#damping,.step-nav button{min-height:44px;padding:0 12px;border:1px solid var(--p-accent);background:transparent;color:var(--p-ink);font-size:15px;font-weight:650}
+#teaching,#damping{display:block;width:100%;margin:0 0 10px;background:var(--p-accent-soft)}
+#teaching:hover,#teaching[aria-pressed=true],#damping:hover,#damping[aria-pressed=true],.step-nav button:hover:not(:disabled){background:var(--p-accent);color:var(--p-accent-ink)}
 #fieldViews button{min-height:44px}
 .step-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;white-space:nowrap}
 #stepCount{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -137,13 +139,15 @@ svg.ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;st
 <div class="seal"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 150" role="img" aria-label="陈字印章"><title>陈字篆书风格印章</title><g fill="none" stroke="#a14235" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 8L130 6L132 142L8 144Z" stroke-width="4.2"/><path d="M13 14L124 13L125 137L14 138Z" stroke-width="1.3"/><g stroke-width="3.8"><path d="M23 127V26H54L23 52H54L23 78H54L23 105H51"/><path d="M93 24V128M69 26L93 48L117 25M70 126L93 105L117 126"/><ellipse cx="93" cy="77" rx="26" ry="28"/><path d="M67 77H119"/></g></g></svg></div><div class="cam" aria-label="相机控制"><button id="left" aria-label="向左旋转" title="向左旋转"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="right" aria-label="向右旋转" title="向右旋转"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><i></i><button id="minus" aria-label="缩小" title="缩小"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="plus" aria-label="放大" title="放大"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></svg></button><i></i><button id="home" aria-label="恢复视角" title="恢复视角"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/></svg></button></div><p id="notice" role="status"></p></div>
 <aside class="panel"><div class="panelhead"><h2>实验控制</h2><button id="full"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg><span>全屏</span></button></div>
 <button id="teaching" aria-pressed="false">课堂步进</button>
+ <button id="damping" aria-pressed="false">铝框阻尼分析</button>
 <nav class="step-nav" id="stepNav" aria-label="课堂步骤" hidden><button id="prevStep">上一步</button><span id="stepCount" aria-live="polite"></span><button id="nextStep">下一步</button></nav>
 <div class="seg" id="viewModes" role="group" aria-label="观察方式"><button id="spatial" aria-pressed="true">立体结构</button><button id="section" aria-pressed="false">俯视截面</button></div>
 <div class="seg" id="fieldViews" role="group" aria-label="磁场观察方式" hidden><button id="fieldSection" aria-pressed="true">沿轴看截面</button><button id="fieldSpatial" aria-pressed="false">完整三维磁场</button></div>
 <div class="values" id="readouts"><div><small>线圈电流 I</small><output id="amps"></output></div><div><small>偏转角 θ</small><output id="angle"></output></div></div>
 <section id="currentControls"><div class="current-head"><h3><label for="drive">调节电流</label></h3><button class="linkbtn" id="zero">归零</button></div><input id="drive" type="range" min="-1" max="1" step=".05" value=".60" aria-label="线圈电流，单位毫安"><div class="scale"><span>−1 mA</span><span>0</span><span>+1 mA</span></div><div class="actions"><button id="reverse">换向</button></div></section>
-<section id="layerControls"><h3>显示图层</h3><label class="row"><span><i class="swatch" style="background:var(--vector-b)"></i>辐向磁场 B</span><input id="field" type="checkbox" checked></label><label class="row"><span><i class="swatch" style="background:var(--vector-i)"></i>电流方向 I</span><input id="curr" type="checkbox" checked></label><label class="row"><span><i class="swatch" style="background:var(--vector-f)"></i>安培力 F</span><input id="force" type="checkbox" checked></label><label class="row"><span>线圈与表头组件</span><input id="assembly" type="checkbox" checked></label><div class="parts" role="group" aria-label="线框组件分项"><label class="part"><input type="checkbox" id="coil" checked>矩形线圈</label><label class="part"><input type="checkbox" id="needle" checked>指针</label><label class="part"><input type="checkbox" id="dial" checked>表盘</label><label class="part"><input type="checkbox" id="spring" checked>游丝</label></div><label class="row"><span><i class="swatch" style="background:#33cbb7"></i>线圈平面</span><input id="plane" type="checkbox" checked></label><label class="row"><span><i class="swatch" style="background:#778b8b"></i>透视磁极与铁芯</span><input id="see" type="checkbox"></label><label class="row"><span><i class="swatch" style="background:#61746c"></i>结构标注</span><input id="labels" type="checkbox" checked></label></section>
-<section aria-live="polite"><h3 id="guideTitle">观察气隙</h3><p class="explain" id="guide"></p><div id="balanceNote"><p class="eq">τ<sub>磁</sub> = NBIS</p><p class="balance">平衡时，游丝的回复力矩与磁力矩大小相等，偏转角与电流成正比。</p></div></section>
+<section id="layerControls"><h3>显示图层</h3><label class="row"><span><i class="swatch" style="background:var(--vector-b)"></i>辐向磁场 B</span><input id="field" type="checkbox" checked></label><label class="row"><span><i class="swatch" style="background:var(--vector-i)"></i>电流方向 I</span><input id="curr" type="checkbox" checked></label><label class="row"><span><i class="swatch" style="background:var(--vector-f)"></i>安培力 F</span><input id="force" type="checkbox" checked></label><label class="row"><span>线圈与表头组件</span><input id="assembly" type="checkbox" checked></label><div class="parts" role="group" aria-label="线框组件分项"><label class="part"><input type="checkbox" id="coil" checked>矩形线圈</label><label class="part"><input type="checkbox" id="frame" checked>铝框</label><label class="part"><input type="checkbox" id="needle" checked>指针</label><label class="part"><input type="checkbox" id="dial" checked>表盘</label><label class="part"><input type="checkbox" id="spring" checked>游丝</label></div><label class="row"><span><i class="swatch" style="background:#33cbb7"></i>线圈平面</span><input id="plane" type="checkbox" checked></label><label class="row"><span><i class="swatch" style="background:#778b8b"></i>透视磁极与铁芯</span><input id="see" type="checkbox"></label><div class="actions"><button id="hideMagnet" aria-pressed="false">隐藏磁铁</button></div><label class="row"><span><i class="swatch" style="background:#61746c"></i>结构标注</span><input id="labels" type="checkbox" checked></label></section>
+ <section id="dampingControls" hidden><h3>铝框阻尼分析</h3><label class="row"><span><i class="swatch" style="background:var(--vector-i)"></i>铝框感应电流 I</span><input id="frameCurr" type="checkbox"></label><label class="row"><span><i class="swatch" style="background:var(--vector-f)"></i>铝框安培力 F</span><input id="frameForce" type="checkbox"></label></section>
+<section aria-live="polite"><h3 id="guideTitle">观察气隙</h3><p class="explain" id="guide"></p><div id="balanceNote"><p class="eq">τ<sub>磁</sub> = NBIS</p><p class="balance">平衡时，游丝的回复力矩与磁力矩大小相等，偏转角与电流成正比。</p><p class="balance">铝框随线圈转动时切割磁感线产生涡流，涡流受到的安培力阻碍转动，使指针很快稳定。</p></div></section>
 </aside></main>
 <script>
 /**
@@ -310,7 +314,7 @@ woodImage.src = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAIBAQIB
 const $=id=>document.getElementById(id), canvas=$('view'), T=THREE, vec=(x,y,z)=>new T.Vector3(x,y,z);
 const PI=Math.PI, rad=x=>x*PI/180, up=vec(0,1,0), middle=1.34, radius=1.10, coreR=.70, inner=1.53, outer=1.99;
 const closestZoom=.70, defaultYaw=.08, defaultPitch=.42;
-const state={current:.60,theta:24,velocity:0,cut:false,blend:0,flow:0,yaw:defaultYaw,pitch:defaultPitch,zoom:closestZoom,step:-1};
+const state={current:.60,theta:24,velocity:0,cut:false,blend:0,flow:0,yaw:defaultYaw,pitch:defaultPitch,zoom:closestZoom,step:-1,damping:false};
 const signed=(number,digits)=> (Math.abs(number)<.5*10**-digits?'':number<0?'−':'+')+Math.abs(number).toFixed(digits);
 let renderer;
 try{renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false})}catch{$('notice').textContent='当前浏览器无法启动 WebGL，请用支持硬件加速的浏览器打开。';return}
@@ -355,10 +359,10 @@ function label(ctx,text,x,z,size,color,font='700',angle=0){
  ctx.save();ctx.translate(x,z);ctx.rotate(angle);ctx.font=font+' '+size+'px -apple-system,"PingFang SC",Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;ctx.fillText(text,0,0);ctx.restore()
 }
 // 屏幕上的轮廓使用 CSS 像素，深度来自矢量的三维起止点。
-const vectorStyle={"width":2,"widthB":1,"widthI":1,"widthF":1,"headLength":20,"headAngle":30,"opacity":1,"labels":true,"labelSize":20,"labelGap":12,"fieldHead":60,"forceScale":1,"threshold":20,"symbolSize":16};
+const vectorStyle={"width":2,"widthB":1,"widthI":1,"widthF":1,"widthV":1,"headLength":20,"headAngle":30,"opacity":1,"labels":true,"labelSize":20,"labelGap":12,"fieldHead":60,"forceScale":1,"threshold":20,"symbolSize":16};
 const vectorPalettes={
- day:{B:'#ad192c',I:'#00634f',F:'#103ec5'},
- night:{B:'#ff5357',I:'#00ffbf',F:'#829aff'}
+ day:{B:'#ad192c',I:'#00634f',F:'#103ec5',v:'#6b3fa0'},
+ night:{B:'#d06a66',I:'#00ffbf',F:'#829aff',v:'#c9a2f2'}
 };
 let vectorPalette=vectorPalettes.night;
 const vectors=[];
@@ -589,7 +593,7 @@ function projectArrows(w,h){
  layoutKey=currentLayout;
  prepareDepth();
  const {a,b,eye}=vectorScratch;
- const colors={B:rgba(vectorPalette.B),I:rgba(vectorPalette.I),F:rgba(vectorPalette.F)};
+ const colors={B:rgba(vectorPalette.B),I:rgba(vectorPalette.I),F:rgba(vectorPalette.F),v:rgba(vectorPalette.v)};
  const marks=[];
  const active=vectors.filter(vectorVisible),terminalTips=[];
  for(const v of active){
@@ -611,7 +615,7 @@ function projectArrows(w,h){
   a.project(camera);b.project(camera);
   if(a.z>1||a.z<-1||b.z>1||b.z<-1)continue;
   const x=(a.x+1)*w/2,y=(1-a.y)*h/2,dx=(b.x-a.x)*w/2,dy=(a.y-b.y)*h/2;
-  const size=Math.hypot(dx,dy),width=style.width*style['width'+v.key]/2;
+  const size=Math.hypot(dx,dy),width=style.width*(style['width'+v.key.toUpperCase()]||1)/2;
   const depth=t=>T.MathUtils.lerp(a.z,b.z,T.MathUtils.clamp(t,0,1));
   const label=style.labels&&v.axis.parent!==spatialB&&v.axis.parent!==sectionB;
   const mark={v,label,startX:x,startY:y,endX:x+dx,endY:y+dy};
@@ -664,12 +668,14 @@ for(const x of [-2.08,2.08])for(const z of [-1.94,1.94]){
 }
 // Pole shoes and the fixed support approach the core through the rear opening, outside the swept coil.
 sector(housing,0,PI,1.65,1.90,.425,.115,darkSteel,.025);
+const magnetParts=[];
 for(const [side,mat] of [[-1,red],[1,blue]]){
- const a=side<0?PI:0,span=rad(55);const p=group(body);
+ const a=side<0?PI:0,span=rad(55);const p=group(body),ps=group(sliced);
  sector(housing,a-span,a+span,1.62,1.90,.405,.42,darkSteel);
  sector(p,a-span,a+span,inner,outer,.83,1.00,mat,.024);
- sector(sliced,a-span,a+span,inner,outer,middle-.055,.10,mat,.012);
- for(const [parent,y] of [[p,1.861],[sliced,middle+.068]]) artwork(parent,.40,side*1.76,y,0,ctx=>label(ctx,side<0?'N':'S',0,0,.35,'#fff4df'));
+ sector(ps,a-span,a+span,inner,outer,middle-.055,.10,mat,.012);
+ for(const [parent,y] of [[p,1.861],[ps,middle+.068]]) artwork(parent,.40,side*1.76,y,0,ctx=>label(ctx,side<0?'N':'S',0,0,.35,'#fff4df'));
+ magnetParts.push(p,ps);
 }
 rod(housing,vec(0,.41,-1.24),vec(0,middle,-1.24),.09,darkSteel);
 rod(housing,vec(0,middle,-1.24),vec(0,middle,-.52),.09,darkSteel);
@@ -705,6 +711,33 @@ plane.add(outline);
 const sectionPlane=mesh(sectionRotor,new T.BoxGeometry(planeWidth,.009,.038),diagramInk(planeColor),0,middle+.079,0,false);
 for(const side of [-1,1]){
  cylinder(cutWinding,wireRadius,.05,copper,side*radius,middle+.07,0);
+}
+// 铝框：线圈绕在它上面。铝框随线圈转动时切割磁感线产生涡流，涡流受到的安培力阻碍转动，形成电磁阻尼。
+const frameOuter=radius-wireRadius-.006, frameBar=.05, frameDepth=.12, frameLow=low+wireRadius+.006, frameHigh=high-wireRadius-.006;
+const aluminum=material(0xeef2f6,.30,.30);
+const frameEdge=new T.LineBasicMaterial({color:0x2f3942});
+function framePart(parent,w,h,d,x,y,z){
+ const geo=new T.BoxGeometry(w,h,d),m=mesh(parent,geo,aluminum,x,y,z);
+ m.add(new T.LineSegments(new T.EdgesGeometry(geo),frameEdge));
+ return m
+}
+const frameGroup=group(model), alFrame=group(frameGroup), alFrameCut=group(frameGroup);
+for(const side of [-1,1]){
+ framePart(alFrame,frameBar,frameHigh-frameLow,frameDepth,side*(frameOuter-frameBar/2),(frameLow+frameHigh)/2,0);
+ framePart(alFrameCut,frameBar,.05,frameDepth,side*(frameOuter-frameBar/2),middle+.07,0);
+}
+for(const y of [frameLow+frameBar/2,frameHigh-frameBar/2])framePart(alFrame,(frameOuter-frameBar)*2,frameBar,frameDepth,0,y,0);
+alFrameCut.traverse(obj=>{obj.castShadow=false});
+// 铝框阻尼分析（静态）：铝框保持水平不动，两条竖边处的速度矢量固定，感应电流和安培力由开关控制。
+// 取转向为正：+x 竖边沿 +z 运动，-x 竖边沿 -z 运动；气隙中 B 沿 +x。
+// 感应电流沿 v×B（+x 竖边向上、-x 竖边向下），安培力沿 I×B，与 v 反向。
+const dampingGroup=group(model), velocities=group(dampingGroup), frameCurrents=group(dampingGroup), frameForces=group(dampingGroup), arrowsFI=[];
+for(const side of [-1,1]){
+ const at=vec(side*(frameOuter+.02),middle,0);
+ const v=group(velocities);v.position.copy(at);arrow(v,vec(0,0,0),vec(0,0,side),'v')(1.15);
+ // 电流箭头贴在竖边外侧，不与铝框重叠；俯视截面时改用很短的箭头，投影成 ⊙ / ⊗。
+ const i=group(frameCurrents);i.position.set(side*(frameOuter+.16),middle-side*.3,0);arrowsFI.push({g:i,side,setSize:arrow(i,vec(0,0,0),vec(0,side,0),'I')});
+ const f=group(frameForces);f.position.copy(at);arrow(f,vec(0,0,0),vec(0,0,-side),'F')(1.15);
 }
 for(const [a,b,r,m] of [[.397,.56,.048,bronze],[2.12,2.53,.044,bronze],[.41,.47,.12,darkSteel],[2.108,2.15,.13,darkSteel]])cylinder(spindle,r,b-a,m,0,(a+b)/2,0);
 cylinder(housing,.12,.10,steel,0,.45,0);
@@ -802,8 +835,8 @@ function callout(name){
  txt.style.paintOrder='stroke';txt.style.strokeWidth='3px';txt.style.strokeLinejoin='round';g.append(line,dot,txt);guides.append(g);
  return {g,line,dot,txt}
 }
-const coreTag=callout('软铁芯'),coilTag=callout('矩形线圈');
-const layers=['field','curr','force','assembly','coil','needle','dial','spring','plane','see','labels'];
+const coreTag=callout('软铁芯'),coilTag=callout('矩形线圈'),frameTag=callout('铝框');
+const layers=['field','curr','force','assembly','coil','frame','needle','dial','spring','plane','see','labels'];
 // X-ray affects only the obstructing parts, leaving the field, coil and pointer opaque.
 const xrayParts=[];
 body.traverse(obj=>{if(!obj.isMesh||![red,blue,steel,rim].includes(obj.material))return;
@@ -815,17 +848,20 @@ const coreTop=body.children.find(obj=>obj.isMesh&&obj.material.map&&Math.abs(obj
 let wasGhost;
 
 const on=id=>$(id).checked;
+let magnetHidden=false;
 const teaching=()=>state.step>=0;
 const coilShown=()=>teaching()?state.step>=1:on('assembly')&&on('coil');
+const frameShown=()=>teaching()?state.step>=1:on('assembly')&&on('frame');
 function updateModel(){
  modelVersion++;
  renderer.shadowMap.needsUpdate=true;
  const a=rad(state.theta),sgn=Math.sign(state.current),moving=sgn!==0;
  const section=state.blend>.76;
  stage.userData.setShadow(state.blend);
- const lesson=teaching(), step=state.step;
- sliced.visible=section;body.visible=!section;
+ const lesson=teaching(), step=state.step, damping=state.damping;
+ sliced.visible=section&&!damping;body.visible=!section&&!damping;
  housing.visible=spindle.visible=!lesson;
+ for(const part of magnetParts)part.visible=!magnetHidden;
  const tilt=(1-state.blend)*PI/2;
  model.rotation.x=tilt;
  // Keep the base above the bench while the axial section opens into plan view.
@@ -833,11 +869,15 @@ function updateModel(){
  const assembly=lesson?step>=1:on('assembly'), showCoil=coilShown();
  rotor.visible=sectionRotor.visible=assembly;
  winding.visible=cutWinding.visible=showCoil;
+ alFrame.visible=damping||(frameShown()&&!section);
+ alFrameCut.visible=!damping&&frameShown()&&section;
  needle.visible=!lesson&&assembly&&on('needle');dial.visible=!lesson&&assembly&&on('dial');
  springMount.visible=!lesson&&assembly&&on('spring');
  for(const id of ['curr','force','plane'])$(id).disabled=!showCoil;
  for(const {g} of arrowsF)g.position.y=middle+(lesson?-.24:section?.09:.13);
  rotor.rotation.y=sectionRotor.rotation.y=forces.rotation.y=localB.rotation.y=endB.rotation.y=-a;
+ // 铝框阻尼分析时铝框保持水平不动。
+ frameGroup.rotation.y=dampingGroup.rotation.y=damping?0:-a;
  fields.visible=lesson||on('field');
  spatialB.visible=!section&&(!lesson||step===0);
  sectionB.visible=section&&(!lesson||step===0);
@@ -847,6 +887,15 @@ function updateModel(){
  plane.visible=sectionPlane.visible=showCoil&&(lesson||on('plane'));
  current3D.visible=currentCut.visible=showCoil&&moving&&(lesson?step>=3:on('curr'));
  for(const bead of beads)bead.visible=!lesson;
+ dampingGroup.visible=damping;
+ velocities.visible=true;
+ frameCurrents.visible=on('frameCurr');
+ frameForces.visible=on('frameForce');
+ for(const g of [velocities,frameCurrents,frameForces])g.position.y=section?.11:0;
+ // 俯视截面时两条电流箭头取同一高度，透视下才不会缩进铝框竖边里被挡住。
+ for(const {g,side,setSize} of arrowsFI){g.position.y=middle+(section?.3:-side*.3);setSize(section?.13:.95)}
+ // 阻尼分析只留磁感线和铝框：感应电流、安培力、线圈平面等一律隐藏。
+ if(damping){forces.visible=current3D.visible=currentCut.visible=false;plane.visible=sectionPlane.visible=false;fields.visible=true;spatialB.visible=!section;sectionB.visible=section}
  for(const wire of sideWires)wire.material=lesson&&step>=2?(step<5?brightWire:dimWire):copper;
  for(const wire of endWires)wire.material=lesson&&step>=2?(step===5?brightWire:dimWire):copper;
  for(const {g,direction} of endCurrents){g.visible=lesson&&step===5;g.rotation.y=sgn*direction<0?PI:0}
@@ -863,7 +912,7 @@ function updateModel(){
 }
 let available,frame=0,lastTime=0,lastRender=0,drawRequested=false;
 function annotation(tag,point,dir,dy,name){
- if(teaching()||!on('labels')||(tag===coilTag&&!coilShown())){tag.g.style.display='none';return}
+ if(teaching()||!on('labels')||(state.damping&&tag!==frameTag)||(tag===coilTag&&!coilShown())||(tag===frameTag&&!frameShown()&&!state.damping)){tag.g.style.display='none';return}
  const w=canvas.clientWidth,h=canvas.clientHeight,q=point.clone().project(camera);
  const x=(q.x+1)*w/2,y=(1-q.y)*h/2;
  const short=w<640,d=short?16:36;
@@ -896,6 +945,8 @@ function render(){
  const core=model.localToWorld(vec(-.24,sliced.visible?middle+.06:1.995,.23));
  annotation(coilTag,edge,edge.clone().project(camera).x>core.clone().project(camera).x?1:-1,edge.y<core.y?52:-52,sliced.visible?'有效边':'矩形线圈');
  annotation(coreTag,core,edge.clone().project(camera).x>core.clone().project(camera).x?-1:1,state.cut?65:42,'软铁芯');
+ const frameEdge=q.localToWorld(vec(-(frameOuter-frameBar/2),sliced.visible?middle+.07:1.72,0));
+ annotation(frameTag,frameEdge,frameEdge.clone().project(camera).x>core.clone().project(camera).x?1:-1,52,'铝框');
 }
 function changed(){updateModel();render()}
 function loop(now){
@@ -953,6 +1004,12 @@ const lessonSteps=[
  ['前后两边与磁场平行','对比前后两边旁的红色 B 和青绿色 I。两条边上的电流各自与磁场同向或反向，安培力都为零。']
 ];
 function guide(){
+ if(state.damping){
+  $('subtitle').textContent='铝框在辐向磁场中运动';
+  $('guideTitle').textContent='铝框阻尼分析';
+  $('guide').textContent='铝框水平不动。紫色箭头 v 是它切割磁感线的速度，红色箭头 B 是所在处的磁场。打开面板里的开关，先判断铝框中感应电流的方向，再判断安培力方向，看它与 v 的关系。';
+  return
+ }
  if(teaching()){
   const [title,detail]=lessonSteps[state.step];
   $('subtitle').textContent=title;
@@ -978,6 +1035,7 @@ function showStep(step){
  const previousStep=state.step, wasTeaching=teaching();
  state.step=step;
  const lesson=teaching();
+ if(lesson&&state.damping)setDamping(false);
  if(lesson&&!wasTeaching){
   freeView={cut:state.cut,yaw:state.yaw,pitch:state.pitch,zoom:state.zoom};
   lessonSection=true;
@@ -1024,7 +1082,24 @@ $('fieldSpatial').onclick=()=>{lessonSection=false;mode(false)};
 $('fieldSection').onclick=()=>{lessonSection=true;mode(true)};
 $('drive').oninput=e=>setCurrent(e.target.value);
 $('zero').onclick=()=>setCurrent(0);$('reverse').onclick=()=>setCurrent(-state.current);
-const partIds=['coil','needle','dial','spring'];
+function setDamping(on){
+ state.damping=on;
+ $('damping').setAttribute('aria-pressed',on);
+ $('damping').textContent=on?'退出铝框阻尼分析':'铝框阻尼分析';
+ $('layerControls').hidden=teaching()||on;
+ $('dampingControls').hidden=!on;
+ $('readouts').hidden=$('currentControls').hidden=on||(teaching()&&state.step<1);
+ guide();changed();animate();
+}
+$('damping').onclick=()=>setDamping(!state.damping);
+for(const id of ['frameCurr','frameForce'])$(id).onchange=()=>{changed();animate()};
+$('hideMagnet').onclick=()=>{
+ magnetHidden=!magnetHidden;
+ $('hideMagnet').setAttribute('aria-pressed',magnetHidden);
+ $('hideMagnet').textContent=magnetHidden?'显示磁铁':'隐藏磁铁';
+ changed();animate()
+};
+const partIds=['coil','frame','needle','dial','spring'];
 let savedParts=partIds.slice();
 for(const id of layers)$(id).onchange=()=>{
  const master=$('assembly');

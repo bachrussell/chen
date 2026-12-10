@@ -196,22 +196,10 @@
       "image": "assets/thumbnails/566cf99046702f6fbce7263f.webp",
       "loopDigest": "59c1d4a599ad2d9e3172a3ac9cb486a7b50154b2792ca81519ce84b57013507f"
     },
-    "electromagnetism/交流发电机如何产生正弦交流电.html": {
-      "sha256": "53f5ede0e818176034a1360b4f88695a64e7d4ac03b8e6afbdbc94b256213f7a",
-      "image": "assets/thumbnails/53f5ede0e818176034a1360b.webp",
-      "loopDigest": "96eb0fafdceac748d2ddd618863c562dd75c62b962fcf2ad3cb18423bf2186d2",
-      "loop": "assets/thumbnails/96eb0fafdceac748d2ddd618-loop.webp"
-    },
     "electromagnetism/半偏法.html": {
       "sha256": "89b3ebe8eb9874f017200f18dbd705e72fe3c293dbaa973f0cd50951115cfbce",
       "image": "assets/thumbnails/89b3ebe8eb9874f017200f18.webp",
       "loopDigest": "3a5ae3674cb7718f2e27cf689877e717dce7595ecfa3aabd4efd69a6b01cd2b4"
-    },
-    "electromagnetism/回旋加速器的加速过程与回旋周期.html": {
-      "sha256": "490006d7c23256539ff628c70739adcaec03475ea6e6a4808220b6352c369124",
-      "image": "assets/thumbnails/490006d7c23256539ff628c7.webp",
-      "loopDigest": "1e59cd3a32a034a6216cbd855ab340e01293e4cffb082ce48cb1f5488b2d441d",
-      "loop": "assets/thumbnails/1e59cd3a32a034a6216cbd85-loop.webp"
     },
     "electromagnetism/地球磁场的三维磁感线.html": {
       "sha256": "3d8b088f4557ef035cc5f9572098fe1802e6b18915f8f3fc955a00c12ef97dfa",
@@ -225,12 +213,6 @@
       "loopDigest": "42b1ffed9dc08888958f7e23746f3c83e5f25b2e5eb1ef7d3dd4719def6fde69",
       "loop": "assets/thumbnails/42b1ffed9dc08888958f7e23-loop.webp"
     },
-    "electromagnetism/多点电荷的电场线与等势面模拟器.html": {
-      "sha256": "64e486dd9fc5d57f83f0ffa10bc093642a243e8cbb6f73ee8b5c91e5d826a5eb",
-      "image": "assets/thumbnails/64e486dd9fc5d57f83f0ffa1.webp",
-      "loopDigest": "9c73a8e126557c81fb6d57cc965ed3cf857df131ed3923e2490a5ea56a78c1ef",
-      "loop": "assets/thumbnails/9c73a8e126557c81fb6d57cc-loop.webp"
-    },
     "electromagnetism/多用电表.html": {
       "sha256": "407a6bcdc346ff182f4b16c9f306d050cb3f33ac8ed0acc47fef0fe97bc0c8f0",
       "image": "assets/thumbnails/407a6bcdc346ff182f4b16c9.webp",
@@ -241,27 +223,21 @@
       "image": "assets/thumbnails/6e4b773e242e09b2484dceec.webp",
       "loopDigest": "42906cc594ca03280b7132c59bef1531e3ec5c878985eab2e13a488bc92503a3"
     },
-    "electromagnetism/开关通断与电路电势的三维变化.html": {
-      "sha256": "62e2f9ea77961d0a361329c485d64c19d10cb62a94b23402e067462b65a1999c",
-      "image": "assets/thumbnails/62e2f9ea77961d0a361329c4.webp",
-      "loopDigest": "444503b7f57f14dcc0003ab3a9f623882b89a0feb154ffd1c4aaafcbb9c83f4f",
-      "loop": "assets/thumbnails/444503b7f57f14dcc0003ab3-loop.webp"
-    },
     "electromagnetism/枕形金属导体从静电感应到静电平衡.html": {
       "sha256": "0e4ac26ea783527317effadc964433b56385404e27f5ade9f9cd97585c3200e4",
       "image": "assets/thumbnails/0e4ac26ea783527317effadc.webp",
       "loopDigest": "7ede290ac7f5d6cd325ae994e676c0a2e7b1cf6150117b40a1c93204290fa1af",
       "loop": "assets/thumbnails/7ede290ac7f5d6cd325ae994-loop.webp"
     },
-    "electromagnetism/楞次定律交互实验.html": {
-      "sha256": "5d1403c310878c167e5d38dcc6429431bef7f03ad11aed7a8f9a15ada5170a6c",
-      "image": "assets/thumbnails/5d1403c310878c167e5d38dc.webp",
-      "loopDigest": "ef38b25631e1365f24bd48eccc33d1b24544b3332f2201b3bb80eb900e99ad8a"
-    },
     "electromagnetism/洛伦兹力演示仪.html": {
       "sha256": "1bd9046a57eac7a0c46751a177771599ad17df6913e1287589575a5f3bc4e77e",
       "image": "assets/thumbnails/1bd9046a57eac7a0c46751a1.webp",
       "loopDigest": "43c3a61713484a66c9ce1e85dece418c9d6e218d7dde89bd2f474c58a1d645b2"
+    },
+    "electromagnetism/洛伦兹力演示仪_三渲二.html": {
+      "sha256": "795331c7cc6b5d188d4b4b2272293f3ed93971f2d67a2a62dca0cf9ef09a9812",
+      "image": "assets/thumbnails/795331c7cc6b5d188d4b4b22.webp",
+      "loopDigest": "de1d8f13d9ca9d383a6e61176e39a8f6f62a2ece07cc9185bbb401c692ae32bc"
     },
     "electromagnetism/测量电源电动势与内阻.html": {
       "sha256": "bba7baa4da54ea45fd4cc3b6912f15755a7058b2c78c7b7fbd0b2823482b202c",
@@ -281,12 +257,6 @@
       "loopDigest": "940861c0bedfc652ca2d43b8ce38dce47ca240ea1e1131f7f6d1c16c878c9166",
       "loop": "assets/thumbnails/940861c0bedfc652ca2d43b8-loop.webp"
     },
-    "electromagnetism/电容器充放电与通断电自感.html": {
-      "sha256": "2228a14b72509d56b0955dea6c86e2c25ae91dc75d7c87986ddd34f000d23749",
-      "image": "assets/thumbnails/2228a14b72509d56b0955dea.webp",
-      "loopDigest": "07849ecd0c1d167a1559283668f80bc0c1dfbf8eca89fdaefeb0f4f84717b665",
-      "loop": "assets/thumbnails/07849ecd0c1d167a15592836-loop.webp"
-    },
     "electromagnetism/电桥法测电阻.html": {
       "sha256": "702390c1176df0f7dc8a089963bfd84a24a7dd20072c3575b804464b2a86b08f",
       "image": "assets/thumbnails/702390c1176df0f7dc8a0899.webp",
@@ -298,6 +268,21 @@
       "image": "assets/thumbnails/74c0673b3eca707b6234867c.webp",
       "loopDigest": "58fe335ecd53dd9e562e546f48ee73ec9152648b75171194370d8dfe22b80cd6",
       "loop": "assets/thumbnails/58fe335ecd53dd9e562e546f-loop.webp"
+    },
+    "electromagnetism/电磁感应：多匝线圈.html": {
+      "sha256": "3d268af4b378a6a518af60cdcc714fc98460c003cd512248c060bed300e60296",
+      "image": "assets/thumbnails/3d268af4b378a6a518af60cd.webp",
+      "loopDigest": "205b397b31867efb56ab1e7c75d3fa16e6688f9df902d4b61da513b80a7ed48a"
+    },
+    "electromagnetism/电磁感应：感应电流的产生（三维）.html": {
+      "sha256": "d290886bb5f28082c90bba7790875ee85cfc2273e1e5fa551306afe752fdda4c",
+      "image": "assets/thumbnails/d290886bb5f28082c90bba77.webp",
+      "loopDigest": "f13fcdbecdbad56dcfc4f113731620062d8534b19f2ae673498a6c9e8f0a18b3"
+    },
+    "electromagnetism/电磁感应：探究感应电流产生（二维）.html": {
+      "sha256": "a03962e9bcfbc4369d281a711b6ea0daafa0bbc11ba2c3116d9df62f4f0fadd7",
+      "image": "assets/thumbnails/a03962e9bcfbc4369d281a71.webp",
+      "loopDigest": "f458eaae413954d6608d6aabc6584f1281da3dd5ca963d065d35e141d323fc9f"
     },
     "electromagnetism/电表改装.html": {
       "sha256": "b6f4c221471ada7f9315b7536da7f99eb48900d8fb254e124cc4e1d09c4a0754",
@@ -323,9 +308,20 @@
       "loopDigest": "a006b94ca36d555b432856e6486721da486b7af4dde81c22495a051b4529078d"
     },
     "electromagnetism/磁电式电流表.html": {
-      "sha256": "ebb2d2ef4eb16cdac10f8439e0cdbb316a8da533da98adbb782a9540a55694e5",
-      "image": "assets/thumbnails/ebb2d2ef4eb16cdac10f8439.webp",
-      "loopDigest": "32c0bf02a1deda96a3564c1d2e8cdb233fce0160f26532e59287b932ece10e84"
+      "sha256": "f58d0dca4114d2d14d119d02da6066d4d4cd6cee01fe466cf434532ae76ea1a3",
+      "image": "assets/thumbnails/f58d0dca4114d2d14d119d02.webp",
+      "loopDigest": "8615d52591624f7750efdd164be3eea6ba3965810d6d947d3eb067b14a5131ab"
+    },
+    "electromagnetism/磁电式电流表（三渲二风格）.html": {
+      "sha256": "deabc21175333e48a974a4daf4cdf2b19274483afbdaa4e77434ea5014b22b2b",
+      "image": "assets/thumbnails/deabc21175333e48a974a4da.webp",
+      "loopDigest": "3a81828935b461b87d041988b87bea353368c70aeb5eb416c64c9144c83ffafa"
+    },
+    "electromagnetism/磁通量.html": {
+      "sha256": "b0651f3b1128dc6f83e36b1becad3e3835a791280f697512a4ef233fc0929531",
+      "image": "assets/thumbnails/b0651f3b1128dc6f83e36b1b.webp",
+      "loopDigest": "94e94341bd9fd3558d4e97c4379ca5ddce4631a7e47c9a0f8581e9ad450388b0",
+      "loop": "assets/thumbnails/94e94341bd9fd3558d4e97c4-loop.webp"
     },
     "electromagnetism/示波器.html": {
       "sha256": "e9fc06c7c51b54db57c435c93c64dd632b69a49ad1810d3652beb08e24c37fc0",
@@ -391,36 +387,38 @@
       "loopDigest": "13a8628a1bd45bbbde127b3abdd3b61b2c11ece7162892fd0e5ef44435394fe1",
       "loop": "assets/thumbnails/13a8628a1bd45bbbde127b3a-loop.webp"
     },
-    "electromagnetism/电磁感应：多匝线圈.html": {
-      "sha256": "3d268af4b378a6a518af60cdcc714fc98460c003cd512248c060bed300e60296",
-      "image": "assets/thumbnails/3d268af4b378a6a518af60cd.webp",
-      "loopDigest": "205b397b31867efb56ab1e7c75d3fa16e6688f9df902d4b61da513b80a7ed48a"
+    "electromagnetism/回旋加速器.html": {
+      "sha256": "490006d7c23256539ff628c70739adcaec03475ea6e6a4808220b6352c369124",
+      "image": "assets/thumbnails/490006d7c23256539ff628c7.webp",
+      "loopDigest": "1e59cd3a32a034a6216cbd855ab340e01293e4cffb082ce48cb1f5488b2d441d",
+      "loop": "assets/thumbnails/1e59cd3a32a034a6216cbd85-loop.webp"
     },
-    "electromagnetism/洛伦兹力演示仪_三渲二.html": {
-      "sha256": "795331c7cc6b5d188d4b4b2272293f3ed93971f2d67a2a62dca0cf9ef09a9812",
-      "image": "assets/thumbnails/795331c7cc6b5d188d4b4b22.webp",
-      "loopDigest": "de1d8f13d9ca9d383a6e61176e39a8f6f62a2ece07cc9185bbb401c692ae32bc"
+    "electromagnetism/交流发电机.html": {
+      "sha256": "53f5ede0e818176034a1360b4f88695a64e7d4ac03b8e6afbdbc94b256213f7a",
+      "image": "assets/thumbnails/53f5ede0e818176034a1360b.webp",
+      "loopDigest": "96eb0fafdceac748d2ddd618863c562dd75c62b962fcf2ad3cb18423bf2186d2",
+      "loop": "assets/thumbnails/96eb0fafdceac748d2ddd618-loop.webp"
     },
-    "electromagnetism/电磁感应：感应电流的产生（三维）.html": {
-      "sha256": "d290886bb5f28082c90bba7790875ee85cfc2273e1e5fa551306afe752fdda4c",
-      "image": "assets/thumbnails/d290886bb5f28082c90bba77.webp",
-      "loopDigest": "f13fcdbecdbad56dcfc4f113731620062d8534b19f2ae673498a6c9e8f0a18b3"
+    "electromagnetism/电场线与等势面.html": {
+      "sha256": "64e486dd9fc5d57f83f0ffa10bc093642a243e8cbb6f73ee8b5c91e5d826a5eb",
+      "image": "assets/thumbnails/64e486dd9fc5d57f83f0ffa1.webp",
+      "loopDigest": "9c73a8e126557c81fb6d57cc965ed3cf857df131ed3923e2490a5ea56a78c1ef"
     },
-    "electromagnetism/电磁感应：探究感应电流产生（二维）.html": {
-      "sha256": "00a8db9a016bbbb5b4b9b2075c24771f9cd4fb497aac20305aa6d1e386476aca",
-      "image": "assets/thumbnails/00a8db9a016bbbb5b4b9b207.webp",
-      "loopDigest": "f8b8b50b01c9e3518aad0953f2c8c45f3751f281b0bebabff9cf169d224b3362"
+    "electromagnetism/电容器充放电.html": {
+      "sha256": "2228a14b72509d56b0955dea6c86e2c25ae91dc75d7c87986ddd34f000d23749",
+      "image": "assets/thumbnails/2228a14b72509d56b0955dea.webp",
+      "loopDigest": "07849ecd0c1d167a1559283668f80bc0c1dfbf8eca89fdaefeb0f4f84717b665"
     },
-    "electromagnetism/磁通量.html": {
-      "sha256": "b0651f3b1128dc6f83e36b1becad3e3835a791280f697512a4ef233fc0929531",
-      "image": "assets/thumbnails/b0651f3b1128dc6f83e36b1b.webp",
-      "loopDigest": "94e94341bd9fd3558d4e97c4379ca5ddce4631a7e47c9a0f8581e9ad450388b0",
-      "loop": "assets/thumbnails/94e94341bd9fd3558d4e97c4-loop.webp"
+    "electromagnetism/电路电势三维图.html": {
+      "sha256": "62e2f9ea77961d0a361329c485d64c19d10cb62a94b23402e067462b65a1999c",
+      "image": "assets/thumbnails/62e2f9ea77961d0a361329c4.webp",
+      "loopDigest": "444503b7f57f14dcc0003ab3a9f623882b89a0feb154ffd1c4aaafcbb9c83f4f",
+      "loop": "assets/thumbnails/444503b7f57f14dcc0003ab3-loop.webp"
     },
-    "electromagnetism/磁电式电流表（三渲二风格）.html": {
-      "sha256": "deabc21175333e48a974a4daf4cdf2b19274483afbdaa4e77434ea5014b22b2b",
-      "image": "assets/thumbnails/deabc21175333e48a974a4da.webp",
-      "loopDigest": "3a81828935b461b87d041988b87bea353368c70aeb5eb416c64c9144c83ffafa"
+    "electromagnetism/自感现象.html": {
+      "sha256": "aeed06c4051b66b790dbe53ab22c1e0c21336451b2ca61023a7e04264333a71d",
+      "image": "assets/thumbnails/aeed06c4051b66b790dbe53a.webp",
+      "loopDigest": "0dabb86f3372f8b391fe13b09ef3be6bb18d19a7227027fcb36c7e05c1715944"
     }
   },
   "errors": {
