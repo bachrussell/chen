@@ -219,6 +219,12 @@
       "loopDigest": "1e59cd3a32a034a6216cbd855ab340e01293e4cffb082ce48cb1f5488b2d441d",
       "loop": "assets/thumbnails/1e59cd3a32a034a6216cbd85-loop.webp"
     },
+    "electromagnetism/圆盘发电机.html": {
+      "sha256": "8ae5e836354e6ee27e3bd7e2bf98c901e9d5f7b9d58b65250130c41e7c0ada4a",
+      "image": "assets/thumbnails/8ae5e836354e6ee27e3bd7e2.webp",
+      "loopDigest": "deae6d8ea89db9ff62b1bcd815d9ee42cccfaa64e9e2dfd319e1c166a81a1f11",
+      "loop": "assets/thumbnails/deae6d8ea89db9ff62b1bcd8-loop.webp"
+    },
     "electromagnetism/地球磁场的三维磁感线.html": {
       "sha256": "3d8b088f4557ef035cc5f9572098fe1802e6b18915f8f3fc955a00c12ef97dfa",
       "image": "assets/thumbnails/3d8b088f4557ef035cc5f957.webp",
@@ -425,6 +431,12 @@
       "image": "assets/thumbnails/a7e2e4c201fca0f1be5b5a40.webp",
       "loopDigest": "13a8628a1bd45bbbde127b3abdd3b61b2c11ece7162892fd0e5ef44435394fe1",
       "loop": "assets/thumbnails/13a8628a1bd45bbbde127b3a-loop.webp"
+    },
+    "electromagnetism/习题：折形线框在匀强磁场中的转动.html": {
+      "sha256": "adface94986049e24813ad434cec3591d4284f28924ef4bf317c8a277b08ff21",
+      "image": "assets/thumbnails/adface94986049e24813ad43.webp",
+      "loopDigest": "190e137fc644b46f16f6c44aaff9514170271ce7cd99519106794c238ded0790",
+      "loop": "assets/thumbnails/190e137fc644b46f16f6c44a-loop.webp"
     }
   },
   "errors": {

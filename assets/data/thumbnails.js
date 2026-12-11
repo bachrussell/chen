@@ -34,8 +34,10 @@ window.__THUMBNAILS__ = {
   "electromagnetism/专题：旋转圆问题.html": "assets/thumbnails/59621fc384d8166704f299af.webp",
   "electromagnetism/习题：立方体匀强电场中的粒子轨迹.html": "assets/thumbnails/566cf99046702f6fbce7263f.webp",
   "electromagnetism/交流发电机.html": "assets/thumbnails/53f5ede0e818176034a1360b.webp",
+  "electromagnetism/交流发电机·教材简笔.html": "assets/thumbnails/85f5e8730ff3e9aa274c8967.webp",
   "electromagnetism/半偏法.html": "assets/thumbnails/89b3ebe8eb9874f017200f18.webp",
   "electromagnetism/回旋加速器.html": "assets/thumbnails/490006d7c23256539ff628c7.webp",
+  "electromagnetism/圆盘发电机.html": "assets/thumbnails/8ae5e836354e6ee27e3bd7e2.webp",
   "electromagnetism/地球磁场的三维磁感线.html": "assets/thumbnails/3d8b088f4557ef035cc5f957.webp",
   "electromagnetism/均匀带电圆环轴线上的场强叠加.html": "assets/thumbnails/410d513ac281c7deafe2da71.webp",
   "electromagnetism/多用电表.html": "assets/thumbnails/407a6bcdc346ff182f4b16c9.webp",
@@ -73,7 +75,7 @@ window.__THUMBNAILS__ = {
   "modern/α、β、γ 射线的电离与穿透能力.html": "assets/thumbnails/78f8ef98573bfbcde67592b3.webp",
   "modern/光电效应实验：截止频率与遏止电压.html": "assets/thumbnails/dd054ab1ec9f760a5db6424f.webp",
   "modern/用抱团取暖类比理解核结合能.html": "assets/thumbnails/a7e2e4c201fca0f1be5b5a40.webp",
-  "electromagnetism/交流发电机·教材简笔.html": "assets/thumbnails/85f5e8730ff3e9aa274c8967.webp"
+  "electromagnetism/习题：折形线框在匀强磁场中的转动.html": "assets/thumbnails/adface94986049e24813ad43.webp"
 };
 window.__PREVIEW_LOOPS__ = {
   "mechanics/二维力学实验室：场景搭建与受力分析.html": "assets/thumbnails/17b0f451e84c6642a35ca524-loop.webp",
@@ -107,7 +109,9 @@ window.__PREVIEW_LOOPS__ = {
   "mechanics/赤道物体、卫星与太空电梯的运动比较.html": "assets/thumbnails/1ef1ee557558742d0eaa3457-loop.webp",
   "mechanics/追及与相遇的运动图像分析.html": "assets/thumbnails/2a7f5dde62c43aebe63e3f9e-loop.webp",
   "electromagnetism/交流发电机.html": "assets/thumbnails/96eb0fafdceac748d2ddd618-loop.webp",
+  "electromagnetism/交流发电机·教材简笔.html": "assets/thumbnails/2eb1a45b888561151069fe2a-loop.webp",
   "electromagnetism/回旋加速器.html": "assets/thumbnails/1e59cd3a32a034a6216cbd85-loop.webp",
+  "electromagnetism/圆盘发电机.html": "assets/thumbnails/deae6d8ea89db9ff62b1bcd8-loop.webp",
   "electromagnetism/地球磁场的三维磁感线.html": "assets/thumbnails/d5ca9ca342fd5f3728e90e6a-loop.webp",
   "electromagnetism/均匀带电圆环轴线上的场强叠加.html": "assets/thumbnails/42b1ffed9dc08888958f7e23-loop.webp",
   "electromagnetism/枕形金属导体从静电感应到静电平衡.html": "assets/thumbnails/7ede290ac7f5d6cd325ae994-loop.webp",
@@ -130,5 +134,5 @@ window.__PREVIEW_LOOPS__ = {
   "modern/α、β、γ 射线的电离与穿透能力.html": "assets/thumbnails/5a6f8d7cd4ab2cae67f32653-loop.webp",
   "modern/光电效应实验：截止频率与遏止电压.html": "assets/thumbnails/9877d294be1f94d37b75878e-loop.webp",
   "modern/用抱团取暖类比理解核结合能.html": "assets/thumbnails/13a8628a1bd45bbbde127b3a-loop.webp",
-  "electromagnetism/交流发电机·教材简笔.html": "assets/thumbnails/2eb1a45b888561151069fe2a-loop.webp"
+  "electromagnetism/习题：折形线框在匀强磁场中的转动.html": "assets/thumbnails/190e137fc644b46f16f6c44a-loop.webp"
 };

@@ -2,11 +2,13 @@
 window.__ANIMATION_UPDATES__ = {
   "electromagnetism/【带电粒子在电场与磁场中的运动】更新.html": "2026-12-07T06:01:49+00:00",
   "electromagnetism/专题：旋转圆问题.html": "2026-12-05T04:00:25+00:00",
+  "electromagnetism/习题：折形线框在匀强磁场中的转动.html": "2026-12-11T02:43:24+00:00",
   "electromagnetism/习题：立方体匀强电场中的粒子轨迹.html": "2026-11-19T06:38:06+00:00",
   "electromagnetism/交流发电机.html": "2026-12-01T16:01:29+00:00",
   "electromagnetism/交流发电机·教材简笔.html": "2026-12-10T16:39:03+00:00",
   "electromagnetism/半偏法.html": "2026-11-26T07:02:23+00:00",
   "electromagnetism/回旋加速器.html": "2026-07-01T01:01:32+00:00",
+  "electromagnetism/圆盘发电机.html": "2026-12-11T02:07:12+00:00",
   "electromagnetism/地球磁场的三维磁感线.html": "2026-12-03T06:50:19+00:00",
   "electromagnetism/均匀带电圆环轴线上的场强叠加.html": "2026-11-06T04:31:54+00:00",
   "electromagnetism/多用电表.html": "2026-11-26T12:34:25+00:00",
