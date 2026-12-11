@@ -4,6 +4,7 @@ window.__ANIMATION_UPDATES__ = {
   "electromagnetism/专题：旋转圆问题.html": "2026-12-05T04:00:25+00:00",
   "electromagnetism/习题：立方体匀强电场中的粒子轨迹.html": "2026-11-19T06:38:06+00:00",
   "electromagnetism/交流发电机.html": "2026-12-01T16:01:29+00:00",
+  "electromagnetism/交流发电机·教材简笔.html": "2026-12-10T16:39:03+00:00",
   "electromagnetism/半偏法.html": "2026-11-26T07:02:23+00:00",
   "electromagnetism/回旋加速器.html": "2026-07-01T01:01:32+00:00",
   "electromagnetism/地球磁场的三维磁感线.html": "2026-12-03T06:50:19+00:00",

@@ -196,10 +196,28 @@
       "image": "assets/thumbnails/566cf99046702f6fbce7263f.webp",
       "loopDigest": "59c1d4a599ad2d9e3172a3ac9cb486a7b50154b2792ca81519ce84b57013507f"
     },
+    "electromagnetism/交流发电机.html": {
+      "sha256": "53f5ede0e818176034a1360b4f88695a64e7d4ac03b8e6afbdbc94b256213f7a",
+      "image": "assets/thumbnails/53f5ede0e818176034a1360b.webp",
+      "loopDigest": "96eb0fafdceac748d2ddd618863c562dd75c62b962fcf2ad3cb18423bf2186d2",
+      "loop": "assets/thumbnails/96eb0fafdceac748d2ddd618-loop.webp"
+    },
+    "electromagnetism/交流发电机·教材简笔.html": {
+      "sha256": "85f5e8730ff3e9aa274c89672dc43b424c5cf438ac49e130fdc3f3d49b97fc9a",
+      "image": "assets/thumbnails/85f5e8730ff3e9aa274c8967.webp",
+      "loopDigest": "2eb1a45b888561151069fe2a9d0de6fca37b7b3e9a553b5ea69c72f1b8945fe4",
+      "loop": "assets/thumbnails/2eb1a45b888561151069fe2a-loop.webp"
+    },
     "electromagnetism/半偏法.html": {
       "sha256": "89b3ebe8eb9874f017200f18dbd705e72fe3c293dbaa973f0cd50951115cfbce",
       "image": "assets/thumbnails/89b3ebe8eb9874f017200f18.webp",
       "loopDigest": "3a5ae3674cb7718f2e27cf689877e717dce7595ecfa3aabd4efd69a6b01cd2b4"
+    },
+    "electromagnetism/回旋加速器.html": {
+      "sha256": "490006d7c23256539ff628c70739adcaec03475ea6e6a4808220b6352c369124",
+      "image": "assets/thumbnails/490006d7c23256539ff628c7.webp",
+      "loopDigest": "1e59cd3a32a034a6216cbd855ab340e01293e4cffb082ce48cb1f5488b2d441d",
+      "loop": "assets/thumbnails/1e59cd3a32a034a6216cbd85-loop.webp"
     },
     "electromagnetism/地球磁场的三维磁感线.html": {
       "sha256": "3d8b088f4557ef035cc5f9572098fe1802e6b18915f8f3fc955a00c12ef97dfa",
@@ -257,6 +275,16 @@
       "loopDigest": "940861c0bedfc652ca2d43b8ce38dce47ca240ea1e1131f7f6d1c16c878c9166",
       "loop": "assets/thumbnails/940861c0bedfc652ca2d43b8-loop.webp"
     },
+    "electromagnetism/电场线与等势面.html": {
+      "sha256": "64e486dd9fc5d57f83f0ffa10bc093642a243e8cbb6f73ee8b5c91e5d826a5eb",
+      "image": "assets/thumbnails/64e486dd9fc5d57f83f0ffa1.webp",
+      "loopDigest": "9c73a8e126557c81fb6d57cc965ed3cf857df131ed3923e2490a5ea56a78c1ef"
+    },
+    "electromagnetism/电容器充放电.html": {
+      "sha256": "2228a14b72509d56b0955dea6c86e2c25ae91dc75d7c87986ddd34f000d23749",
+      "image": "assets/thumbnails/2228a14b72509d56b0955dea.webp",
+      "loopDigest": "07849ecd0c1d167a1559283668f80bc0c1dfbf8eca89fdaefeb0f4f84717b665"
+    },
     "electromagnetism/电桥法测电阻.html": {
       "sha256": "702390c1176df0f7dc8a089963bfd84a24a7dd20072c3575b804464b2a86b08f",
       "image": "assets/thumbnails/702390c1176df0f7dc8a0899.webp",
@@ -296,6 +324,12 @@
       "loopDigest": "17aae654f5ad67bf32dae28408f1c3f9e7da7e74d9cc2d8f569254bb456c170c",
       "loop": "assets/thumbnails/17aae654f5ad67bf32dae284-loop.webp"
     },
+    "electromagnetism/电路电势三维图.html": {
+      "sha256": "62e2f9ea77961d0a361329c485d64c19d10cb62a94b23402e067462b65a1999c",
+      "image": "assets/thumbnails/62e2f9ea77961d0a361329c4.webp",
+      "loopDigest": "444503b7f57f14dcc0003ab3a9f623882b89a0feb154ffd1c4aaafcbb9c83f4f",
+      "loop": "assets/thumbnails/444503b7f57f14dcc0003ab3-loop.webp"
+    },
     "electromagnetism/直线加速器.html": {
       "sha256": "675cde9fe9e16b5d449055d94930561eb4f8a2d49a39a90a61157b6f82ffaa5e",
       "image": "assets/thumbnails/675cde9fe9e16b5d449055d9.webp",
@@ -327,6 +361,11 @@
       "sha256": "e9fc06c7c51b54db57c435c93c64dd632b69a49ad1810d3652beb08e24c37fc0",
       "image": "assets/thumbnails/e9fc06c7c51b54db57c435c9.webp",
       "loopDigest": "9e942986c81ef5e6f3c77a7c2af22e3b74672448ea31596675e74a0451cd4764"
+    },
+    "electromagnetism/自感现象.html": {
+      "sha256": "aeed06c4051b66b790dbe53ab22c1e0c21336451b2ca61023a7e04264333a71d",
+      "image": "assets/thumbnails/aeed06c4051b66b790dbe53a.webp",
+      "loopDigest": "0dabb86f3372f8b391fe13b09ef3be6bb18d19a7227027fcb36c7e05c1715944"
     },
     "electromagnetism/配速法.html": {
       "sha256": "b55ae4df08b253bd2f50061db9c755b3e6e0dc8d9ed22f5d92bd6554e8001274",
@@ -386,39 +425,6 @@
       "image": "assets/thumbnails/a7e2e4c201fca0f1be5b5a40.webp",
       "loopDigest": "13a8628a1bd45bbbde127b3abdd3b61b2c11ece7162892fd0e5ef44435394fe1",
       "loop": "assets/thumbnails/13a8628a1bd45bbbde127b3a-loop.webp"
-    },
-    "electromagnetism/回旋加速器.html": {
-      "sha256": "490006d7c23256539ff628c70739adcaec03475ea6e6a4808220b6352c369124",
-      "image": "assets/thumbnails/490006d7c23256539ff628c7.webp",
-      "loopDigest": "1e59cd3a32a034a6216cbd855ab340e01293e4cffb082ce48cb1f5488b2d441d",
-      "loop": "assets/thumbnails/1e59cd3a32a034a6216cbd85-loop.webp"
-    },
-    "electromagnetism/交流发电机.html": {
-      "sha256": "53f5ede0e818176034a1360b4f88695a64e7d4ac03b8e6afbdbc94b256213f7a",
-      "image": "assets/thumbnails/53f5ede0e818176034a1360b.webp",
-      "loopDigest": "96eb0fafdceac748d2ddd618863c562dd75c62b962fcf2ad3cb18423bf2186d2",
-      "loop": "assets/thumbnails/96eb0fafdceac748d2ddd618-loop.webp"
-    },
-    "electromagnetism/电场线与等势面.html": {
-      "sha256": "64e486dd9fc5d57f83f0ffa10bc093642a243e8cbb6f73ee8b5c91e5d826a5eb",
-      "image": "assets/thumbnails/64e486dd9fc5d57f83f0ffa1.webp",
-      "loopDigest": "9c73a8e126557c81fb6d57cc965ed3cf857df131ed3923e2490a5ea56a78c1ef"
-    },
-    "electromagnetism/电容器充放电.html": {
-      "sha256": "2228a14b72509d56b0955dea6c86e2c25ae91dc75d7c87986ddd34f000d23749",
-      "image": "assets/thumbnails/2228a14b72509d56b0955dea.webp",
-      "loopDigest": "07849ecd0c1d167a1559283668f80bc0c1dfbf8eca89fdaefeb0f4f84717b665"
-    },
-    "electromagnetism/电路电势三维图.html": {
-      "sha256": "62e2f9ea77961d0a361329c485d64c19d10cb62a94b23402e067462b65a1999c",
-      "image": "assets/thumbnails/62e2f9ea77961d0a361329c4.webp",
-      "loopDigest": "444503b7f57f14dcc0003ab3a9f623882b89a0feb154ffd1c4aaafcbb9c83f4f",
-      "loop": "assets/thumbnails/444503b7f57f14dcc0003ab3-loop.webp"
-    },
-    "electromagnetism/自感现象.html": {
-      "sha256": "aeed06c4051b66b790dbe53ab22c1e0c21336451b2ca61023a7e04264333a71d",
-      "image": "assets/thumbnails/aeed06c4051b66b790dbe53a.webp",
-      "loopDigest": "0dabb86f3372f8b391fe13b09ef3be6bb18d19a7227027fcb36c7e05c1715944"
     }
   },
   "errors": {
