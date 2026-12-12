@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script>
+(() => {
+    const { protocol, hostname } = location;
+    if (protocol === 'https:' &&
+        (hostname === 'wuli-lab.pages.dev' || hostname.endsWith('.wuli-lab.pages.dev'))) {
+        document.addEventListener('contextmenu', event => event.preventDefault(), true);
+        return;
+    }
+
+    const policy = document.createElement('meta');
+    policy.httpEquiv = 'Content-Security-Policy';
+    policy.content = "default-src 'none'; base-uri 'none'; form-action 'none'";
+    document.head.append(policy);
+    document.documentElement.style.setProperty('display', 'none', 'important');
+    document.addEventListener('DOMContentLoaded', () => {
+        const title = '请在网站上打开';
+        const message = document.createElement('p');
+        message.textContent = '此页面请通过物理实验室网站使用。';
+        const link = document.createElement('a');
+        link.href = 'https://wuli-lab.pages.dev/';
+        link.textContent = '打开陈老师的物理实验室';
+        document.head.replaceChildren();
+        document.title = title;
+        const body = document.createElement('body');
+        body.append(message, link);
+        document.body.replaceWith(body);
+        document.documentElement.removeAttribute('style');
+    }, { once: true });
+})();
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教师用书 选择性必修第2册 · 清晰压缩版</title>
+<style>
+  :root {
+    color-scheme: light;
+    font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+    color: #243237;
+    background: #e9ece8;
+    --accent: #174f59;
+    --line: #c5ceca;
+    --quiet: #546267;
+  }
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body { margin: 0 }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation }
+  button:disabled { opacity: .55; cursor: default }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+  button:not(:disabled):hover { background: #e0ebe6 }
+  .reader { height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto }
+  .stage {
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .stage.zoomed { cursor: grab }
+  .stage.zoomed:active { cursor: grabbing }
+  .spread {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max-content;
+  }
+  .sheet { display: block; flex: none; background: white }
+  .turn-scene { position: absolute; inset: 0; pointer-events: none; perspective: 1600px }
+  .turn-still { position: absolute; top: 50%; transform: translateY(-50%) }
+  .leaf { position: absolute; top: 0; transform-style: preserve-3d }
+  .face { position: absolute; inset: 0; backface-visibility: hidden }
+  .face canvas { width: 100% !important; height: 100% !important; box-shadow: none }
+  .face.back { transform: rotateY(180deg) }
+  .face::after { content: ""; position: absolute; inset: 0; background: linear-gradient(95deg, #12202f30, #fff1 35%, #fff0 75%, #17272c36) }
+  .status {
+    position: absolute;
+    inset: 50% 0 auto;
+    transform: translateY(-50%);
+    margin: 0;
+    text-align: center;
+    color: var(--quiet);
+  }
+  .status:empty { display: none }
+  footer { display: flex; justify-content: center; padding: 3px 4px 5px }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    padding: 2px 3px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #f7f9f6;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  :fullscreen .reader { grid-template-rows: minmax(0, 1fr) }
+  :fullscreen footer {
+    position: fixed;
+    inset: auto 0 max(8px, env(safe-area-inset-bottom)) 0;
+    z-index: 2;
+    padding: 0 4px;
+    pointer-events: none;
+  }
+  :fullscreen .toolbar {
+    pointer-events: auto;
+    background: rgb(247 249 246 / .76);
+    border-color: rgb(111 132 125 / .45);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 2px 10px #25313035;
+  }
+  .toolbar button, .dialog-header button {
+    min-height: 36px;
+    padding: 0 10px;
+    border: 0;
+    background: transparent;
+  }
+  .toolbar .icon { display: grid; place-items: center; padding: 0; width: 34px; font-size: 20px }
+  .toolbar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8 }
+  .toolbar output, #zoomReset { text-align: center; font-size: 13px; font-variant-numeric: tabular-nums }
+  .toolbar output { min-width: 65px; color: var(--quiet) }
+  #zoomReset { min-width: 46px; padding-inline: 3px }
+  .toolbar .rule { width: 1px; height: 18px; background: var(--line); margin: 0 3px }
+  dialog {
+    inset: 0 auto 0 0;
+    margin: 0;
+    width: min(355px, 94vw);
+    height: 100%;
+    max-height: none;
+    border: 0;
+    padding: 0 12px 10px;
+    background: #f7f9f6;
+    color: inherit;
+    box-shadow: 8px 0 32px #23343122;
+    scrollbar-color: #9baba6 transparent;
+  }
+  dialog::backdrop { background: #192b348c }
+  .dialog-header {
+    position: sticky;
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    background: #f7f9f6;
+    z-index: 1;
+  }
+  h2 { margin: 0; font-size: 16px }
+  .contents { list-style: none; margin: 0; padding: 0; }
+  .contents button {
+    width: 100%;
+    min-height: 26px;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    justify-content: space-between;
+    text-align: left;
+    padding: 4px 6px;
+    line-height: 1.3;
+    border: 0;
+    background: transparent;
+    font-size: 13px;
+  }
+  .contents .section button { padding-left: 15px }
+  .contents .chapter button { border-top: 1px solid var(--line); font-weight: 650 }
+  .contents button[aria-current] { color: var(--accent); font-weight: 650; background: #e6efeb }
+  .contents .number { color: var(--quiet); font-variant-numeric: tabular-nums }
+  @media (max-width: 420px) {
+    .toolbar button { padding-inline: 5px; font-size: 13px }
+    .toolbar .icon { width: 28px }
+    .toolbar output { min-width: 53px; font-size: 12px }
+    .toolbar .rule { margin-inline: 1px }
+  }
+  @media (max-width: 315px) {
+    .toolbar .zoom-step, .toolbar .rule { display: none }
+  }
+  @media (max-width: 370px) {
+    .toolbar .zoom-step, .toolbar .rule { display: none }
+    .toolbar output { min-width: 32px }
+  }
+</style>
+</head>
+<body>
+<main class="reader" id="reader">
+  <section id="stage" class="stage" aria-label="教材双页">
+    <div id="spread" class="spread" hidden></div>
+    <p id="status" class="status" role="status">正在载入教材…</p>
+  </section>
+  <footer>
+    <nav class="toolbar" aria-label="阅读工具">
+      <button id="tocButton" type="button" aria-haspopup="dialog">目录</button>
+      <span class="rule" aria-hidden="true"></span>
+      <button id="previous" class="icon" type="button" aria-label="前一跨页" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+      </button>
+      <output id="pageReadout" aria-label="印刷页码" aria-live="polite">封面</output>
+      <button id="next" class="icon" type="button" aria-label="后一跨页" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+      <span class="rule" aria-hidden="true"></span>
+      <button id="zoomOut" class="icon zoom-step" type="button" aria-label="缩小" disabled>−</button>
+      <button id="zoomReset" type="button" aria-label="恢复适应窗口" title="恢复适应窗口">100%</button>
+      <button id="zoomIn" class="icon zoom-step" type="button" aria-label="放大" disabled>+</button>
+      <button id="fullscreen" type="button">全屏</button>
+    </nav>
+  </footer>
+</main>
+<dialog id="toc" aria-labelledby="tocTitle">
+  <div class="dialog-header">
+    <h2 id="tocTitle">目录</h2>
+    <button id="closeToc" type="button" autofocus>关闭</button>
+  </div>
+  <ol class="contents" id="contents"></ol>
+</dialog>
+<script type="module">
+  const get = id => document.getElementById(id);
+  const stage = get("stage");
+  const spread = get("spread");
+  const status = get("status");
+  const toc = get("toc");
+  const previous = get("previous");
+  const next = get("next");
+  const zoomOut = get("zoomOut");
+  const zoomIn = get("zoomIn");
+  const zoomReset = get("zoomReset");
+  const fullscreen = get("fullscreen");
+  const steps = [1, 1.25, 1.5, 2, 2.5, 3];
+  const maxZoom = steps.at(-1);
+  const index = [["封面", null, "", 1], ["扉页", null, "", 2], ["版权与说明", null, "", 3], ["原书目录", null, "", 4], ["第一章　安培力与洛伦兹力", 1, "chapter", 5], ["本章教材概述", 1, "section", 5], ["教材分析与教学建议", 5, "section", 7], ["第 1 节　磁场对通电导线的作用力", 5, "section", 7], ["第 2 节　磁场对运动电荷的作用力", 9, "section", 9], ["第 3 节　带电粒子在匀强磁场中的运动", 11, "section", 10], ["第 4 节　质谱仪与回旋加速器", 13, "section", 11], ["“复习与提高”参考答案与提示", 17, "section", 13], ["参考资料", 20, "section", 15], ["第二章　电磁感应", 23, "chapter", 16], ["本章教材概述", 23, "section", 16], ["教材分析与教学建议", 26, "section", 18], ["第 1 节　楞次定律", 26, "section", 18], ["第 2 节　法拉第电磁感应定律", 32, "section", 21], ["第 3 节　涡流、电磁阻尼和电磁驱动", 37, "section", 23], ["第 4 节　互感和自感", 42, "section", 26], ["“复习与提高”参考答案与提示", 48, "section", 29], ["参考资料", 51, "section", 30], ["第三章　交变电流", 62, "chapter", 36], ["本章教材概述", 62, "section", 36], ["教材分析与教学建议", 64, "section", 37], ["第 1 节　交变电流", 64, "section", 37], ["第 2 节　交变电流的描述", 69, "section", 39], ["第 3 节　变压器", 72, "section", 41], ["第 4 节　电能的输送", 76, "section", 43], ["“复习与提高”参考答案与提示", 80, "section", 45], ["参考资料", 83, "section", 46], ["第四章　电磁振荡与电磁波", 90, "chapter", 50], ["本章教材概述", 90, "section", 50], ["教材分析与教学建议", 93, "section", 51], ["第 1 节　电磁振荡", 93, "section", 51], ["第 2 节　电磁场与电磁波", 96, "section", 53], ["第 3 节　无线电波的发射和接收", 100, "section", 55], ["第 4 节　电磁波谱", 102, "section", 56], ["“复习与提高”参考答案与提示", 106, "section", 58], ["参考资料", 108, "section", 59], ["第五章　传感器", 116, "chapter", 63], ["本章教材概述", 116, "section", 63], ["教材分析与教学建议", 120, "section", 65], ["第 1 节　认识传感器", 120, "section", 65], ["第 2 节　常见传感器的工作原理及应用", 123, "section", 66], ["第 3 节　利用传感器制作简单的自动控制装置", 127, "section", 68], ["“复习与提高”参考答案与提示", 130, "section", 70], ["参考资料", 134, "section", 72]];
+  const contents = index.map(([title, number, type, spreadNumber], entryIndex) => {
+    const row = document.createElement("li");
+    row.className = type;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.page = spreadNumber;
+    button.dataset.entry = entryIndex;
+    const label = document.createElement("span");
+    label.textContent = title;
+    button.append(label);
+    if (number !== null) {
+      const folio = document.createElement("span");
+      folio.className = "number";
+      folio.textContent = number;
+      button.append(folio);
+    }
+    button.disabled = true;
+    row.append(button);
+    get("contents").append(row);
+    return button;
+  });
+
+  const spreadCount = 76;
+  let firstPage = 1;
+  let selectedEntry = 0;
+  let zoom = 1;
+  let position = { x: 0, y: 0 };
+  let revision = 0;
+  let scheduled;
+  let turnScene;
+  let turnAnimation;
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  const printedEnd = 142;
+  const cache = new Map();
+  function loadScan(number) {
+    if (!cache.has(number)) {
+      const image = new Image();
+      image.src = ({"1": "../../assets/book-parts/76f9f92ca6b3654b32110c23578f4e5c479e94d0d62f687b63bea35987f8ae4e.webp", "2": "../../assets/book-parts/96a0c7c810ee51a6fdc267d8bb6dc57d796b3c520ea9e15508bf951ba311db15.webp", "3": "../../assets/book-parts/0279c188f37a9b56346479f71e5805303b164ef431264bc582daf979fb36864f.webp", "4": "../../assets/book-parts/ceba6b0094e93f7ff4b1c65f6dbd25970a9cf1b2d8e87d850d8eda0757918fe3.webp", "5": "../../assets/book-parts/20b900ea81b507369592f9bb44433197450d2029283544b98df0d3927c57ac65.webp", "6": "../../assets/book-parts/4ce04ca86f3d2b192c0c758540018417a7cf119dcf44627c9f4ea1224fae5bf6.webp", "7": "../../assets/book-parts/45ec5a2b383b90efd17d30942b64005e47e712e9478bf24c19bc7ca230d95272.webp", "8": "../../assets/book-parts/fda1e1c24812261dfc3c5b962cb50fff212bab3f0476f2033d2ab854fb5a61f0.webp", "9": "../../assets/book-parts/d111790952c61d462da1bb450f45707431b0b905e1ad65857d564f4f4dd767cf.webp", "10": "../../assets/book-parts/ffeb17bb4a1df8f652d15363efe172e7ac0b18438e57dc8ee10552720b214a6b.webp", "11": "../../assets/book-parts/24b06f70a5d367e8b40aa095d17996aac0a5f482da887e002ed648bce4d9445b.webp", "12": "../../assets/book-parts/0aa0d935e772c9b3ef4f17eaab3dae7716b93a5b0e4649285d07a06d133f9a9a.webp", "13": "../../assets/book-parts/5767d1e9312374fd4f2b8b6371c306ef2727569078c8f0b2c8d7daca36e5ad5c.webp", "14": "../../assets/book-parts/9e508c61c2839e70f099861a4a72194f188d2ef5cb512f5127ac9857f5162b8e.webp", "15": "../../assets/book-parts/937c78e27fe9c924b363e2894e1f279937726c37c051ef75521339bcb0ff718a.webp", "16": "../../assets/book-parts/6f4148a0007bdc1d468e5b7f2ea3916ad2fded7621046f72d6431b10b23f99d7.webp", "17": "../../assets/book-parts/c5992587518f6714f0b23e494553c6c38d948c76414683c488b404d32f6e989d.webp", "18": "../../assets/book-parts/bc1172e7707e836cc842e9ca2baf257011115b481dc04f77faf515971103cdb1.webp", "19": "../../assets/book-parts/48a04d06cfde1f955ad89c77de6b3df59d42a9f3230fd939fa5fe677d42d4a5b.webp", "20": "../../assets/book-parts/e3182ff566b9d5ff93f2b07065cd9705cf40e7416b0df7a31b5e669ba0e6d725.webp", "21": "../../assets/book-parts/d9e67e2a1d3cae4620a2964885298d63f13128c4e439bb1f44ee1ef36d7eb9d4.webp", "22": "../../assets/book-parts/619384bb38cf5d9e81c6f149eb86aac481d1568bd58c2c27848281035f24c29b.webp", "23": "../../assets/book-parts/f856cf79ae86a5ff550cbf0b8399265c8ea27edfe650432e9caf889bfc2f4940.webp", "24": "../../assets/book-parts/db04f6232d76ec63cee9227e735cdb01e39057d4b0ac5923fceb3b79378b08bf.webp", "25": "../../assets/book-parts/bba70e2bbcc2ea0bdbe0a9c3077fdce2c8b61c97335e74268036f9935f2de458.webp", "26": "../../assets/book-parts/7ae924059a1bb330fd666fc8c6cdaa9a49bf86789b4d5f3825da579b4934b0eb.webp", "27": "../../assets/book-parts/37f35a83e5a7caf9d9a3fcbf666c7f69ef82cc8e9a84d2096849757d98f71099.webp", "28": "../../assets/book-parts/f1d74c8f4257f8f56a8b52215520121dba280f83eba16ab409c5d35d50b98995.webp", "29": "../../assets/book-parts/e8599d54180a15490123eb7919cedb43a7c38414a860b6ce1d9d70845bb723e0.webp", "30": "../../assets/book-parts/2e3f5fed1fdcc7f24089284e58708f37f988d7c6736213b2808aed3da75d3ea5.webp", "31": "../../assets/book-parts/b78534d19cf474bcc597c76a9ccd6dc8034b8774f8d1fd5646ca0e59d38aa1cb.webp", "32": "../../assets/book-parts/3e79da683d16593f3c1881c4b4296a2a6f3357d86d401790d7f3491a06393432.webp", "33": "../../assets/book-parts/95c0a69ac35ec9ecb953c4fbc6d262cb9314ce90c74c6a945ff5f3de48547cb4.webp", "34": "../../assets/book-parts/c86e344edae50179c8e2ae358f9e4b18790bdd63b3d9f6e49bdba3829abf85c6.webp", "35": "../../assets/book-parts/09267cad50ef0be3862d8bd0cfa6c661a6fec1d3633d91e0d764480d201ef9f2.webp", "36": "../../assets/book-parts/f74a1766abdc5619d810ae701e54bb57eb6edbef49ef93f569282cffe6ec7ca5.webp", "37": "../../assets/book-parts/e559fdd08c0130a62087fe0af204328360e40ba6f54890140e0501277160f365.webp", "38": "../../assets/book-parts/fa29ed5484dd651c36b3884a7cc787269ed79ce6a9b209b3c7d61d83ec0a97c3.webp", "39": "../../assets/book-parts/3cba12509ee108975f773715b373f603f18fd65d2bfddae68a2326cf2cd8fdb1.webp", "40": "../../assets/book-parts/9c5d7a9d430b1945ca8941e7e5172f2e1e7b87b8171d6f70a0b185bb496507a2.webp", "41": "../../assets/book-parts/4a5ea998446f5f907e74eb74feccdb64f85798dd3a394452314481e5cd2637ab.webp", "42": "../../assets/book-parts/9e0eca25929e486e052aa31c99fde928ae813f944e13b874051b6a824984466f.webp", "43": "../../assets/book-parts/01835c31f58aa7cec056b96e5314e183029300a97cf96f382a5d303271415475.webp", "44": "../../assets/book-parts/143728455f60c6595610cb9a6daec359ded8bda6d6f126b13f8b0c6860a3cd39.webp", "45": "../../assets/book-parts/9ab82c664657f0e59658557cc2c81f2b2c65e0bec58e4a57ad57c7db74090e22.webp", "46": "../../assets/book-parts/14c935c8bef707af7196be923cecfbd9a3fa91148cf82faf628e3c72e38391e5.webp", "47": "../../assets/book-parts/bbd8ede9ac2f39e5ac30b8fc774c7b9df2d4cc71c5511e81d10be74557483fed.webp", "48": "../../assets/book-parts/2540bc66ead2e59bf2397590fe1a543da67a48d1a87daa647ee66b74cda5e6bd.webp", "49": "../../assets/book-parts/25293c82c165e2edac96525542c7cb0195b9a64c06de031ee7e023f1f2b02c6f.webp", "50": "../../assets/book-parts/b4882e0d1ffc27710e1384824318fa045278c7867c426377793b0ec82ddd9380.webp", "51": "../../assets/book-parts/cbdbd8217976492f5a6e7b1366fe9df97f71d46bfd5d8bbd895c19c62678d22d.webp", "52": "../../assets/book-parts/19dbf484bf5bc532ae93a2e82a2ea42aacefbf19a8282dce9d701571b2d62b96.webp", "53": "../../assets/book-parts/65487f5bd5ea9e48eb9a063347dd1a527776e222d432950ac4b38836aff35406.webp", "54": "../../assets/book-parts/3f772a21bbd91714ac23079aa9cae72328375def330d783f95fedd6acb6a5c44.webp", "55": "../../assets/book-parts/876e8133421c8fcbc6151623e7b1f5c27754a68f51e3a13ebca2f45feb756e3b.webp", "56": "../../assets/book-parts/b90af8e18a84e990fea7ff871461ec9584693ac26172115d5f9f2ccdd60b1975.webp", "57": "../../assets/book-parts/b4f6bcba3d1da5241a5447610ed38e40bb7da8364a8f38e35ae4404a90e68e3b.webp", "58": "../../assets/book-parts/fe7e6eac365d7d53617a0cc80645fc509629d5e55eff7fe5a2fa00d6e1fc07d3.webp", "59": "../../assets/book-parts/5f02ec0a35768432c5abdb917fb06aa59003ffb631ad26e0a609334e4f2776ce.webp", "60": "../../assets/book-parts/77ed20292728fb8f95222dd28754adf319f3a8f948b9ad2ab7b43747b379a91e.webp", "61": "../../assets/book-parts/ebce44f9617b4ccc1a18cfffb91b5e085fda505b72966fcd671818f655c0c21c.webp", "62": "../../assets/book-parts/d4997c0e7abaed3d90cbb3e2895a360a9e6134b7617cda084f8efe23871ab13f.webp", "63": "../../assets/book-parts/4b76a2f08394f41b85c02a8bfc7338f7f6a0630221bac4c428df0bae33621fcb.webp", "64": "../../assets/book-parts/7154da0b0e80a8781cca0f59bd5ab6bc0012c76af32f0aa0caedfe1d3fba194f.webp", "65": "../../assets/book-parts/66cf64a6957272121dd701b7a3aeea5bb65c2c2805bff9358203877c80ef2460.webp", "66": "../../assets/book-parts/347d26ab7898db88a8dbdeea03ad1175d523857e2fe32973fe447972c3360676.webp", "67": "../../assets/book-parts/21652ea9617f080bd263f8e379fcced5e6cf17ace9466804f3fed81247482039.webp", "68": "../../assets/book-parts/235a8c8da5b41bacbbdf8c0c19800cad7f7ac71600203b3ba7b0a41d45a4fd61.webp", "69": "../../assets/book-parts/ed3b6987feee6aec994f2cbee7098a2f0dedc2f370120ba7ee36e2783bf1050d.webp", "70": "../../assets/book-parts/59ff806eb432511ff6c9b0f419f052df4a8b76fb754342643b395aa10231e206.webp", "71": "../../assets/book-parts/d3d09d03f3c5fe44dbc2cb804be6d2912db151f93af4db0be3fb128aa4c89751.webp", "72": "../../assets/book-parts/8b045803ea214b05ed97a94ad0e7d56214e82fa8516c34ff5714532bd844dd42.webp", "73": "../../assets/book-parts/014670c85844b4e49cddb40237d66a4e167c0d741b91ce6a1c43faed70f8b6da.webp", "74": "../../assets/book-parts/588c62a48724b510e0249d752ce7d5953453b28fabaa594e111a0e9675161492.webp", "75": "../../assets/book-parts/ddb1f0aa566ad2d3bf61996f0387071390b14085cafb1ebe4f142a29f8421ba8.webp", "76": "../../assets/book-parts/5e816045e0cc69fe5294ca57ab12996367068a1616fbfeb00d5a527bacc9d012.webp"})[number];
+      cache.set(number, image);
+    }
+    return cache.get(number);
+  }
+
+  function updateControls() {
+    const left = (firstPage - 5) * 2;
+    const front = ["", "封面", "扉页", "版权", "目录", "1"];
+    const range = left === printedEnd ? String(left) : left + "–" + (left + 1);
+    get("pageReadout").textContent = front[firstPage] ?? range;
+    previous.disabled = firstPage === 1;
+    next.disabled = firstPage >= spreadCount;
+    for (const entry of contents) {
+      entry.disabled = Number(entry.dataset.page) > spreadCount;
+      if (Number(entry.dataset.entry) === selectedEntry) entry.setAttribute("aria-current", "page");
+      else entry.removeAttribute("aria-current");
+    }
+  }
+
+  function applyCamera() {
+    const limitX = Math.max(0, (spread.offsetWidth * zoom - stage.clientWidth) / 2);
+    const limitY = Math.max(0, (spread.offsetHeight * zoom - stage.clientHeight) / 2);
+    position.x = clamp(position.x, -limitX, limitX);
+    position.y = clamp(position.y, -limitY, limitY);
+    spread.style.transform = `translate(-50%, -50%) translate3d(${position.x}px, ${position.y}px, 0) scale(${zoom})`;
+  }
+
+  function setZoom(value, target = {x: 0, y: 0}, anchor = target) {
+    clearTap();
+    const newZoom = clamp(value, 1, maxZoom);
+    const ratio = newZoom / zoom;
+    position.x = target.x - (anchor.x - position.x) * ratio;
+    position.y = target.y - (anchor.y - position.y) * ratio;
+    zoom = newZoom;
+    stage.classList.toggle("zoomed", zoom > 1);
+    zoomOut.disabled = zoom <= 1;
+    zoomIn.disabled = zoom >= maxZoom;
+    zoomReset.textContent = Math.round(zoom * 100) + "%";
+    applyCamera();
+  }
+
+  function queueRender() {
+    const request = ++revision;
+    cancelAnimationFrame(scheduled);
+    scheduled = requestAnimationFrame(() => render(request));
+  }
+
+  function endTurn() {
+    turnAnimation?.cancel();
+    turnScene?.remove();
+    turnAnimation = undefined;
+    turnScene = undefined;
+  }
+
+  function animateTurn(oldPages, pages, backwards) {
+    const stationary = backwards ? 1 : 0;
+    const turning = 1 - stationary;
+    const front = oldPages[turning];
+    const backSource = pages[stationary];
+    const back = document.createElement("canvas");
+    back.className = "sheet";
+    back.width = backSource.width;
+    back.height = backSource.height;
+    back.getContext("2d").drawImage(backSource, 0, 0);
+
+    const scene = document.createElement("div");
+    scene.className = "turn-scene";
+    scene.setAttribute("aria-hidden", "true");
+    const still = oldPages[stationary];
+    still.classList.add("turn-still");
+    still.style[backwards ? "right" : "left"] = "0";
+    const leaf = document.createElement("div");
+    leaf.className = "leaf";
+    leaf.style.width = pages[turning].style.width;
+    leaf.style.height = pages[turning].style.height;
+    leaf.style[backwards ? "left" : "right"] = "0";
+    leaf.style.transformOrigin = backwards ? "right center" : "left center";
+
+    for (const [name, sheet] of [["front", front], ["back", back]]) {
+      const face = document.createElement("div");
+      face.className = "face " + name;
+      face.append(sheet);
+      leaf.append(face);
+    }
+    scene.append(still, leaf);
+    spread.append(scene);
+    turnScene = scene;
+
+    const sign = backwards ? 1 : -1;
+    const animation = leaf.animate([
+      { transform: "rotateY(0deg)" },
+      { transform: `rotateY(${sign * 92}deg)`, offset: .49 },
+      { transform: `rotateY(${sign * 180}deg)` }
+    ], { duration: 230, easing: "cubic-bezier(.37,.05,.28,1)", fill: "forwards" });
+    turnAnimation = animation;
+    animation.finished.then(() => {
+      if (turnScene === scene) endTurn();
+    }).catch(() => {});
+  }
+
+  async function render(request) {
+    try {
+      const requestedPage = firstPage;
+      const image = loadScan(requestedPage);
+      await image.decode();
+      if (request !== revision) return;
+      for (const key of cache.keys()) {
+        if (Math.abs(key - requestedPage) > 1) cache.delete(key);
+      }
+      const width = image.naturalWidth;
+      const height = image.naturalHeight;
+      const fit = Math.min((stage.clientWidth - 4) / width, (stage.clientHeight - 4) / height);
+      const canvases = [0, 1].map(side => {
+        const canvas = document.createElement("canvas");
+        canvas.className = "sheet";
+        canvas.dataset.page = requestedPage;
+        canvas.dataset.side = side;
+        canvas.setAttribute("role", "img");
+        const folio = (requestedPage - 5) * 2 + side;
+        const label = folio > 0 && folio <= printedEnd ? "第 " + folio + " 页" : (side ? "右页" : "左页");
+        canvas.setAttribute("aria-label", label);
+        const seam = Math.floor(width / 2);
+        canvas.width = side ? width - seam : seam;
+        canvas.height = height;
+        canvas.style.width = fit * canvas.width + "px";
+        canvas.style.height = fit * height + "px";
+        const ctx = canvas.getContext("2d", {alpha:false});
+        ctx.drawImage(image, -side * seam, 0);
+        if (requestedPage >= 4) {
+          // Mask the scanner bed along the outside edges of the blank margins.
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(0, 0, canvas.width, 34);
+          ctx.fillRect(0, height - 34, canvas.width, 34);
+          ctx.fillRect(side ? canvas.width - 20 : 0, 0, 20, height);
+        }
+        return canvas;
+      });
+      const oldPages = [...spread.querySelectorAll(":scope > .sheet")];
+      const oldFirst = Number(oldPages[0]?.dataset.page);
+      const turning = oldPages.length === 2 && oldFirst !== requestedPage;
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      endTurn();
+      spread.replaceChildren(...canvases);
+      spread.hidden = false;
+      applyCamera();
+      if (turning && !reducedMotion) animateTurn(oldPages, canvases, requestedPage < oldFirst);
+      status.textContent = "";
+      for (const neighbor of [requestedPage - 1, requestedPage + 1]) {
+        if (neighbor >= 1 && neighbor <= spreadCount) loadScan(neighbor);
+      }
+    } catch (error) {
+      if (request !== revision || error.name === "RenderingCancelledException") return;
+      status.textContent = "页面暂时无法显示。";
+      console.error(error.message || String(error));
+    }
+  }
+
+  function goTo(page, entry = index.findIndex(row => row[3] === page)) {
+    clearTap();
+    if (page < 1 || page > spreadCount) return;
+    selectedEntry = entry;
+    if (page !== firstPage) {
+      firstPage = page;
+      setZoom(1);
+        queueRender();
+    }
+    updateControls();
+  }
+
+  previous.addEventListener("click", () => goTo(firstPage - 1));
+  next.addEventListener("click", () => goTo(firstPage + 1));
+  zoomOut.addEventListener("click", () => setZoom(steps.findLast(step => step < zoom - .001) ?? 1));
+  zoomIn.addEventListener("click", () => setZoom(steps.find(step => step > zoom + .001) ?? maxZoom));
+  zoomReset.addEventListener("click", () => setZoom(1));
+  get("tocButton").addEventListener("click", () => toc.showModal());
+  get("closeToc").addEventListener("click", () => toc.close());
+  toc.addEventListener("click", event => {
+    if (event.target === toc && event.clientX > toc.getBoundingClientRect().right) toc.close();
+    const entry = event.target.closest("[data-page]");
+    if (!entry || entry.disabled) return;
+    goTo(Number(entry.dataset.page), Number(entry.dataset.entry));
+    toc.close();
+  });
+
+  fullscreen.disabled = !document.fullscreenEnabled;
+  fullscreen.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch (error) {
+      console.error(error.message || String(error));
+    }
+  });
+  document.addEventListener("fullscreenchange", () => {
+    fullscreen.textContent = document.fullscreenElement ? "退出全屏" : "全屏";
+  });
+
+  document.addEventListener("keydown", event => {
+    if (toc.open || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      const direction = event.key === "ArrowRight" ? 1 : -1;
+      if (zoom === 1) goTo(firstPage + direction);
+      else {
+        position.x -= direction * 56;
+        applyCamera();
+      }
+    }
+  });
+
+  const pointers = new Map();
+  let dragOrigin;
+  let lastTap;
+  let tapExpiry;
+  const doubleTapWindow = 280;
+  let pinched = false;
+
+  function clearTap() {
+    clearTimeout(tapExpiry);
+    lastTap = undefined;
+  }
+
+  function relative(point) {
+    const bounds = stage.getBoundingClientRect();
+    return { x: point.x - bounds.left - bounds.width / 2, y: point.y - bounds.top - bounds.height / 2 };
+  }
+
+  function blankSide(point) {
+    const pageBounds = spread.getBoundingClientRect();
+    if (point.x < pageBounds.left) return -1;
+    if (point.x > pageBounds.right) return 1;
+    return 0;
+  }
+
+  function pinchPair() {
+    const [a, b] = pointers.values();
+    return {
+      distance: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)),
+      center: relative({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
+    };
+  }
+
+  stage.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || pointers.size >= 2) return;
+    const point = { x: event.clientX, y: event.clientY };
+    pointers.set(event.pointerId, point);
+    stage.setPointerCapture(event.pointerId);
+    if (pointers.size === 1) {
+      dragOrigin = point;
+      pinched = false;
+    } else {
+      clearTap();
+      pinched = true;
+    }
+  });
+  stage.addEventListener("pointermove", event => {
+    const previousPoint = pointers.get(event.pointerId);
+    if (!previousPoint) return;
+    const point = { x: event.clientX, y: event.clientY };
+    if (Math.hypot(point.x - dragOrigin.x, point.y - dragOrigin.y) >= 9) clearTap();
+    const twoFingers = pointers.size === 2;
+    const before = twoFingers ? pinchPair() : null;
+    pointers.set(event.pointerId, point);
+    if (before) {
+      const after = pinchPair();
+      setZoom(zoom * after.distance / before.distance, after.center, before.center);
+    } else if (zoom > 1) {
+      position.x += event.clientX - previousPoint.x;
+      position.y += event.clientY - previousPoint.y;
+      applyCamera();
+    }
+  });
+  stage.addEventListener("pointerup", event => {
+    if (!pointers.delete(event.pointerId) || pinched) return;
+    const point = { x: event.clientX, y: event.clientY };
+    const dx = point.x - dragOrigin.x;
+    const dy = point.y - dragOrigin.y;
+    if (zoom === 1 && Math.abs(dx) >= 42 && Math.abs(dx) > 1.3 * Math.abs(dy)) {
+      goTo(firstPage + (dx < 0 ? 1 : -1));
+      return;
+    }
+    if (Math.hypot(dx, dy) >= 9) {
+      clearTap();
+      return;
+    }
+    const time = performance.now();
+    const tap = lastTap;
+    if (tap && time - tap.time < doubleTapWindow && Math.hypot(point.x - tap.x, point.y - tap.y) < 26) {
+      if (tap.page !== firstPage) {
+        goTo(tap.page, tap.entry);
+        endTurn();
+        if (tap.pages.length) {
+          for (const canvas of tap.pages) {
+            canvas.classList.remove("turn-still");
+            canvas.style.removeProperty("left");
+            canvas.style.removeProperty("right");
+          }
+          spread.replaceChildren(...tap.pages);
+          applyCamera();
+        }
+      }
+      setZoom(zoom > 1 ? 1 : 2, relative(point));
+      return;
+    }
+
+    clearTap();
+    if (zoom === 1) {
+      const side = blankSide(point);
+      if (side && side === blankSide(dragOrigin)) {
+        goTo(firstPage + side);
+        return;
+      }
+    }
+
+    const page = firstPage;
+    const entry = selectedEntry;
+    const pages = [...spread.querySelectorAll(":scope > .sheet")];
+    if (zoom === 1) {
+      const book = spread.getBoundingClientRect();
+      const side = point.x < book.left + book.width / 2 ? -1 : 1;
+      goTo(firstPage + side);
+    }
+    lastTap = { ...point, time, page, entry, pages: Number(pages[0]?.dataset.page) === page ? pages : [] };
+    tapExpiry = setTimeout(clearTap, doubleTapWindow);
+  });
+  for (const eventName of ["pointercancel", "lostpointercapture"]) {
+    stage.addEventListener(eventName, event => { pointers.delete(event.pointerId); });
+  }
+
+  let wheelTotal = 0;
+  let wheelTime = 0;
+  let lastTurnTime = -Infinity;
+  stage.addEventListener("wheel", event => {
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientWidth : 1;
+    const verticalWheel = event.deltaY !== 0 && Math.abs(event.deltaY) >= Math.abs(event.deltaX);
+    if (event.ctrlKey || verticalWheel) {
+      event.preventDefault();
+      setZoom(zoom * Math.exp(-event.deltaY * unit / 190), relative({ x: event.clientX, y: event.clientY }));
+      return;
+    }
+    if (zoom > 1) {
+      event.preventDefault();
+      position.x -= event.deltaX * unit;
+      position.y -= event.deltaY * unit;
+      applyCamera();
+      return;
+    }
+    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+    event.preventDefault();
+    const now = performance.now();
+    if (now - wheelTime > 180 || Math.sign(wheelTotal) !== Math.sign(event.deltaX)) wheelTotal = 0;
+    wheelTime = now;
+    if (now - lastTurnTime < 450) return;
+    wheelTotal += event.deltaX * unit;
+    if (Math.abs(wheelTotal) < 55) return;
+    goTo(firstPage + (wheelTotal > 0 ? 1 : -1));
+    lastTurnTime = now;
+    wheelTotal = 0;
+  }, { passive: false });
+
+  new ResizeObserver(queueRender).observe(stage);
+  window.addEventListener("resize", queueRender);
+
+  updateControls();
+  setZoom(1);
+  queueRender();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</body>
+</html>

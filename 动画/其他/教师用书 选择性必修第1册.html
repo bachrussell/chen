@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script>
+(() => {
+    const { protocol, hostname } = location;
+    if (protocol === 'https:' &&
+        (hostname === 'wuli-lab.pages.dev' || hostname.endsWith('.wuli-lab.pages.dev'))) {
+        document.addEventListener('contextmenu', event => event.preventDefault(), true);
+        return;
+    }
+
+    const policy = document.createElement('meta');
+    policy.httpEquiv = 'Content-Security-Policy';
+    policy.content = "default-src 'none'; base-uri 'none'; form-action 'none'";
+    document.head.append(policy);
+    document.documentElement.style.setProperty('display', 'none', 'important');
+    document.addEventListener('DOMContentLoaded', () => {
+        const title = '请在网站上打开';
+        const message = document.createElement('p');
+        message.textContent = '此页面请通过物理实验室网站使用。';
+        const link = document.createElement('a');
+        link.href = 'https://wuli-lab.pages.dev/';
+        link.textContent = '打开陈老师的物理实验室';
+        document.head.replaceChildren();
+        document.title = title;
+        const body = document.createElement('body');
+        body.append(message, link);
+        document.body.replaceWith(body);
+        document.documentElement.removeAttribute('style');
+    }, { once: true });
+})();
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教师用书 选择性必修第1册 · 清晰压缩版</title>
+<style>
+  :root {
+    color-scheme: light;
+    font-family: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+    color: #243237;
+    background: #e9ece8;
+    --accent: #174f59;
+    --line: #c5ceca;
+    --quiet: #546267;
+  }
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body { margin: 0 }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation }
+  button:disabled { opacity: .55; cursor: default }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px }
+  button:not(:disabled):hover { background: #e0ebe6 }
+  .reader { height: 100dvh; display: grid; grid-template-rows: minmax(0, 1fr) auto }
+  .stage {
+    position: relative;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .stage.zoomed { cursor: grab }
+  .stage.zoomed:active { cursor: grabbing }
+  .spread {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max-content;
+  }
+  .sheet { display: block; flex: none; background: white }
+  .turn-scene { position: absolute; inset: 0; pointer-events: none; perspective: 1600px }
+  .turn-still { position: absolute; top: 50%; transform: translateY(-50%) }
+  .leaf { position: absolute; top: 0; transform-style: preserve-3d }
+  .face { position: absolute; inset: 0; backface-visibility: hidden }
+  .face canvas { width: 100% !important; height: 100% !important; box-shadow: none }
+  .face.back { transform: rotateY(180deg) }
+  .face::after { content: ""; position: absolute; inset: 0; background: linear-gradient(95deg, #12202f30, #fff1 35%, #fff0 75%, #17272c36) }
+  .status {
+    position: absolute;
+    inset: 50% 0 auto;
+    transform: translateY(-50%);
+    margin: 0;
+    text-align: center;
+    color: var(--quiet);
+  }
+  .status:empty { display: none }
+  footer { display: flex; justify-content: center; padding: 3px 4px 5px }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    padding: 2px 3px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #f7f9f6;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  :fullscreen .reader { grid-template-rows: minmax(0, 1fr) }
+  :fullscreen footer {
+    position: fixed;
+    inset: auto 0 max(8px, env(safe-area-inset-bottom)) 0;
+    z-index: 2;
+    padding: 0 4px;
+    pointer-events: none;
+  }
+  :fullscreen .toolbar {
+    pointer-events: auto;
+    background: rgb(247 249 246 / .76);
+    border-color: rgb(111 132 125 / .45);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 2px 10px #25313035;
+  }
+  .toolbar button, .dialog-header button {
+    min-height: 36px;
+    padding: 0 10px;
+    border: 0;
+    background: transparent;
+  }
+  .toolbar .icon { display: grid; place-items: center; padding: 0; width: 34px; font-size: 20px }
+  .toolbar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8 }
+  .toolbar output, #zoomReset { text-align: center; font-size: 13px; font-variant-numeric: tabular-nums }
+  .toolbar output { min-width: 65px; color: var(--quiet) }
+  #zoomReset { min-width: 46px; padding-inline: 3px }
+  .toolbar .rule { width: 1px; height: 18px; background: var(--line); margin: 0 3px }
+  dialog {
+    inset: 0 auto 0 0;
+    margin: 0;
+    width: min(355px, 94vw);
+    height: 100%;
+    max-height: none;
+    border: 0;
+    padding: 0 12px 10px;
+    background: #f7f9f6;
+    color: inherit;
+    box-shadow: 8px 0 32px #23343122;
+    scrollbar-color: #9baba6 transparent;
+  }
+  dialog::backdrop { background: #192b348c }
+  .dialog-header {
+    position: sticky;
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    background: #f7f9f6;
+    z-index: 1;
+  }
+  h2 { margin: 0; font-size: 16px }
+  .contents { list-style: none; margin: 0; padding: 0; }
+  .contents button {
+    width: 100%;
+    min-height: 26px;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    justify-content: space-between;
+    text-align: left;
+    padding: 4px 6px;
+    line-height: 1.3;
+    border: 0;
+    background: transparent;
+    font-size: 13px;
+  }
+  .contents .section button { padding-left: 15px }
+  .contents .chapter button { border-top: 1px solid var(--line); font-weight: 650 }
+  .contents button[aria-current] { color: var(--accent); font-weight: 650; background: #e6efeb }
+  .contents .number { color: var(--quiet); font-variant-numeric: tabular-nums }
+  @media (max-width: 420px) {
+    .toolbar button { padding-inline: 5px; font-size: 13px }
+    .toolbar .icon { width: 28px }
+    .toolbar output { min-width: 53px; font-size: 12px }
+    .toolbar .rule { margin-inline: 1px }
+  }
+  @media (max-width: 315px) {
+    .toolbar .zoom-step, .toolbar .rule { display: none }
+  }
+  @media (max-width: 370px) {
+    .toolbar .zoom-step, .toolbar .rule { display: none }
+    .toolbar output { min-width: 32px }
+  }
+</style>
+</head>
+<body>
+<main class="reader" id="reader">
+  <section id="stage" class="stage" aria-label="教材双页">
+    <div id="spread" class="spread" hidden></div>
+    <p id="status" class="status" role="status">正在载入教材…</p>
+  </section>
+  <footer>
+    <nav class="toolbar" aria-label="阅读工具">
+      <button id="tocButton" type="button" aria-haspopup="dialog">目录</button>
+      <span class="rule" aria-hidden="true"></span>
+      <button id="previous" class="icon" type="button" aria-label="前一跨页" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+      </button>
+      <output id="pageReadout" aria-label="印刷页码" aria-live="polite">封面</output>
+      <button id="next" class="icon" type="button" aria-label="后一跨页" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </button>
+      <span class="rule" aria-hidden="true"></span>
+      <button id="zoomOut" class="icon zoom-step" type="button" aria-label="缩小" disabled>−</button>
+      <button id="zoomReset" type="button" aria-label="恢复适应窗口" title="恢复适应窗口">100%</button>
+      <button id="zoomIn" class="icon zoom-step" type="button" aria-label="放大" disabled>+</button>
+      <button id="fullscreen" type="button">全屏</button>
+    </nav>
+  </footer>
+</main>
+<dialog id="toc" aria-labelledby="tocTitle">
+  <div class="dialog-header">
+    <h2 id="tocTitle">目录</h2>
+    <button id="closeToc" type="button" autofocus>关闭</button>
+  </div>
+  <ol class="contents" id="contents"></ol>
+</dialog>
+<script type="module">
+  const get = id => document.getElementById(id);
+  const stage = get("stage");
+  const spread = get("spread");
+  const status = get("status");
+  const toc = get("toc");
+  const previous = get("previous");
+  const next = get("next");
+  const zoomOut = get("zoomOut");
+  const zoomIn = get("zoomIn");
+  const zoomReset = get("zoomReset");
+  const fullscreen = get("fullscreen");
+  const steps = [1, 1.25, 1.5, 2, 2.5, 3];
+  const maxZoom = steps.at(-1);
+  const index = [["封面", null, "", 1], ["扉页", null, "", 2], ["版权与说明", null, "", 3], ["原书目录", null, "", 4], ["第一章　动量守恒定律", 1, "chapter", 5], ["本章教材概述", 1, "section", 5], ["教材分析与教学建议", 5, "section", 7], ["第 1 节　动量", 5, "section", 7], ["第 2 节　动量定理", 8, "section", 9], ["第 3 节　动量守恒定律", 11, "section", 10], ["第 4 节　实验：验证动量守恒定律", 15, "section", 12], ["第 5 节　弹性碰撞和非弹性碰撞", 18, "section", 14], ["第 6 节　反冲现象　火箭", 21, "section", 15], ["“复习与提高”参考答案与提示", 25, "section", 17], ["参考资料", 27, "section", 18], ["第二章　机械振动", 34, "chapter", 22], ["本章教材概述", 34, "section", 22], ["教材分析与教学建议", 38, "section", 24], ["第 1 节　简谐运动", 38, "section", 24], ["第 2 节　简谐运动的描述", 40, "section", 25], ["第 3 节　简谐运动的回复力和能量", 44, "section", 27], ["第 4 节　单摆", 46, "section", 28], ["第 5 节　实验：用单摆测量重力加速度", 50, "section", 30], ["第 6 节　受迫振动　共振", 52, "section", 31], ["“复习与提高”参考答案与提示", 57, "section", 33], ["参考资料", 59, "section", 34], ["第三章　机械波", 66, "chapter", 38], ["本章教材概述", 66, "section", 38], ["教材分析与教学建议", 69, "section", 39], ["第 1 节　波的形成", 69, "section", 39], ["第 2 节　波的描述", 72, "section", 41], ["第 3 节　波的反射、折射和衍射", 76, "section", 43], ["第 4 节　波的干涉", 78, "section", 44], ["第 5 节　多普勒效应", 81, "section", 45], ["“复习与提高”参考答案与提示", 84, "section", 47], ["参考资料", 87, "section", 48], ["第四章　光", 96, "chapter", 53], ["本章教材概述", 96, "section", 53], ["教材分析与教学建议", 99, "section", 54], ["第 1 节　光的折射", 99, "section", 54], ["第 2 节　全反射", 102, "section", 56], ["第 3 节　光的干涉", 104, "section", 57], ["第 4 节　实验：用双缝干涉测量光的波长", 108, "section", 59], ["第 5 节　光的衍射", 110, "section", 60], ["第 6 节　光的偏振　激光", 113, "section", 61], ["“复习与提高”参考答案与提示", 117, "section", 63], ["参考资料", 120, "section", 65]];
+  const contents = index.map(([title, number, type, spreadNumber], entryIndex) => {
+    const row = document.createElement("li");
+    row.className = type;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.page = spreadNumber;
+    button.dataset.entry = entryIndex;
+    const label = document.createElement("span");
+    label.textContent = title;
+    button.append(label);
+    if (number !== null) {
+      const folio = document.createElement("span");
+      folio.className = "number";
+      folio.textContent = number;
+      button.append(folio);
+    }
+    button.disabled = true;
+    row.append(button);
+    get("contents").append(row);
+    return button;
+  });
+
+  const spreadCount = 68;
+  let firstPage = 1;
+  let selectedEntry = 0;
+  let zoom = 1;
+  let position = { x: 0, y: 0 };
+  let revision = 0;
+  let scheduled;
+  let turnScene;
+  let turnAnimation;
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  const printedEnd = 126;
+  const cache = new Map();
+  function loadScan(number) {
+    if (!cache.has(number)) {
+      const image = new Image();
+      image.src = ({"1": "../../assets/book-parts/1121616dac14f8ae250cdd1eb9f4111ecf1b3a26e6031070428a65ddbdad3819.webp", "2": "../../assets/book-parts/1a2ac652ecb19396cdd1e115c7df06e999d8cb70329ea7d4ae6e5fa9c47a38d2.webp", "3": "../../assets/book-parts/7efdfbf57828aa359deac4176b3ce3a62e4d4986aadf8fed464ef2aba29f7b55.webp", "4": "../../assets/book-parts/229b4e890976ab806a798116cdd9dad75896a0272d86f74ff32b16039bbbfe3d.webp", "5": "../../assets/book-parts/75ac2f0849c8284e46da6ddb7089aa2ad52b2d2cf1d6f046b94f02413f910797.webp", "6": "../../assets/book-parts/a6f440827013201b68e89df5a95cfcced2d02fd2202aeef185053446df1005bd.webp", "7": "../../assets/book-parts/bf3e55f634e48b335f0363328360d48a37dec22fb6fa14858b244972150b04b1.webp", "8": "../../assets/book-parts/43355ce87a7267290a9e5e28b394c1712b8729c3dd143df6df7508cf865a4f6d.webp", "9": "../../assets/book-parts/88a1053b05a4dbf7d233063ca1bdc845a1202ac1181874f405f6576a92fced58.webp", "10": "../../assets/book-parts/fcd2be609415a66a4072c5249710c2c05241d1016f6dab192c3c3784b4bed3e8.webp", "11": "../../assets/book-parts/1dea314967b699fefb9130594b5c1a4e49d6779bc1fdbe96ff4c1cb3f4d9c1c2.webp", "12": "../../assets/book-parts/5f34d76e8578c223a04fa86893b4a080e79668a6569b8b1a0978e62d46e7ee38.webp", "13": "../../assets/book-parts/1496e107417e366b992faed404cd9a52b385761e3386e4bc95566434e15a0bff.webp", "14": "../../assets/book-parts/cc866173d6b3fda50c378be3f0b92f64bdd9386394d755050338ecd1dd0534c5.webp", "15": "../../assets/book-parts/35d34ee975cdc81a9610b2e046f71865c33efe9ec5e0e6631ec08e63ee3b1453.webp", "16": "../../assets/book-parts/f068c209ac0e9d256e4d6d3396e501e5fe53b1d100bd2ebb199d0001b81de932.webp", "17": "../../assets/book-parts/a263ebf89c0cbc5d73b8c630c2a58448cc70dafb7e153f88f47d3069b978df47.webp", "18": "../../assets/book-parts/7673e960aed3555f428683a975fd64c49a1a3c0b7173b8e2b0fa895282c4ed3b.webp", "19": "../../assets/book-parts/b69e23561dfc8589df93dd8b38ca7feaf701cfcd3fbf7a70829921c27e95e251.webp", "20": "../../assets/book-parts/5f7e2414b77dbe2a202ed0b98fb21b3af4414e5d897f282bdc7a321269e32ad3.webp", "21": "../../assets/book-parts/cf0003b38194e0e6d8c5ad1e087b4345667335a565541e7a4e6d16da4885954b.webp", "22": "../../assets/book-parts/9bb59805d427a945ac3e5ac05393a00727682adb04507f8bfa0403032543cb3f.webp", "23": "../../assets/book-parts/cd52fde133a7da0c01760fe37775db6c662e0574b14963e2648dc36428126214.webp", "24": "../../assets/book-parts/f56af25759da2667848ae1584a94c934bac2e9943d087705b1a72174ee9f9a1e.webp", "25": "../../assets/book-parts/61dd7076f2ef420aecc4115b890928de0a4320ead01f946b0c7af315808482ad.webp", "26": "../../assets/book-parts/c69604bd685b3b678c1dd0c2748e800bcbb7bf823e927611239a19784f225697.webp", "27": "../../assets/book-parts/ca9c73f6a5483def99ae63c4ce2f517a60169d713b4a161fef08efe316f38c3d.webp", "28": "../../assets/book-parts/ebbf90dfb0253a874568ed3fafaa11502b60d07ab53f3362b4df274153c25174.webp", "29": "../../assets/book-parts/97c7d6f91456fd82f7d7b31578a694d35e43e393b7f27bdd092989e6b65894e0.webp", "30": "../../assets/book-parts/c834f874f3187c45d29fcc50b6d58e68bea7a2e63884c6def749431b4c3478d3.webp", "31": "../../assets/book-parts/67153c2d5030e5e5279bd74867fdeebb02451b78c25ffd702b6b1829ac3bd39c.webp", "32": "../../assets/book-parts/a7c24290b7817f7f8f1209813a56909d1d7d5f3b9cf8e7b3a6a38b8735676491.webp", "33": "../../assets/book-parts/300248dd32a40747263be4e4faeb7c07a85d955a54621bcd2dc6c9647e1cacf2.webp", "34": "../../assets/book-parts/010e58e2cb49e5b1e62ecf6d3e031ab3422400b105c99f409e9ee2328ee04a9d.webp", "35": "../../assets/book-parts/4e65ddf79602c9868d27dd85bab03f7762ae8fdb1b87cacca9ddcfb803fd58a0.webp", "36": "../../assets/book-parts/332d5677090e46ce0e50844d0b052a33bc0b3ab5eac3e9ca9e4c33eb04839c57.webp", "37": "../../assets/book-parts/cc1d7baf6259922e6f988744cd116089c952410ae53ada54506f05c8e2775fb6.webp", "38": "../../assets/book-parts/e34513f24e5fd37ada79a6f8af21caab907c33b29e1e69e8233c8f39ac343282.webp", "39": "../../assets/book-parts/cf1a7846c32ae5f07298da6b8ed37d1c6d3abe7bed6404b2f62259f6621a42df.webp", "40": "../../assets/book-parts/f8a38afe64cc55756121a44446bf8560b008288f61b04f9c99d21b3525dd2037.webp", "41": "../../assets/book-parts/ef41dfa9182898dd3f7aa571008736e505ab356fec3d73cfdb1b103b6028e01d.webp", "42": "../../assets/book-parts/ec21c14d48ddb3f4ef054fb360d4f894380b7268ea170a54647d8b6c1ef96623.webp", "43": "../../assets/book-parts/7033e65568fa8a9747fa621a7afd01b29f3aef3aa690ce3b3db244d6a0d9f58f.webp", "44": "../../assets/book-parts/97c0eca7e2b363e44e8d98b270beeabc27d6d4b7930755f6104269c8a58d8780.webp", "45": "../../assets/book-parts/33f003ba759b218addad525c6bfdd5682f11201a20264ab9470a0e579460e4dd.webp", "46": "../../assets/book-parts/4f59c95d9b0b161357d8f0548e2156ec11ee360f7967560764444b4270fd6738.webp", "47": "../../assets/book-parts/498cb3a6846db571e409a3b048c7c2f2c3990f7013d86135a41cc39c0cfc95f3.webp", "48": "../../assets/book-parts/159ee9341dfc55ed0a737f1d08476266416de5ab7d272d563f0dc7b5e399f52e.webp", "49": "../../assets/book-parts/72481daa52b1199d1f824d22731a9192bf367acd41adaa3b643e252e54806092.webp", "50": "../../assets/book-parts/8894e1ec187cabc6b59d597044979edb114e71a531c57ae38eaa905333dcefa4.webp", "51": "../../assets/book-parts/5929cae559cf1301c57ffb390e9ace2d2843aa271dff7340f1d253caed828976.webp", "52": "../../assets/book-parts/1c91dd9f494913f92a876592b4d15b29c431a35e000c70f656ddad976c37e168.webp", "53": "../../assets/book-parts/1d6e87efef50f31688711a6ebc83bedeef184d171340301548571265d78662d6.webp", "54": "../../assets/book-parts/6672a028b2c64d9ec97463d1fb6146dca26dab753e433444ab3406b6576d4319.webp", "55": "../../assets/book-parts/9b221d4eb1b17102fcc177ac037f6e536b9d3718a5f4982acda9d93bdb610bc1.webp", "56": "../../assets/book-parts/778e2df56d971bd268deac1b9329aa815be57344c2dd010f5cfa2b9080e5511b.webp", "57": "../../assets/book-parts/319a4e84685cdce72c77c750717a267f43cfdf85abe2a043bbbec6ca86058225.webp", "58": "../../assets/book-parts/47622f8dac82dbfde3708aa5923d7fd58c3101b82d2f3d7e995aee995ae9cd1e.webp", "59": "../../assets/book-parts/f3c2c76954099f60fb2319d0968d885378adfe230ee27e7706a88ad3fa3f6ac2.webp", "60": "../../assets/book-parts/aa541b7659db8fdb09a885a6a45c1dc8b3ab6407c23e7c3eb85e1e69952d789f.webp", "61": "../../assets/book-parts/8b4607157ebea9bb6a54628b4256a545856342582fe29ce75b87f054de6b75db.webp", "62": "../../assets/book-parts/89ebd25ac89cc5ae95f96df291fe1d780076d019ae513db3e04704a3039a30ae.webp", "63": "../../assets/book-parts/8a6aa08a0d9dcb2319cf084dd454b01dbec269090316ec06ba35119c7aa14c45.webp", "64": "../../assets/book-parts/37b36899413e512fb3ce70d472802f83a82fea9ec424b93211cec203eb375163.webp", "65": "../../assets/book-parts/cd4d0cf00342c3932aade306d8bfdbde841abfb19a244f0526eb9990ef152200.webp", "66": "../../assets/book-parts/780774058beece736fac38e05a1eb87669c3e2c5d64da4b92dcbe9156632a05e.webp", "67": "../../assets/book-parts/a6c8035c3b77f10d10325149b2f555913fdaa910aad974c345e6384393631f8c.webp", "68": "../../assets/book-parts/d95c35be685d472cdf0e51e66cc0e1c2940655e7f67ede1ca1d8216f45c86a5c.webp"})[number];
+      cache.set(number, image);
+    }
+    return cache.get(number);
+  }
+
+  function updateControls() {
+    const left = (firstPage - 5) * 2;
+    const front = ["", "封面", "扉页", "版权", "目录", "1"];
+    const range = left === printedEnd ? String(left) : left + "–" + (left + 1);
+    get("pageReadout").textContent = front[firstPage] ?? range;
+    previous.disabled = firstPage === 1;
+    next.disabled = firstPage >= spreadCount;
+    for (const entry of contents) {
+      entry.disabled = Number(entry.dataset.page) > spreadCount;
+      if (Number(entry.dataset.entry) === selectedEntry) entry.setAttribute("aria-current", "page");
+      else entry.removeAttribute("aria-current");
+    }
+  }
+
+  function applyCamera() {
+    const limitX = Math.max(0, (spread.offsetWidth * zoom - stage.clientWidth) / 2);
+    const limitY = Math.max(0, (spread.offsetHeight * zoom - stage.clientHeight) / 2);
+    position.x = clamp(position.x, -limitX, limitX);
+    position.y = clamp(position.y, -limitY, limitY);
+    spread.style.transform = `translate(-50%, -50%) translate3d(${position.x}px, ${position.y}px, 0) scale(${zoom})`;
+  }
+
+  function setZoom(value, target = {x: 0, y: 0}, anchor = target) {
+    clearTap();
+    const newZoom = clamp(value, 1, maxZoom);
+    const ratio = newZoom / zoom;
+    position.x = target.x - (anchor.x - position.x) * ratio;
+    position.y = target.y - (anchor.y - position.y) * ratio;
+    zoom = newZoom;
+    stage.classList.toggle("zoomed", zoom > 1);
+    zoomOut.disabled = zoom <= 1;
+    zoomIn.disabled = zoom >= maxZoom;
+    zoomReset.textContent = Math.round(zoom * 100) + "%";
+    applyCamera();
+  }
+
+  function queueRender() {
+    const request = ++revision;
+    cancelAnimationFrame(scheduled);
+    scheduled = requestAnimationFrame(() => render(request));
+  }
+
+  function endTurn() {
+    turnAnimation?.cancel();
+    turnScene?.remove();
+    turnAnimation = undefined;
+    turnScene = undefined;
+  }
+
+  function animateTurn(oldPages, pages, backwards) {
+    const stationary = backwards ? 1 : 0;
+    const turning = 1 - stationary;
+    const front = oldPages[turning];
+    const backSource = pages[stationary];
+    const back = document.createElement("canvas");
+    back.className = "sheet";
+    back.width = backSource.width;
+    back.height = backSource.height;
+    back.getContext("2d").drawImage(backSource, 0, 0);
+
+    const scene = document.createElement("div");
+    scene.className = "turn-scene";
+    scene.setAttribute("aria-hidden", "true");
+    const still = oldPages[stationary];
+    still.classList.add("turn-still");
+    still.style[backwards ? "right" : "left"] = "0";
+    const leaf = document.createElement("div");
+    leaf.className = "leaf";
+    leaf.style.width = pages[turning].style.width;
+    leaf.style.height = pages[turning].style.height;
+    leaf.style[backwards ? "left" : "right"] = "0";
+    leaf.style.transformOrigin = backwards ? "right center" : "left center";
+
+    for (const [name, sheet] of [["front", front], ["back", back]]) {
+      const face = document.createElement("div");
+      face.className = "face " + name;
+      face.append(sheet);
+      leaf.append(face);
+    }
+    scene.append(still, leaf);
+    spread.append(scene);
+    turnScene = scene;
+
+    const sign = backwards ? 1 : -1;
+    const animation = leaf.animate([
+      { transform: "rotateY(0deg)" },
+      { transform: `rotateY(${sign * 92}deg)`, offset: .49 },
+      { transform: `rotateY(${sign * 180}deg)` }
+    ], { duration: 230, easing: "cubic-bezier(.37,.05,.28,1)", fill: "forwards" });
+    turnAnimation = animation;
+    animation.finished.then(() => {
+      if (turnScene === scene) endTurn();
+    }).catch(() => {});
+  }
+
+  async function render(request) {
+    try {
+      const requestedPage = firstPage;
+      const image = loadScan(requestedPage);
+      await image.decode();
+      if (request !== revision) return;
+      for (const key of cache.keys()) {
+        if (Math.abs(key - requestedPage) > 1) cache.delete(key);
+      }
+      const width = image.naturalWidth;
+      const height = image.naturalHeight;
+      const fit = Math.min((stage.clientWidth - 4) / width, (stage.clientHeight - 4) / height);
+      const canvases = [0, 1].map(side => {
+        const canvas = document.createElement("canvas");
+        canvas.className = "sheet";
+        canvas.dataset.page = requestedPage;
+        canvas.dataset.side = side;
+        canvas.setAttribute("role", "img");
+        const folio = (requestedPage - 5) * 2 + side;
+        const label = folio > 0 && folio <= printedEnd ? "第 " + folio + " 页" : (side ? "右页" : "左页");
+        canvas.setAttribute("aria-label", label);
+        const seam = Math.floor(width / 2);
+        canvas.width = side ? width - seam : seam;
+        canvas.height = height;
+        canvas.style.width = fit * canvas.width + "px";
+        canvas.style.height = fit * height + "px";
+        const ctx = canvas.getContext("2d", {alpha:false});
+        ctx.drawImage(image, -side * seam, 0);
+        if (requestedPage >= 4) {
+          // Mask the scanner bed along the outside edges of the blank margins.
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(0, 0, canvas.width, 34);
+          ctx.fillRect(0, height - 34, canvas.width, 34);
+          ctx.fillRect(side ? canvas.width - 20 : 0, 0, 20, height);
+        }
+        return canvas;
+      });
+      const oldPages = [...spread.querySelectorAll(":scope > .sheet")];
+      const oldFirst = Number(oldPages[0]?.dataset.page);
+      const turning = oldPages.length === 2 && oldFirst !== requestedPage;
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      endTurn();
+      spread.replaceChildren(...canvases);
+      spread.hidden = false;
+      applyCamera();
+      if (turning && !reducedMotion) animateTurn(oldPages, canvases, requestedPage < oldFirst);
+      status.textContent = "";
+      for (const neighbor of [requestedPage - 1, requestedPage + 1]) {
+        if (neighbor >= 1 && neighbor <= spreadCount) loadScan(neighbor);
+      }
+    } catch (error) {
+      if (request !== revision || error.name === "RenderingCancelledException") return;
+      status.textContent = "页面暂时无法显示。";
+      console.error(error.message || String(error));
+    }
+  }
+
+  function goTo(page, entry = index.findIndex(row => row[3] === page)) {
+    clearTap();
+    if (page < 1 || page > spreadCount) return;
+    selectedEntry = entry;
+    if (page !== firstPage) {
+      firstPage = page;
+      setZoom(1);
+        queueRender();
+    }
+    updateControls();
+  }
+
+  previous.addEventListener("click", () => goTo(firstPage - 1));
+  next.addEventListener("click", () => goTo(firstPage + 1));
+  zoomOut.addEventListener("click", () => setZoom(steps.findLast(step => step < zoom - .001) ?? 1));
+  zoomIn.addEventListener("click", () => setZoom(steps.find(step => step > zoom + .001) ?? maxZoom));
+  zoomReset.addEventListener("click", () => setZoom(1));
+  get("tocButton").addEventListener("click", () => toc.showModal());
+  get("closeToc").addEventListener("click", () => toc.close());
+  toc.addEventListener("click", event => {
+    if (event.target === toc && event.clientX > toc.getBoundingClientRect().right) toc.close();
+    const entry = event.target.closest("[data-page]");
+    if (!entry || entry.disabled) return;
+    goTo(Number(entry.dataset.page), Number(entry.dataset.entry));
+    toc.close();
+  });
+
+  fullscreen.disabled = !document.fullscreenEnabled;
+  fullscreen.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch (error) {
+      console.error(error.message || String(error));
+    }
+  });
+  document.addEventListener("fullscreenchange", () => {
+    fullscreen.textContent = document.fullscreenElement ? "退出全屏" : "全屏";
+  });
+
+  document.addEventListener("keydown", event => {
+    if (toc.open || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+      event.preventDefault();
+      const direction = event.key === "ArrowRight" ? 1 : -1;
+      if (zoom === 1) goTo(firstPage + direction);
+      else {
+        position.x -= direction * 56;
+        applyCamera();
+      }
+    }
+  });
+
+  const pointers = new Map();
+  let dragOrigin;
+  let lastTap;
+  let tapExpiry;
+  const doubleTapWindow = 280;
+  let pinched = false;
+
+  function clearTap() {
+    clearTimeout(tapExpiry);
+    lastTap = undefined;
+  }
+
+  function relative(point) {
+    const bounds = stage.getBoundingClientRect();
+    return { x: point.x - bounds.left - bounds.width / 2, y: point.y - bounds.top - bounds.height / 2 };
+  }
+
+  function blankSide(point) {
+    const pageBounds = spread.getBoundingClientRect();
+    if (point.x < pageBounds.left) return -1;
+    if (point.x > pageBounds.right) return 1;
+    return 0;
+  }
+
+  function pinchPair() {
+    const [a, b] = pointers.values();
+    return {
+      distance: Math.max(1, Math.hypot(b.x - a.x, b.y - a.y)),
+      center: relative({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
+    };
+  }
+
+  stage.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || pointers.size >= 2) return;
+    const point = { x: event.clientX, y: event.clientY };
+    pointers.set(event.pointerId, point);
+    stage.setPointerCapture(event.pointerId);
+    if (pointers.size === 1) {
+      dragOrigin = point;
+      pinched = false;
+    } else {
+      clearTap();
+      pinched = true;
+    }
+  });
+  stage.addEventListener("pointermove", event => {
+    const previousPoint = pointers.get(event.pointerId);
+    if (!previousPoint) return;
+    const point = { x: event.clientX, y: event.clientY };
+    if (Math.hypot(point.x - dragOrigin.x, point.y - dragOrigin.y) >= 9) clearTap();
+    const twoFingers = pointers.size === 2;
+    const before = twoFingers ? pinchPair() : null;
+    pointers.set(event.pointerId, point);
+    if (before) {
+      const after = pinchPair();
+      setZoom(zoom * after.distance / before.distance, after.center, before.center);
+    } else if (zoom > 1) {
+      position.x += event.clientX - previousPoint.x;
+      position.y += event.clientY - previousPoint.y;
+      applyCamera();
+    }
+  });
+  stage.addEventListener("pointerup", event => {
+    if (!pointers.delete(event.pointerId) || pinched) return;
+    const point = { x: event.clientX, y: event.clientY };
+    const dx = point.x - dragOrigin.x;
+    const dy = point.y - dragOrigin.y;
+    if (zoom === 1 && Math.abs(dx) >= 42 && Math.abs(dx) > 1.3 * Math.abs(dy)) {
+      goTo(firstPage + (dx < 0 ? 1 : -1));
+      return;
+    }
+    if (Math.hypot(dx, dy) >= 9) {
+      clearTap();
+      return;
+    }
+    const time = performance.now();
+    const tap = lastTap;
+    if (tap && time - tap.time < doubleTapWindow && Math.hypot(point.x - tap.x, point.y - tap.y) < 26) {
+      if (tap.page !== firstPage) {
+        goTo(tap.page, tap.entry);
+        endTurn();
+        if (tap.pages.length) {
+          for (const canvas of tap.pages) {
+            canvas.classList.remove("turn-still");
+            canvas.style.removeProperty("left");
+            canvas.style.removeProperty("right");
+          }
+          spread.replaceChildren(...tap.pages);
+          applyCamera();
+        }
+      }
+      setZoom(zoom > 1 ? 1 : 2, relative(point));
+      return;
+    }
+
+    clearTap();
+    if (zoom === 1) {
+      const side = blankSide(point);
+      if (side && side === blankSide(dragOrigin)) {
+        goTo(firstPage + side);
+        return;
+      }
+    }
+
+    const page = firstPage;
+    const entry = selectedEntry;
+    const pages = [...spread.querySelectorAll(":scope > .sheet")];
+    if (zoom === 1) {
+      const book = spread.getBoundingClientRect();
+      const side = point.x < book.left + book.width / 2 ? -1 : 1;
+      goTo(firstPage + side);
+    }
+    lastTap = { ...point, time, page, entry, pages: Number(pages[0]?.dataset.page) === page ? pages : [] };
+    tapExpiry = setTimeout(clearTap, doubleTapWindow);
+  });
+  for (const eventName of ["pointercancel", "lostpointercapture"]) {
+    stage.addEventListener(eventName, event => { pointers.delete(event.pointerId); });
+  }
+
+  let wheelTotal = 0;
+  let wheelTime = 0;
+  let lastTurnTime = -Infinity;
+  stage.addEventListener("wheel", event => {
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stage.clientWidth : 1;
+    const verticalWheel = event.deltaY !== 0 && Math.abs(event.deltaY) >= Math.abs(event.deltaX);
+    if (event.ctrlKey || verticalWheel) {
+      event.preventDefault();
+      setZoom(zoom * Math.exp(-event.deltaY * unit / 190), relative({ x: event.clientX, y: event.clientY }));
+      return;
+    }
+    if (zoom > 1) {
+      event.preventDefault();
+      position.x -= event.deltaX * unit;
+      position.y -= event.deltaY * unit;
+      applyCamera();
+      return;
+    }
+    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+    event.preventDefault();
+    const now = performance.now();
+    if (now - wheelTime > 180 || Math.sign(wheelTotal) !== Math.sign(event.deltaX)) wheelTotal = 0;
+    wheelTime = now;
+    if (now - lastTurnTime < 450) return;
+    wheelTotal += event.deltaX * unit;
+    if (Math.abs(wheelTotal) < 55) return;
+    goTo(firstPage + (wheelTotal > 0 ? 1 : -1));
+    lastTurnTime = now;
+    wheelTotal = 0;
+  }, { passive: false });
+
+  new ResizeObserver(queueRender).observe(stage);
+  window.addEventListener("resize", queueRender);
+
+  updateControls();
+  setZoom(1);
+  queueRender();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</body>
+</html>

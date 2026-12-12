@@ -191,6 +191,12 @@
       "image": "assets/thumbnails/59621fc384d8166704f299af.webp",
       "loopDigest": "abccc311cf1764205fc5e6c8fdb20e13b3d2d5efe20e0913ae47dd6ae42a47ac"
     },
+    "electromagnetism/习题：折形线框在匀强磁场中的转动.html": {
+      "sha256": "adface94986049e24813ad434cec3591d4284f28924ef4bf317c8a277b08ff21",
+      "image": "assets/thumbnails/adface94986049e24813ad43.webp",
+      "loopDigest": "190e137fc644b46f16f6c44aaff9514170271ce7cd99519106794c238ded0790",
+      "loop": "assets/thumbnails/190e137fc644b46f16f6c44a-loop.webp"
+    },
     "electromagnetism/习题：立方体匀强电场中的粒子轨迹.html": {
       "sha256": "566cf99046702f6fbce7263f20286ac3c0bf98fd2c86b38857d02841bffc36f6",
       "image": "assets/thumbnails/566cf99046702f6fbce7263f.webp",
@@ -432,11 +438,72 @@
       "loopDigest": "13a8628a1bd45bbbde127b3abdd3b61b2c11ece7162892fd0e5ef44435394fe1",
       "loop": "assets/thumbnails/13a8628a1bd45bbbde127b3a-loop.webp"
     },
-    "electromagnetism/习题：折形线框在匀强磁场中的转动.html": {
-      "sha256": "adface94986049e24813ad434cec3591d4284f28924ef4bf317c8a277b08ff21",
-      "image": "assets/thumbnails/adface94986049e24813ad43.webp",
-      "loopDigest": "190e137fc644b46f16f6c44aaff9514170271ce7cd99519106794c238ded0790",
-      "loop": "assets/thumbnails/190e137fc644b46f16f6c44a-loop.webp"
+    "electromagnetism/电子感应加速器.html": {
+      "sha256": "52896a4600c6ea660ff2d933835e623716e30da8b0e3521f32534865f3dd6f31",
+      "image": "assets/thumbnails/52896a4600c6ea660ff2d933.webp",
+      "loopDigest": "571e82489e3c3c12b23bf699888589823344b2b11f2d1bb2b24b2a8e43ba6096"
+    },
+    "others/教师用书 必修第1册.html": {
+      "sha256": "4cbc60fd8bef0c671d8eaa9896cdc0e87ee8177c7e5d628e0581b5f53ce7952e",
+      "image": "assets/thumbnails/4cbc60fd8bef0c671d8eaa98.webp",
+      "loopDigest": "12d79a795bbf89d67e7f7f0841cca5dbebcc86eb12a5ca1935ef5b9045bc2f6b"
+    },
+    "others/教师用书 必修第3册.html": {
+      "sha256": "6192258753b7cd4d47d88da68409a86da71fd5ad637db960b3a1e2d93e24cf72",
+      "image": "assets/thumbnails/6192258753b7cd4d47d88da6.webp",
+      "loopDigest": "0ec24f1682e990fe0f48a86dc95e24e3832d8277e344b6707666f91fa2830d65"
+    },
+    "others/教师用书 必修第2册.html": {
+      "sha256": "4db2c3bb441f30e0308198a44d2c9de477ff339cfea8e61f6a079daf35a70b21",
+      "image": "assets/thumbnails/4db2c3bb441f30e0308198a4.webp",
+      "loopDigest": "930a9166fcd4d1794f3e6a9037e792e075e3abe9e8904d863d42be8b4d82bd43"
+    },
+    "others/教师用书 选择性必修第1册.html": {
+      "sha256": "371b60b53ed320c740a71a1b2366f279c5baabfe82e3d2a4b260cebe239e355b",
+      "image": "assets/thumbnails/371b60b53ed320c740a71a1b.webp",
+      "loopDigest": "f04e40d64674545a4ef4a134d7ba6a74e5749a4c404eb1e771074083eeb73c98"
+    },
+    "others/教师用书 选择性必修第2册.html": {
+      "sha256": "8f210a9f6fa1de04f9e3658611899c8c0d5f193f37779fcf6cec8a0ff74b47a5",
+      "image": "assets/thumbnails/8f210a9f6fa1de04f9e36586.webp",
+      "loopDigest": "e55a94ce22663847ecf38d684058801ae28d08bb6bdc1233cd153159fa71a62c"
+    },
+    "others/教师用书 选择性必修第3册.html": {
+      "sha256": "f425e8799f9eb91d4aff0ba755131a6a614898d47e0a1bbe345f80a82d93e141",
+      "image": "assets/thumbnails/f425e8799f9eb91d4aff0ba7.webp",
+      "loopDigest": "8edbb97f1035790d598fc799b55c788d599bf7899edfac49c8d66c0ebd525326"
+    },
+    "others/物理必修第1册.html": {
+      "sha256": "1ab57b11d7166f23a8ba03059a945e7713204017e119bb083b6b9eb5b8042991",
+      "image": "assets/thumbnails/1ab57b11d7166f23a8ba0305.webp",
+      "loopDigest": "f374737fe92c0d12e229755fb26dc18ce73c038ab63d6c301978dbacac0d8998"
+    },
+    "others/物理必修第2册.html": {
+      "sha256": "b45826db1d50cbf446f83a4f3b65859590c08e022639684e601cb384dc2cf339",
+      "image": "assets/thumbnails/b45826db1d50cbf446f83a4f.webp",
+      "loopDigest": "3871cbab9894990be4791fd34707ce392643916546c7afe6e3cc248353ea09d4",
+      "loop": "assets/thumbnails/3871cbab9894990be4791fd3-loop.webp"
+    },
+    "others/物理必修第3册.html": {
+      "sha256": "2a15518ec891125bc6ba7b34b6e4d98376343305ccd09739af1aa9b93bb9d284",
+      "image": "assets/thumbnails/2a15518ec891125bc6ba7b34.webp",
+      "loopDigest": "cdadecef0c1b28d87f1a6016432a93134620f5773e6dfe1860d95ec8ca5f77ca"
+    },
+    "others/物理选择性必修第1册.html": {
+      "sha256": "86e787dd957454383aff4f8d485c6fb4533b2ad58e1c89fc7a6b532635b62462",
+      "image": "assets/thumbnails/86e787dd957454383aff4f8d.webp",
+      "loopDigest": "a0fd7cf7f7dfeeca547991ac170fa6a2ba943b1543d40f0bf1daaa01b77f91e3",
+      "loop": "assets/thumbnails/a0fd7cf7f7dfeeca547991ac-loop.webp"
+    },
+    "others/物理选择性必修第2册.html": {
+      "sha256": "c85faef368e61a0fe33c3cb7d48cc52b3bf9a2bfcdd1d3be5ae5d87bc6628005",
+      "image": "assets/thumbnails/c85faef368e61a0fe33c3cb7.webp",
+      "loopDigest": "ec642db522eda114215cfcf311e717e11986e01efe3d1f2fee2942dfabf3d359"
+    },
+    "others/物理选择性必修第3册.html": {
+      "sha256": "b937ab26ebec3619225f95d3799161bc271011df1c1e346e476727d27ad92dba",
+      "image": "assets/thumbnails/b937ab26ebec3619225f95d3.webp",
+      "loopDigest": "9056b6b2bedf51585ea1fe450ad88207a0af662a532c60b49bf1f9e669b83166"
     }
   },
   "errors": {

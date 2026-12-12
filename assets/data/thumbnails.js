@@ -32,6 +32,7 @@ window.__THUMBNAILS__ = {
   "mechanics/追及与相遇的运动图像分析.html": "assets/thumbnails/9efe0c69c7dfee25a4aa1c47.webp",
   "electromagnetism/【带电粒子在电场与磁场中的运动】更新.html": "assets/thumbnails/9deca415e6304382ff91c12a.webp",
   "electromagnetism/专题：旋转圆问题.html": "assets/thumbnails/59621fc384d8166704f299af.webp",
+  "electromagnetism/习题：折形线框在匀强磁场中的转动.html": "assets/thumbnails/adface94986049e24813ad43.webp",
   "electromagnetism/习题：立方体匀强电场中的粒子轨迹.html": "assets/thumbnails/566cf99046702f6fbce7263f.webp",
   "electromagnetism/交流发电机.html": "assets/thumbnails/53f5ede0e818176034a1360b.webp",
   "electromagnetism/交流发电机·教材简笔.html": "assets/thumbnails/85f5e8730ff3e9aa274c8967.webp",
@@ -75,7 +76,19 @@ window.__THUMBNAILS__ = {
   "modern/α、β、γ 射线的电离与穿透能力.html": "assets/thumbnails/78f8ef98573bfbcde67592b3.webp",
   "modern/光电效应实验：截止频率与遏止电压.html": "assets/thumbnails/dd054ab1ec9f760a5db6424f.webp",
   "modern/用抱团取暖类比理解核结合能.html": "assets/thumbnails/a7e2e4c201fca0f1be5b5a40.webp",
-  "electromagnetism/习题：折形线框在匀强磁场中的转动.html": "assets/thumbnails/adface94986049e24813ad43.webp"
+  "electromagnetism/电子感应加速器.html": "assets/thumbnails/52896a4600c6ea660ff2d933.webp",
+  "others/教师用书 必修第1册.html": "assets/thumbnails/4cbc60fd8bef0c671d8eaa98.webp",
+  "others/教师用书 必修第3册.html": "assets/thumbnails/6192258753b7cd4d47d88da6.webp",
+  "others/教师用书 必修第2册.html": "assets/thumbnails/4db2c3bb441f30e0308198a4.webp",
+  "others/教师用书 选择性必修第1册.html": "assets/thumbnails/371b60b53ed320c740a71a1b.webp",
+  "others/教师用书 选择性必修第2册.html": "assets/thumbnails/8f210a9f6fa1de04f9e36586.webp",
+  "others/教师用书 选择性必修第3册.html": "assets/thumbnails/f425e8799f9eb91d4aff0ba7.webp",
+  "others/物理必修第1册.html": "assets/thumbnails/1ab57b11d7166f23a8ba0305.webp",
+  "others/物理必修第2册.html": "assets/thumbnails/b45826db1d50cbf446f83a4f.webp",
+  "others/物理必修第3册.html": "assets/thumbnails/2a15518ec891125bc6ba7b34.webp",
+  "others/物理选择性必修第1册.html": "assets/thumbnails/86e787dd957454383aff4f8d.webp",
+  "others/物理选择性必修第2册.html": "assets/thumbnails/c85faef368e61a0fe33c3cb7.webp",
+  "others/物理选择性必修第3册.html": "assets/thumbnails/b937ab26ebec3619225f95d3.webp"
 };
 window.__PREVIEW_LOOPS__ = {
   "mechanics/二维力学实验室：场景搭建与受力分析.html": "assets/thumbnails/17b0f451e84c6642a35ca524-loop.webp",
@@ -108,6 +121,7 @@ window.__PREVIEW_LOOPS__ = {
   "mechanics/粗糙斜面上三个滑块的运动比较.html": "assets/thumbnails/1b7dbd771f8fa490651eaba7-loop.webp",
   "mechanics/赤道物体、卫星与太空电梯的运动比较.html": "assets/thumbnails/1ef1ee557558742d0eaa3457-loop.webp",
   "mechanics/追及与相遇的运动图像分析.html": "assets/thumbnails/2a7f5dde62c43aebe63e3f9e-loop.webp",
+  "electromagnetism/习题：折形线框在匀强磁场中的转动.html": "assets/thumbnails/190e137fc644b46f16f6c44a-loop.webp",
   "electromagnetism/交流发电机.html": "assets/thumbnails/96eb0fafdceac748d2ddd618-loop.webp",
   "electromagnetism/交流发电机·教材简笔.html": "assets/thumbnails/2eb1a45b888561151069fe2a-loop.webp",
   "electromagnetism/回旋加速器.html": "assets/thumbnails/1e59cd3a32a034a6216cbd85-loop.webp",
@@ -134,5 +148,6 @@ window.__PREVIEW_LOOPS__ = {
   "modern/α、β、γ 射线的电离与穿透能力.html": "assets/thumbnails/5a6f8d7cd4ab2cae67f32653-loop.webp",
   "modern/光电效应实验：截止频率与遏止电压.html": "assets/thumbnails/9877d294be1f94d37b75878e-loop.webp",
   "modern/用抱团取暖类比理解核结合能.html": "assets/thumbnails/13a8628a1bd45bbbde127b3a-loop.webp",
-  "electromagnetism/习题：折形线框在匀强磁场中的转动.html": "assets/thumbnails/190e137fc644b46f16f6c44a-loop.webp"
+  "others/物理必修第2册.html": "assets/thumbnails/3871cbab9894990be4791fd3-loop.webp",
+  "others/物理选择性必修第1册.html": "assets/thumbnails/a0fd7cf7f7dfeeca547991ac-loop.webp"
 };

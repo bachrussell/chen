@@ -1,8 +1,8 @@
 /* 自动生成，请勿手动编辑。由刷新目录启动器调用 build.py 产生。 */
 /* 修改动画信息请编辑「动画清单.xlsx」后重新运行刷新目录。 */
 window.__MANIFEST__ = {
-  "generatedAt": "2026-12-11 10:47",
-  "total": 77,
+  "generatedAt": "2026-12-12 17:13",
+  "total": 90,
   "chapters": [
     {
       "id": "mechanics",
@@ -574,8 +574,15 @@ window.__MANIFEST__ = {
           ]
         },
         {
-          "file": "电容器充放电.html",
+          "file": "电子感应加速器.html",
           "figNo": "图 2.21",
+          "title": "电子感应加速器",
+          "desc": "",
+          "tags": []
+        },
+        {
+          "file": "电容器充放电.html",
+          "figNo": "图 2.22",
           "title": "电容器充放电",
           "desc": "",
           "tags": [
@@ -584,7 +591,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "电桥法测电阻.html",
-          "figNo": "图 2.22",
+          "figNo": "图 2.23",
           "title": "电桥法测电阻",
           "desc": "",
           "tags": [
@@ -594,7 +601,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "电流、磁场与安培力.html",
-          "figNo": "图 2.23",
+          "figNo": "图 2.24",
           "title": "电流、磁场与安培力",
           "desc": "",
           "tags": [
@@ -604,7 +611,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "电磁感应：多匝线圈.html",
-          "figNo": "图 2.24",
+          "figNo": "图 2.25",
           "title": "电磁感应：多匝线圈",
           "desc": "",
           "tags": [
@@ -613,7 +620,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "电磁感应：感应电流的产生（三维）.html",
-          "figNo": "图 2.25",
+          "figNo": "图 2.26",
           "title": "电磁感应：感应电流的产生（三维）",
           "desc": "",
           "tags": [
@@ -623,7 +630,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "电磁感应：探究感应电流产生（二维）.html",
-          "figNo": "图 2.26",
+          "figNo": "图 2.27",
           "title": "电磁感应：探究感应电流产生（二维）",
           "desc": "",
           "tags": [
@@ -633,7 +640,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "电表改装.html",
-          "figNo": "图 2.27",
+          "figNo": "图 2.28",
           "title": "电表改装",
           "desc": "",
           "tags": [
@@ -643,7 +650,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "电路搭建实验台.html",
-          "figNo": "图 2.28",
+          "figNo": "图 2.29",
           "title": "电路搭建实验台",
           "desc": "交互式电路搭建工具，支持拖拽放置电源、电阻、灯泡、开关等元件，实时显示电流电压数据，验证欧姆定律与串并联电路规律。",
           "tags": [
@@ -653,7 +660,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "电路电势三维图.html",
-          "figNo": "图 2.29",
+          "figNo": "图 2.30",
           "title": "电路电势三维图",
           "desc": "",
           "tags": [
@@ -662,7 +669,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "直线加速器.html",
-          "figNo": "图 2.30",
+          "figNo": "图 2.31",
           "title": "直线加速器",
           "desc": "",
           "tags": [
@@ -672,7 +679,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "磁发散与磁聚焦.html",
-          "figNo": "图 2.31",
+          "figNo": "图 2.32",
           "title": "磁发散与磁聚焦",
           "desc": "",
           "tags": [
@@ -681,7 +688,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "磁电式电流表.html",
-          "figNo": "图 2.32",
+          "figNo": "图 2.33",
           "title": "磁电式电流表",
           "desc": "",
           "tags": [
@@ -691,7 +698,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "磁电式电流表（三渲二风格）.html",
-          "figNo": "图 2.33",
+          "figNo": "图 2.34",
           "title": "磁电式电流表（三渲二风格）",
           "desc": "",
           "tags": [
@@ -701,7 +708,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "磁通量.html",
-          "figNo": "图 2.34",
+          "figNo": "图 2.35",
           "title": "磁通量",
           "desc": "",
           "tags": [
@@ -710,7 +717,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "示波器.html",
-          "figNo": "图 2.35",
+          "figNo": "图 2.36",
           "title": "示波器",
           "desc": "",
           "tags": [
@@ -720,7 +727,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "自感现象.html",
-          "figNo": "图 2.36",
+          "figNo": "图 2.37",
           "title": "自感现象",
           "desc": "",
           "tags": [
@@ -729,7 +736,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "配速法.html",
-          "figNo": "图 2.37",
+          "figNo": "图 2.38",
           "title": "配速法",
           "desc": "",
           "tags": [
@@ -888,8 +895,92 @@ window.__MANIFEST__ = {
       "sub": "不在上述模块中的其他物理动画",
       "figures": [
         {
-          "file": "选修2《练透》电子书.html",
+          "file": "教师用书 必修第1册.html",
           "figNo": "图 6.1",
+          "title": "教师用书 必修第1册",
+          "desc": "",
+          "tags": []
+        },
+        {
+          "file": "教师用书 必修第2册.html",
+          "figNo": "图 6.2",
+          "title": "教师用书 必修第2册",
+          "desc": "",
+          "tags": []
+        },
+        {
+          "file": "教师用书 必修第3册.html",
+          "figNo": "图 6.3",
+          "title": "教师用书 必修第3册",
+          "desc": "",
+          "tags": []
+        },
+        {
+          "file": "教师用书 选择性必修第1册.html",
+          "figNo": "图 6.4",
+          "title": "教师用书 选择性必修第1册",
+          "desc": "",
+          "tags": []
+        },
+        {
+          "file": "教师用书 选择性必修第2册.html",
+          "figNo": "图 6.5",
+          "title": "教师用书 选择性必修第2册",
+          "desc": "",
+          "tags": []
+        },
+        {
+          "file": "教师用书 选择性必修第3册.html",
+          "figNo": "图 6.6",
+          "title": "教师用书 选择性必修第3册",
+          "desc": "",
+          "tags": []
+        },
+        {
+          "file": "物理必修第1册.html",
+          "figNo": "图 6.7",
+          "title": "物理必修第1册",
+          "desc": "",
+          "tags": []
+        },
+        {
+          "file": "物理必修第2册.html",
+          "figNo": "图 6.8",
+          "title": "物理必修第2册",
+          "desc": "",
+          "tags": []
+        },
+        {
+          "file": "物理必修第3册.html",
+          "figNo": "图 6.9",
+          "title": "物理必修第3册",
+          "desc": "",
+          "tags": []
+        },
+        {
+          "file": "物理选择性必修第1册.html",
+          "figNo": "图 6.10",
+          "title": "物理选择性必修第1册",
+          "desc": "",
+          "tags": []
+        },
+        {
+          "file": "物理选择性必修第2册.html",
+          "figNo": "图 6.11",
+          "title": "物理选择性必修第2册",
+          "desc": "",
+          "tags": []
+        },
+        {
+          "file": "物理选择性必修第3册.html",
+          "figNo": "图 6.12",
+          "title": "物理选择性必修第3册",
+          "desc": "",
+          "tags": []
+        },
+        {
+          "file": "选修2《练透》电子书.html",
+          "figNo": "图 6.13",
           "title": "选修2《练透》电子书",
           "desc": "",
           "tags": [
