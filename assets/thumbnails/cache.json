@@ -208,12 +208,6 @@
       "loopDigest": "96eb0fafdceac748d2ddd618863c562dd75c62b962fcf2ad3cb18423bf2186d2",
       "loop": "assets/thumbnails/96eb0fafdceac748d2ddd618-loop.webp"
     },
-    "electromagnetism/交流发电机·教材简笔.html": {
-      "sha256": "85f5e8730ff3e9aa274c89672dc43b424c5cf438ac49e130fdc3f3d49b97fc9a",
-      "image": "assets/thumbnails/85f5e8730ff3e9aa274c8967.webp",
-      "loopDigest": "2eb1a45b888561151069fe2a9d0de6fca37b7b3e9a553b5ea69c72f1b8945fe4",
-      "loop": "assets/thumbnails/2eb1a45b888561151069fe2a-loop.webp"
-    },
     "electromagnetism/半偏法.html": {
       "sha256": "89b3ebe8eb9874f017200f18dbd705e72fe3c293dbaa973f0cd50951115cfbce",
       "image": "assets/thumbnails/89b3ebe8eb9874f017200f18.webp",
@@ -291,6 +285,11 @@
       "sha256": "64e486dd9fc5d57f83f0ffa10bc093642a243e8cbb6f73ee8b5c91e5d826a5eb",
       "image": "assets/thumbnails/64e486dd9fc5d57f83f0ffa1.webp",
       "loopDigest": "9c73a8e126557c81fb6d57cc965ed3cf857df131ed3923e2490a5ea56a78c1ef"
+    },
+    "electromagnetism/电子感应加速器.html": {
+      "sha256": "52896a4600c6ea660ff2d933835e623716e30da8b0e3521f32534865f3dd6f31",
+      "image": "assets/thumbnails/52896a4600c6ea660ff2d933.webp",
+      "loopDigest": "571e82489e3c3c12b23bf699888589823344b2b11f2d1bb2b24b2a8e43ba6096"
     },
     "electromagnetism/电容器充放电.html": {
       "sha256": "2228a14b72509d56b0955dea6c86e2c25ae91dc75d7c87986ddd34f000d23749",
@@ -438,72 +437,76 @@
       "loopDigest": "13a8628a1bd45bbbde127b3abdd3b61b2c11ece7162892fd0e5ef44435394fe1",
       "loop": "assets/thumbnails/13a8628a1bd45bbbde127b3a-loop.webp"
     },
-    "electromagnetism/电子感应加速器.html": {
-      "sha256": "52896a4600c6ea660ff2d933835e623716e30da8b0e3521f32534865f3dd6f31",
-      "image": "assets/thumbnails/52896a4600c6ea660ff2d933.webp",
-      "loopDigest": "571e82489e3c3c12b23bf699888589823344b2b11f2d1bb2b24b2a8e43ba6096"
-    },
     "others/教师用书 必修第1册.html": {
-      "sha256": "4cbc60fd8bef0c671d8eaa9896cdc0e87ee8177c7e5d628e0581b5f53ce7952e",
-      "image": "assets/thumbnails/4cbc60fd8bef0c671d8eaa98.webp",
-      "loopDigest": "12d79a795bbf89d67e7f7f0841cca5dbebcc86eb12a5ca1935ef5b9045bc2f6b"
-    },
-    "others/教师用书 必修第3册.html": {
-      "sha256": "6192258753b7cd4d47d88da68409a86da71fd5ad637db960b3a1e2d93e24cf72",
-      "image": "assets/thumbnails/6192258753b7cd4d47d88da6.webp",
-      "loopDigest": "0ec24f1682e990fe0f48a86dc95e24e3832d8277e344b6707666f91fa2830d65"
+      "sha256": "da76d05405204fc94dd0e93141607a0082709c053dc2e47199a4462a80755b09",
+      "image": "assets/thumbnails/da76d05405204fc94dd0e931.webp",
+      "loopDigest": "87ea1952de750aa30e709c75aef77bd98435811534ff9271fc8b9a34ec0d1d84"
     },
     "others/教师用书 必修第2册.html": {
-      "sha256": "4db2c3bb441f30e0308198a44d2c9de477ff339cfea8e61f6a079daf35a70b21",
-      "image": "assets/thumbnails/4db2c3bb441f30e0308198a4.webp",
-      "loopDigest": "930a9166fcd4d1794f3e6a9037e792e075e3abe9e8904d863d42be8b4d82bd43"
+      "sha256": "4b16b0facffdcff249d5ee57065092aa31d87b52b49a9671ecd7a0168be8d32f",
+      "image": "assets/thumbnails/4b16b0facffdcff249d5ee57.webp",
+      "loopDigest": "6055cb7c81686f1b1e30380b9729fa75e8a196e685f300088345b7d38d7c804e"
+    },
+    "others/教师用书 必修第3册.html": {
+      "sha256": "63d8ac3d036fa9c95440f83ec5f2d081de64872da76cae0a8e1e5b1fb4266dab",
+      "image": "assets/thumbnails/63d8ac3d036fa9c95440f83e.webp",
+      "loopDigest": "f47c62a5a0c7ff190dcbc241b8b3ae038057f2a37f744d798b57853c54e34687"
     },
     "others/教师用书 选择性必修第1册.html": {
-      "sha256": "371b60b53ed320c740a71a1b2366f279c5baabfe82e3d2a4b260cebe239e355b",
-      "image": "assets/thumbnails/371b60b53ed320c740a71a1b.webp",
-      "loopDigest": "f04e40d64674545a4ef4a134d7ba6a74e5749a4c404eb1e771074083eeb73c98"
+      "sha256": "7338dae9af5a9efe58cf3d9867c837e076af0fd2a268e42807b09efe95678bc0",
+      "image": "assets/thumbnails/7338dae9af5a9efe58cf3d98.webp",
+      "loopDigest": "87047e20aca8a90b89efdcdc15288793667170fe6eaeeec4f47cdc8e6dcedb5d"
     },
     "others/教师用书 选择性必修第2册.html": {
-      "sha256": "8f210a9f6fa1de04f9e3658611899c8c0d5f193f37779fcf6cec8a0ff74b47a5",
-      "image": "assets/thumbnails/8f210a9f6fa1de04f9e36586.webp",
-      "loopDigest": "e55a94ce22663847ecf38d684058801ae28d08bb6bdc1233cd153159fa71a62c"
+      "sha256": "b107ca8aa70e972568cea04298606515f89a640304f94a7579705c5925875877",
+      "image": "assets/thumbnails/b107ca8aa70e972568cea042.webp",
+      "loopDigest": "0800832e71f8fc05de09bcd1ba7db8b6078feaeb68bc3266df88e792d8769019"
     },
     "others/教师用书 选择性必修第3册.html": {
-      "sha256": "f425e8799f9eb91d4aff0ba755131a6a614898d47e0a1bbe345f80a82d93e141",
-      "image": "assets/thumbnails/f425e8799f9eb91d4aff0ba7.webp",
-      "loopDigest": "8edbb97f1035790d598fc799b55c788d599bf7899edfac49c8d66c0ebd525326"
+      "sha256": "d1016e4958b3a3fd59484c8ad4837a393c1caba0eab12d11cfebfa8dc1bdab73",
+      "image": "assets/thumbnails/d1016e4958b3a3fd59484c8a.webp",
+      "loopDigest": "2b616728248e77642dc4ed14806204b8a957889b3dea116edab9f655b46f0768"
     },
     "others/物理必修第1册.html": {
-      "sha256": "1ab57b11d7166f23a8ba03059a945e7713204017e119bb083b6b9eb5b8042991",
-      "image": "assets/thumbnails/1ab57b11d7166f23a8ba0305.webp",
-      "loopDigest": "f374737fe92c0d12e229755fb26dc18ce73c038ab63d6c301978dbacac0d8998"
+      "sha256": "64693d6df1a10f4dbac20e9754152f2ac6882056c7200899b587df24d4218b67",
+      "image": "assets/thumbnails/64693d6df1a10f4dbac20e97.webp",
+      "loopDigest": "db8e5478ccada5bac9d00b519d7eb9a0158f0ead89d48bade2ad4022ff54463d"
     },
     "others/物理必修第2册.html": {
-      "sha256": "b45826db1d50cbf446f83a4f3b65859590c08e022639684e601cb384dc2cf339",
-      "image": "assets/thumbnails/b45826db1d50cbf446f83a4f.webp",
-      "loopDigest": "3871cbab9894990be4791fd34707ce392643916546c7afe6e3cc248353ea09d4",
-      "loop": "assets/thumbnails/3871cbab9894990be4791fd3-loop.webp"
+      "sha256": "f71771794bf0eed6ed3e9dc00cbb139da23027a1d0c44a52f755a920037c2798",
+      "image": "assets/thumbnails/f71771794bf0eed6ed3e9dc0.webp",
+      "loopDigest": "83dc185a2dece9085469b41fb4d52b9eef2ee15348dec416e421bad4a014bec2"
     },
     "others/物理必修第3册.html": {
-      "sha256": "2a15518ec891125bc6ba7b34b6e4d98376343305ccd09739af1aa9b93bb9d284",
-      "image": "assets/thumbnails/2a15518ec891125bc6ba7b34.webp",
-      "loopDigest": "cdadecef0c1b28d87f1a6016432a93134620f5773e6dfe1860d95ec8ca5f77ca"
+      "sha256": "fc22aa11b5283776c6782a3ce51d93dcc9102d2e574a352500e67ee30de7d205",
+      "image": "assets/thumbnails/fc22aa11b5283776c6782a3c.webp",
+      "loopDigest": "ad1fd0d9572b7d9cc4b373b974a6651f4f3f1bbaf9d61a62fbd71495737fc7ec"
     },
     "others/物理选择性必修第1册.html": {
-      "sha256": "86e787dd957454383aff4f8d485c6fb4533b2ad58e1c89fc7a6b532635b62462",
-      "image": "assets/thumbnails/86e787dd957454383aff4f8d.webp",
-      "loopDigest": "a0fd7cf7f7dfeeca547991ac170fa6a2ba943b1543d40f0bf1daaa01b77f91e3",
-      "loop": "assets/thumbnails/a0fd7cf7f7dfeeca547991ac-loop.webp"
+      "sha256": "90bf1cd86d8235cf7554dd10a8353c453b792b458ad48471665b06e0529e30b8",
+      "image": "assets/thumbnails/90bf1cd86d8235cf7554dd10.webp",
+      "loopDigest": "d156b2b784895c83eb6d261a3320c7fbd315ca9d2142ff55e6da67814fd86ece"
     },
     "others/物理选择性必修第2册.html": {
-      "sha256": "c85faef368e61a0fe33c3cb7d48cc52b3bf9a2bfcdd1d3be5ae5d87bc6628005",
-      "image": "assets/thumbnails/c85faef368e61a0fe33c3cb7.webp",
-      "loopDigest": "ec642db522eda114215cfcf311e717e11986e01efe3d1f2fee2942dfabf3d359"
+      "sha256": "e1529cca29a5addd07a1af3dd9846c493e695088c4b4a8d68d44997cb9b3cc30",
+      "image": "assets/thumbnails/e1529cca29a5addd07a1af3d.webp",
+      "loopDigest": "c37cd681878a1bf4b2f19903a41e5b25a16388d787f1ed3cfe12b8d2cc4857e8"
     },
     "others/物理选择性必修第3册.html": {
-      "sha256": "b937ab26ebec3619225f95d3799161bc271011df1c1e346e476727d27ad92dba",
-      "image": "assets/thumbnails/b937ab26ebec3619225f95d3.webp",
-      "loopDigest": "9056b6b2bedf51585ea1fe450ad88207a0af662a532c60b49bf1f9e669b83166"
+      "sha256": "94218cdba673c6a4327339823c8d61aebe7819e66f733797ed9b52790999a91d",
+      "image": "assets/thumbnails/94218cdba673c6a432733982.webp",
+      "loopDigest": "6944c7a0453ce6f0d2598c7d6a451287510a7af030c50ced50ad90745a92b1ab"
+    },
+    "electromagnetism/劈尖干涉·检验平整度.html": {
+      "sha256": "8834ae13d5619d7d6c69e7a83ffe194995c83be1592460a9d76698f6939e23d6",
+      "image": "assets/thumbnails/8834ae13d5619d7d6c69e7a8.webp",
+      "loopDigest": "ab13978d09656893cf1ce31aebe30ad46ee99fe90828c861f1c7824499e9e682"
+    },
+    "electromagnetism/交流发电机·实验室版.html": {
+      "sha256": "37042a85b603def3ad2ba0043821824083c46851a6841de894e45111bb9982f8",
+      "image": "assets/thumbnails/37042a85b603def3ad2ba004.webp",
+      "loopDigest": "b2902656b3edf8440f417c4de47cd1b7879c0c0a0bad4bb6f3226765abbffe86",
+      "loop": "assets/thumbnails/b2902656b3edf8440f417c4d-loop.webp"
     }
   },
   "errors": {

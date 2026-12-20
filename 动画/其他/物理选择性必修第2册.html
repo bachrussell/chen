@@ -67,11 +67,10 @@
     align-items: center;
     gap: 2px;
     position: absolute;
-    top: 50%;
-    left: 50%;
     width: max-content;
   }
   .sheet { display: block; flex: none; background: white; box-shadow: 0 1px 5px #25313038 }
+  .detail { position: absolute; pointer-events: none }
   .turn-scene { position: absolute; inset: 0; pointer-events: none; perspective: 1600px }
   .turn-still { position: absolute; top: 50%; transform: translateY(-50%) }
   .leaf { position: absolute; top: 0; transform-style: preserve-3d }
@@ -179,6 +178,32 @@
   @media (max-width: 315px) {
     .toolbar .zoom-step, .toolbar .rule { display: none }
   }
+
+  .textLayer {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    overflow: hidden;
+    transform-origin: 0 0;
+    pointer-events: none;
+    line-height: 1;
+    text-align: initial;
+    text-size-adjust: none;
+    -webkit-text-size-adjust: none;
+    forced-color-adjust: none;
+    color: transparent;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .textLayer :is(span, br) {
+    position: absolute;
+    white-space: pre;
+    transform-origin: 0 0;
+  }
+  .textLayer span { pointer-events: auto; cursor: text }
+  .textLayer ::selection { color: transparent; background: rgba(40,128,240,.34) }
+  .textLayer br::selection { background: transparent }
+  .turn-scene { z-index: 2 }
 </style>
 </head>
 <body>
@@ -225,7 +250,7 @@
   const zoomIn = get("zoomIn");
   const zoomReset = get("zoomReset");
   const fullscreen = get("fullscreen");
-  const steps = [1, 1.25, 1.5, 2, 2.5, 3];
+  const steps = [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6];
   const maxZoom = steps.at(-1);
   const index = [
   [
@@ -415,7 +440,46 @@
     return button;
   });
 
-  let pdf;
+  let pdf, TextLayer;
+
+  // 在固定倍率下排版，缩放时整层与底图同步，避免小字号舍入和重建选区。
+  function alignText(sheet, left) {
+    const layer = sheet.textLayer;
+    if (!layer) return;
+    layer.style.left = left + "px";
+    layer.style.transform = `scale(${parseFloat(sheet.style.width) / layer.pageWidth}, ${parseFloat(sheet.style.height) / layer.pageHeight})`;
+    if (layer.parentNode !== spread) spread.append(layer);
+  }
+
+  async function addText(sheet) {
+    const page = sheet.pdfPage;
+    const viewport = page.getViewport({ scale: 2 });
+    const layer = document.createElement("div");
+    layer.className = "textLayer";
+    layer.dataset.page = sheet.dataset.page;
+    layer.style.setProperty("--scale-factor", viewport.scale);
+    const source = await page.getTextContent();
+    // 某些版本页脚书名使用了错误的字符映射。
+    const footer = new Map([... "倅͚➖⤳䔶᠖ᕔᓲԛす̭ι̶ڹ"].map((c,i) => [c, "高中物理选择性必修第一二三册"[i]]));
+    for (const item of source.items) {
+      if (item.str?.includes("倅͚➖⤳")) item.str = [...item.str].map(c => footer.get(c) ?? c).join("");
+    }
+    const text = new TextLayer({ textContentSource: source, container: layer, viewport });
+    await text.render();
+    layer.pageWidth = viewport.width;
+    layer.pageHeight = viewport.height;
+    layer.style.width = viewport.width + "px";
+    layer.style.height = viewport.height + "px";
+    sheet.textLayer = layer;
+    if (sheet.parentNode === spread) alignText(sheet, sheet.offsetLeft);
+  }
+
+  document.addEventListener("copy", event => {
+    const selection = window.getSelection();
+    if (!event.clipboardData || !selection?.toString() || !spread.contains(selection.anchorNode)) return;
+    event.clipboardData.setData("text/plain", selection.toString());
+    event.preventDefault();
+  });
   let firstPage = 1;
   let selectedPage = 1;
   let zoom = 1;
@@ -441,10 +505,12 @@
 
   const resources = JSON.parse(get("pdf-resources").textContent);
   class EmbeddedResourceFactory {
-    async fetch({ filename }) {
-      const encoded = resources[filename];
-      if (!encoded) throw new Error("PDF resource unavailable: " + filename);
-      return Uint8Array.from(atob(encoded), char => char.charCodeAt(0));
+    async fetch({ filename, name }) {
+      const key = name ? name + ".bcmap" : filename;
+      const encoded = resources[key];
+      if (!encoded) throw new Error("PDF resource unavailable: " + key);
+      const data = Uint8Array.from(atob(encoded), char => char.charCodeAt(0));
+      return name ? { cMapData: data, isCompressed: true } : data;
     }
   }
 
@@ -463,32 +529,135 @@
     }
   }
 
+  // 整页负责即时缩放和翻页。停稳后只从 PDF 重绘可见区域，避免生成两张巨幅画布。
+  let detailTasks = [];
+  let detailRevision = 0;
+  function stopDetail() {
+    clearTimeout(settleTimer);
+    detailRevision++;
+    for (const task of detailTasks) task.cancel();
+    detailTasks = [];
+  }
+
+  function density(width, height) {
+    const dpr = window.devicePixelRatio || 1;
+    // 普通屏幕以双倍采样保留小字和细线。限制单块画布的面积和边长。
+    return Math.min(Math.max(2, dpr), Math.sqrt(12000000 / (width * height)), 8192 / Math.max(width, height));
+  }
+
   function applyCamera() {
-    const limitX = Math.max(0, (spread.offsetWidth * zoom - stage.clientWidth) / 2);
-    const limitY = Math.max(0, (spread.offsetHeight * zoom - stage.clientHeight) / 2);
+    const sheets = [...spread.querySelectorAll(":scope > .sheet")];
+    if (!sheets.length) return;
+    const dpr = window.devicePixelRatio || 1;
+    const snap = value => Math.round(value * dpr) / dpr;
+    const gap = snap(2 * zoom);
+    spread.style.gap = gap + "px";
+    const width = stage.clientWidth, height = stage.clientHeight;
+    const bookHeight = snap(sheets[0].fitHeight * zoom);
+    let bookWidth = gap * (sheets.length - 1);
+    let left = 0;
+    for (const sheet of sheets) {
+      const w = snap(sheet.fitWidth * zoom);
+      sheet.style.width = w + "px";
+      sheet.style.height = bookHeight + "px";
+      alignText(sheet, left);
+      left += w + gap;
+      bookWidth += w;
+    }
+    const limitX = Math.max(0, (bookWidth - width) / 2);
+    const limitY = Math.max(0, (bookHeight - height) / 2);
     position.x = clamp(position.x, -limitX, limitX);
     position.y = clamp(position.y, -limitY, limitY);
-    spread.style.transform = `translate(-50%, -50%) translate3d(${position.x}px, ${position.y}px, 0) scale(${zoom})`;
+    // 直接设置显示尺寸并对齐设备像素，避免合成器再次放大低分辨率图层。
+    spread.style.left = snap((width - bookWidth) / 2 + position.x) + "px";
+    spread.style.top = snap((height - bookHeight) / 2 + position.y) + "px";
+    scheduleDetail();
+  }
+
+  function scheduleDetail() {
+    stopDetail();
+    if (zoom === 1 && (window.visualViewport?.scale || 1) <= 1) {
+      spread.querySelectorAll(".detail").forEach(tile => tile.remove());
+      return;
+    }
+    const request = detailRevision;
+    settleTimer = setTimeout(() => renderDetail(request), 75);
+  }
+
+  async function renderDetail(request) {
+    const stageBox = stage.getBoundingClientRect();
+    const book = spread.getBoundingClientRect();
+    const visual = window.visualViewport;
+    const factor = visual?.scale || 1;
+    const pad = 96 / factor;
+    const left = Math.max(stageBox.left, visual?.offsetLeft || 0) - pad;
+    const top = Math.max(stageBox.top, visual?.offsetTop || 0) - pad;
+    const right = Math.min(stageBox.right, visual ? visual.offsetLeft + visual.width : innerWidth) + pad;
+    const bottom = Math.min(stageBox.bottom, visual ? visual.offsetTop + visual.height : innerHeight) + pad;
+    const tiles = [];
+    try {
+      for (const sheet of spread.querySelectorAll(":scope > .sheet")) {
+        const box = sheet.getBoundingClientRect();
+        const x = Math.max(0, Math.floor(left - box.left));
+        const y = Math.max(0, Math.floor(top - box.top));
+        const w = Math.min(box.width, Math.ceil(right - box.left)) - x;
+        const h = Math.min(box.height, Math.ceil(bottom - box.top)) - y;
+        if (w <= 0 || h <= 0) continue;
+        const ratio = density(w * factor, h * factor) * factor;
+        const tile = document.createElement("canvas");
+        tile.className = "detail";
+        tile.setAttribute("aria-hidden", "true");
+        tile.width = Math.ceil(w * ratio);
+        tile.height = Math.ceil(h * ratio);
+        // 缩放手势尚未结束时，已绘制的局部随底页同比例移动。
+        tile.style.left = (box.left - book.left + x) / book.width * 100 + "%";
+        tile.style.top = (box.top - book.top + y) / book.height * 100 + "%";
+        tile.style.width = w / book.width * 100 + "%";
+        tile.style.height = h / book.height * 100 + "%";
+        const page = sheet.pdfPage;
+        const viewport = page.getViewport({ scale: 1 });
+        const sx = tile.width / w, sy = tile.height / h;
+        const task = page.render({
+          canvasContext: tile.getContext("2d", { alpha: false }),
+          viewport,
+          transform: [sx * box.width / viewport.width, 0, 0, sy * box.height / viewport.height, -x * sx, -y * sy]
+        });
+        detailTasks.push(task);
+        tiles.push(tile);
+      }
+      await Promise.all(detailTasks.map(task => task.promise));
+      if (request !== detailRevision) return;
+      spread.querySelectorAll(".detail").forEach(tile => tile.remove());
+      spread.append(...tiles);
+      detailTasks = [];
+    } catch (error) {
+      if (request !== detailRevision) return;
+      stopDetail();
+      console.error(error);
+    }
   }
 
   function setZoom(value, target = {x: 0, y: 0}, anchor = target) {
     clearTap();
     const newZoom = clamp(value, 1, maxZoom);
+    if (newZoom === zoom && target === anchor && spread.childElementCount) return;
     const ratio = newZoom / zoom;
     position.x = target.x - (anchor.x - position.x) * ratio;
     position.y = target.y - (anchor.y - position.y) * ratio;
+    const selection = window.getSelection();
+    if (newZoom !== zoom && selection && spread.contains(selection.anchorNode)) selection.removeAllRanges();
     zoom = newZoom;
     stage.classList.toggle("zoomed", zoom > 1);
     zoomOut.disabled = !pdf || zoom <= 1;
     zoomIn.disabled = !pdf || zoom >= maxZoom;
     zoomReset.textContent = Math.round(zoom * 100) + "%";
+    if (zoom > 1) endTurn();
     applyCamera();
-    clearTimeout(settleTimer);
-    settleTimer = setTimeout(queueRender, 120);
   }
 
   function queueRender() {
     if (!pdf) return;
+    stopDetail();
     const request = ++revision;
     for (const task of tasks) task.cancel();
     tasks = [];
@@ -561,12 +730,12 @@
       const totalRatio = views.reduce((sum, view) => sum + view.width / view.height, 0);
       const gap = 2 * (views.length - 1);
       const height = Math.max(1, Math.min(stage.clientHeight - 4, (stage.clientWidth - 4 - gap) / totalRatio));
-      const pixelRatio = window.devicePixelRatio || 1;
+      const pixelRatio = density(height * totalRatio, height);
 
       const canvases = pages.map((page, index) => {
         const scale = height / views[index].height;
         const display = page.getViewport({ scale });
-        const viewport = page.getViewport({ scale: scale * zoom * pixelRatio });
+        const viewport = page.getViewport({ scale: scale * pixelRatio });
         const canvas = document.createElement("canvas");
         canvas.className = "sheet";
         canvas.dataset.page = page.pageNumber;
@@ -574,8 +743,9 @@
         canvas.setAttribute("aria-label", "第 " + page.pageNumber + " 页");
         canvas.width = Math.ceil(viewport.width);
         canvas.height = Math.ceil(viewport.height);
-        canvas.style.width = display.width + "px";
-        canvas.style.height = display.height + "px";
+        canvas.fitWidth = display.width;
+        canvas.fitHeight = display.height;
+        canvas.pdfPage = page;
         const task = page.render({ canvasContext: canvas.getContext("2d", { alpha: false }), viewport });
         tasks.push(task);
         return canvas;
@@ -589,9 +759,10 @@
       const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
       endTurn();
       spread.replaceChildren(...canvases);
+      for (const sheet of canvases) addText(sheet).catch(console.error);
       spread.hidden = false;
       applyCamera();
-      if (turning && !reducedMotion) animateTurn(oldPages, canvases, requestedPage < oldFirst);
+      if (turning && zoom === 1 && !reducedMotion) animateTurn(oldPages, canvases, requestedPage < oldFirst);
       status.textContent = "";
       tasks = [];
 
@@ -613,7 +784,6 @@
     if (newFirst !== firstPage) {
       firstPage = newFirst;
       setZoom(1);
-      clearTimeout(settleTimer);
       queueRender();
     }
     updateControls();
@@ -694,9 +864,18 @@
 
   stage.addEventListener("pointerdown", event => {
     if (!pdf || event.button !== 0 || pointers.size >= 2) return;
+    const onText = event.target.closest(".textLayer span");
+    if (onText && event.pointerType !== "touch") {
+      clearTap();
+      return;
+    }
     const point = { x: event.clientX, y: event.clientY };
+    if (onText && event.pointerType === "touch") {
+      point.text = onText;
+      point.start = performance.now();
+    }
     pointers.set(event.pointerId, point);
-    stage.setPointerCapture(event.pointerId);
+    if (!onText) stage.setPointerCapture(event.pointerId);
     if (pointers.size === 1) {
       dragOrigin = point;
       pinched = false;
@@ -705,11 +884,21 @@
       pinched = true;
     }
   });
+  document.addEventListener("selectionchange", () => {
+    const selection = window.getSelection();
+    if (selection && !selection.isCollapsed && spread.contains(selection.anchorNode)) {
+      clearTap();
+      pointers.clear();
+    }
+  });
   stage.addEventListener("pointermove", event => {
     const previousPoint = pointers.get(event.pointerId);
     if (!previousPoint) return;
     const point = { x: event.clientX, y: event.clientY };
-    if (Math.hypot(point.x - dragOrigin.x, point.y - dragOrigin.y) >= 9) clearTap();
+    if (Math.hypot(point.x - dragOrigin.x, point.y - dragOrigin.y) >= 9) {
+      dragOrigin.text = null;
+      clearTap();
+    }
     const twoFingers = pointers.size === 2;
     const before = twoFingers ? pinchPair() : null;
     pointers.set(event.pointerId, point);
@@ -733,6 +922,21 @@
     }
     if (Math.hypot(dx, dy) >= 9) {
       clearTap();
+      return;
+    }
+    // 浏览器未启动原生长按选词时，选中按下位置的文字段。
+    if (dragOrigin.text && performance.now() - dragOrigin.start >= 550) {
+      const span = dragOrigin.text;
+      clearTap();
+      if (event.cancelable) event.preventDefault();
+      setTimeout(() => {
+        const selection = window.getSelection();
+        if (!span.isConnected || pointers.size || !selection?.isCollapsed) return;
+        const range = document.createRange();
+        range.selectNodeContents(span);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }, 80);
       return;
     }
     const time = performance.now();
@@ -812,10 +1016,16 @@
 
   new ResizeObserver(queueRender).observe(stage);
   window.addEventListener("resize", queueRender);
+  window.visualViewport?.addEventListener("resize", scheduleDetail);
+  window.visualViewport?.addEventListener("scroll", scheduleDetail);
 
   try {
     const engine = await import(moduleUrl("pdf-engine"));
-    engine.GlobalWorkerOptions.workerSrc = moduleUrl("pdf-worker");
+    TextLayer = engine.TextLayer;
+    // file: 下嵌套的 blob 模块在部分浏览器中会被拦截。
+    engine.GlobalWorkerOptions.workerSrc = location.protocol === "file:"
+      ? "data:text/javascript;base64," + get("pdf-worker").textContent.trim()
+      : moduleUrl("pdf-worker");
     pdf = await engine.getDocument({
       data: await (async () => {
         const parts = await Promise.all(["../../assets/book-parts/e48b41e83d920b34611f1cbc4f9f4167524add8909aad901b6485ae3b3005785.bin", "../../assets/book-parts/e656ca2a8cb1fbfc0f2b42c072f1e90c5348636ac4d06d814fb6d518051e1d9e.bin"].map(async url => {
@@ -835,7 +1045,6 @@
     }).promise;
     updateControls();
     setZoom(1);
-    clearTimeout(settleTimer);
     queueRender();
   } catch (error) {
     status.textContent = "教材载入失败。";

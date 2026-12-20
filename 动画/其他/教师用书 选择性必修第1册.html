@@ -67,11 +67,10 @@
     align-items: center;
     gap: 0;
     position: absolute;
-    top: 50%;
-    left: 50%;
     width: max-content;
   }
   .sheet { display: block; flex: none; background: white }
+  .detail { position: absolute; pointer-events: none }
   .turn-scene { position: absolute; inset: 0; pointer-events: none; perspective: 1600px }
   .turn-still { position: absolute; top: 50%; transform: translateY(-50%) }
   .leaf { position: absolute; top: 0; transform-style: preserve-3d }
@@ -229,7 +228,7 @@
   const zoomIn = get("zoomIn");
   const zoomReset = get("zoomReset");
   const fullscreen = get("fullscreen");
-  const steps = [1, 1.25, 1.5, 2, 2.5, 3];
+  const steps = [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6];
   const maxZoom = steps.at(-1);
   const index = [["封面", null, "", 1], ["扉页", null, "", 2], ["版权与说明", null, "", 3], ["原书目录", null, "", 4], ["第一章　动量守恒定律", 1, "chapter", 5], ["本章教材概述", 1, "section", 5], ["教材分析与教学建议", 5, "section", 7], ["第 1 节　动量", 5, "section", 7], ["第 2 节　动量定理", 8, "section", 9], ["第 3 节　动量守恒定律", 11, "section", 10], ["第 4 节　实验：验证动量守恒定律", 15, "section", 12], ["第 5 节　弹性碰撞和非弹性碰撞", 18, "section", 14], ["第 6 节　反冲现象　火箭", 21, "section", 15], ["“复习与提高”参考答案与提示", 25, "section", 17], ["参考资料", 27, "section", 18], ["第二章　机械振动", 34, "chapter", 22], ["本章教材概述", 34, "section", 22], ["教材分析与教学建议", 38, "section", 24], ["第 1 节　简谐运动", 38, "section", 24], ["第 2 节　简谐运动的描述", 40, "section", 25], ["第 3 节　简谐运动的回复力和能量", 44, "section", 27], ["第 4 节　单摆", 46, "section", 28], ["第 5 节　实验：用单摆测量重力加速度", 50, "section", 30], ["第 6 节　受迫振动　共振", 52, "section", 31], ["“复习与提高”参考答案与提示", 57, "section", 33], ["参考资料", 59, "section", 34], ["第三章　机械波", 66, "chapter", 38], ["本章教材概述", 66, "section", 38], ["教材分析与教学建议", 69, "section", 39], ["第 1 节　波的形成", 69, "section", 39], ["第 2 节　波的描述", 72, "section", 41], ["第 3 节　波的反射、折射和衍射", 76, "section", 43], ["第 4 节　波的干涉", 78, "section", 44], ["第 5 节　多普勒效应", 81, "section", 45], ["“复习与提高”参考答案与提示", 84, "section", 47], ["参考资料", 87, "section", 48], ["第四章　光", 96, "chapter", 53], ["本章教材概述", 96, "section", 53], ["教材分析与教学建议", 99, "section", 54], ["第 1 节　光的折射", 99, "section", 54], ["第 2 节　全反射", 102, "section", 56], ["第 3 节　光的干涉", 104, "section", 57], ["第 4 节　实验：用双缝干涉测量光的波长", 108, "section", 59], ["第 5 节　光的衍射", 110, "section", 60], ["第 6 节　光的偏振　激光", 113, "section", 61], ["“复习与提高”参考答案与提示", 117, "section", 63], ["参考资料", 120, "section", 65]];
   const contents = index.map(([title, number, type, spreadNumber], entryIndex) => {
@@ -270,7 +269,7 @@
   function loadScan(number) {
     if (!cache.has(number)) {
       const image = new Image();
-      image.src = ({"1": "../../assets/book-parts/1121616dac14f8ae250cdd1eb9f4111ecf1b3a26e6031070428a65ddbdad3819.webp", "2": "../../assets/book-parts/1a2ac652ecb19396cdd1e115c7df06e999d8cb70329ea7d4ae6e5fa9c47a38d2.webp", "3": "../../assets/book-parts/7efdfbf57828aa359deac4176b3ce3a62e4d4986aadf8fed464ef2aba29f7b55.webp", "4": "../../assets/book-parts/229b4e890976ab806a798116cdd9dad75896a0272d86f74ff32b16039bbbfe3d.webp", "5": "../../assets/book-parts/75ac2f0849c8284e46da6ddb7089aa2ad52b2d2cf1d6f046b94f02413f910797.webp", "6": "../../assets/book-parts/a6f440827013201b68e89df5a95cfcced2d02fd2202aeef185053446df1005bd.webp", "7": "../../assets/book-parts/bf3e55f634e48b335f0363328360d48a37dec22fb6fa14858b244972150b04b1.webp", "8": "../../assets/book-parts/43355ce87a7267290a9e5e28b394c1712b8729c3dd143df6df7508cf865a4f6d.webp", "9": "../../assets/book-parts/88a1053b05a4dbf7d233063ca1bdc845a1202ac1181874f405f6576a92fced58.webp", "10": "../../assets/book-parts/fcd2be609415a66a4072c5249710c2c05241d1016f6dab192c3c3784b4bed3e8.webp", "11": "../../assets/book-parts/1dea314967b699fefb9130594b5c1a4e49d6779bc1fdbe96ff4c1cb3f4d9c1c2.webp", "12": "../../assets/book-parts/5f34d76e8578c223a04fa86893b4a080e79668a6569b8b1a0978e62d46e7ee38.webp", "13": "../../assets/book-parts/1496e107417e366b992faed404cd9a52b385761e3386e4bc95566434e15a0bff.webp", "14": "../../assets/book-parts/cc866173d6b3fda50c378be3f0b92f64bdd9386394d755050338ecd1dd0534c5.webp", "15": "../../assets/book-parts/35d34ee975cdc81a9610b2e046f71865c33efe9ec5e0e6631ec08e63ee3b1453.webp", "16": "../../assets/book-parts/f068c209ac0e9d256e4d6d3396e501e5fe53b1d100bd2ebb199d0001b81de932.webp", "17": "../../assets/book-parts/a263ebf89c0cbc5d73b8c630c2a58448cc70dafb7e153f88f47d3069b978df47.webp", "18": "../../assets/book-parts/7673e960aed3555f428683a975fd64c49a1a3c0b7173b8e2b0fa895282c4ed3b.webp", "19": "../../assets/book-parts/b69e23561dfc8589df93dd8b38ca7feaf701cfcd3fbf7a70829921c27e95e251.webp", "20": "../../assets/book-parts/5f7e2414b77dbe2a202ed0b98fb21b3af4414e5d897f282bdc7a321269e32ad3.webp", "21": "../../assets/book-parts/cf0003b38194e0e6d8c5ad1e087b4345667335a565541e7a4e6d16da4885954b.webp", "22": "../../assets/book-parts/9bb59805d427a945ac3e5ac05393a00727682adb04507f8bfa0403032543cb3f.webp", "23": "../../assets/book-parts/cd52fde133a7da0c01760fe37775db6c662e0574b14963e2648dc36428126214.webp", "24": "../../assets/book-parts/f56af25759da2667848ae1584a94c934bac2e9943d087705b1a72174ee9f9a1e.webp", "25": "../../assets/book-parts/61dd7076f2ef420aecc4115b890928de0a4320ead01f946b0c7af315808482ad.webp", "26": "../../assets/book-parts/c69604bd685b3b678c1dd0c2748e800bcbb7bf823e927611239a19784f225697.webp", "27": "../../assets/book-parts/ca9c73f6a5483def99ae63c4ce2f517a60169d713b4a161fef08efe316f38c3d.webp", "28": "../../assets/book-parts/ebbf90dfb0253a874568ed3fafaa11502b60d07ab53f3362b4df274153c25174.webp", "29": "../../assets/book-parts/97c7d6f91456fd82f7d7b31578a694d35e43e393b7f27bdd092989e6b65894e0.webp", "30": "../../assets/book-parts/c834f874f3187c45d29fcc50b6d58e68bea7a2e63884c6def749431b4c3478d3.webp", "31": "../../assets/book-parts/67153c2d5030e5e5279bd74867fdeebb02451b78c25ffd702b6b1829ac3bd39c.webp", "32": "../../assets/book-parts/a7c24290b7817f7f8f1209813a56909d1d7d5f3b9cf8e7b3a6a38b8735676491.webp", "33": "../../assets/book-parts/300248dd32a40747263be4e4faeb7c07a85d955a54621bcd2dc6c9647e1cacf2.webp", "34": "../../assets/book-parts/010e58e2cb49e5b1e62ecf6d3e031ab3422400b105c99f409e9ee2328ee04a9d.webp", "35": "../../assets/book-parts/4e65ddf79602c9868d27dd85bab03f7762ae8fdb1b87cacca9ddcfb803fd58a0.webp", "36": "../../assets/book-parts/332d5677090e46ce0e50844d0b052a33bc0b3ab5eac3e9ca9e4c33eb04839c57.webp", "37": "../../assets/book-parts/cc1d7baf6259922e6f988744cd116089c952410ae53ada54506f05c8e2775fb6.webp", "38": "../../assets/book-parts/e34513f24e5fd37ada79a6f8af21caab907c33b29e1e69e8233c8f39ac343282.webp", "39": "../../assets/book-parts/cf1a7846c32ae5f07298da6b8ed37d1c6d3abe7bed6404b2f62259f6621a42df.webp", "40": "../../assets/book-parts/f8a38afe64cc55756121a44446bf8560b008288f61b04f9c99d21b3525dd2037.webp", "41": "../../assets/book-parts/ef41dfa9182898dd3f7aa571008736e505ab356fec3d73cfdb1b103b6028e01d.webp", "42": "../../assets/book-parts/ec21c14d48ddb3f4ef054fb360d4f894380b7268ea170a54647d8b6c1ef96623.webp", "43": "../../assets/book-parts/7033e65568fa8a9747fa621a7afd01b29f3aef3aa690ce3b3db244d6a0d9f58f.webp", "44": "../../assets/book-parts/97c0eca7e2b363e44e8d98b270beeabc27d6d4b7930755f6104269c8a58d8780.webp", "45": "../../assets/book-parts/33f003ba759b218addad525c6bfdd5682f11201a20264ab9470a0e579460e4dd.webp", "46": "../../assets/book-parts/4f59c95d9b0b161357d8f0548e2156ec11ee360f7967560764444b4270fd6738.webp", "47": "../../assets/book-parts/498cb3a6846db571e409a3b048c7c2f2c3990f7013d86135a41cc39c0cfc95f3.webp", "48": "../../assets/book-parts/159ee9341dfc55ed0a737f1d08476266416de5ab7d272d563f0dc7b5e399f52e.webp", "49": "../../assets/book-parts/72481daa52b1199d1f824d22731a9192bf367acd41adaa3b643e252e54806092.webp", "50": "../../assets/book-parts/8894e1ec187cabc6b59d597044979edb114e71a531c57ae38eaa905333dcefa4.webp", "51": "../../assets/book-parts/5929cae559cf1301c57ffb390e9ace2d2843aa271dff7340f1d253caed828976.webp", "52": "../../assets/book-parts/1c91dd9f494913f92a876592b4d15b29c431a35e000c70f656ddad976c37e168.webp", "53": "../../assets/book-parts/1d6e87efef50f31688711a6ebc83bedeef184d171340301548571265d78662d6.webp", "54": "../../assets/book-parts/6672a028b2c64d9ec97463d1fb6146dca26dab753e433444ab3406b6576d4319.webp", "55": "../../assets/book-parts/9b221d4eb1b17102fcc177ac037f6e536b9d3718a5f4982acda9d93bdb610bc1.webp", "56": "../../assets/book-parts/778e2df56d971bd268deac1b9329aa815be57344c2dd010f5cfa2b9080e5511b.webp", "57": "../../assets/book-parts/319a4e84685cdce72c77c750717a267f43cfdf85abe2a043bbbec6ca86058225.webp", "58": "../../assets/book-parts/47622f8dac82dbfde3708aa5923d7fd58c3101b82d2f3d7e995aee995ae9cd1e.webp", "59": "../../assets/book-parts/f3c2c76954099f60fb2319d0968d885378adfe230ee27e7706a88ad3fa3f6ac2.webp", "60": "../../assets/book-parts/aa541b7659db8fdb09a885a6a45c1dc8b3ab6407c23e7c3eb85e1e69952d789f.webp", "61": "../../assets/book-parts/8b4607157ebea9bb6a54628b4256a545856342582fe29ce75b87f054de6b75db.webp", "62": "../../assets/book-parts/89ebd25ac89cc5ae95f96df291fe1d780076d019ae513db3e04704a3039a30ae.webp", "63": "../../assets/book-parts/8a6aa08a0d9dcb2319cf084dd454b01dbec269090316ec06ba35119c7aa14c45.webp", "64": "../../assets/book-parts/37b36899413e512fb3ce70d472802f83a82fea9ec424b93211cec203eb375163.webp", "65": "../../assets/book-parts/cd4d0cf00342c3932aade306d8bfdbde841abfb19a244f0526eb9990ef152200.webp", "66": "../../assets/book-parts/780774058beece736fac38e05a1eb87669c3e2c5d64da4b92dcbe9156632a05e.webp", "67": "../../assets/book-parts/a6c8035c3b77f10d10325149b2f555913fdaa910aad974c345e6384393631f8c.webp", "68": "../../assets/book-parts/d95c35be685d472cdf0e51e66cc0e1c2940655e7f67ede1ca1d8216f45c86a5c.webp"})[number];
+      image.src = ({"1": "../../assets/book-parts/1121616dac14f8ae250cdd1eb9f4111ecf1b3a26e6031070428a65ddbdad3819.webp", "2": "../../assets/book-parts/1a2ac652ecb19396cdd1e115c7df06e999d8cb70329ea7d4ae6e5fa9c47a38d2.webp", "3": "../../assets/book-parts/7efdfbf57828aa359deac4176b3ce3a62e4d4986aadf8fed464ef2aba29f7b55.webp", "4": "../../assets/book-parts/21ad85f46385e54d5bc0933ef502fd3146458dcda4207dca571ec36935399202.webp", "5": "../../assets/book-parts/876a8c88d241295474455e8977305b30b6e4f11ab9b2f2d4a08216f73a0d34e2.webp", "6": "../../assets/book-parts/e58551c61894a2f0a6f0f5274cf43449ef1a0e0adec8d82e6d2c2d0c9262b9d8.webp", "7": "../../assets/book-parts/1efe2ee7eaeb0defa7016f3d0ff1f74997cd5a09367a1c8c5885d04ddf4c252c.webp", "8": "../../assets/book-parts/3fa207145b105a27e06fb4deece0582f584381aad39e073e481922454e627e01.webp", "9": "../../assets/book-parts/ad00cbdea36ebf90ac55d5d953ba90f52d5009255192f5a7853967279e530af9.webp", "10": "../../assets/book-parts/b25da1bbc65761c1655748f5c0853254b27531c2b760c4aeb26bd7a5afafe07c.webp", "11": "../../assets/book-parts/70a5aa5c2efbfa5e57dad9ba5c73e1a540c813587c9715d41da8c2c38c6a350e.webp", "12": "../../assets/book-parts/e8f0839d4f31de7a2548556c9d7b8919b9787903ba4ce255f2e3a60fc4e6537a.webp", "13": "../../assets/book-parts/5bd78ac34cca503b4fef1f9ac7e5bdfebf8eeecddc743a9cf3f61f477b920d90.webp", "14": "../../assets/book-parts/94ebfeb6099defc696ac2702d5c3620e39e83209f2a9b788400b98ecbe32e5a0.webp", "15": "../../assets/book-parts/1b39999b005903df3e1fb8462d868aca2c372e1f7ba5955d7e15a0c89db27510.webp", "16": "../../assets/book-parts/2e6d3fc509824093ed11cfeeb8efb2dec89d2a3d78ca7e8dd65a12835a3215bb.webp", "17": "../../assets/book-parts/2e824908b240058b2d6c7484abe927155168562952507a67c527c653c2e4c38b.webp", "18": "../../assets/book-parts/fed54c6506d1923750eaba8c66264e07a726baf7ef821562b31f401bea9a5e1b.webp", "19": "../../assets/book-parts/6b747b6de3d54bf7a96e5459c5ef3997f268d54779dbaeac78c59c1dd6141dbd.webp", "20": "../../assets/book-parts/14669793ca41fde413fd894d49416355b1d87260c4cffa30b2bdc73d358f9d3d.webp", "21": "../../assets/book-parts/6acffc6ccdddda490d7fa7c22daedd3d74680861006ca4672f3e30af6f397b2b.webp", "22": "../../assets/book-parts/9e1f653738150f9e5e43a4e05a65eee38589be67a82a47b47c389522aaa653b8.webp", "23": "../../assets/book-parts/9c73965acc21462ace5a02cfdb42e780ef66e6e5043296615ed3ba430fe5b516.webp", "24": "../../assets/book-parts/769b04696891f09ec86c96ba8914a7a98a97fed839168cd6292088ab4d55c5da.webp", "25": "../../assets/book-parts/37e897b271e3b183505d7b681338503f9bbd03ad5de10c0477a1c1ed00c4a306.webp", "26": "../../assets/book-parts/3deae33c6af9840f282c58e7ccbe2aff37d3c7d00c519090d2597c6a9ec69658.webp", "27": "../../assets/book-parts/0363a269fcfdee285c2cffbae74a9066aba8d32816b195f03d98f71f4c9fbd03.webp", "28": "../../assets/book-parts/574bcdca21a113ed3b186b1fd180a4d0eb80607f25088de9a06d8199c29ee358.webp", "29": "../../assets/book-parts/878db0cd65331f2a9c2adf96b887eab22df0a86327e7e929c76807442f5a31b7.webp", "30": "../../assets/book-parts/10fed9de9e080ffb919189d94a758d16df460c17d4d213a49bcca5008bdd43eb.webp", "31": "../../assets/book-parts/de30401e12cbc9642896223a3f1460adfaba81805b415fe7bb25581daec9471f.webp", "32": "../../assets/book-parts/f625594194e62c3b5cee3cc8842b45d0d1d2ad9f72f6b6dd126311271d609595.webp", "33": "../../assets/book-parts/719d1a88601b551dfaae289af1eb23c5b9478e6bf9c03d0e7f89931d18226662.webp", "34": "../../assets/book-parts/77a8cc968f3e6396f1f8ce2bc22c96fff9b6ee2eb03e6a94c739b0319a537493.webp", "35": "../../assets/book-parts/5f35018e64a225b73ab4bf407c959569670de1b6bce32747dce6575873d2f3fd.webp", "36": "../../assets/book-parts/d1ff518f9ff0cf6f3ee79ec390b86e87b8ab31ccfa5d3ec46e1add21c1e69c4b.webp", "37": "../../assets/book-parts/182da687afb33de9369c78355621525538f26606c7ced4db8ef43fbb9f87a561.webp", "38": "../../assets/book-parts/c377631d6978a8282e29ca99498b066144b1365503f72a4de36f6f5e56b2e9da.webp", "39": "../../assets/book-parts/334b2737ef9c07f907c44bb54ca2601dd179c3586e811729408eaee2e4b839ae.webp", "40": "../../assets/book-parts/763905e70ede2b2828ab606167752dc3ddd899ba44abf133be756a031e039ebb.webp", "41": "../../assets/book-parts/2503c13ec83f8622d4690f8d971a4aec24ec4f6a56cac34fd10cf42221824c5e.webp", "42": "../../assets/book-parts/0ae3f2ab389d65f33138b9881d55dd6b603cfd13028152949f7195f5bf00af60.webp", "43": "../../assets/book-parts/ca8ab71f40c5f234bad7287b4601429b6f0264aefdf566fdafdde2d8ab99d957.webp", "44": "../../assets/book-parts/b5bd0213887c7b20b2bd1f9cefccc0e463af9f13f08bb4662ab81f22423669fa.webp", "45": "../../assets/book-parts/1d0a6fe278abf572351deb137c05570862b910c8c5febd2ac0b9f54c57522be2.webp", "46": "../../assets/book-parts/b1cb03884c172588982363aa459ca2ba8116fe15c42715611bb7b485d2d0443e.webp", "47": "../../assets/book-parts/4233ea4e1a6807dd1b443ea64167d1389bfbda0d111fdccae5b963a8fda279ac.webp", "48": "../../assets/book-parts/bde4c15e011cf371b96c87b4656e9e5a4ddcf46a2c4f0c3d4ef7e090f65cfa8d.webp", "49": "../../assets/book-parts/eda57c5a304d249e3fd357249334f39f6ae394cf6b5a7e21c57bf06b2d06e5d0.webp", "50": "../../assets/book-parts/e1af91d513b9f125f8cf32cfa090ae2ab91b3c0f498cdb5a9537238bbed68e2a.webp", "51": "../../assets/book-parts/61471476ec6a7efe2e9b61b27fa631cbdb07fffc113ddbf1221a727e713d6719.webp", "52": "../../assets/book-parts/3cff8a261b1e579ba6c628c21c516beb3ae3957f68cda8d4437ce40bd777503f.webp", "53": "../../assets/book-parts/760ae6495deb6b0f4e5118a9d880cc84cf0a0ca240a8adeb7a77dccab2b7bad9.webp", "54": "../../assets/book-parts/81837d118572900623c1061351f63176f4ea20f5fa2f24b3db9d5586e94114d8.webp", "55": "../../assets/book-parts/01dcfdb3d08a3ce3e6288af9bb1e085c57a15b7744d51909f38918d40b1d6703.webp", "56": "../../assets/book-parts/6c290d9dd52aa35b6ab3441517ab22cfd181a95627a0797c4b9383f564a4dd48.webp", "57": "../../assets/book-parts/1d83622ef12bbd9f5760792c3d8c2565efb723eb66d6663c5588ec9efb8d3f17.webp", "58": "../../assets/book-parts/be3335d8bf2e2ff4fcf0891fed5a3de3a6d985af91a8d6d67407f69e943dc55e.webp", "59": "../../assets/book-parts/6d97ca53576d04f29d9ba9729756598409217b7f0dc8217a6b88cbe42aef0e90.webp", "60": "../../assets/book-parts/22e150dbcb6855dc16a0eafc25dbba76a3ae57985b6d1445915cf0dc2031e010.webp", "61": "../../assets/book-parts/6ddea682b83ede7e9c358c691f1e70808d3e1935287dc5ca49167b0e683db4a4.webp", "62": "../../assets/book-parts/8e1af5a32f6e2b6bdaa64a10af06a499c6ee2a7061df1e00bd34b35fbc00bbef.webp", "63": "../../assets/book-parts/2a68aa6fffca406b04cd7736c6aee74722fab6b9935234b57fc98b4091ab444d.webp", "64": "../../assets/book-parts/5172191b567cd68539c342eee2dcbc801224b7a40881efea8dc55d051511ee1a.webp", "65": "../../assets/book-parts/e51884be9aec5b165a4e74200370de0da05ba5e37aa246aef99353906045e43a.webp", "66": "../../assets/book-parts/30ae71fc8c0fddbc6b2646c35a9446d1aa1bb133799a0bb67731f824d14f552d.webp", "67": "../../assets/book-parts/91f5c5f859e422cfcc7cbeb49de550a449de5dbfaf5cf67336e4ab7499a5f570.webp", "68": "../../assets/book-parts/f53a5721507f7f3b0592a489049bfa5e9992892916d83e55358edf2cd668bb2b.webp"})[number];
       cache.set(number, image);
     }
     return cache.get(number);
@@ -290,17 +289,163 @@
     }
   }
 
+  let detailTimer;
+  const visual = window.visualViewport;
+
   function applyCamera() {
-    const limitX = Math.max(0, (spread.offsetWidth * zoom - stage.clientWidth) / 2);
-    const limitY = Math.max(0, (spread.offsetHeight * zoom - stage.clientHeight) / 2);
+    const sheets = [...spread.querySelectorAll(":scope > .sheet")];
+    if (!sheets.length) return;
+    const dpr = window.devicePixelRatio || 1;
+    const snap = n => Math.round(n * dpr) / dpr;
+    // 按当前倍率设置实际版面尺寸，避免合成器再放大已缩小的画面。
+    const h = snap(sheets[0].fitHeight * zoom);
+    let w = 0;
+    for (const sheet of sheets) {
+      const width = snap(sheet.fitWidth * zoom);
+      sheet.style.width = width + "px";
+      sheet.style.height = h + "px";
+      w += width;
+    }
+    const dx = (stage.clientWidth - w) / 2, dy = (stage.clientHeight - h) / 2;
+    const limitX = Math.max(0, -dx), limitY = Math.max(0, -dy);
     position.x = clamp(position.x, -limitX, limitX);
     position.y = clamp(position.y, -limitY, limitY);
-    spread.style.transform = `translate(-50%, -50%) translate3d(${position.x}px, ${position.y}px, 0) scale(${zoom})`;
+    spread.style.left = snap(dx + position.x) + "px";
+    spread.style.top = snap(dy + position.y) + "px";
+    scheduleDetail();
   }
+
+  // 在扫描像素之间进行三次插值。适当平滑台阶，再增强明暗过渡，保留浅色细线。
+  function kernel(length, count) {
+    const smooth = Math.min(.115, .035 + (count / length - 1) * .09);
+    const slope = .5 - 3 * smooth;
+    const weights = new Float32Array(4 * count);
+    for (let j = 0; j < count; j++) {
+      const pos = (j + .5) * length / count - .5;
+      const i = Math.floor(pos), t = pos - i, u = 1 - t;
+      const a = u * u * (smooth * u - slope * t);
+      const b = t * t * (smooth * t - slope * u);
+      weights[4*j] = i + 1;
+      weights[4*j+1] = a;
+      weights[4*j+2] = t + a - 2*b;
+      weights[4*j+3] = b;
+    }
+    return weights;
+  }
+
+  function refineInk(sheet, ctx, x, y, w, h) {
+    const { width, height } = ctx.canvas;
+    const scale = width / w;
+    if (scale < 1.05 || Number(sheet.dataset.page) < 4) return;
+    const pixels = ctx.getImageData(0, 0, width, height);
+    const rgba = pixels.data;
+    const src = sheet.getContext("2d").getImageData(x-2, y-2, w+4, h+4).data;
+    // 页外采样按白纸处理。只补强周围没有深色墨迹的浅笔画。
+    const stride = (w + 4) * 4;
+    const light = new Uint8Array((w+4)*(h+4));
+    for (let p = 0; p < src.length; p += 4) {
+      if (!src[p+3]) src[p+1] = 255;
+      if (src[p+1] === 153 && src[p] === 153 && src[p+2] === 153) {
+        const m = Math.min(src[p-3], src[p+5], src[p-stride+1], src[p+stride+1]);
+        if (m >= 153) light[p/4] = 55;
+      }
+    }
+    for (let i = 0; i < light.length; i++) src[4*i+1] -= light[i];
+    const xs = kernel(w, width), ys = kernel(h, height);
+    const rows = new Float32Array(width * 4);
+    const strength = Math.min(1, .55 + (scale - 1) * .5);
+    const lut = new Uint8ClampedArray(256);
+    for (let n = 0; n <= 255; n++) {
+      const t = Math.min(1, Math.max(0, (n - 79) / 144));
+      const ink = 18 + 237 * t * t * (3 - 2 * t);
+      lut[n] = n + strength * (ink - n);
+    }
+    // 滚动复用四行，内存占用随可见窗口变化，不创建整本跨页的超大画布。
+    let nextRow = 0;
+    for (let j = 0; j < height; j++) {
+      const k = j * 4, top = ys[k];
+      for (; nextRow < top + 4; nextRow++) {
+        const start = nextRow * (w + 4) * 4;
+        const dest = (nextRow & 3) * width;
+        for (let i = 0; i < width; i++) {
+          const q = 4*i, p = start + 4*xs[q] + 1;
+          const v = src[p+4];
+          rows[dest+i] = v + xs[q+1]*(src[p]-v) + xs[q+2]*(src[p+8]-v) + xs[q+3]*(src[p+12]-v);
+        }
+      }
+      const a = (top & 3)*width, b = ((top+1) & 3)*width;
+      const c = ((top+2) & 3)*width, d = ((top+3) & 3)*width;
+      for (let i = 0; i < width; i++) {
+        const p = 4*(j*width+i);
+        if (rgba[p] !== rgba[p+1] || rgba[p] !== rgba[p+2]) continue;
+        const v = rows[b+i];
+        if (v === 255 && rgba[p] === 255) continue;
+        const g = v + ys[k+1]*(rows[a+i]-v) + ys[k+2]*(rows[c+i]-v) + ys[k+3]*(rows[d+i]-v);
+        rgba[p] = rgba[p+1] = rgba[p+2] = lut[clamp(Math.round(g), 0, 255)];
+      }
+    }
+    ctx.putImageData(pixels, 0, 0);
+  }
+
+  function scheduleDetail() {
+    clearTimeout(detailTimer);
+    if (zoom === 1 && (visual?.scale || 1) <= 1) {
+      spread.querySelectorAll(".detail").forEach(tile => tile.remove());
+      return;
+    }
+    detailTimer = setTimeout(renderDetail, 80);
+  }
+
+  function renderDetail() {
+    const book = spread.getBoundingClientRect(), area = stage.getBoundingClientRect();
+    const factor = visual?.scale || 1;
+    const dpr = (window.devicePixelRatio || 1) * factor;
+    const pad = 64 / factor;
+    const left = Math.max(area.left, visual?.offsetLeft || 0) - pad;
+    const top = Math.max(area.top, visual?.offsetTop || 0) - pad;
+    const right = Math.min(area.right, visual ? visual.offsetLeft + visual.width : innerWidth) + pad;
+    const bottom = Math.min(area.bottom, visual ? visual.offsetTop + visual.height : innerHeight) + pad;
+    const tiles = [];
+    for (const sheet of spread.querySelectorAll(":scope > .sheet")) {
+      const r = sheet.getBoundingClientRect();
+      const sx = r.width / sheet.width, sy = r.height / sheet.height;
+      const x = Math.max(0, Math.floor((left - r.left) / sx));
+      const y = Math.max(0, Math.floor((top - r.top) / sy));
+      const w = Math.min(sheet.width, Math.ceil((right - r.left) / sx)) - x;
+      const h = Math.min(sheet.height, Math.ceil((bottom - r.top) / sy)) - y;
+      if (w <= 0 || h <= 0) continue;
+      const tile = document.createElement("canvas");
+      tile.className = "detail";
+      tile.setAttribute("aria-hidden", "true");
+      const density = Math.min(dpr, Math.sqrt(8500000 / (w*sx*h*sy)), 8192 / Math.max(w*sx, h*sy));
+      // 避免非整数缩放引起二次插值，跨页中缝与边缘对齐到设备像素。
+      const u = Math.round(x*sx*dpr), v = Math.round(y*sy*dpr);
+      const tw = Math.round((x+w)*sx*dpr) - u, th = Math.round((y+h)*sy*dpr) - v;
+      tile.width = Math.max(1, Math.round(tw*density/dpr));
+      tile.height = Math.max(1, Math.round(th*density/dpr));
+      tile.style.left = (r.left - book.left + u/dpr) / book.width * 100 + "%";
+      tile.style.top = v/dpr / book.height * 100 + "%";
+      tile.style.width = tw/dpr / book.width * 100 + "%";
+      tile.style.height = th/dpr / book.height * 100 + "%";
+      const ctx = tile.getContext("2d", { alpha: false, willReadFrequently: true });
+      if (!ctx) continue;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(sheet, x, y, w, h, 0, 0, tile.width, tile.height);
+      refineInk(sheet, ctx, x, y, w, h);
+      tiles.push(tile);
+    }
+    spread.querySelectorAll(".detail").forEach(tile => tile.remove());
+    spread.append(...tiles);
+  }
+
+  visual?.addEventListener("resize", scheduleDetail);
+  visual?.addEventListener("scroll", scheduleDetail);
 
   function setZoom(value, target = {x: 0, y: 0}, anchor = target) {
     clearTap();
     const newZoom = clamp(value, 1, maxZoom);
+    if (newZoom === zoom && target === anchor && spread.childElementCount) return;
+    if (newZoom > 1) endTurn();
     const ratio = newZoom / zoom;
     position.x = target.x - (anchor.x - position.x) * ratio;
     position.y = target.y - (anchor.y - position.y) * ratio;
@@ -395,9 +540,9 @@
         const seam = Math.floor(width / 2);
         canvas.width = side ? width - seam : seam;
         canvas.height = height;
-        canvas.style.width = fit * canvas.width + "px";
-        canvas.style.height = fit * height + "px";
-        const ctx = canvas.getContext("2d", {alpha:false});
+        canvas.fitWidth = fit * canvas.width;
+        canvas.fitHeight = fit * height;
+        const ctx = canvas.getContext("2d", {alpha:false, willReadFrequently:true});
         ctx.drawImage(image, -side * seam, 0);
         if (requestedPage >= 4) {
           // Mask the scanner bed along the outside edges of the blank margins.
@@ -416,7 +561,7 @@
       spread.replaceChildren(...canvases);
       spread.hidden = false;
       applyCamera();
-      if (turning && !reducedMotion) animateTurn(oldPages, canvases, requestedPage < oldFirst);
+      if (turning && zoom === 1 && !reducedMotion) animateTurn(oldPages, canvases, requestedPage < oldFirst);
       status.textContent = "";
       for (const neighbor of [requestedPage - 1, requestedPage + 1]) {
         if (neighbor >= 1 && neighbor <= spreadCount) loadScan(neighbor);
@@ -435,7 +580,7 @@
     if (page !== firstPage) {
       firstPage = page;
       setZoom(1);
-        queueRender();
+      queueRender();
     }
     updateControls();
   }

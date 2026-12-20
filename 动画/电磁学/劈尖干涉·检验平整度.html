@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<script>
+(() => {
+    const { protocol, hostname } = location;
+    if (protocol === 'https:' &&
+        (hostname === 'wuli-lab.pages.dev' || hostname.endsWith('.wuli-lab.pages.dev'))) {
+        document.addEventListener('contextmenu', event => event.preventDefault(), true);
+        return;
+    }
+
+    const policy = document.createElement('meta');
+    policy.httpEquiv = 'Content-Security-Policy';
+    policy.content = "default-src 'none'; base-uri 'none'; form-action 'none'";
+    document.head.append(policy);
+    document.documentElement.style.setProperty('display', 'none', 'important');
+    document.addEventListener('DOMContentLoaded', () => {
+        const title = '请在网站上打开';
+        const message = document.createElement('p');
+        message.textContent = '此页面请通过物理实验室网站使用。';
+        const link = document.createElement('a');
+        link.href = 'https://wuli-lab.pages.dev/';
+        link.textContent = '打开陈老师的物理实验室';
+        document.head.replaceChildren();
+        document.title = title;
+        const body = document.createElement('body');
+        body.append(message, link);
+        document.body.replaceWith(body);
+        document.documentElement.removeAttribute('style');
+    }, { once: true });
+})();
+</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>劈尖干涉 · 检验平整度</title>
+<style>
+:root{--bg:#fcfdfd;--ink:#152f43;--muted:#4d6474;--pale:#e8f0f6;--edge:#c5d3dd;--accent:#205d91;--aux:#007856;--paper:#fff;--panel:#f2f6f9;--red:#be3c32;--track:#c7d6e2;--pad:16px;color-scheme:light}
+:root.dark{--bg:#131c25;--ink:#edf4ff;--muted:#b5c7d5;--pale:#304251;--edge:#485d70;--accent:#8bc4ff;--aux:#61dcb2;--paper:#1c2935;--panel:#23323f;--red:#ff948a;--track:#536779;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:14px/1.4 "PingFang SC","Microsoft YaHei",sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#ink{touch-action:none;pointer-events:auto;cursor:grab}
+#ink:active{cursor:grabbing}
+h1{position:fixed;top:23px;left:30px;margin:0;font-size:clamp(24px,2.35vw,38px);font-weight:680;line-height:1.25;letter-spacing:.03em;pointer-events:none}
+h1 span{display:inline-block;color:var(--muted);font-size:.72em;font-weight:530;margin-left:.8em;letter-spacing:.04em}
+#seal{position:fixed;bottom:16px;left:16px;width:88px;height:96px;pointer-events:none}
+#seal svg{display:block;width:100%;height:100%}
+[hidden]{display:none!important}
+#panel{position:fixed;right:var(--pad);top:50%;transform:translateY(-50%);width:clamp(260px,20vw,306px);padding:14px 15px 15px;max-height:calc(100dvh - 2 * var(--pad));overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;background:var(--panel);border:1px solid var(--edge);border-radius:14px;box-shadow:0 4px 18px #233e5310;touch-action:pan-y;overscroll-behavior:contain;font-size:14px;--row:36px;--gap:13px}
+button,input{font:inherit;color:inherit}
+button{display:flex;justify-content:center;align-items:center;gap:5px;cursor:pointer;background:var(--paper);border:1px solid var(--edge);border-radius:6px;min-width:0;min-height:var(--row);padding:3px 4px;white-space:nowrap;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button[aria-pressed=true],button.main{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+
+button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round;flex-shrink:0}
+@media(hover:hover){button:enabled:hover{border-color:var(--accent);filter:brightness(.96)}}
+button:active{transform:translateY(1px)}
+.grid{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:6px}
+.grid+.grid,.range+.grid,#edit{margin-top:6px}
+section{margin-top:var(--gap);padding-top:var(--gap);border-top:1px solid var(--edge)}
+h2{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:1em;font-weight:650;margin:0 0 7px}
+h2 button{border:none;background:none;color:var(--accent);padding:0;min-height:18px;font-size:.93em;font-weight:500}
+.range{display:flex;align-items:center;gap:6px;min-height:calc(var(--row) - 2px);font-size:.96em}
+.range>span:first-child{flex:none;width:4.05em;white-space:nowrap}
+.range>span:last-child{flex:none;width:2.6em;font-size:.95em;color:var(--muted)}
+.range input[type=range]{appearance:none;-webkit-appearance:none;flex:1;min-width:45px;width:0;background:transparent;margin:0;cursor:pointer;touch-action:pan-y;height:24px}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--accent) var(--value),var(--track) var(--value));border-radius:4px}
+input[type=range]::-moz-range-track{height:4px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border:2px solid var(--paper);box-shadow:0 0 0 1px var(--accent);background:var(--accent);border-radius:50%;margin-top:-5.5px}
+input[type=range]::-moz-range-thumb{background:var(--accent);border:2px solid var(--paper);border-radius:50%}
+#show{grid-template-columns:.85fr 1.23fr .85fr}
+#switches button[aria-pressed=true]{background:var(--pale);color:var(--accent);border-color:var(--accent)}
+#fold{display:none}
+@media(max-height:850px){#panel{--row:32px;--gap:10px;font-size:13px;padding:11px 12px}h2{margin-bottom:5px}}
+@media(max-height:740px),(max-width:1100px){:root{--pad:10px} #panel{width:238px;font-size:12px;--row:29px;--gap:7px;padding:9px 10px} h1{top:15px;left:19px}button{gap:3px} .range{gap:4px}.grid{gap:4px}.grid+.grid,#edit{margin-top:4px}h2{margin-bottom:4px}}
+@media(max-width:900px) and (orientation:portrait){
+ :root{--pad:10px}h1{font-size:clamp(19px,5vw,26px);left:14px;top:13px}
+ #panel{width:calc(100% - 127px);max-width:620px;top:auto;bottom:var(--pad);transform:none;max-height:37dvh;--row:30px;--gap:7px;font-size:12px;padding:8px;scroll-padding-top:44px}
+ #panel.folded #body{display:none}#fold{display:flex}#tools{position:sticky;top:-8px;background:var(--panel);box-shadow:0 -8px 0 8px var(--panel);z-index:3}
+ #tools svg{display:none}.grid{gap:4px}.range{gap:4px}
+}
+@media(max-width:600px){#seal{width:68px;height:74px;left:12px;bottom:12px}}
+@media(max-width:600px) and (orientation:portrait){#panel{width:calc(100% - 99px)}}
+@media(max-width:380px){#panel{width:calc(100% - 90px);font-size:11px;padding:6px}.grid{gap:3px}button{padding:2px}button svg{display:none}}
+@media(orientation:landscape) and (max-height:510px){#panel{width:206px;top:var(--pad);bottom:auto;transform:none;max-height:calc(100dvh - 20px);font-size:11px;--gap:6px;--row:27px;padding:7px}#fold{display:none}#panel.folded #body{display:block}h1{font-size:18px;left:12px;top:10px}}
+#pages{display:none}
+@media(max-width:900px) and (orientation:portrait){
+ #pages{display:grid;margin-top:7px;grid-template-columns:1.14fr 1fr 1fr}
+ #panel.folded #pages,#panel #body section{display:none}
+ #panel[data-page="1"] #body section:nth-child(-n+2),#panel[data-page="2"] #body section:nth-child(3),#panel[data-page="3"] #body section:nth-child(n+4){display:block}
+ #panel:not(.folded){height:min(295px,37dvh)}
+ #panel{--row:29px}
+ #body section{padding-top:6px;margin-top:6px}
+ #tools{box-shadow:none}
+ #pages button{min-height:27px}
+}
+@media(max-width:379px) and (orientation:portrait){#panel{--row:25px}}
+@media(orientation:landscape) and (max-height:510px){
+ #tools{position:sticky;top:-7px;background:var(--panel);box-shadow:0 -7px 0 7px var(--panel);z-index:3}
+ #panel{scroll-padding-top:44px}
+}
+#panel.expanded.folded #body,#panel.expanded.folded #pages{display:none}
+@media(orientation:landscape),(min-width:901px){
+ #panel.expanded.folded{top:8px;transform:none}
+}
+#study{display:none;margin-top:6px}
+.studying #study{display:block}
+#study button{font-size:.94em}
+#study .grid{margin-top:5px}
+#study button.main:disabled{background:var(--paper);color:var(--ink);border-color:var(--edge)}
+#probe{display:flex;align-items:center;gap:9px;margin:6px 0}
+#probe input{flex:1;width:0;touch-action:none}
+#probe button{width:34px}
+@media(min-width:1101px) and (min-height:741px) and (max-height:850px){
+ #panel.studying{--row:30px;--gap:7px;padding:10px 13px;font-size:13px}
+ #panel.studying h2{margin-bottom:4px}
+}
+#relations{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px;margin-top:5px;color:var(--muted)}
+#relations b{display:flex;align-items:center;justify-content:flex-end;gap:5px;font:italic 1.18em "Times New Roman",serif;color:var(--accent)}
+#relations i{display:inline-grid;text-align:center;line-height:1.02;min-width:1.55em}
+#relations em{border-top:1px solid;padding:1px 3px;font-style:normal}
+@media(max-width:900px) and (orientation:portrait){
+ #relations{gap:2px;margin-top:0;font-size:.94em}
+ #panel[data-page="1"] #body section{margin-top:3px;padding-top:3px}
+ #panel[data-page="1"] #body h2{margin-bottom:2px}
+}
+</style>
+</head>
+<body>
+<canvas id="paper"></canvas>
+<canvas id="scene" aria-label="空气劈尖，标准平晶在上、待测玻璃板在下"></canvas>
+<canvas id="ink" aria-label="三维劈尖与反射干涉条纹"></canvas>
+<h1>劈尖干涉<span>检验平整度</span></h1>
+<div id="seal">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 138 150" role="img" aria-label="陈字印章"><title>陈字篆书风格印章</title><g fill="none" stroke="#a14235" stroke-linecap="square" stroke-linejoin="miter"><path d="M7 8L130 6L132 142L8 144Z" stroke-width="4.2"/><path d="M13 14L124 13L125 137L14 138Z" stroke-width="1.3"/><g stroke-width="3.8"><path d="M23 127V26H54L23 52H54L23 78H54L23 105H51"/><path d="M93 24V128M69 26L93 48L117 25M70 126L93 105L117 126"/><ellipse cx="93" cy="77" rx="26" ry="28"/><path d="M67 77H119"/></g></g></svg></div>
+<aside data-page="1" id="panel" aria-label="实验控制">
+ <div class="grid" id="tools">
+  <button id="theme"><svg viewBox="0 0 24 24"><path d="M21 14a9.3 9.3 0 1 1-11-11 7.5 7.5 0 0 0 11 11Z"/></svg><span>深色</span></button>
+  <button id="full"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"/></svg><span>全屏</span></button>
+  <button id="reset">重置</button><button id="fold">收起</button>
+ </div>
+ <div id="pages" class="grid"><button data-page="1" aria-pressed="true">视角与参数</button><button data-page="2">待测面</button><button data-page="3">等厚探究</button></div>
+ <div id="body">
+ <section>
+  <h2>观察视角<button id="home">复位视角</button></h2>
+  <div class="grid"><button data-view="3d">立体</button><button data-view="side">侧视</button><button data-view="top">俯视</button></div>
+  <div class="grid"><button id="left"><svg viewBox="0 0 24 24"><path d="M6 8 2 12l4 4M2 12c0-6 20-6 20 0 0 3-6 5-12 4"/></svg>左转</button><button id="right">右转<svg viewBox="0 0 24 24"><path d="m18 8 4 4-4 4m4-4c0-6-20-6-20 0 0 3 6 5 12 4"/></svg></button></div>
+ </section>
+ <section id="optics"><h2>单色光与空气劈尖</h2></section>
+ <section>
+  <h2>待测面</h2>
+  <div class="grid"><button id="bump" aria-pressed="false">凸起</button><button id="dip" aria-pressed="false">凹陷</button></div>
+  <div id="edit" hidden></div>
+ </section>
+ <section>
+  <h2>亮纹等厚截面<button id="hide">隐藏截面</button></h2>
+  <div class="grid" id="show"><button id="prev">上一面</button><button class="main" id="next">下一面</button><button id="all">全部</button></div>
+  <div class="grid"><button id="real" aria-pressed="false">寻找等厚点</button></div>
+ <div id="study">
+<div id="probe"><button id="less" aria-label="向薄端">◀</button><input id="position" type="range" step="any" aria-label="测量位置"><button id="more" aria-label="向厚端">▶</button></div>
+<div class="grid"><button class="main" id="run">自动寻找</button><button id="other">寻找其他等厚点</button></div>
+<div class="grid"><button id="scanAll">寻找所有等厚点</button></div>
+<div class="grid"><button id="again">重新探究</button><button id="verify">俯视验证</button></div>
+ </div>
+ </section>
+ <section id="switches">
+  <div class="grid"><button id="rays">入射光</button><button id="marks">标注</button></div>
+ </section>
+ </div>
+</aside>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), pi=Math.PI, DEG=pi/180, clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), mix=(a,b,t)=>a+(b-a)*t;
+const canvas=$('ink'),ctx=canvas.getContext('2d'),bg=$('paper').getContext('2d');
+let W,H,dpr,layout,dirty=false,theme=false,palette,cam,slide=null;
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let growth=null,emergence=null;
+const initial=()=>({lambda:550,angle:25,items:[],defects:{},shown:0,focusOnly:false,all:false,rays:true,marks:true});
+let S=initial();
+let lab=null;
+const finding=()=>lab&&['manual','single','other','scan'].includes(lab.mode);
+function eligible(){
+ return sections.filter(s=>Math.abs(s.delta)>.01&&gap(L,s.peak)>=target(s.k)&&s.paths.some(path=>path.some(p=>Math.abs(p.z-s.peak)<.4)))
+}
+function enterLab(cut){
+ growth=emergence=null;modelDirty=true;recalc();
+ const choices=eligible();
+ const s=choices.find(v=>v.k===(cut??current?.k))||choices.sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta))[0];
+ if(!s){sync();return}
+ const item=S.items[0],r=Math.min(12,Math.max(5,item.amp/S.angle+1.5));
+ const left=Math.max(0,s.x-r),right=Math.min(L,s.x+r);
+ const center=item.z;
+ stop();
+ const previous=lab?.previous||{...pose};
+ if(lab?.mode==='done'||lab?.mode==='verify')pose={...previous};
+ if(pose.view!=='3d'){pose=iso();lockFit=frameFrom=null}
+ lab={previous,s,left,right,center,lo:-D,hi:D,
+   mode:'manual',z:center,x:s.x,saved:[],echoes:[],paused:false,t:0,
+   rows:[0,.33,-.33,.75,-.75].map(f=>center+f*15*Math.sqrt(Math.max(0,1-((s.x-item.x)/10.8)**2)))};
+ $('panel').classList.remove('folded');$('fold').textContent='收起';
+ $('panel').classList.add('studying');$('panel').scrollTop=0;
+ $('real').textContent='收起探究';pressed('real',true);
+ $('study').scrollIntoView({block:'nearest'});
+ $('position').min=left;$('position').max=right;
+ setProbe(s.x,false);viewState()
+}
+function leaveLab(){
+ if(lab){pose=lab.previous;slide=lockFit=frameFrom=null}
+ lab=null;$('panel').classList.remove('studying');pressed('real',false);
+ sync();viewState()
+}
+function setProbe(x,snap=true){
+ const a=lab,{s,z}=a;
+ x=clamp(x,a.left,a.right);
+ // 在当前剖面求同一级次的所有根，允许等厚线回折。
+ const roots=[];
+ let l=a.left,dl=gap(l,z)-target(s.k);
+ for(let i=1;i<=240;i++){
+   let r=mix(a.left,a.right,i/240),dr=gap(r,z)-target(s.k);
+   if(dl*dr<=0){
+     let u=l,v=r;
+     for(let j=0;j<40;j++){
+       const m=(u+v)/2;
+       if((gap(m,z)-target(s.k))*dl>0)u=m;else v=m
+     }
+     roots.push((u+v)/2)
+   }
+   l=r;dl=dr
+ }
+ const nearest=roots.sort((u,v)=>Math.abs(x-u)-Math.abs(x-v))[0];
+ if(snap&&Math.abs(x-nearest)<(a.right-a.left)*.016)x=nearest;
+ a.x=x;updateLab();invalidate()
+}
+function updateLab(){
+ const a=lab,{x,z,s,mode}=a;
+ const matched=Math.abs(gap(x,z)-target(s.k))<1e-6;
+ if(mode==='manual'){
+   if(matched&&!a.ok)a.echoes.push({z,start:performance.now()});
+   if(!matched)a.echoes=a.echoes.filter(e=>e.z!==z)
+ }
+ a.ok=matched;
+ const manual=mode==='manual';
+ $('position').value=x;$('position').style.setProperty('--value',100*(x-a.left)/(a.right-a.left)+'%');
+ for(const id of ['less','more','position'])$(id).disabled=!manual;
+ for(const [id,key,label,enabled] of [
+  ['run','single','自动寻找',manual&&!a.ok],
+  ['other','other','寻找其他等厚点',manual&&a.ok&&a.saved.length<a.rows.length-1],
+  ['scanAll','scan','寻找所有等厚点',manual],
+  ['verify','verify','俯视验证',mode==='solid']]){
+   const active=mode===key;
+   $(id).disabled=!active&&!enabled;
+   $(id).textContent=active?(a.paused?'继续':'暂停'):label;
+   $(id).classList.toggle('main',active||enabled&&!(id==='scanAll'&&(!a.ok||a.saved.length<a.rows.length-1)))
+ }
+}
+$('position').oninput=e=>setProbe(+e.target.value);
+for(const sign of [-1,1])$(sign<0?'less':'more').onclick=()=>setProbe(lab.x+sign*(lab.right-lab.left)*(lab.ok?.02:.01));
+$('again').onclick=()=>enterLab(lab.s.k);
+function startStep(mode){
+ const a=lab;
+ if(a.mode===mode)a.paused=!a.paused;
+ else{
+   if((mode==='other'||mode==='scan')&&a.ok)a.saved.push({x:a.x,z:a.z});
+   a.drag=null;a.mode=mode;a.t=0;a.paused=false;
+   a.fromX=a.x;a.fromZ=a.z;
+   if(mode==='other'){a.nextZ=a.rows[a.saved.length];a.x=a.s.x}
+   if(mode==='verify'){stop();a.startPose={...pose};frameFrom=lockFit=null}
+ }
+ a.last=performance.now();updateLab();invalidate()
+}
+for(const [button,mode] of Object.entries({run:'single',other:'other',scanAll:'scan',verify:'verify'}))
+ $(button).onclick=()=>startStep(mode);
+function animateLab(now){
+ const a=lab,duration={single:1800,other:3800,scan:7400,verify:4000}[a.mode];
+ if(!duration||a.paused)return;
+ a.t=clamp(a.t+Math.max(0,now-a.last)/duration,0,1);a.last=now;
+ const ease=t=>t*t*(3-2*t);
+ if(a.mode==='single')a.x=mix(a.fromX,rootAt(a.z),ease(a.t));
+ if(a.mode==='other'){
+   // 复制整张辅助面，移到新的剖切位置，停留后再复制箭头。
+   a.z=mix(a.fromZ,a.nextZ,ease(Math.min(1,a.t/.32)));
+   if(a.t>=.32)a.z=a.nextZ;
+   a.x=mix(a.s.x,rootAt(a.z),ease(clamp((a.t-.54)/.46,0,1)))
+ }
+ if(a.mode==='scan'){
+   a.z=mix(a.lo,a.hi,a.t);a.x=rootAt(a.z)
+ }
+ if(a.mode==='verify'){
+   let u=clamp(a.t*2.2,0,1);u=u*u*(3-2*u);
+   const end={...iso(),yaw:Math.round(a.startPose.yaw/(2*pi))*2*pi,pitch:pi/2+2*pi*Math.round((a.startPose.pitch-pi/2)/(2*pi)),persp:0};
+   for(const k of ['yaw','pitch','persp','scale','x','y'])pose[k]=mix(a.startPose[k],end[k],u);
+   pose.view=u===1?'top':'3d'
+ }
+ if(a.t===1&&['single','other'].includes(a.mode))a.ok=false;
+ if(a.t===1)a.mode={single:'manual',other:'manual',scan:'solid',verify:'done'}[a.mode];
+ else invalidate();
+ updateLab()
+}
+function rootAt(z){
+ let {left:l,right:r,s}=lab;
+ for(let i=0;i<42;i++){
+   let m=(l+r)/2;
+   if(gap(m,z)<target(s.k))l=m;else r=m
+ }
+ return (l+r)/2
+}
+// 按扫描位置截取等厚线，各分支分别绘制。
+function portions(limit){
+ const out=[];
+ for(const path of lab.s.paths){
+   let part=[];
+   for(const p of path){
+     if(p.z<=limit)part.push(p);
+     else if(part.length){out.push(part);part=[]}
+   }
+   if(part.length)out.push(part)
+ }
+ return out.filter(p=>p.length>1)
+}
+// 探针与已记录的点共用玻璃表面的空间坐标和深度测试。
+function probeGeometry(){
+ const {x,z}=lab;
+ return [floorAt(x,z),roofAt(x,z)]
+}
+// 每个固定 z 的辅助截面贯穿薄端和厚端。
+function probeTrack(webgl,z,active){
+ const low=times(nx,t=>floorAt(L*t,z)),high=times(nx,t=>roofAt(L*t,z));
+ const color=palette.blue;
+ function stroke(path,c,w,alpha){
+   if(webgl){const data=[];ribbon(data,path,w);paint(data,0,c,alpha)}
+   else{ctx.globalAlpha=alpha;line(path.map(project),c,w);ctx.globalAlpha=1}
+ }
+ const strip=[];
+ for(let i=0;i<low.length;i++){put(strip,low[i]);put(strip,high[i])}
+ if(webgl)paint(strip,6,color,active?.085:.036,true);
+ else poly([...low,...high.slice().reverse()].map(project),color+(active?'16':'09'));
+ stroke(high,color,active?1.5:1,active?.8:.38);
+ stroke(low,color,active?1.8:1,active?.95:.48);
+ stroke([low.at(-1),high.at(-1)],color,1,active?.75:.38)
+}
+function defectSpan(s){
+ const item=S.items[0];
+ return 15*Math.sqrt(Math.max(0,1-((s.x-item.x)/10.8)**2))
+}
+function drawProbe(webgl){
+ const s=lab?.s||current;
+ if(!s?.changed||(!lab&&(!S.marks||elevation()>=1.37))||(lab&&!finding()))return;
+ const {saved=[],mode,ok}=lab||{};
+ const active=lab&&mode!=='scan';
+ for(const p of saved)if(!active||Math.abs(p.z-lab.z)>.01)probeTrack(webgl,p.z,false);
+ if(active)probeTrack(webgl,lab.z,true);
+ // 环形接触印迹取样于真实曲面，中心与箭尖共点。
+ function thicknessArrow(a,b,c,alpha=1){
+   if(alpha<=0)return;
+   if(!webgl){ctx.save();ctx.globalAlpha*=alpha}
+   for(const [p,surface] of [[a,floorAt],[b,roofAt]]){
+     const radius=clamp(8*local(p,cam)[3]/cam.s,.38,1.35);
+     const ring=times(40,t=>surface(clamp(p[0]+radius*Math.cos(t*2*pi),0,L),clamp(p[2]+radius*Math.sin(t*2*pi),-D,D)));
+     if(webgl){
+       const outline=[],fill=[];
+       for(let i=1;i<ring.length;i++)for(const v of [p,ring[i-1],ring[i]])put(fill,offset(v,0,0,.055));
+       paint(fill,0,c,.24*alpha);ribbon(outline,ring,1.6);paint(outline,0,c,.98*alpha)
+     }else{poly(ring.map(project),c+'40');line(ring.map(project),c,1.5)}
+   }
+   if(webgl){const data=[];vector(data,a,b,true,20,2);paint(data,0,c,alpha)}
+   else{arrow(project(a),project(b),c,2,20);ctx.restore()}
+ }
+ // 在形变区域外两侧各保留一根同级膜厚的参照箭头。
+ const center=S.items[0].z,r=defectSpan(s);
+ for(const side of [-1,1]){
+   const z=side*(D-2);
+   if(Math.abs(z-center)>=r)thicknessArrow(floorAt(s.x,z),roofAt(s.x,z),palette.blue)
+ }
+ if(!lab){thicknessArrow(floorAt(s.x,s.peak),roofAt(s.x,s.peak),palette.red);return}
+ for(const {x,z} of saved)thicknessArrow(floorAt(x,z),roofAt(x,z),palette.blue);
+ // 各起点独立计时，教师立即换点时上一个红箭头也能完成淡出。
+ const now=performance.now();
+ lab.echoes=lab.echoes.filter(e=>now-e.start<2100);
+ for(const e of lab.echoes){
+   const u=clamp((now-e.start-800)/1300,0,1);
+   thicknessArrow(floorAt(s.x,e.z),roofAt(s.x,e.z),palette.red,1-u*u*(3-2*u));
+   invalidate()
+ }
+ if(mode==='other'&&lab.t<.32)return;
+ if(active&&!ok&&Math.abs(lab.x-s.x)>1e-5){
+   thicknessArrow(floorAt(s.x,lab.z),roofAt(s.x,lab.z),palette.red)
+ }
+ const opacity=mode==='other'?clamp((lab.t-.32)/.065,0,1):1;
+ thicknessArrow(...probeGeometry(),ok?palette.blue:palette.red,opacity)
+}
+// 用探针所在竖线的屏幕投影命中箭杆，沿固定 z 的方向反求 x。
+function grabProbe(e){
+ const [a,b]=probeGeometry().map(project),dx=b[0]-a[0],dy=b[1]-a[1];
+ const u=clamp(((e.clientX-a[0])*dx+(e.clientY-a[1])*dy)/(dx*dx+dy*dy||1),0,1);
+ if(Math.hypot(e.clientX-a[0]-u*dx,e.clientY-a[1]-u*dy)>(e.pointerType==='touch'?26:16))return false;
+ const at=x=>project(roofAt(x,lab.z)),p=at(lab.left),q=at(lab.right);
+ const axis=Math.abs(q[0]-p[0])>=Math.abs(q[1]-p[1])?0:1;
+ lab.drag={id:e.pointerId,axis,start:[e.clientX,e.clientY][axis],origin:at(lab.x)[axis],sign:Math.sign(q[axis]-p[axis])};
+ canvas.setPointerCapture(e.pointerId);return true
+}
+function moveProbe(e){
+ const {axis,start,origin,sign}=lab.drag;
+ let l=lab.left,r=lab.right;
+ const goal=origin+[e.clientX,e.clientY][axis]-start;
+ for(let i=0;i<30;i++){
+   const m=(l+r)/2;
+   if((project(roofAt(m,lab.z))[axis]-goal)*sign<0)l=m;else r=m
+ }
+ setProbe((l+r)/2)
+}
+const lockedView=()=>lab&&['verify','done'].includes(lab.mode);
+const elevation=()=>Math.asin(Math.sin(pose.pitch));
+const turnSign=p=>Math.cos(p.pitch)<0?-1:1;
+function releaseCamera(){
+ if(lockedView()){lab.mode='solid';lab.paused=false;updateLab();invalidate()}
+}
+const iso=()=>({yaw:24*DEG,pitch:13.5*DEG,persp:1,scale:1,x:0,y:0,view:'3d'});
+let pose=iso();
+// x、z 用 mm，光程计算中的高度用 nm。只在绘图时单独放大纵向。
+const L=50,D=25,V=.012,glass=1.8,base=2.4;
+const upper=x=>x*S.angle,step=()=>S.lambda/(2*S.angle),count=()=>Math.floor(2*upper(L)/S.lambda+.5+1e-8);
+const target=k=>(k-.5)*S.lambda/2;
+const brightX=k=>target(k)/S.angle;
+function height(x,z){
+ let high=0,low=0;
+ for(const item of S.items){
+   const q=1-((x-item.x)/10.8)**2-((z-item.z)/15)**2;
+   if(q<=0)continue;
+   const a=item.amp*q*q*q*(growth&&growth.item===item?growth.fraction:1);
+   if(item.sign>0)high=Math.max(high,a);else low=Math.max(low,a)
+ }
+ return high-low
+}
+const gap=(x,z)=>upper(x)-height(x,z);
+const v=(x,y,z)=>[x,y,z],floorAt=(x,z)=>v(x,V*height(x,z),z),roofAt=(x,z)=>v(x,V*upper(x),z);
+const times=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n,i));
+const add=(a,b,s=1)=>[a[0]+b[0]*s,a[1]+b[1]*s,a[2]+b[2]*s],dot=(p,a)=>p[0]*a[0]+p[1]*a[1]+p[2]*a[2];
+let modelDirty=true,sections=[],field,mesh,staticMesh,current;
+const nx=250,nz=160,dx=L/nx,dz=2*D/nz;
+// 利用同一高度场插出等厚线。等厚线可以回折，不假设每行只有一个交点。
+function contours(t){
+ const pieces=[],joints=new Map();
+ function segment(a,b){
+   let idx=pieces.length;pieces.push([a,b]);
+   for(const p of [a,b]){let l=joints.get(p.id);if(!l)joints.set(p.id,l=[]);l.push(idx)}
+ }
+ const cross=(i,j,vertical,a,b)=>{
+   let u=clamp((t-a)/(b-a),0,1),x=dx*(i+(vertical?0:u)),z=dz*(j+(vertical?u:0))-D;
+   // 局部二分细化交点，保证绿色面的上下边分别落在两块玻璃上。
+   if(Math.abs(gap(x,z)-t)>1e-6){
+    let lo=0,hi=1;
+    for(let n=0;n<16;n++){
+      u=(lo+hi)*.5;x=dx*(i+(vertical?0:u));z=dz*(j+(vertical?u:0))-D;
+      if((gap(x,z)<t)===(a<t))lo=u;else hi=u
+    }
+   }
+   return {x,z,id:2*(j*(nx+1)+i)+(vertical?1:0)}
+ };
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
+   const n=j*(nx+1)+i,a=field[n],b=field[n+1],c=field[n+nx+2],d=field[n+nx+1];
+   if((a<t)===(b<t)&&(b<t)===(c<t)&&(c<t)===(d<t))continue;
+   const pts=[];
+   if((a<t)!==(b<t))pts.push(cross(i,j,false,a,b));
+   if((b<t)!==(c<t))pts.push(cross(i+1,j,true,b,c));
+   if((d<t)!==(c<t))pts.push(cross(i,j+1,false,d,c));
+   if((a<t)!==(d<t))pts.push(cross(i,j,true,a,d));
+   if(pts.length===2)segment(...pts);
+   if(pts.length===4){
+    if((a-t)*(c-t)<(b-t)*(d-t))pts.push(pts.shift());
+    segment(pts[0],pts[1]);segment(pts[2],pts[3])
+   }
+ }
+ const used=new Set(),chains=[];
+ function trace(first){
+   let chain=[first],p=first;
+   for(;;){
+    let n=joints.get(p.id).find(i=>!used.has(i));if(n===undefined)break;
+    used.add(n);let pair=pieces[n];p=pair[pair[0].id===p.id?1:0];
+    if(Math.hypot(p.x-chain.at(-1).x,p.z-chain.at(-1).z)>1e-6)chain.push(p)
+   }
+   if(chain.length>1)chains.push(chain)
+ }
+ for(let pair of pieces)for(let p of pair)if(joints.get(p.id).length===1&&!used.has(joints.get(p.id)[0]))trace(p);
+ for(let i=0;i<pieces.length;i++)if(!used.has(i))trace(pieces[i][0]);
+ return chains
+}
+function recalc(){
+ field=new Float64Array((nx+1)*(nz+1));
+ for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++)field[j*(nx+1)+i]=gap(i*dx,j*dz-D);
+ sections=times(count(),(_,k)=>{
+    const x=brightX(k),t=target(k),line=times(nz,u=>({x,z:(u*2-1)*D}));
+    let delta=0,peak=0;
+    for(const p of line){const y=height(x,p.z);if(Math.abs(y)>Math.abs(delta)){delta=y;peak=p.z}}
+    const paths=k&&S.items.length?contours(t):[line];
+    const changed=Math.abs(delta)>1e-5||paths.length>1;
+    return {k,x,line,delta,peak,changed,paths}
+ }).slice(1);
+ if(S.all)S.shown=sections.length;else S.shown=Math.min(S.shown,sections.length);
+ 
+ mesh=surfaceMesh();staticMesh=apparatus();modelDirty=false
+}
+function bestOrder(){
+ const a=S.items[0];
+ return clamp(Math.round((a?a.x:L*.63)/step()+.5),1,Math.max(count(),1))
+}
+function selectCut(){
+ const visible=sections.slice(0,S.shown),changed=visible.filter(s=>s.changed);
+ let group=changed.length?changed:visible;
+ current=group.slice().sort((a,b)=>Math.abs(a.k-bestOrder())-Math.abs(b.k-bestOrder())||Math.abs(b.delta)-Math.abs(a.delta))[0];
+}
+// 投影、标注和鼠标定位共用相机。轴向放缩仅在坐标转换前发生。
+function basis(p=pose){
+ const {yaw:a,pitch:b}=p,sa=Math.sin(a),ca=Math.cos(a),sb=Math.sin(b),cb=Math.cos(b);
+ return {r:v(ca,0,-sa),u:v(-sa*sb,cb,-ca*sb),n:v(sa*cb,sb,ca*cb),origin:v(25,V*upper(25)*.88,0),f:p.persp/178}
+}
+function local(p,c){
+ const a=add(p,c.origin,-1),z=dot(c.n,a),w=1-z*c.f;
+ return [dot(c.r,a)/w,-dot(c.u,a)/w,z,w]
+}
+function project(p){let q=local(p,cam);return [cam.x+q[0]*cam.s,cam.y+q[1]*cam.s,q[2],q[3]]}
+// 取景只在切换视角或窗口尺寸变化时确定；旋转时沿用同一取景，模型大小不随角度重算。
+const isoPose=iso();
+let frameFrom=null,frameP0=1,lockFit=null;
+function fitOf(p){
+ const c=basis(p),box=layout.box;
+ let points=[];
+ for(let x of [0,L])for(let z of [-D,D])for(let y of [-base,V*upper(x)+glass])points.push(local([x,y,z],c));
+ if(S.rays)for(let q of rays(true,p))points.push(local(q[0],c));
+ const xs=points.map(q=>q[0]),ys=points.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ return {s:Math.min(box.w/(x1-x0),box.h/Math.max(y1-y0,18)),cx:(x0+x1)*.5,cy:(y0+y1)*.5}
+}
+const mixFit=(a,b,u)=>({s:mix(a.s,b.s,u),cx:mix(a.cx,b.cx,u),cy:mix(a.cy,b.cy,u)});
+function currentFit(){
+ if(slide)return mixFit(slide.fromFit,slide.toFit,slide.t);
+ if(lockFit)return lockFit;
+ if(pose.view==='3d'){
+   const rest=fitOf(isoPose);
+   if(pose.persp>=1||!frameFrom)return rest;
+   return mixFit(frameFrom,rest,clamp((pose.persp-frameP0)/(1-frameP0),0,1))
+ }
+ return fitOf(pose)
+}
+function fitCamera(){
+ const c=basis(),box=layout.box,fit=currentFit();
+ c.s=fit.s*pose.scale;c.x=box.x+box.w*.5-fit.cx*c.s+pose.x;c.y=box.y+box.h*.5-fit.cy*c.s+pose.y;
+ cam=c
+}
+function rays(fitting=false,p=pose){
+ return (!fitting&&Math.abs(Math.cos(p.yaw))<.105?[13]:[4,10,16,22]).map(x=>[v(x,V*upper(24)+glass+8,0),v(x,V*upper(x)+glass+.45,0)])
+}
+const gl=$('scene').getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true});
+let shader,buffer,loc={};
+function initGL(){
+ if(!gl)return;
+ const vs=`#version 300 es
+ layout(location=0) in vec3 point;
+ layout(location=1) in vec3 norm;
+ uniform vec3 R,U,N,O;
+ uniform vec2 offset,size;
+ uniform float invD;
+ out vec3 p,n;
+ void main(){
+   vec3 a=point-O;
+   float z=dot(a,N),w=1.-z*invD;
+   gl_Position=vec4(offset*w+size*vec2(dot(a,R),dot(a,U)),-z/90.,w);
+   p=point;n=norm;
+ }`;
+ const fs=`#version 300 es
+ precision highp float;
+ uniform int kind;
+ uniform vec4 paint;
+ uniform vec2 bend;
+ uniform vec3 defectColor;
+ uniform vec3 N;
+ uniform float dark,slope,wave,plan,unit;
+ in vec3 p,n;
+ out vec4 color;
+ float shine(float x,float c,float w){float k=(x-c)/w;return exp(-k*k);}
+ void main(){
+   vec3 rgb=paint.rgb;float a=paint.a;
+   vec3 ice=mix(vec3(.79,.92,.96),vec3(.17,.30,.39),dark);
+   vec3 deep=mix(vec3(.30,.56,.65),vec3(.16,.37,.48),dark);
+   vec3 lit=mix(vec3(.98,1.,1.),vec3(.58,.86,.97),dark);
+   float stripe=p.x*.85+p.z*.48;
+   float beam=.6*shine(stripe,9.,3.)+.19*shine(stripe,12.,.32)+.5*shine(stripe,34.,6.)+.4*shine(stripe,54.,1.4);
+   if(kind==1){
+     vec3 m=normalize(n);
+     float l=dot(m,normalize(vec3(-.75,1.,.86)));
+     float d=(l-.658)*1.44;
+     float spec=pow(max(dot(m,normalize(N+vec3(-.46,.88,.42))),0.),25.);
+     rgb=mix(ice,mix(vec3(.97,.99,1.),vec3(.24,.38,.47),dark),.3+beam*.65+p.z*.006);
+     rgb+=vec3(.85,.91,.94)*(d+.18*spec);
+     rgb-=vec3(.09,.075,.065)*exp(-p.x*.52);
+     // 沿固定光源方向反推上板交点，按两板间距调整半影。
+     float travel=max(0.,(p.x*slope-p.y)/(1.+.52*slope));
+     vec2 hit=p.xz+vec2(-.52,.62)*travel;
+     float margin=min(min(hit.x,50.-hit.x),25.-abs(hit.y));
+     float soft=.15+.16*travel;
+     float cover=smoothstep(-soft,soft,margin);
+     rgb*=1.-cover*(.045+.04*exp(-travel*.32))-.025*shine(margin,.38,soft+.48);
+     float dist=min(min(p.x,50.-p.x),25.-abs(p.z));
+     rgb=mix(rgb,deep,.82*(1.-smoothstep(.01,.07+unit*.85,dist)));
+     float phase=3.14159265*(p.x*slope-p.y)/wave;
+     float val=sin(phase);val*=val;
+     rgb=mix(rgb,mix(vec3(.045,.072,.099),vec3(.97,.985,.98),val),plan);
+   }else if(kind==2||kind==3){
+     float h=kind==2?1.+p.y/2.4:(p.y-p.x*slope)/1.8;
+     h=clamp(h,0.,1.);
+     float c=.25+.45*h+.23*beam+.09*sin(stripe*.4)+.12*n.z-.1*n.x;
+     rgb=mix(deep,ice,c);
+     float edge=unit/(kind==2?2.4:1.8);
+     rgb=mix(rgb,lit,(.7*shine(h,.88,.065+edge*.4)+.5*shine(h,.1,.04+edge*.24)));
+     rgb=mix(rgb,deep,(1.-smoothstep(.0,.65*edge+.015,min(h,1.-h)))*.9);
+     a=kind==2?1.:.31+.22*beam;
+   }else if(kind==4){
+     rgb=mix(mix(vec3(.48,.78,.89),vec3(.24,.56,.78),dark),lit,beam);
+     a=(.12+.22*beam)*(1.-plan);
+   }else if(kind==8){
+     float band=shine(p.x-.35*p.z,13.,2.3)+.8*shine(p.x-.35*p.z,17.,.35)+.55*shine(p.x-.35*p.z,41.,4.);
+     rgb=mix(deep,lit,clamp(band,0.,1.));
+     a=(.16+.3*band)*(1.-plan);
+     float dist=min(min(p.x,50.-p.x),25.-abs(p.z));
+     if(dist<unit*2.3){
+       rgb=mix(deep,lit,smoothstep(.4,1.1,dist/unit));
+       a=mix(.95,a,smoothstep(1.35,2.3,dist/unit));
+     }
+     a*=1.-plan*.95;
+   }else if(kind==5){
+     rgb=mix(vec3(.30,.40,.47),vec3(.80,.86,.90),.15+.23*n.z+.46*shine(p.x,49.55,.38)+.18*shine(p.z,-23.6,.56));
+   }else if(kind==6){
+     a*=.88+.22*((p.z+25.)/50.)+.08*p.y/20.;
+   }
+   if(kind==7){
+     float t=abs(p.z-bend.x)/max(.001,bend.y);
+     rgb=mix(rgb,defectColor,1.-smoothstep(.28,1.,t));
+   }
+   color=vec4(clamp(rgb,0.,1.),a);
+ }`;
+ shader=gl.createProgram();
+ for(const [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+  const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);
+  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));
+  gl.attachShader(shader,sh)
+ }
+ gl.linkProgram(shader);if(!gl.getProgramParameter(shader,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(shader));
+ gl.useProgram(shader);
+ for(const name of 'R U N O offset size invD kind paint bend defectColor dark slope wave plan unit'.split(' '))loc[name]=gl.getUniformLocation(shader,name);
+ buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+ for(let i=0;i<2;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,i*12)}
+ gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL)
+}
+function surfaceMesh(){
+ const m=new Float32Array((2*(nx+1)*nz+2*(nz-1))*6);let n=0;
+ function push(i,j){
+  const x=dx*i,z=dz*j-D,k=j*(nx+1)+i;
+  m[n++]=x;m[n++]=(upper(x)-field[k])*V;m[n++]=z;
+  m[n++]=(i===nx||i===0)?0:V*((field[k+1]-field[k-1])/(2*dx)-S.angle);
+  m[n++]=1;m[n++]=(j===nz||j===0)?0:V*(field[k+nx+1]-field[k-nx-1])/(2*dz)
+ }
+ for(let j=0;j<nz;j++){
+   if(j){push(nx,j);push(0,j)}
+   for(let i=0;i<=nx;i++){push(i,j);push(i,j+1)}
+ }
+ return m
+}
+function put(arr,p,n=[0,1,0]){arr.push(...p,...n)}
+function face(arr,a,b,c,d,n){for(let p of [a,b,c,a,c,d])put(arr,p,n)}
+function quad(alt,x0=0,x1=L,z0=-D,z1=D){return [[x0,z1],[x1,z1],[x1,z0],[x0,z0]].map(([x,z])=>[x,alt(x),z])}
+const normals=[[0,0,1],[1,0,0],[0,0,-1],[-1,0,0]];
+function walls(a,b,condition=()=>true){
+ const out=[];normals.forEach((n,i)=>{if(condition(n)){const j=(i+1)%4;face(out,a[i],a[j],b[j],b[i],n)}});return out
+}
+function apparatus(){
+ const A=quad(()=>0),B=quad(()=>-base),C=quad(x=>upper(x)*V),T=quad(x=>upper(x)*V+glass);
+ let lid=[];face(lid,...T);
+ return {A,B,C,T,lid,bottom:walls(A,B)}
+}
+function rgb(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)}
+function paint(data,k=0,c='#ffffff',a=1,strip=false){
+ if(!data.length)return;
+ gl.uniform1i(loc.kind,k);gl.uniform4f(loc.paint,...rgb(c),a);
+ gl.bufferData(gl.ARRAY_BUFFER,data instanceof Float32Array?data:new Float32Array(data),gl.DYNAMIC_DRAW);
+ gl.drawArrays(strip?gl.TRIANGLE_STRIP:gl.TRIANGLES,0,data.length/6)
+}
+// 按屏幕切线构造极细的空间线带，保留深度测试和固定的箭尖张角。
+function offset(p,x,y,bias=.018){
+ const f=local(p,cam)[3]/cam.s;
+ return add(add(add(p,cam.r,x*f),cam.u,-y*f),cam.n,bias)
+}
+function ribbon(arr,pts,w=1.5){
+ const q=pts.map(project);
+ let prev;
+ for(let i=0;i<pts.length;i++){
+  let a=q[Math.max(i-1,0)],b=q[Math.min(i+1,q.length-1)],x=b[0]-a[0],y=b[1]-a[1],s=w*.5/(Math.hypot(x,y)||1);
+  const p=[offset(pts[i],-y*s,x*s),offset(pts[i],y*s,-x*s)];
+  if(prev)face(arr,prev[0],prev[1],p[1],p[0]);prev=p
+ }
+}
+function vector(arr,a,b,both=true,maxHead=15,w=1.65){
+ const p=project(a),q=project(b),dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy);
+ if(len<4)return;
+ let h=Math.min(maxHead,len*(both?.34:.52)),t=h*Math.tan(pi/12),x=dx/len,y=dy/len;
+ function head(pt,s){
+    put(arr,offset(pt,0,0));put(arr,offset(pt,x*h*s-y*t,y*h*s+x*t));put(arr,offset(pt,x*h*s+y*t,y*h*s-x*t))
+ }
+ let p1=both?offset(a,x*h*.78,y*h*.78):a,p2=offset(b,-x*h*.78,-y*h*.78);
+ ribbon(arr,[p1,p2],Math.min(w,t*1.35));head(b,-1);if(both)head(a,1)
+}
+function profile(path,actual){
+ const lo=[],hi=[];
+ for(const {x,z} of path){lo.push(floorAt(x,z));hi.push(roofAt(x,z))}
+ return {lo,hi}
+}
+function layers(){
+ if(lab){
+   const {s,mode,t}=lab;
+   if(mode==='done')return [];
+   const rows=[],limit=mode==='scan'?lab.z:D;
+   const addRow=(p,real,alpha)=>rows.push({s,...profile(p),real,focus:true,col:palette.blue,alpha});
+   if(mode!=='verify')addRow(s.line,false,mode==='scan'?mix(.86,.35,t):finding()?.86:.35);
+   if(finding()&&mode!=='scan')return rows;
+   for(const p of portions(limit))addRow(p,true,mode==='verify'?clamp((.94-t)*5,0,1):1);
+   return rows
+ }
+ const list=[];
+ for(const s of sections.slice(0,S.shown)){
+   const focus=current===s;
+   if(S.focusOnly&&current?.changed&&!focus)continue;
+   const {lo,hi}=profile(s.line);
+   list.push({s,col:palette.blue,real:false,lo,hi,focus,depth:local(lo[Math.floor(lo.length/2)],cam)[2]})
+ }
+ return list.sort((a,b)=>a.depth-b.depth)
+}
+function drawLayers(list){
+ gl.uniform3fv(loc.defectColor,rgb(palette.red));
+ for(const {s,col,lo,hi,real,focus,alpha:opacityScale=1} of list){
+   let fill=[],edge=[];
+   const tint=s.changed&&!real;
+   if(tint)gl.uniform2f(loc.bend,S.items[0].z,defectSpan(s));
+   const both=!!lab;
+   const alpha=lab?opacityScale:emergence&&s.k>=emergence.k?emergence.fraction:1;
+   for(let i=0;i<lo.length;i++){put(fill,lo[i]);put(fill,hi[i])}
+   let opacity=both?(real?.27:.16):.215;
+
+   paint(fill,tint?7:6,col,alpha*opacity*(1-planAmount()*.9),true);
+   const width=focus&&s.changed?1.95:1.3;
+   // 接触带沿上下玻璃的实际曲面铺展，上方留一道窄反光。
+   const contact=[],glint=[];
+   for(const [path,at] of [[hi,roofAt],[lo,floorAt]]){
+     let prev;
+     for(const [x,,z] of path){
+       const half=.34,ends=[at(Math.max(0,x-half),z),at(Math.min(L,x+half),z)].map(v=>offset(v,0,0,.04));
+       if(prev)face(contact,prev[0],prev[1],ends[1],ends[0]);
+       prev=ends
+     }
+   }
+   paint(contact,tint?7:0,col,.29*alpha*(1-planAmount()));
+   ribbon(glint,hi.map(([x,,z])=>roofAt(Math.min(L,x+.34),z)),1.25);
+   paint(glint,0,'#ffffff',.92*alpha*(1-planAmount()));
+   ribbon(edge,lo,width);ribbon(edge,hi,width+.65);
+   if(!both||!real){
+     ribbon(edge,[lo[0],hi[0]],1.15);ribbon(edge,[lo.at(-1),hi.at(-1)],1.15)
+   }
+   paint(edge,tint?7:0,col,alpha*.94);
+ }
+}
+const planAmount=()=>lab?(lab.mode==="done"?1:lab.mode==="verify"?clamp((lab.t-.46)*3.5,0,1):0):clamp((elevation()-1.27)/.3,0,1);
+function renderGL(list){
+ const {r,u,n,origin:o,s,x,y,f}=cam;
+ gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
+ gl.depthMask(true);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.uniform3fv(loc.R,r);gl.uniform3fv(loc.U,u);gl.uniform3fv(loc.N,n);gl.uniform3fv(loc.O,o);
+ gl.uniform2f(loc.offset,2*x/W-1,1-2*y/H);gl.uniform2f(loc.size,2*s/W,2*s/H);
+ gl.uniform1f(loc.invD,f);gl.uniform1f(loc.dark,theme?1:0);
+ gl.uniform1f(loc.slope,S.angle*V);gl.uniform1f(loc.wave,S.lambda*.5*V);
+ gl.uniform1f(loc.plan,planAmount());gl.uniform1f(loc.unit,1/s);
+ const {bottom,C,T,lid}=staticMesh;
+ const underside=[];face(underside,...staticMesh.B,[0,-1,0]);paint(underside,5);
+ paint(bottom,2);paint(mesh,1,undefined,1,true);
+ gl.depthMask(false);
+ const front=(normal)=>dot(n,normal)>0;
+ paint(walls(C,T,n=>!front(n)),3);
+ const under=[];face(under,...C);paint(under,8);
+ const seam=[];
+ for(let i=0;i<4;i++)ribbon(seam,[C[i],C[(i+1)%4]],1.4);
+ paint(seam,0,palette.rim,.88*(1-planAmount()));
+ drawLayers(list);drawProbe(true);
+ paint(lid,4);paint(walls(C,T,front),3);
+ const rim=[];
+ for(let i=0;i<4;i++){
+   let j=(i+1)%4;ribbon(rim,[T[i],T[j]],1.1);
+   if(front(normals[i]))ribbon(rim,[C[i],C[j]],1.35);
+   ribbon(rim,[C[i],T[i]],.95)
+ }
+ paint(rim,0,palette.rim,.84);
+ const rays3=[];
+ if(S.rays&&elevation()<1.36){for(const [a,b] of rays())vector(rays3,a,b,false,18,1.9);paint(rays3,0,palette.ink,1)}
+}
+let composite=false;
+function resize(){
+ W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2.5);
+ for(let c of [canvas,$('scene'),$('paper')]){
+   c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);
+ }
+ for(let pen of [ctx,bg])pen.setTransform(dpr,0,0,dpr,0,0);
+ composite=W<=940||H<=560; $('scene').style.visibility=composite?'hidden':'visible';
+ invalidate()
+}
+function arrange(){
+ const pan=$('panel').getBoundingClientRect(),mobile=matchMedia('(max-width:900px) and (orientation:portrait)').matches;
+ const w=mobile||pseudo?W:pan.left-10,h=mobile?Math.min(pan.top,$('seal').getBoundingClientRect().top)-6:H;
+ const tight=w<760||h<570,small=w<550||h<420;
+ const head=small?47:tight?57:77,foot=mobile?26:small?32:tight?42:58;
+ const stageW=w,stageH=h-head-foot;
+ const px=Math.min(stageW*.059,68),py=Math.min(stageH*.115,66);
+ const annotation=S.marks&&S.shown?Math.max(0,(small?31:tight?39:48)-py)*clamp((1.34-elevation())/.18,0,1):0;
+ const box={x:px,y:head+py,w:stageW-2*px,h:Math.max(40,stageH-2*py-annotation)};
+ layout={mobile,w,h,tight,small,head,foot,stageH,stageW,box};
+}
+const ui=' "PingFang SC","Microsoft YaHei",sans-serif',math=' "Times New Roman",serif';
+function textAt(x,y,txt,sz=17,col=palette.ink,align='center',weight=500,font=ui){
+ ctx.font=weight+' '+sz+'px'+font;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=col;ctx.fillText(txt,x,y)
+}
+function line(pts,c,w=1.5,dash=[],pen=ctx){
+ if(!pts.length)return;
+ pen.strokeStyle=c;pen.lineWidth=w;pen.setLineDash(dash);pen.beginPath();pen.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))pen.lineTo(p[0],p[1]);pen.stroke();pen.setLineDash([])
+}
+function poly(pts,c,pen=ctx){pen.beginPath();for(const p of pts)pen.lineTo(p[0],p[1]);pen.closePath();pen.fillStyle=c;pen.fill()}
+function point(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,pi*2);ctx.fill()}
+function arrow(a,b,c,w=1.75,h=14,both=true){
+ let dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);if(l<3)return;
+ let x=dx/l,y=dy/l;
+ h=Math.min(h,l*(both?.35:.53));let k=h*Math.tan(pi/12);
+ function tip(p,d){let X=p[0]+x*d*h,Y=p[1]+y*d*h;poly([p,[X-y*k,Y+x*k],[X+y*k,Y-x*k]],c)}
+ line([[a[0]+(both?x*h*.76:0),a[1]+(both?y*h*.76:0)],[b[0]-x*h*.76,b[1]-y*h*.76]],c,Math.min(w,k*1.3));tip(b,-1);if(both)tip(a,1)
+}
+// 台面与器材共用相机，网格位于底板的支承平面。
+function lightShadow(){
+
+ const pen=bg,P=(x,z,dy=0)=>project([25+x,-base+dy,z]);
+ const rect=(a,b,y)=>[P(-a,b,y),P(a,b,y),P(a,-b,y),P(-a,-b,y)];
+ const grad=(a,b,c,d)=>{const g=pen.createLinearGradient(...a.slice(0,2),...b.slice(0,2));g.addColorStop(0,c);g.addColorStop(1,d);return g};
+ pen.save();pen.globalAlpha=1;
+ pen.fillStyle=grad([0,0],[0,H],theme?'#192532':'#f5f7f8',theme?'#35434d':'#cad6dd');pen.fillRect(0,0,W,H);
+ if(cam.n[1]<0)pen.globalAlpha=.32+.68*Math.exp(cam.n[1]*10);
+ const top=rect(78,52,0),lip=rect(78.3,52.3,-.45),foot=rect(78.3,52.3,-3.2);
+ for(let i=0;i<4;i++){
+   const j=(i+1)%4;
+   if(dot(normals[i],cam.n)<=0)continue;
+   poly([lip[i],lip[j],foot[j],foot[i]],theme?'#222d35':'#bec3c1',pen);
+   poly([top[i],top[j],lip[j],lip[i]],theme?'#53606a':'#fcfbf6',pen)
+ }
+ poly(top,grad(P(-55,-40),P(55,40),theme?'#35414b':'#f8f7f1',theme?'#242e36':'#deded7'),pen);
+ const grid=pen.createRadialGradient(...P(0,0).slice(0,2),0,...P(0,0).slice(0,2),cam.s*77);
+ const c=theme?'189,211,221':'86,106,115';
+ for(const [p,a] of [[0,.05],[.4,.23],[1,.035]])grid.addColorStop(p,'rgba('+c+','+a+')');
+ for(let x=-75;x<=75;x+=5)line([P(x,-52),P(x,52)],grid,.85,[],pen);
+ for(let z=-50;z<=50;z+=5)line([P(-78,z),P(78,z)],grid,.85,[],pen);
+ // 上下玻璃向台面投影，阴影随世界坐标旋转。仅绘制阴影，避免覆盖网格。
+ const cast=(pts,blur,opacity)=>{
+   const off=2*W*dpr+1;
+   pen.save();pen.shadowColor='rgba(7,19,32,'+Math.min(.9,opacity*(theme?1.65:1))+')';
+   pen.shadowBlur=cam.s*blur*dpr;pen.shadowOffsetX=off;
+   poly(pts.map(([x,y])=>[x-off/dpr,y]),'#000',pen);pen.restore()
+ };
+ const footprint=points=>points.map(([x,y,z])=>project([x+.52*(y+base),-base,z-.62*(y+base)]));
+ cast(footprint(staticMesh.T),2.5,.065);
+ cast(footprint(staticMesh.A),1.15,.12);
+ cast(staticMesh.B.map(project),1.45,.13);
+ cast(staticMesh.B.map(project),.29,.36);
+ pen.restore()
+}
+function leader(p,dx,dy,txt,color=palette.muted){
+ let [x,y]=project(p),d=dx<0?-1:1,l=layout.small?9:18,size=layout.small?12:layout.tight?14:clamp(layout.w*.016,16,22);
+ const end=x+dx+d*l,ty=y+dy,half=txt.length*size;
+ if(end+(d<0?-half:half)<2||end+(d>0?half:-half)>layout.stageW+8||ty<layout.head-8||ty>layout.head+layout.stageH+4)return;
+ line([[x,y],[x+dx,ty],[end,ty]],color,1.2);point(x,y,2.25,color);
+ textAt(end+5*d,ty,txt,size,color,d<0?'right':'left',550)
+}
+function measure(){
+ if(elevation()<-.04)return;
+ if(!S.marks||S.focusOnly&&current?.changed||elevation()>1.34)return;
+ const {tight,small}=layout,front=cam.n[2]>=0?1:-1,side=Math.cos(pose.yaw)>=0?-1:1;
+ const items=sections.slice(0,S.shown);
+ let lastX=-1e6;
+ const space=small?16:tight?21:24;
+ for(const s of items){
+   if(s.changed)continue;
+   const P=project(floorAt(s.x,D*front)),Q=project(roofAt(s.x,D*front));
+
+   if(Math.abs(P[0]-lastX)<space&&s!==current)continue;
+   let shift=pose.view==="side"?0:side*(small?4:8),c=palette.blue;
+   let a=[P[0]+shift,P[1]],b=[Q[0]+shift,Q[1]];
+   if(Math.hypot(a[0]-b[0],a[1]-b[1])<7)continue;
+   line([P,a],c,1.05);line([Q,b],c,1.05);arrow(a,b,c,small?1.2:1.65,small?8:13);
+   lastX=P[0]
+ }
+ if(pose.view==='side'&&!slide&&!S.items.length&&items.length>=2){
+   const i=Math.floor((items.length-2)/2);
+   const a=project(roofAt(items[i].x,0)),b=project(roofAt(items[i+1].x,0));
+   const x=b[0]+(small?10:16);
+   if(x+22<layout.w&&a[1]-b[1]>9){
+     line([a,[x+3,a[1]]],palette.blue,1,[4,3]);
+     line([b,[x+3,b[1]]],palette.blue,1,[4,3]);
+     arrow([x,a[1]],[x,b[1]],palette.blue,1.5,12);
+     textAt(x+4,(a[1]+b[1])/2,'Δd',small?14:19,palette.blue,'left','italic',math)
+   }
+ }
+}
+function spacingMarks(){
+ if(!S.marks||pose.view!=='top'||slide||count()<2||S.items.length)return;
+ const k=Math.max(1,Math.floor(count()/2)),a=project(floorAt(brightX(k),D)),b=project(floorAt(brightX(k+1),D));
+ const y=a[1]+12,c=palette.blue;
+ if(y+22>layout.h-layout.foot||a[0]<0||b[0]>layout.w)return;
+ for(const x of [a[0],b[0]])line([[x,y-10],[x,y+5]],c,1.4);
+ arrow([a[0],y],[b[0],y],c,1.5,12);
+ textAt((a[0]+b[0])/2,y+14,'Δx',layout.small?14:18,c,'center','italic',math)
+}
+function captions(){
+ const {small,stageW,stageH,head,tight}=layout;
+ if(!S.marks)return;
+ const viewCanvas=pose.scale<1.36&&Math.abs(pose.x)<stageW*.21&&Math.abs(pose.y)<stageH*.24;
+ if(viewCanvas&&elevation()>=-.04&&Math.cos(pose.yaw)>.83&&elevation()<.82){
+   let s=clamp(cam.s,2.2,20);
+   const p=v(29,V*upper(29)+glass,-18),q=v(6,-base*.55,25);
+   if(!small&&stageH>245){
+    if(elevation()>.055)leader(p,s*1.3,-s*(4.8+.16*(S.angle-15)),'标准平晶');else if(!S.shown)leader(v(37,V*upper(37)+glass*.5,25),s*1.25,-s*3,'标准平晶');
+    if(!S.shown)leader(q,s*1.6,s*4.75,'待测玻璃板');
+    if(!S.shown&&Math.cos(pose.yaw)>.92&&!S.items.length&&elevation()<.4)leader(v(34,V*upper(34)*.53,21),s*1.3,-s*1.1,'空气薄膜');
+   }
+   if(!S.shown&&S.items.length&&stageH>235){
+     const item=S.items[0];leader(floorAt(item.x,item.z),4.2*s,-3.1*s,item.sign>0?'凸起':'凹陷',palette.red)
+   }
+   if(Math.cos(pose.yaw)>.99984&&elevation()<.04&&(!S.shown||step()*cam.s>110)){
+     const A=project([0,0,25]),B=project([50,0,25]),theta=Math.atan(S.angle*V),r=Math.min(60,Math.abs(B[0]-A[0])*.165);
+     ctx.strokeStyle=palette.blue;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(A[0],A[1],r,-theta,0);ctx.stroke();
+     textAt(A[0]+r+12,A[1]-r*theta*.5,'α',small?14:21,palette.blue,'center','italic',math)
+   }
+ }
+ if(viewCanvas&&elevation()>1.49&&Math.cos(pose.yaw)>.98){
+   const q=project([25,0,-D]);
+   textAt(q[0],q[1]-16,'反射光俯视图',small?12:16,palette.muted)
+ }
+ measure()
+}
+function texture(N){
+ const out=document.createElement('canvas');out.width=out.height=N;
+ const c=out.getContext('2d'),im=c.createImageData(N,N),data=im.data;
+ // 反射光强峰值与亮纹截面共用同一膜厚模型。
+ for(let j=0;j<N;j++){
+   const z=L*(j+.5)/N-D;
+   for(let i=0;i<N;i++){
+     let x=L*(i+.5)/N,d=gap(x,z);
+     const I=Math.sin(2*pi*d/S.lambda)**2,idx=4*(j*N+i);
+     data[idx]=12+239*I;data[idx+1]=19+234*I;data[idx+2]=25+229*I;data[idx+3]=255
+   }
+ }
+ c.putImageData(im,0,0);return out
+}
+function hud(){
+ const {w,h,tight,small,head,mobile,foot}=layout;
+ if(!lab)spacingMarks();
+ if(lab)return;
+ const x0=mobile?6:$('seal').getBoundingClientRect().right+8,x1=w-10,y=h-foot*.49;
+ const fs=small?11:tight?13:clamp(w*.014,15,20);
+ const pieces=['劈尖角 α '+S.angle+' μrad','波长 λ '+S.lambda+' nm',(S.items.length?'平整处亮纹间距 ':'亮纹间距 ')+step().toFixed(2)+' mm'];
+ if(!small&&w>850)pieces.push('纵向放大 '+(V*1e6).toLocaleString('en-US')+' 倍');
+ let sum=0;
+ ctx.font='500 '+fs+'px'+ui;let lengths=pieces.map(txt=>ctx.measureText(txt).width);
+ sum=lengths.reduce((u,v)=>u+v,0);
+ while(pieces.length>1&&sum+(pieces.length-1)*8>x1-x0){
+   let j=pieces.length===4?3:0;
+   pieces.splice(j,1);sum-=lengths.splice(j,1)[0]
+ }
+ let gap=Math.min(fs*3,(x1-x0-sum)/Math.max(1,pieces.length-1)),start=x0+Math.max(0,(x1-x0-sum-gap*(pieces.length-1))*.5);
+ for(let j=0;j<pieces.length;j++){
+  textAt(start,y,pieces[j],fs,palette.muted,'left');start+=lengths[j]+gap
+ }
+}
+function renderFallback(list){
+ const c=staticMesh,P=pts=>pts.map(project),pg=(pts,color)=>{let out=P(pts);poly(out,color);line([...out,out[0]],palette.rim,1.1)};
+ const slabs=(a,b,color)=>normals.forEach((n,i)=>{const j=(i+1)%4;if(dot(n,cam.n)>0)pg([a[i],a[j],b[j],b[i]],color)});
+ slabs(c.A,c.B,theme?'#3e607a':'#aac5d4');pg(c.A,theme?'#304452':'#deedf5');
+ for(let item of S.items){
+  for(let k=52;k>=0;k--){
+   let a=times(44,u=>floorAt(item.x+10.8*k/52*Math.cos(u*2*pi),item.z+15*k/52*Math.sin(u*2*pi)));
+   poly(P(a),item.sign>0?'#fcffff0b':'#26465c07')
+  }
+ }
+ if(planAmount()>.95&&Math.cos(pose.yaw)>.999){
+   const a=project(c.A[3]),b=project(c.A[1]);ctx.drawImage(texture(400),a[0],a[1],b[0]-a[0],b[1]-a[1])
+ }
+ for(let {lo,hi,col,s,real,focus,alpha=1} of list){
+   ctx.globalAlpha=alpha;
+   const p=P([...lo,...hi.slice().reverse(),lo[0]]);
+   let ink=col;
+   if(s.changed&&!real){
+     const a=project(lo[0]),b=project(lo.at(-1)),r=defectSpan(s);
+     ink=ctx.createLinearGradient(a[0],a[1],b[0],b[1]);
+     for(const t of [-1,-.28,.28,1])ink.addColorStop(clamp((S.items[0].z+t*r+D)/(2*D),0,1),Math.abs(t)===1?palette.blue:palette.red)
+   }
+   ctx.globalAlpha=alpha*.21;poly(p,ink);ctx.globalAlpha=alpha;line(p,ink,1.4);ctx.globalAlpha=1
+ }
+ drawProbe(false);pg(c.T,'#99d4eb3d');slabs(c.C,c.T,'#83b6ca80');
+ if(S.rays&&elevation()<1.36)rays().forEach(([a,b])=>arrow(project(a),project(b),palette.ink,2,18,false))
+}
+function invalidate(){if(!dirty){dirty=true;requestAnimationFrame(draw)}}
+// 凹凸生成时，几何、干涉强度与等厚线逐帧使用同一高度。
+function draw(now){
+ dirty=false;
+ if(growth){
+   const t=clamp((now-growth.start)/620,0,1);
+   growth.fraction=t*t*(3-2*t);
+   if(t===1||reduceMotion.matches)growth=null;
+   else invalidate();
+   modelDirty=true
+ }
+ if(emergence){
+   const t=clamp((now-emergence.start)/330,0,1);
+   emergence.fraction=t*t*(3-2*t);
+   if(t===1||reduceMotion.matches)emergence=null;
+   else invalidate()
+ }
+ if(lab)animateLab(now);
+ if(slide)moveCamera(now);
+ if(modelDirty)recalc();
+ selectCut();arrange();fitCamera();
+ ctx.clearRect(0,0,W,H);bg.clearRect(0,0,W,H);
+ lightShadow();let list=layers();
+ if(gl){
+   renderGL(list);
+   if(composite)bg.drawImage($('scene'),0,0,W,H)
+ }else renderFallback(list);
+ if(!lab)captions();
+ hud()
+}
+function colors(){
+ document.documentElement.classList.toggle('dark',theme);
+ $('theme').querySelector('span').textContent=theme?'浅色':'深色';
+ palette=theme?{ink:'#eaf4ff',muted:'#c1d3e2',blue:'#79c1ff',red:'#ff8980',rim:'#87b9d5'}:
+ {ink:'#182f42',muted:'#425b6c',blue:'#1b6fb2',red:'#cf3832',rim:'#4b879e'};
+ invalidate()
+}
+function pressed(id,value){$(id).setAttribute('aria-pressed',String(!!value))}
+function viewState(){
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===(slide?slide.to:pose).view)))
+}
+function moveCamera(now){
+ const {from,to,start,duration}=slide;
+ let u=clamp((now-start)/duration,0,1),t=u*u*u*(10+u*(6*u-15));
+ for(let p of ['yaw','pitch','persp','scale','x','y'])pose[p]=mix(from[p],to[p],t);
+ slide.t=t;
+ if(u===1){pose={...to};slide=null;lockFit=null;frameFrom=null;viewState()}
+ else invalidate()
+}
+function changeView(to,ms=620){
+ if(slide)moveCamera(performance.now());
+ to.pitch+=Math.round((pose.pitch-to.pitch)/(2*pi))*2*pi;
+ to.yaw+=Math.round((pose.yaw-to.yaw)/(2*pi))*2*pi;
+ const fromFit=currentFit(),toFit=to.view==='3d'?fitOf(isoPose):fitOf(to);
+ lockFit=null;frameFrom=null;
+ slide={from:{...pose},to,start:performance.now(),duration:ms,fromFit,toFit,t:0};
+ if(reduceMotion.matches){pose={...to};slide=null}
+ viewState();invalidate()
+}
+function cameraPreset(key){
+ if(lab&&(key!=='3d'||lockedView()))leaveLab();
+ const to=iso();to.view=key;
+ if(key!=='3d'){to.yaw=0;to.pitch=key==='top'?pi*.5:0;to.persp=0}
+ changeView(to)
+}
+function rotate(dir){
+ releaseCamera();
+ let prev=slide?slide.to:pose;
+ changeView({...prev,view:'3d',persp:1,pitch:prev.pitch,yaw:prev.yaw-dir*turnSign(prev)*20*DEG},320)
+}
+$('left').onclick=()=>rotate(-1);$('right').onclick=()=>rotate(1);
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>cameraPreset(b.dataset.view));
+$('home').onclick=()=>cameraPreset('3d');
+const pointers=new Map();let action='',anchor=null;
+function stop(){
+ if(slide){
+  moveCamera(performance.now());
+  if(slide){ // 过渡被拖动打断：冻结此刻的取景，从这里接着旋转，不跳变
+   lockFit=mixFit(slide.fromFit,slide.toFit,slide.t);
+   if(pose.view==='3d'&&pose.persp<1){frameFrom=lockFit;frameP0=pose.persp}
+   slide=null
+  }
+  viewState()
+ }
+}
+function zoomAt(x,y,f,dx=0,dy=0){
+ const old=pose.scale,ns=old*f,{box}=layout;
+ let ratio=ns/old;
+ pose.x=(pose.x+box.x+box.w/2-x)*ratio+x-box.x-box.w/2+dx;
+ pose.y=(pose.y+box.y+box.h/2-y)*ratio+y-box.y-box.h/2+dy;
+ pose.scale=ns;invalidate()
+}
+function gesture(){
+ const pts=Array.from(pointers.values()),[a,b]=pts;
+ if(pts.length===1)return [a.x,a.y,0];
+ return [(a.x+b.x)/2,(a.y+b.y)/2,Math.hypot(b.x-a.x,b.y-a.y)]
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(lab?.drag)return;releaseCamera();
+ if(lab?.mode==='manual'&&!pointers.size&&e.button===0&&!e.shiftKey&&grabProbe(e))return;
+ stop();canvas.setPointerCapture(e.pointerId);
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});anchor=gesture();
+ action=(e.button===2||e.shiftKey||e.button===1)?'pan':'rot';
+});
+canvas.addEventListener('pointermove',e=>{
+ if(lab?.drag?.id===e.pointerId){moveProbe(e);return}
+ if(!pointers.has(e.pointerId))return;
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ let old=anchor;anchor=gesture();
+ let dx=anchor[0]-old[0],dy=anchor[1]-old[1];
+ if(pointers.size>=2){zoomAt(old[0],old[1],anchor[2]/Math.max(old[2],1),dx,dy);return}
+ if(action==='pan'){pose.x+=dx;pose.y+=dy}
+ else{
+   if(lockFit){frameFrom=lockFit;frameP0=pose.persp;lockFit=null}
+   else if(pose.view!=='3d'){frameFrom=currentFit();frameP0=pose.persp}
+   pose.yaw-=dx*.0075*turnSign(pose);pose.pitch+=dy*.006;
+   pose.persp=clamp(pose.persp+Math.hypot(dx,dy)/90,0,1);pose.view='3d';viewState()
+ }
+ invalidate()
+});
+function release(e){if(lab?.drag?.id===e.pointerId)lab.drag=null;if(pointers.delete(e.pointerId)&&pointers.size){anchor=gesture();action='pan'}}
+for(let type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,release);
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('wheel',e=>{e.preventDefault();if(lab?.drag)return;releaseCamera();stop();zoomAt(e.clientX,e.clientY,Math.exp(-clamp(e.deltaY*(e.deltaMode===1?16:1),-170,170)*.0018))},{passive:false});
+for(const b of document.querySelectorAll('#pages button'))b.onclick=()=>{
+ $('panel').dataset.page=b.dataset.page;
+ for(let m of document.querySelectorAll('#pages button'))m.setAttribute('aria-pressed',String(b===m));
+ $('panel').scrollTop=0;invalidate()
+};
+const sliders=[];
+function range(parent,key,title,lo,hi,step,unit){
+ let row=document.createElement('div');row.className='range';
+ let titleEl=document.createElement('span');titleEl.textContent=title;row.append(titleEl);
+ const input=document.createElement('input');input.id=key;input.type='range';
+ input.min=lo;input.max=hi;input.step=step;
+ row.append(input);
+ if(unit){
+    const unitEl=document.createElement('span');unitEl.textContent=unit;row.append(unitEl)
+ }
+ $(parent).append(row);
+ input.oninput=()=>{
+    const obj=parent==='edit'?S.items[0]:S;
+    if(!obj)return;
+    obj[key]=input.valueAsNumber;
+    markChanged()
+ }
+ sliders.push(()=>{
+   const obj=parent==='edit'?S.items[0]:S;
+   if(!obj)return;
+   if(key==='amp')titleEl.textContent=obj.sign>0?'高度':'深度';
+   input.value=obj[key];
+   input.setAttribute('aria-label',unit?titleEl.textContent+'（'+unit+'）':titleEl.textContent);
+   input.style.setProperty('--value',(obj[key]-lo)/(hi-lo)*100+'%')
+ })
+}
+range('optics','angle','劈尖角 α',15,40,1,'μrad');
+range('optics','lambda','波长 λ',400,700,5,'nm');
+$('optics').insertAdjacentHTML('beforeend',`<div id="relations">
+<span>相邻亮纹膜厚差</span><b>Δd = <i>λ<em>2</em></i></b>
+<span>平整处亮纹等间距</span><b>Δx ≈ <i>λ<em>2α</em></i></b></div>`);
+range('edit','x' ,'距薄端',12,38,.5);
+range('edit','z','前后位置',-10,10,.5);
+range('edit','amp','高度',10,150,5);
+function sync(){
+ if(modelDirty)recalc();
+ for(let update of sliders)update();
+ if(!lab){
+ $('real').disabled=!eligible().length;
+ $('real').textContent=!S.items.length?'寻找等厚点':$('real').disabled?'形变处无可追踪亮纹':'寻找等厚点';
+ }
+ $('edit').hidden=S.items.length===0;
+ pressed('bump',S.items.includes(S.defects[1]));
+ pressed('dip',S.items.includes(S.defects[-1]));
+ $('prev').disabled=$('hide').disabled=!S.shown;
+ $('next').disabled=S.shown===count();$('all').disabled=S.all&&S.shown===count();
+ $('next').textContent=S.shown===count()?(S.focusOnly?'末面':'已全部显示'):S.shown?'下一面':'显示首面';
+ $('prev').textContent=S.shown===1?'隐藏首面':'上一面';
+ for(let k of ['marks','rays'])pressed(k,S[k]);
+ invalidate()
+}
+function markChanged(){
+ if(lab)leaveLab();
+ growth=null;modelDirty=true;
+ if(S.focusOnly)S.shown=bestOrder();
+ sync()
+}
+function defaultDefect(sign){
+ const n=count(),xs=Array.from({length:n},(_,i)=>brightX(i+1)).filter(x=>x>=12&&x<=38);
+ if(!xs.length)xs.push(25);
+ const score=x=>-Math.abs(x-31)*.61+(S.shown&&Math.abs(x-brightX(S.shown))<.01?8:0);
+ const x=xs.sort((a,b)=>score(b)-score(a))[0];
+ return {sign,x:Math.round(x*2)/2,z:0,amp:125}
+}
+function toggleDefect(sign){
+ const item=S.defects[sign]??(S.defects[sign]=defaultDefect(sign));
+ const opening=S.items[0]!==item;
+ S.items=opening?[item]:[];S.focusOnly=opening;S.all=false;
+ markChanged();
+ if(opening){S.shown=bestOrder();sync()}
+ if(opening&&!reduceMotion.matches)growth={item,start:performance.now(),fraction:0}
+}
+$('bump').onclick=()=>toggleDefect(1);$('dip').onclick=()=>toggleDefect(-1);
+function show(n,all=false){
+ if(lab)leaveLab();
+ S.focusOnly=false;
+ emergence=(!reduceMotion.matches&&n>S.shown)?{start:performance.now(),k:S.shown+1,fraction:0}:null;
+ S.shown=clamp(n,0,count());S.all=all||S.shown===count();
+ sync()
+}
+$('prev').onclick=()=>show(S.shown-1);$('next').onclick=()=>show(S.shown+1);
+$('all').onclick=()=>show(count(),true);$('hide').onclick=()=>show(0);
+$('real').onclick=()=>lab?leaveLab():enterLab();
+for(const k of ['rays','marks'])$(k).onclick=()=>{S[k]=!S[k];sync()};
+$('reset').onclick=()=>{S=initial();leaveLab();markChanged();cameraPreset('3d')};
+$('theme').onclick=()=>{theme=!theme;colors()};
+$('fold').onclick=()=>{$('fold').textContent=$('panel').classList.toggle('folded')?'展开':'收起';invalidate()};
+let pseudo=false,wasFolded=false;
+function fullState(){
+ const full=document.fullscreenElement||document.webkitFullscreenElement;
+ $('full').querySelector('span').textContent=full?'退出全屏':pseudo?'退出放大':'全屏';resize()
+}
+$('full').onclick=async()=>{
+ const root=document.documentElement;
+ try{
+    if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    else if(pseudo)pseudo=false;
+    else await (root.requestFullscreen||root.webkitRequestFullscreen).call(root)
+ }catch(e){pseudo=!pseudo}
+ if(pseudo){
+   wasFolded=$('panel').classList.contains('folded');
+   $('panel').classList.add('folded','expanded');$('fold').textContent='展开'
+ }else if($('panel').classList.contains('expanded')){
+   $('panel').classList.remove('expanded');$('panel').classList.toggle('folded',wasFolded);
+   $('fold').textContent=wasFolded?'展开':'收起'
+ }
+ fullState()
+};
+for(let ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,fullState);
+window.addEventListener('resize',resize);
+new ResizeObserver(invalidate).observe($('panel'));
+$('scene').addEventListener('webglcontextlost',e=>e.preventDefault());
+$('scene').addEventListener('webglcontextrestored',()=>{initGL();invalidate()});
+initGL();resize();colors();viewState();sync();
+</script>
+</body>
+</html>

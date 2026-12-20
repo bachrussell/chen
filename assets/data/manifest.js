@@ -1,7 +1,7 @@
 /* 自动生成，请勿手动编辑。由刷新目录启动器调用 build.py 产生。 */
 /* 修改动画信息请编辑「动画清单.xlsx」后重新运行刷新目录。 */
 window.__MANIFEST__ = {
-  "generatedAt": "2026-12-12 17:13",
+  "generatedAt": "2026-12-20 21:31",
   "total": 90,
   "chapters": [
     {
@@ -436,15 +436,22 @@ window.__MANIFEST__ = {
           ]
         },
         {
-          "file": "交流发电机·教材简笔.html",
+          "file": "交流发电机·实验室版.html",
           "figNo": "图 2.6",
-          "title": "交流发电机·教材简笔",
+          "title": "交流发电机·实验室版",
+          "desc": "",
+          "tags": []
+        },
+        {
+          "file": "劈尖干涉·检验平整度.html",
+          "figNo": "图 2.7",
+          "title": "劈尖干涉·检验平整度",
           "desc": "",
           "tags": []
         },
         {
           "file": "半偏法.html",
-          "figNo": "图 2.7",
+          "figNo": "图 2.8",
           "title": "半偏法",
           "desc": "",
           "tags": [
@@ -454,7 +461,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "回旋加速器.html",
-          "figNo": "图 2.8",
+          "figNo": "图 2.9",
           "title": "回旋加速器",
           "desc": "",
           "tags": [
@@ -464,14 +471,14 @@ window.__MANIFEST__ = {
         },
         {
           "file": "圆盘发电机.html",
-          "figNo": "图 2.9",
+          "figNo": "图 2.10",
           "title": "圆盘发电机",
           "desc": "",
           "tags": []
         },
         {
           "file": "地球磁场的三维磁感线.html",
-          "figNo": "图 2.10",
+          "figNo": "图 2.11",
           "title": "地球磁场的三维磁感线",
           "desc": "展示地球磁场的三维分布，磁感线从地磁南极出发进入地磁北极，可旋转视角从不同角度观察地磁场分布。",
           "tags": [
@@ -480,7 +487,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "均匀带电圆环轴线上的场强叠加.html",
-          "figNo": "图 2.11",
+          "figNo": "图 2.12",
           "title": "均匀带电圆环轴线上的场强叠加",
           "desc": "圆环各部分在圆心产生的电场如何叠加？",
           "tags": [
@@ -489,7 +496,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "多用电表.html",
-          "figNo": "图 2.12",
+          "figNo": "图 2.13",
           "title": "多用电表",
           "desc": "",
           "tags": [
@@ -499,7 +506,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "带电粒子在匀强磁场中螺旋上升.html",
-          "figNo": "图 2.13",
+          "figNo": "图 2.14",
           "title": "带电粒子在匀强磁场中螺旋上升",
           "desc": "",
           "tags": [
@@ -508,7 +515,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "枕形金属导体从静电感应到静电平衡.html",
-          "figNo": "图 2.14",
+          "figNo": "图 2.15",
           "title": "枕形金属导体从静电感应到静电平衡",
           "desc": "",
           "tags": [
@@ -517,7 +524,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "洛伦兹力演示仪.html",
-          "figNo": "图 2.15",
+          "figNo": "图 2.16",
           "title": "洛伦兹力演示仪",
           "desc": "",
           "tags": [
@@ -527,7 +534,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "洛伦兹力演示仪_三渲二.html",
-          "figNo": "图 2.16",
+          "figNo": "图 2.17",
           "title": "洛伦兹力演示仪_三渲二",
           "desc": "",
           "tags": [
@@ -537,7 +544,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "测量电源电动势与内阻.html",
-          "figNo": "图 2.17",
+          "figNo": "图 2.18",
           "title": "测量电源电动势与内阻",
           "desc": "电流增大时，电源的路端电压怎样变化？",
           "tags": [
@@ -547,7 +554,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "滑动变阻器接法与伏安法测电阻.html",
-          "figNo": "图 2.18",
+          "figNo": "图 2.19",
           "title": "滑动变阻器接法与伏安法测电阻",
           "desc": "移动滑片时，电压表与电流表的示数怎样变化？",
           "tags": [
@@ -557,7 +564,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "点电荷的电势曲面与等势线.html",
-          "figNo": "图 2.19",
+          "figNo": "图 2.20",
           "title": "点电荷的电势曲面与等势线",
           "desc": "沿同一等势线移动时，曲面的高度怎样变化？",
           "tags": [
@@ -566,7 +573,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "电场线与等势面.html",
-          "figNo": "图 2.20",
+          "figNo": "图 2.21",
           "title": "电场线与等势面",
           "desc": "",
           "tags": [
@@ -575,14 +582,14 @@ window.__MANIFEST__ = {
         },
         {
           "file": "电子感应加速器.html",
-          "figNo": "图 2.21",
+          "figNo": "图 2.22",
           "title": "电子感应加速器",
           "desc": "",
           "tags": []
         },
         {
           "file": "电容器充放电.html",
-          "figNo": "图 2.22",
+          "figNo": "图 2.23",
           "title": "电容器充放电",
           "desc": "",
           "tags": [
@@ -591,7 +598,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "电桥法测电阻.html",
-          "figNo": "图 2.23",
+          "figNo": "图 2.24",
           "title": "电桥法测电阻",
           "desc": "",
           "tags": [
@@ -601,7 +608,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "电流、磁场与安培力.html",
-          "figNo": "图 2.24",
+          "figNo": "图 2.25",
           "title": "电流、磁场与安培力",
           "desc": "",
           "tags": [
@@ -611,7 +618,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "电磁感应：多匝线圈.html",
-          "figNo": "图 2.25",
+          "figNo": "图 2.26",
           "title": "电磁感应：多匝线圈",
           "desc": "",
           "tags": [
@@ -620,7 +627,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "电磁感应：感应电流的产生（三维）.html",
-          "figNo": "图 2.26",
+          "figNo": "图 2.27",
           "title": "电磁感应：感应电流的产生（三维）",
           "desc": "",
           "tags": [
@@ -630,7 +637,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "电磁感应：探究感应电流产生（二维）.html",
-          "figNo": "图 2.27",
+          "figNo": "图 2.28",
           "title": "电磁感应：探究感应电流产生（二维）",
           "desc": "",
           "tags": [
@@ -640,7 +647,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "电表改装.html",
-          "figNo": "图 2.28",
+          "figNo": "图 2.29",
           "title": "电表改装",
           "desc": "",
           "tags": [
@@ -650,7 +657,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "电路搭建实验台.html",
-          "figNo": "图 2.29",
+          "figNo": "图 2.30",
           "title": "电路搭建实验台",
           "desc": "交互式电路搭建工具，支持拖拽放置电源、电阻、灯泡、开关等元件，实时显示电流电压数据，验证欧姆定律与串并联电路规律。",
           "tags": [
@@ -660,7 +667,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "电路电势三维图.html",
-          "figNo": "图 2.30",
+          "figNo": "图 2.31",
           "title": "电路电势三维图",
           "desc": "",
           "tags": [
@@ -669,7 +676,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "直线加速器.html",
-          "figNo": "图 2.31",
+          "figNo": "图 2.32",
           "title": "直线加速器",
           "desc": "",
           "tags": [
@@ -679,7 +686,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "磁发散与磁聚焦.html",
-          "figNo": "图 2.32",
+          "figNo": "图 2.33",
           "title": "磁发散与磁聚焦",
           "desc": "",
           "tags": [
@@ -688,7 +695,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "磁电式电流表.html",
-          "figNo": "图 2.33",
+          "figNo": "图 2.34",
           "title": "磁电式电流表",
           "desc": "",
           "tags": [
@@ -698,7 +705,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "磁电式电流表（三渲二风格）.html",
-          "figNo": "图 2.34",
+          "figNo": "图 2.35",
           "title": "磁电式电流表（三渲二风格）",
           "desc": "",
           "tags": [
@@ -708,7 +715,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "磁通量.html",
-          "figNo": "图 2.35",
+          "figNo": "图 2.36",
           "title": "磁通量",
           "desc": "",
           "tags": [
@@ -717,7 +724,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "示波器.html",
-          "figNo": "图 2.36",
+          "figNo": "图 2.37",
           "title": "示波器",
           "desc": "",
           "tags": [
@@ -727,7 +734,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "自感现象.html",
-          "figNo": "图 2.37",
+          "figNo": "图 2.38",
           "title": "自感现象",
           "desc": "",
           "tags": [
@@ -736,7 +743,7 @@ window.__MANIFEST__ = {
         },
         {
           "file": "配速法.html",
-          "figNo": "图 2.38",
+          "figNo": "图 2.39",
           "title": "配速法",
           "desc": "",
           "tags": [
@@ -977,18 +984,6 @@ window.__MANIFEST__ = {
           "title": "物理选择性必修第3册",
           "desc": "",
           "tags": []
-        },
-        {
-          "file": "选修2《练透》电子书.html",
-          "figNo": "图 6.13",
-          "title": "选修2《练透》电子书",
-          "desc": "",
-          "tags": [
-            "练习资源",
-            "选修2",
-            "电子书",
-            "教辅"
-          ]
         }
       ]
     }
