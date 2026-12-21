@@ -208,6 +208,17 @@
       "loopDigest": "96eb0fafdceac748d2ddd618863c562dd75c62b962fcf2ad3cb18423bf2186d2",
       "loop": "assets/thumbnails/96eb0fafdceac748d2ddd618-loop.webp"
     },
+    "electromagnetism/交流发电机·实验室版.html": {
+      "sha256": "c222805172811fe0fb269b89a916d9c2d27ced62f3ba6d8e8fec2479aaf867c9",
+      "image": "assets/thumbnails/c222805172811fe0fb269b89.webp",
+      "loopDigest": "d52f8ab406eceec92c002938be7650ec175944aa83a227703013270493bad50c",
+      "loop": "assets/thumbnails/d52f8ab406eceec92c002938-loop.webp"
+    },
+    "electromagnetism/劈尖干涉·检验平整度.html": {
+      "sha256": "8834ae13d5619d7d6c69e7a83ffe194995c83be1592460a9d76698f6939e23d6",
+      "image": "assets/thumbnails/8834ae13d5619d7d6c69e7a8.webp",
+      "loopDigest": "ab13978d09656893cf1ce31aebe30ad46ee99fe90828c861f1c7824499e9e682"
+    },
     "electromagnetism/半偏法.html": {
       "sha256": "89b3ebe8eb9874f017200f18dbd705e72fe3c293dbaa973f0cd50951115cfbce",
       "image": "assets/thumbnails/89b3ebe8eb9874f017200f18.webp",
@@ -496,17 +507,6 @@
       "sha256": "94218cdba673c6a4327339823c8d61aebe7819e66f733797ed9b52790999a91d",
       "image": "assets/thumbnails/94218cdba673c6a432733982.webp",
       "loopDigest": "6944c7a0453ce6f0d2598c7d6a451287510a7af030c50ced50ad90745a92b1ab"
-    },
-    "electromagnetism/劈尖干涉·检验平整度.html": {
-      "sha256": "8834ae13d5619d7d6c69e7a83ffe194995c83be1592460a9d76698f6939e23d6",
-      "image": "assets/thumbnails/8834ae13d5619d7d6c69e7a8.webp",
-      "loopDigest": "ab13978d09656893cf1ce31aebe30ad46ee99fe90828c861f1c7824499e9e682"
-    },
-    "electromagnetism/交流发电机·实验室版.html": {
-      "sha256": "37042a85b603def3ad2ba0043821824083c46851a6841de894e45111bb9982f8",
-      "image": "assets/thumbnails/37042a85b603def3ad2ba004.webp",
-      "loopDigest": "b2902656b3edf8440f417c4de47cd1b7879c0c0a0bad4bb6f3226765abbffe86",
-      "loop": "assets/thumbnails/b2902656b3edf8440f417c4d-loop.webp"
     }
   },
   "errors": {

@@ -370,6 +370,18 @@ button:focus-visible,input:focus-visible { outline:2px solid var(--accent); outl
 .exam #controls .panel-body .panel-section {padding-top:2px;margin-top:2px}
 }
 @media (max-width:999px){#controls:not(.immersive) .panel-toolbar {gap:3px}#controls:not(.immersive) .panel-toolbar .ctrl-btn {font-size:11px;padding-inline:1px}}
+#controls{overflow:auto;max-height:calc(100dvh - 88px)}
+#methods,.studyRow{display:flex;gap:4px;margin-bottom:6px}
+:is(#methods,.studyRow) button{flex:1;padding:0;font-size:12px}
+#studyCanvas,#studyTools,.immersive #methods{display:none}
+.studying :is(#graph-container,#info-panel,#cut-visualization,.panel-views,.panel-settings,.panel-layers,.panel-curves){display:none!important}
+.studying #studyCanvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;z-index:1}
+#cutEntryFrame{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.studying #studyTools{display:block}
+.studying #controls:not(.immersive) .panel-body{display:block}
+#studyTools h2{margin:11px 0 6px}
+#options{grid-template-columns:1fr 1fr}
+@media(max-width:760px) and (max-aspect-ratio:1/1){#controls:not(.immersive){max-height:45dvh}}
 </style>
 </head>
 <body>
@@ -428,7 +440,7 @@ button:focus-visible,input:focus-visible { outline:2px solid var(--accent); outl
     <section class="panel-section panel-settings" aria-labelledby="params-heading">
       <h2 id="params-heading">参数</h2>
       <div class="param-line">
-        <label for="sl-projx">投影面位置</label>
+        <label for="sl-projx">投影距离</label>
         <input type="range" class="ctrl-slider" id="sl-projx" min="1" max="6" step="0.1" value="3.5">
         <output for="sl-projx" id="lbl-projx">3.5</output>
       </div>
@@ -1937,6 +1949,7 @@ window.addEventListener('hashchange', () => {
     if (exam !== next) switchScene(next);
 });
 function switchScene(next) {
+    document.body.classList.remove('studying');
     window.__nextExam = next;
     document.title = titleSnapshot;
     document.body.innerHTML = bodySnapshot;
@@ -2029,7 +2042,7 @@ function syncPhase(deg){
     const value=Math.round(deg);
     phase.value=value;
     phaseRow.style.setProperty('--progress',deg/3.6+'%');
-    if (exam) {
+    if (exam || study?.active) {
         degreesOut.textContent=value+'°';
     } else {
         const period=2*Math.PI/Math.max(0.1,state.omega);
@@ -2073,7 +2086,7 @@ const state = {
 if (exam) Object.assign(state, {theta:0, showField:true, showCurrent:true, showMagnets:false, showGraphFlux:false, showVertexLabels:false, horizontal:false, predict:false, hideLoad:false});
 
 // ===== Three.js 全局变量 =====
-let scene, renderer, clock;
+let scene, renderer;
 const viewCameras = new Map();
 const transitionCamera = new THREE.Camera();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -2920,8 +2933,8 @@ function enableLab(){
     camera.updateProjectionMatrix();
     controls.update();
 }
-function updateStudioFrame(){
-    const altitude=activeCamera.position.y-studio.floor.position.y;
+function updateStudioFrame(cameraHeight=activeCamera.position.y){
+    const altitude=cameraHeight-studio.floor.position.y;
     const lab=studio.mode==='lab';
     // 低角度、端视及从下方观察时撤去环境，台边不会横穿线框。
     const fade=THREE.MathUtils.smoothstep(altitude,1.9,4.8);
@@ -2941,7 +2954,6 @@ function updateStudioFrame(){
 
 // ===== 初始化 =====
 function init() {
-    clock = new THREE.Clock();
     initScene();
     createMagneticField();
     if (!exam) createMagnetPoles();
@@ -3180,7 +3192,7 @@ function rebuildMagneticField() {
             if (obj.geometry) obj.geometry.dispose();
             if (obj.material) obj.material.dispose();
         });
-        scene.remove(fieldGroup);
+        fieldGroup.removeFromParent();
         fieldGroup = null;
     }
     // 移除标签
@@ -3215,6 +3227,8 @@ function createRotationAxis() {
 // ===== 线圈 =====
 let examBackEdges = [];
 let coilSideMaterials;
+const cutCoilEdges = [];
+let cutEntryGuide;
 function createCoil() {
     coilGroup = new THREE.Group();
     const a = CFG.coilA, b = CFG.coilB, r = CFG.wireRadius;
@@ -3256,6 +3270,13 @@ function createCoil() {
     seg4.rotation.x = Math.PI / 2;
     seg4.position.set(0, -b / 2, 0);
     coilGroup.add(seg4);
+    cutCoilEdges.push(seg1, coilEndTurn, seg2);
+    cutEntryGuide=path3(coilGroup,[
+        V(0,-b/2,-a/2),V(0,0,-a/2),V(0,0,a/2),V(0,-b/2,a/2)
+    ],0x77848a,0xa6b7be,true);
+    cutEntryGuide.material.transparent=true;
+    cutEntryGuide.material.depthWrite=false;
+    cutEntryGuide.visible=false;
 
     // 四个角的小球 - 半径与导线半径一致
     const cornerGeo = new THREE.SphereGeometry(r, 8, 8);
@@ -3267,6 +3288,7 @@ function createCoil() {
         const sphere = new THREE.Mesh(cornerGeo, c[1] > 0 ? coilSideMaterials.positive : coilSideMaterials.negative);
         sphere.position.set(...c);
         coilGroup.add(sphere);
+        if (c[1] > 0) cutCoilEdges.push(sphere);
     });
 
     scene.add(coilGroup);
@@ -5357,12 +5379,15 @@ function playCutSound(intensity = 1, eventCount = 1) {
 // ===== 动画循环 =====
 let graphTimer = 0;
 let firstFrame = true;
-function animate() {
+let previousFrameTime;
+function animate(frameTime=performance.now()) {
     if (window.__appRun !== RUN) return;
     requestAnimationFrame(animate);
-    const dt = Math.min(clock.getDelta(), 0.05);
+    const dt = THREE.MathUtils.clamp((frameTime-(previousFrameTime??frameTime))/1000,0,.05);
+    previousFrameTime=frameTime;
 
     updateCoilRotation(dt);
+    if(study?.draw(dt,frameTime)) return;
     coilAreaBorder.visible=false;
     if (exam) {
         const elapsed = examFrontSequence ? performance.now() - examFrontSequence.start : -1;
@@ -5422,7 +5447,8 @@ function animate() {
         face.visible = face.material.opacity > 0;
     }
     updateStudioFrame();
-    renderer.render(scene, activeCamera);
+    if (study) study.renderLab();
+    else renderer.render(scene, activeCamera);
 
     if (firstFrame) {
         firstFrame = false;
@@ -5440,6 +5466,498 @@ function hideLoading() {
     const overlay = document.getElementById('loading-overlay');
     if (overlay) overlay.classList.add('hidden');
 }
+
+function createStudy(){
+ const $=s=>document.querySelector(s),panel=$('#controls'),body=$('.panel-body');
+ const buttons=(items,key)=>items.map((t,i)=>'<button class="ctrl-btn" data-'+key+'="'+i+'">'+t+'</button>').join('');
+ $('.scene-switch').insertAdjacentHTML('afterend','<div id="methods">'+buttons(['实验室','切割法','磁通量法'],'method')+'</div>');
+ body.insertAdjacentHTML('beforeend',`<section id="studyTools" class="panel-section">
+ <div class="studyRow">${buttons(['0°','30°','45°','60°','90°'],'angle')}</div>
+ <div class="studyRow">${buttons(['上一步','下一步'],'step')}</div>
+ <h2>观察视角</h2><div class="studyRow">${buttons(['立体观察','沿轴观察','正视投影'],'pose')}</div>
+ <h2>显示内容</h2><div id="options" class="check-grid"></div></section>`);
+ const projectionControl=$('#sl-projx').parentElement;
+ $('#studyTools').append(projectionControl);
+ const hud=document.createElement('canvas');hud.id='studyCanvas';document.body.append(hud);
+ const ctx=hud.getContext('2d'),world=new THREE.Scene(),perspective=new THREE.PerspectiveCamera(40,1,.1,2000),ortho=new THREE.OrthographicCamera(-1,1,1,-1,.1,2000);
+ let cam,screen;
+ const V=(...a)=>new THREE.Vector3(...a),pi=Math.PI,tau=2*pi;
+ const names=[[],['磁感线','电流方向','转角 ωt','速度分解','中性面','恢复另一边','同步图像'],['投影面积','投影辅助线','磁场点阵','平面夹角','线框法线','有向面积','初始位置','同步图像']];
+ const flags=[[],[true,false,false,false,true,false,false],[true,true,false,true]];
+ let mode=0,pose=[.87,.37,1],motion,drag,zoom=1,fade=0,dirty='';
+ let cutEntryStart=null,cutEntryFrame=null;
+ const fadeMaterials=new WeakMap();
+ const fadeDepthMaterials=new WeakMap();
+ const circuitFadeEnd=1100,frameFadeStart=1260,frameFadeEnd=2460;
+ function fadingShadow(object,opacity){
+   let entry=fadeDepthMaterials.get(object);
+   if(!entry){
+     const coverage={value:1};
+     const depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});
+     depth.onBeforeCompile=shader=>{
+       shader.uniforms.cutShadowCoverage=coverage;
+       shader.fragmentShader='uniform float cutShadowCoverage;\n'+shader.fragmentShader.replace(
+         '#include <alphatest_fragment>',`#include <alphatest_fragment>
+           // A stable shadow-map pattern lets the soft-shadow samples average the coverage.
+           vec2 texel=floor(gl_FragCoord.xy);
+           float threshold=fract(52.9829189*fract(dot(texel,vec2(.06711056,.00583715))));
+           if(threshold>=cutShadowCoverage) discard;`);
+     };
+     entry={depth,coverage};
+     fadeDepthMaterials.set(object,entry);
+   }
+   entry.coverage.value=opacity;
+   return entry.depth;
+ }
+ function renderLab(){
+   if(cutEntryStart===null){renderer.render(scene,activeCamera);return}
+   const elapsed=performance.now()-cutEntryStart;
+   const opacity=(start,end)=>1-THREE.MathUtils.smoothstep(elapsed,start,end);
+   const restore=[];
+   function fadeObjects(objects,alpha){
+     if(alpha===1)return;
+     for(const root of objects)root.traverseVisible(object=>{
+       if(!object.material)return;
+       const original=object.material;
+       if(alpha===0){
+         restore.push(()=>{object.visible=true});
+         object.visible=false;
+         return;
+       }
+       const fadeMaterial=material=>{
+         let copy=fadeMaterials.get(material);
+         if(!copy){
+           copy=material.clone();
+           copy.onBeforeCompile=material.onBeforeCompile;
+           copy.customProgramCacheKey=material.customProgramCacheKey;
+           copy.transparent=true;
+           copy.depthWrite=false;
+           fadeMaterials.set(material,copy);
+         }
+         if(material.color)copy.color.copy(material.color);
+         if('map' in material)copy.map=material.map;
+         if(material.uniforms)copy.uniforms=material.uniforms;
+         copy.opacity=material.opacity*alpha;
+         return copy;
+       };
+       const originalDepth=object.customDepthMaterial;
+       if(object.castShadow)object.customDepthMaterial=fadingShadow(object,alpha);
+       restore.push(()=>{
+         object.material=original;
+         object.customDepthMaterial=originalDepth;
+       });
+       object.material=Array.isArray(original)?original.map(fadeMaterial):fadeMaterial(original);
+     });
+   }
+   fadeObjects([magnetGroup,rotorCircuit,stationaryCircuit],opacity(0,circuitFadeEnd));
+   const frameOpacity=opacity(frameFadeStart,frameFadeEnd);
+   fadeObjects(cutCoilEdges,frameOpacity);
+   fadeObjects(vertexLabels.filter(label=>label.position.y>0),frameOpacity);
+   fadeObjects(sections.slice(0,1),frameOpacity);
+   fadeObjects([currentArrows[0],...vectorLabels.filter(label=>label.arrow===currentArrows[0])
+     .flatMap(({sprite,leader})=>[sprite,leader])],frameOpacity);
+   cutEntryGuide.material.opacity=1-frameOpacity;
+   cutEntryGuide.visible=frameOpacity<1;
+   restore.push(()=>{cutEntryGuide.visible=false});
+   renderer.shadowMap.needsUpdate=true;
+   try{renderer.render(scene,activeCamera)}
+   finally{for(const reset of restore)reset()}
+   if(elapsed>=frameFadeEnd+40){
+     const direction=activeCamera.getWorldDirection(V()).negate();
+     pose=[Math.atan2(direction.x,direction.z),Math.asin(THREE.MathUtils.clamp(direction.y,-1,1)),1];
+     cutEntryStart=null;
+     // Copy the WebGL drawing buffer before the browser presents and clears it.
+     const source=renderer.domElement;
+     const frame=document.createElement('canvas');
+     frame.id='cutEntryFrame';
+     frame.width=source.width;
+     frame.height=source.height;
+     frame.getContext('2d').drawImage(source,0,0);
+     select(1);
+     // 从实验室最后一帧的完整投影开始，首帧渲染完成后再计时。
+     motion.entry=activeCamera.clone();
+     motion.start=null;
+     cutEntryFrame=frame;
+     document.body.append(frame);
+   }
+ }
+ function view(i){
+   const target=[[.87,.37,1],[0,0,0],[pi/2,0,0]][i].slice();
+   target[0]+=tau*Math.round((pose[0]-target[0])/tau);
+   motion={start:performance.now(),from:pose.slice(),target,zoom};
+   panel.querySelectorAll('[data-pose]').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ }
+ function select(i){
+   // 两个场景共用同一组灯光、接影面、实验台及墙面。
+   if(Boolean(mode)!==Boolean(i)){
+     (i?world:scene).add(...studio.lights,studio.floor,...studio.room);
+     studio.lastPose='';
+   }
+   document.getElementById('cutEntryFrame')?.remove();
+   cutEntryFrame=null;
+   if(i===1&&mode===0)flags[1][0]=state.showField;
+   if(fieldGroup){
+     (i===1?world:scene).add(fieldGroup);
+     fieldGroup.visible=i===1?flags[1][0]:state.showField;
+   }
+   mode=i;dirty='';drag=null;
+   projectionControl.style.display=i===2?'grid':'none';
+   projectionControl.hidden=i!==2;
+   document.body.classList.toggle('studying',!!i);
+   panel.querySelectorAll('[data-method]').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+   $('h1').textContent=['交流发电机','交流发电机 · 切割法','交流发电机 · 磁通量法'][i];
+   phaseLabel.textContent=i?'转角 θ':'时间 t';
+   phaseTicks.forEach((el,j)=>el.textContent=i?90*j+'°':['0','T/4','T/2','3T/4','T'][j]);
+   $('[data-pose="2"]').style.display=i===2?'':'none';
+   $('#options').innerHTML=names[i].map((t,j)=>'<label class="check-item"><input type="checkbox" '+(flags[i][j]?'checked':'')+'><span>'+t+'</span></label>').join('');
+   $('#options').querySelectorAll('input').forEach((el,j)=>el.onchange=()=>{flags[i][j]=el.checked});
+   if(i)view(0);
+   previousCutTheta=state.theta;
+   panel.scrollTop=0;
+ }
+ panel.querySelectorAll('[data-method]').forEach((b,i)=>b.onclick=()=>{
+   if(i===1&&mode===0){cutEntryStart??=performance.now();return}
+   if(cutEntryStart!==null)studio.lastPose='';
+   cutEntryStart=null;
+   select(i);
+ });
+ panel.querySelectorAll('[data-pose]').forEach((b,i)=>b.onclick=()=>view(i));
+ function seek(d){phase.value=d;phase.oninput()}
+ panel.querySelectorAll('[data-angle]').forEach(b=>b.onclick=()=>seek(parseInt(b.textContent)));
+ panel.querySelectorAll('[data-step]').forEach((b,i)=>b.onclick=()=>{let d=Math.round(cycleAngle()*180/pi)+(i?5:-5);seek(d<0?d+360:d>360?d-360:d)});
+ hud.onpointerdown=e=>{hud.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,...pose]};
+ hud.onpointermove=e=>{
+   if(!drag)return;
+   motion=null;pose=[drag[2]-(e.clientX-drag[0])*.009,THREE.MathUtils.clamp(drag[3]+(e.clientY-drag[1])*.009,-1.54,1.54),Math.min(1,drag[4]+Math.hypot(e.clientX-drag[0],e.clientY-drag[1])/140)];
+   panel.querySelectorAll('[data-pose]').forEach(b=>b.setAttribute('aria-pressed',false));
+ };
+ hud.onlostpointercapture=()=>drag=null;
+ hud.onwheel=e=>{e.preventDefault();zoom=THREE.MathUtils.clamp(zoom*Math.exp(-e.deltaY*.001),.45,4)};
+ select(0);
+ // Reuse geometry and materials while the frame rotates.
+ const pools={},used={},unit=new THREE.CylinderGeometry(1,1,1,24),ball=new THREE.SphereGeometry(1,20,14);
+ function take(k,make,color,alpha=1){
+   const list=pools[k]??=[],j=used[k]||0;used[k]=j+1;
+   if(!list[j]){list[j]=make();world.add(list[j])}
+   const o=list[j];o.visible=true;o.material.color.set(color);o.material.opacity=alpha;
+   if(o.isMesh&&(o.geometry===unit||o.geometry===ball))o.castShadow=alpha>.5;
+   o.material.transparent=alpha<1;o.material.depthWrite=alpha>=1;return o;
+ }
+ const mesh=g=>{
+   if(g!==unit&&g!==ball)return new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
+   const solid=new THREE.Mesh(g,new THREE.MeshPhongMaterial({specular:0x363a3c,shininess:25}));
+   solid.castShadow=solid.receiveShadow=true;
+   return solid;
+ };
+ function rod(a,b,r,c,opacity=1){
+   const d=b.clone().sub(a),l=d.length();if(l<1e-6)return;
+   const o=take('rod',()=>mesh(unit),c,opacity);
+   o.receiveShadow=mode!==1;
+   o.position.lerpVectors(a,b,.5);o.scale.set(r,l,r);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());
+ }
+ function dot(a,r,c,opacity=1){const o=take('dot',()=>mesh(ball),c,opacity);o.position.copy(a);o.scale.setScalar(r)}
+ function vertices(o,points){
+   const g=o.geometry;
+   if(!g.attributes.position)g.setFromPoints(points);
+   else{
+     const attr=g.attributes.position;
+     points.forEach((q,j)=>attr.setXYZ(j,q.x,q.y,q.z));
+     attr.needsUpdate=true;
+   }
+   o.frustumCulled=false;
+ }
+ function path(points,c,dash=false){
+   const o=take('path'+dash+points.length,()=>new THREE.Line(new THREE.BufferGeometry(),dash?new THREE.LineDashedMaterial({dashSize:.085,gapSize:.06}):new THREE.LineBasicMaterial()),c);
+   vertices(o,points);if(dash){
+     const g=o.geometry;
+     if(!g.attributes.lineDistance)o.computeLineDistances();
+     else{
+       const d=g.attributes.lineDistance;
+       for(let j=1;j<points.length;j++)d.setX(j,d.getX(j-1)+points[j].distanceTo(points[j-1]));
+       d.needsUpdate=true;
+     }
+   }
+ }
+ function face(points,c,opacity=1){
+   const o=take('face'+points.length,()=>mesh(new THREE.BufferGeometry()),c,opacity);
+   vertices(o,points);
+ }
+ const cloud=new THREE.BufferGeometry(),xyz=[],colors=[];
+ const dotColumns=Math.round(CFG.coilA/.094);
+ const dotRows=2*Math.round(CFG.coilB/.188)+1;
+ for(let i=0;i<=dotColumns;i++)for(let j=0;j<=dotRows;j++){
+   xyz.push(0,(j/dotRows-.5)*CFG.coilB,(i/dotColumns-.5)*CFG.coilA);
+   colors.push(0,0,0);
+ }
+ cloud.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));cloud.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+ const dotMask=document.createElement('canvas');dotMask.width=dotMask.height=32;
+ const dotContext=dotMask.getContext('2d');
+ dotContext.fillStyle='#fff';dotContext.beginPath();dotContext.arc(16,16,15,0,tau);dotContext.fill();
+ const dots=new THREE.Points(cloud,new THREE.PointsMaterial({
+   vertexColors:true,sizeAttenuation:false,map:new THREE.CanvasTexture(dotMask),alphaTest:.5
+ }));
+ world.add(dots);
+ const projectionWallTop=2.12,projectionWallBottom=-1.76;
+ const projectionWall=new THREE.Mesh(
+   new THREE.PlaneGeometry(CFG.coilA+.96,projectionWallTop-projectionWallBottom),
+   new THREE.MeshBasicMaterial({side:THREE.DoubleSide,transparent:true,opacity:.38,depthWrite:false,
+     polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2})
+ );
+ projectionWall.rotation.y=Math.PI/2;
+ projectionWall.position.y=(projectionWallTop+projectionWallBottom)/2;
+ projectionWall.renderOrder=-1;
+ world.add(projectionWall);
+ function draw(dt,frameTime){
+   if(!mode)return false;
+   const cut=mode===1,f=flags[mode],graph=f[names[mode].length-1],t=cycleAngle(),s=Math.sin(t),c=Math.cos(t);
+   const entry=motion?.entry;
+   let progress=1;
+   if(motion){
+     const u=motion.start===null?0:THREE.MathUtils.clamp((frameTime-motion.start)/2600,0,1),k=u*u*(3-2*u);
+     progress=k;
+     pose=motion.from.map((x,j)=>x+(motion.target[j]-x)*k);zoom=motion.zoom+(1-motion.zoom)*k;if(u===1)motion=null;
+   }
+   fade=THREE.MathUtils.clamp(fade+(cut&&f[5]?1:-1)*dt*1.6,0,1);
+   const W=innerWidth,H=innerHeight,dpr=renderer.getPixelRatio(),dark=document.documentElement.hasAttribute('data-dark'),box=panel.getBoundingClientRect(),mobile=matchMedia('(max-width:760px) and (max-aspect-ratio:1/1)').matches&&!panel.classList.contains('immersive');
+   const w=mobile?W:box.left,h=mobile?box.top:H,gh=graph?Math.min(172,h*.32):0,top=H<550?50:72;
+   const projectionX=cut?0:state.projOffsetX;
+   const projectionVisible=!cut&&(f[0]||f[1]||f[2]);
+   const key=[mode,t,progress,...pose,zoom,fade,W,H,w,h,dark,projectionX,...f].join('/');
+   if(key===dirty)return true;dirty=key;
+   syncPhase(t*180/pi);
+   if(hud.width!==Math.floor(W*dpr)||hud.height!==Math.floor(H*dpr)){hud.width=W*dpr;hud.height=H*dpr}
+   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+   const [az,el,p]=pose,dist=10/Math.max(.025,p);
+   const span=projectionVisible?projectionX:0;
+   const scale=Math.min(w/Math.max(5.85,span*Math.abs(Math.cos(az))+3.6),
+     (h-top-gh)/Math.max(5.5,span*Math.abs(Math.sin(az)*Math.sin(el))+4))*zoom;
+   const target=V(span/2,0,0);
+   cam=p<.0001?ortho:perspective;
+   if(cam===ortho)Object.assign(cam,{left:-W/(2*scale),right:W/(2*scale),top:H/(2*scale),bottom:-H/(2*scale)});
+   cam.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(dist);
+   cam.position.add(target);cam.lookAt(target);cam.fov=360/pi*Math.atan(H/(2*scale*dist));cam.setViewOffset(W,H,(W-w)/2,(H-h+gh-top)/2,W,H);cam.updateMatrixWorld();
+   if(entry && progress<1){
+     cam.position.lerp(entry.position,1-progress);
+     cam.quaternion.slerp(entry.quaternion,1-progress);
+     // 以线圈中心的齐次坐标归一化，兼容端视正交相机。
+     const lens=cam.projectionMatrix.elements,src=entry.projectionMatrix.elements;
+     const depth=entry.position.dot(V(0,0,1).applyQuaternion(entry.quaternion));
+     const ratio=dist/Math.max(.001,src[15]-depth*src[11]);
+     for(let j=0;j<16;j++)lens[j]=THREE.MathUtils.lerp(src[j]*ratio,lens[j],progress);
+     cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+     cam.updateMatrixWorld();
+   }
+   world.background=scene.background;
+   // 端视过渡时相机会后退以减弱透视，环境淡出只取决于仰角。
+   updateStudioFrame(entry?cam.position.y:10*Math.sin(el));
+   renderer.shadowMap.needsUpdate=!cut||studio.floor.visible;
+   for(const k in pools)used[k]=0;
+   const ink=dark?'#e0e6e5':'#343f45',muted=dark?'#a6b7be':'#77848a',copper=dark?'#ff9667':'#bb4b26',blue=dark?'#71beff':'#115fa7',green=dark?'#48e5bd':'#008069',purple=dark?'#ed9dff':'#9232a0',gold=dark?'#ffca68':'#a56400';
+   screen=a=>{const q=a.clone().project(cam);return V((1+q.x)*W/2,(1-q.y)*H/2,q.z)};
+   const back=q=>V(2*q.x/W-1,1-2*q.y/H,q.z).unproject(cam);
+   const labels=[],rodSections=[];
+   function label(a,str,col=ink,dx=0,dy=-18){labels.push([screen(a),str,col,dx,dy])}
+   function arrow(a,b,col,str,width=2){
+     const A=screen(a),B=screen(b),x=B.x-A.x,y=B.y-A.y,l=Math.hypot(x,y);
+     if(l<20&&Math.abs(A.z-B.z)>1e-9&&Math.abs(b.clone().sub(a).normalize().dot(cam.position.clone().sub(target).normalize()))>.95){
+       labels.push([B,B.z<A.z?'⊙':'⊗',col,0,0]);if(str)label(b,str,col,21,0);return;
+     }
+     if(l<1)return;
+     const len=Math.min(20,l*.65),u=V(x/l,y/l,0),v=V(-u.y,u.x,0),base=B.clone().addScaledVector(u,-len);
+     base.z+=(A.z-B.z)*len/l;
+     const edge=(q,d)=>back(q.clone().addScaledVector(v,d)),m=width/2;
+     face([b,edge(base,len*.268),edge(base,-len*.268)],col);
+     face([edge(A,m),edge(A,-m),edge(base,m),edge(base,m),edge(A,-m),edge(base,-m)],col);
+     if(str)label(b,str,col,u.x*18,u.y*18);
+   }
+   const r=CFG.coilB/2,L=CFG.coilA/2,O=V(),Z=z=>V(0,0,z),R=V(r*s,-r*c,0),P=V(0,-r*c,0),at=(a,z)=>a.clone().add(Z(z));
+   function rectangle(a,b,col,alpha){
+     const A=at(a,-L),B=at(b,-L),C=at(b,L),D=at(a,L);
+     face([A,B,C,A,C,D],col,alpha);path([A,B,C,D,A],col);
+   }
+   function arc(start,end,radius,z,col){
+     const pts=Array.from({length:97},(_,i)=>{let a=start+(end-start)*i/96;return V(radius*Math.sin(a),-radius*Math.cos(a),z)});
+     path(pts,col);return pts[48];
+   }
+   dots.visible=false;
+   projectionWall.visible=projectionVisible;
+   if(projectionVisible){
+     projectionWall.position.x=projectionX;
+     projectionWall.material.color.set(dark?'#879198':'#b5babd');
+   }
+   if(cut){
+     path([Z(-2),Z(2)],muted,true);
+     if(fieldGroup.parent!==world)world.add(fieldGroup);
+     fieldGroup.visible=!!f[0];
+     if(fieldGroup.visible){
+       coilGroup.updateWorldMatrix(true,false);
+       fieldGroup.userData.updateHits();
+     }
+     if(cam===ortho&&!motion){
+       path(Array.from({length:129},(_,i)=>V(r*Math.sin(i*pi/64),-r*Math.cos(i*pi/64),0)),muted,true);
+     }
+     if(f[4]){
+       const y=r+.18,z=L+.14;
+       const neutral=[V(0,-y,-z),V(0,y,-z),V(0,y,z),V(0,-y,z)];
+       const [a,b,c,d]=neutral;
+       const neutralInk=dark?'#8ab4d5':'#537b9a';
+       face([a,b,c,a,c,d],neutralInk,.10);
+       path([...neutral,a],neutralInk,true);
+       label(b,'中性面',neutralInk,0,-12);
+     }
+     if(f[2]){
+       path([O,V(0,-1.86,0)],muted,true);
+       const mid=arc(0,t,.62,0,gold);label(mid,'ωt',gold,13,-12);
+     }
+     const oppositeEdge=R.clone().multiplyScalar(-fade);
+     const corners=[at(R,-L),at(oppositeEdge,-L),at(oppositeEdge,L),at(R,L)];
+     const [nearRod,nearGuide,farGuide,farRod]=corners;
+     face([nearRod,nearGuide,farGuide,nearRod,farGuide,farRod],dark?'#b9b9b9':'#666666',.09);
+     if(fade>0)path(corners,muted,true);
+     else{
+       path(corners.slice(0,2),muted,true);
+       path(corners.slice(2),muted,true);
+     }
+     for(const side of [1,-1]){
+       const alpha=side===1?1:fade;if(!alpha)continue;
+       const a=R.clone().multiplyScalar(side);
+       rod(at(a,-L),at(a,L),.045,copper,alpha);
+       if(alpha<.5)continue;
+       const v=V(c*side*1.18,s*side*1.18,0);
+       const end=a.clone().add(v);
+       if(f[3]&&side===1){
+         const parallel=a.clone().add(V(v.x,0,0));
+         const perpendicular=a.clone().add(V(0,v.y,0));
+         const hasParallel=Math.abs(v.x)>1e-6,hasPerpendicular=Math.abs(v.y)>1e-6;
+         if(hasParallel&&hasPerpendicular){
+           path([parallel,end,perpendicular],muted,true);
+           arrow(a,end,blue);
+         }
+         if(hasParallel)arrow(a,parallel,muted,'',1);
+         if(hasPerpendicular)arrow(a,perpendicular,green,'v⊥',3);
+       }else arrow(a,end,blue);
+       const currentDirection=f[1]&&Math.abs(s)>1e-6?-side*Math.sign(s):0;
+       const alongAxis=cam===ortho&&!motion;
+       if(alongAxis||currentDirection){
+         const facing=cam.isOrthographicCamera?-cam.getWorldDirection(V()).z:cam.position.z-a.z;
+         const endSign=facing<0?-1:1;
+         rodSections.push({center:at(a,endSign*L),direction:currentDirection*endSign});
+       }
+       if(side===1&&Math.abs(Math.sin(az))+Math.abs(el)>.13){
+         label(at(a,-L),'A');label(at(a,L),'B',ink,0,18);
+       }
+     }
+   }else{
+     path([Z(-2),Z(2)],muted,true);
+     const project=a=>V(projectionX,a.y,a.z),tone=f[5]&&c<0?'#e68a28':blue;
+     const neg=a=>a.clone().negate();
+     const guide=dark?'#8adfd5':'#24766d';
+     function projectionGuide(a,b){
+       const A=screen(a),B=screen(b),length=Math.hypot(B.x-A.x,B.y-A.y);
+       if(length<1)return;
+       const normal=V((A.y-B.y)/length,(B.x-A.x)/length,0).multiplyScalar(1);
+       for(let start=0;start<length;start+=13){
+         const first=A.clone().lerp(B,start/length);
+         const last=A.clone().lerp(B,Math.min(1,(start+8)/length));
+         const u=back(first.clone().add(normal)),v=back(first.sub(normal));
+         const x=back(last.clone().add(normal)),y=back(last.sub(normal));
+         face([u,v,x,x,v,y],guide);
+       }
+     }
+     rectangle(R,neg(R),copper,.07);
+     for(const side of [1,-1]){
+       const a=R.clone().multiplyScalar(side);
+       rod(at(a,-L),at(a,L),.027,copper);
+       rod(at(R,L*side),at(neg(R),L*side),.027,copper);
+       for(const z of [-L,L]){dot(at(a,z),.027,copper);if(f[1])projectionGuide(at(a,z),project(at(a,z)))}
+     }
+     if(f[6])path([V(0,-r,L),V(0,r,L),V(0,r,-L),V(0,-r,-L),V(0,-r,L)],muted,true);
+     if(f[0])rectangle(project(P),project(neg(P)),dark?'#181818':'#474747',dark?.48:.31);
+     if(f[2]){
+       dots.visible=true;dots.position.x=projectionX;dots.material.size=2*dpr;
+       const active=new THREE.Color(tone),inactive=new THREE.Color(dark?'#495d64':'#cad1d1');
+       for(let j=0;j<xyz.length;j+=3)(Math.abs(xyz[j+1])<=r*Math.abs(c)+1e-9?active:inactive).toArray(colors,j);
+       cloud.attributes.color.array.set(colors);cloud.attributes.color.needsUpdate=true;
+     }
+     if(f[3]){
+       const a=Math.atan2(s,c),start=c<0?Math.sign(a)*pi:0;
+       path([Z(L),V(0,c<0?r:-r,L)],blue,true);path([Z(L),at(R,L)],copper);
+       const mid=arc(start,a,.63,L,gold);
+       const angle=Math.round(Math.acos(Math.abs(c))*180/pi)+'°';
+       label(mid,angle,gold,20,-14);
+     }
+     if(f[4]||f[5]){
+       arrow(O,V(1.95,0,0),blue,'B');arrow(O,V(c*1.36,s*1.36,0),green,'n');
+       if(Math.abs(Math.cos(az)*Math.cos(el))>.18&&t>.01&&tau-t>.01)label(arc(pi/2,pi/2+t,.83,0,green),'ωt',green);
+     }
+   }
+   for(const k in pools)for(let i=used[k];i<pools[k].length;i++)pools[k][i].visible=false;
+   renderer.render(world,cam);
+   for(const {center,direction} of rodSections){
+     const origin=screen(center);
+     const x=screen(center.clone().add(V(.1,0,0))).sub(origin);
+     const y=screen(center.clone().add(V(0,.1,0))).sub(origin);
+     const xLength=Math.hypot(x.x,x.y),yLength=Math.hypot(y.x,y.y);
+     const major=Math.max(xLength,yLength);
+     if(major<1)continue;
+     const radius=11/major;
+     ctx.save();
+     ctx.transform(x.x*radius,x.y*radius,y.x*radius,y.y*radius,origin.x,origin.y);
+     ctx.beginPath();ctx.arc(0,0,1,0,tau);
+     ctx.fillStyle=direction?(dark?'#2f2935':'#f7eef8'):copper;
+     ctx.fill();
+     if(direction){
+       ctx.strokeStyle=ctx.fillStyle=purple;
+       ctx.lineWidth=.17;
+       ctx.stroke();
+       ctx.beginPath();
+       if(direction>0){ctx.arc(0,0,.22,0,tau);ctx.fill()}
+       else{
+         ctx.moveTo(-.35,-.35);ctx.lineTo(.35,.35);
+         ctx.moveTo(-.35,.35);ctx.lineTo(.35,-.35);
+         ctx.stroke();
+       }
+     }
+     ctx.restore();
+   }
+   ctx.textAlign='center';ctx.textBaseline='middle';
+   for(const [a,str,col,dx,dy] of labels){
+     ctx.font=/[⊙⊗]/.test(str)?'bold 20px Arial':'italic 20px Georgia';
+     ctx.fillStyle=col;
+     ctx.fillText(str,a.x+dx,a.y+dy);
+   }
+   if(cutEntryFrame){
+     const frame=cutEntryFrame;
+     cutEntryFrame=null;
+     if(entry)motion.start=performance.now();
+     const dissolve=frame.animate([{opacity:1},{opacity:0}],{duration:420,fill:'forwards',easing:'ease-in-out'});
+     dissolve.onfinish=()=>frame.remove();
+   }
+   if(graph){
+     const left=mobile?32:Math.max(125,w*.17),right=w-32,mid=h-gh*.47,amp=gh*.26;
+     const X=q=>left+(right-left)*q/tau,Y=q=>mid-amp*q;
+     function line(a,b,c,d,color){ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()}
+     ctx.font='13px Arial';ctx.lineWidth=1;
+     line(left,mid,right+12,mid,muted);line(left,Y(1.15),left,Y(-1.15),muted);
+     ctx.fillStyle=ink;ctx.fillText('t',right+18,mid);
+     ['0','T/4','T/2','3T/4','T'].forEach((str,i)=>ctx.fillText(str,X(i*pi/2),Math.min(h-12,Y(-1)+14)));
+     line(X(t),Y(1),X(t),Y(-1),muted);
+     function wave(fn,col,name,x){
+       ctx.strokeStyle=ctx.fillStyle=col;ctx.fillText(name,x,h-gh+10);ctx.lineWidth=2;ctx.beginPath();
+       for(let j=0;j<=240;j++)ctx.lineTo(X(tau*j/240),Y(fn(tau*j/240)));
+       ctx.stroke();ctx.beginPath();ctx.arc(X(t),Y(fn(t)),3.5,0,tau);ctx.fill();
+     }
+     const read=q=>Math.abs(q)<.005?'0.00':q.toFixed(2);
+     wave(cut?Math.sin:Math.cos,green,(cut?'v⊥ / v':'Φ / Φₘ')+' = '+read(cut?s:c),left+42);
+     if(cut)ctx.setLineDash([6,6]);
+     wave(Math.sin,copper,'e / Eₘ = '+read(s),left+148);ctx.setLineDash([]);
+     if(!cut){let a=Math.max(0,t-.62),b=Math.min(tau,t+.62);line(X(a),Y(c-s*(a-t)),X(b),Y(c-s*(b-t)),gold)}
+   }
+   return true;
+ }
+ return {draw,renderLab,get active(){return mode!==0}};
+}
+const study=exam?null:createStudy();
 
 // ===== 启动 =====
 setLoaderProgress(30);

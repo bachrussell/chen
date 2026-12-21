@@ -35,6 +35,8 @@ window.__THUMBNAILS__ = {
   "electromagnetism/习题：折形线框在匀强磁场中的转动.html": "assets/thumbnails/adface94986049e24813ad43.webp",
   "electromagnetism/习题：立方体匀强电场中的粒子轨迹.html": "assets/thumbnails/566cf99046702f6fbce7263f.webp",
   "electromagnetism/交流发电机.html": "assets/thumbnails/53f5ede0e818176034a1360b.webp",
+  "electromagnetism/交流发电机·实验室版.html": "assets/thumbnails/c222805172811fe0fb269b89.webp",
+  "electromagnetism/劈尖干涉·检验平整度.html": "assets/thumbnails/8834ae13d5619d7d6c69e7a8.webp",
   "electromagnetism/半偏法.html": "assets/thumbnails/89b3ebe8eb9874f017200f18.webp",
   "electromagnetism/回旋加速器.html": "assets/thumbnails/490006d7c23256539ff628c7.webp",
   "electromagnetism/圆盘发电机.html": "assets/thumbnails/8ae5e836354e6ee27e3bd7e2.webp",
@@ -87,9 +89,7 @@ window.__THUMBNAILS__ = {
   "others/物理必修第3册.html": "assets/thumbnails/fc22aa11b5283776c6782a3c.webp",
   "others/物理选择性必修第1册.html": "assets/thumbnails/90bf1cd86d8235cf7554dd10.webp",
   "others/物理选择性必修第2册.html": "assets/thumbnails/e1529cca29a5addd07a1af3d.webp",
-  "others/物理选择性必修第3册.html": "assets/thumbnails/94218cdba673c6a432733982.webp",
-  "electromagnetism/劈尖干涉·检验平整度.html": "assets/thumbnails/8834ae13d5619d7d6c69e7a8.webp",
-  "electromagnetism/交流发电机·实验室版.html": "assets/thumbnails/37042a85b603def3ad2ba004.webp"
+  "others/物理选择性必修第3册.html": "assets/thumbnails/94218cdba673c6a432733982.webp"
 };
 window.__PREVIEW_LOOPS__ = {
   "mechanics/二维力学实验室：场景搭建与受力分析.html": "assets/thumbnails/17b0f451e84c6642a35ca524-loop.webp",
@@ -124,6 +124,7 @@ window.__PREVIEW_LOOPS__ = {
   "mechanics/追及与相遇的运动图像分析.html": "assets/thumbnails/2a7f5dde62c43aebe63e3f9e-loop.webp",
   "electromagnetism/习题：折形线框在匀强磁场中的转动.html": "assets/thumbnails/190e137fc644b46f16f6c44a-loop.webp",
   "electromagnetism/交流发电机.html": "assets/thumbnails/96eb0fafdceac748d2ddd618-loop.webp",
+  "electromagnetism/交流发电机·实验室版.html": "assets/thumbnails/d52f8ab406eceec92c002938-loop.webp",
   "electromagnetism/回旋加速器.html": "assets/thumbnails/1e59cd3a32a034a6216cbd85-loop.webp",
   "electromagnetism/圆盘发电机.html": "assets/thumbnails/deae6d8ea89db9ff62b1bcd8-loop.webp",
   "electromagnetism/地球磁场的三维磁感线.html": "assets/thumbnails/d5ca9ca342fd5f3728e90e6a-loop.webp",
@@ -147,6 +148,5 @@ window.__PREVIEW_LOOPS__ = {
   "optics/马吕斯定律：偏振片夹角与透射光强.html": "assets/thumbnails/c292fd8df2e31a19ab0fc8da-loop.webp",
   "modern/α、β、γ 射线的电离与穿透能力.html": "assets/thumbnails/5a6f8d7cd4ab2cae67f32653-loop.webp",
   "modern/光电效应实验：截止频率与遏止电压.html": "assets/thumbnails/9877d294be1f94d37b75878e-loop.webp",
-  "modern/用抱团取暖类比理解核结合能.html": "assets/thumbnails/13a8628a1bd45bbbde127b3a-loop.webp",
-  "electromagnetism/交流发电机·实验室版.html": "assets/thumbnails/b2902656b3edf8440f417c4d-loop.webp"
+  "modern/用抱团取暖类比理解核结合能.html": "assets/thumbnails/13a8628a1bd45bbbde127b3a-loop.webp"
 };
