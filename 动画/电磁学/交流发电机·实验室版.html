@@ -67,7 +67,11 @@ body { margin:0; overflow:hidden; background:var(--bg); color:var(--ink); font-f
 button,input { font:inherit; }
 var { font:italic 1.12em "Times New Roman",serif; }
 button:focus-visible,input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-#canvas3d { position:fixed; inset:0; display:block; width:100%; height:100%; }
+#canvas3d, #lab-diagram { position:fixed; inset:0; display:block; width:100%; height:100%; }
+#lab-diagram { pointer-events:none; z-index:2; }
+.studying #lab-diagram { display:none; }
+.initial-position { margin:5px 0; }
+.initial-position > span { display:block; margin-bottom:4px; }
 
 #title-bar { position:fixed; inset:0 0 auto; height:68px; padding:0 28px; display:flex; align-items:center; justify-content:space-between; z-index:20; pointer-events:none; }
 #title-bar h1 { margin:0; font:700 clamp(23px,3vw,36px)/1.2 "Songti SC","STSong","SimSun",serif; letter-spacing:.04em; white-space:nowrap; }
@@ -169,8 +173,10 @@ button:focus-visible,input:focus-visible { outline:2px solid var(--accent); outl
 .curve-key { display:inline-block; width:8px; height:2px; vertical-align:middle; background:var(--curve); }
 .emf-key { --curve:#ed4900; }
 .flux-key { --curve:#0077aa; }
+.current-key { --curve:#874688; }
 :root[data-dark] .emf-key { --curve:#ffc17e; }
 :root[data-dark] .flux-key { --curve:#b3d4e5; }
+:root[data-dark] .current-key { --curve:#e6afe7; }
 #mini-controls { display:none; }
 #controls.immersive { top:76px; width:124px; padding:7px; }
 #controls.immersive .panel-body { display:none; }
@@ -184,12 +190,12 @@ button:focus-visible,input:focus-visible { outline:2px solid var(--accent); outl
 .info-row { display:flex; gap:10px; justify-content:space-between; align-items:baseline; padding:3px 0; }
 .info-label { color:var(--ink-soft); font-size:11px; }
 .info-val { font:700 16px "Times New Roman",serif; font-variant-numeric:tabular-nums; }
-#graph-container { position:fixed; left:305px; bottom:20px; width:min(410px,calc(100vw - var(--desktop-panel-width,340px) - 330px)); height:132px; z-index:11; }
-#graph-container h3 { margin:0 0 6px; font-size:12px; font-weight:500; }
-#graph-canvas { position:relative; display:block; width:100%; height:calc(100% - 22px); }
-.graph-legend { position:absolute; top:0; right:0; display:flex; gap:9px; font-size:11px; }
-.graph-legend span { display:flex; align-items:center; gap:4px; }
-.leg-line { width:16px; height:2px; background:var(--curve); }
+
+
+
+
+
+
 #cut-visualization { position:fixed; top:76px; left:16px; width:218px; z-index:12; }
 .cut-vis-head { display:flex; justify-content:space-between; margin-bottom:7px; font-size:11px; font-weight:700; }
 .cut-vis-head span:last-child { color:var(--ink-soft); font-variant-numeric:tabular-nums; }
@@ -227,11 +233,11 @@ button:focus-visible,input:focus-visible { outline:2px solid var(--accent); outl
     #info-panel { left:112px; bottom:16px; min-width:104px; }
     .info-row { padding:2px 0; }
     .info-val { font-size:13px; }
-    #graph-container { left:225px; bottom:15px; width:min(300px,calc(100vw - var(--desktop-panel-width,340px) - 225px)); height:77px; }
-    #graph-container h3 { margin-bottom:3px; font-size:10px; }
-    #graph-canvas { height:calc(100% - 14px); }
-    .graph-legend { font-size:9px; gap:5px; }
-    .leg-line { width:8px; }
+
+
+
+
+
     #title-bar { height:52px; }
     #title-bar h1 { font-size:24px; }
 }
@@ -239,7 +245,7 @@ button:focus-visible,input:focus-visible { outline:2px solid var(--accent); outl
     #info-panel { left:12px; bottom:91px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:11px; width:calc(100vw - var(--desktop-panel-width,340px) - 24px); }
     .info-row { gap:4px; }
     .info-label { font-size:10px; }
-    #graph-container { left:104px; width:calc(100vw - var(--desktop-panel-width,340px) - 104px); }
+
 }
 @media (min-aspect-ratio:1/1) and (max-height:360px) {
     #controls { --row:22px; --section-gap:4px; top:47px; padding:6px 8px; font-size:11px; }
@@ -284,11 +290,11 @@ button:focus-visible,input:focus-visible { outline:2px solid var(--accent); outl
     .info-row { padding:1px 0; gap:6px; }
     .info-label { font-size:10px; }
     .info-val { font-size:12px; }
-    #graph-container { left:130px; right:12px; bottom:calc(var(--panel-dock,0px) + 13px); width:auto; height:64px; }
-    #graph-container h3 { margin-bottom:2px; font-size:10px; }
-    #graph-canvas { height:calc(100% - 12px); }
-    .graph-legend { font-size:9px; gap:4px; }
-    .leg-line { width:8px; }
+
+
+
+
+
     #cut-visualization { top:50px; left:12px; width:155px; }
 }
 @media (max-width:600px) {
@@ -306,22 +312,22 @@ button:focus-visible,input:focus-visible { outline:2px solid var(--accent); outl
 }
 #controls { max-height:calc(100dvh - 86px); overflow:auto; scrollbar-width:thin }
 .scene-switch { margin-bottom:6px }
-.exam .panel-curves,.exam .graph-legend {display:none}
-.exam #graph-container h3 {white-space:nowrap}
-.exam #graph-container {width:min(480px,calc(100vw - var(--desktop-panel-width) - 325px))}
+.exam .panel-curves {display:none}
+
+
 @media(max-height:710px){#controls {max-height:calc(100dvh - 66px)}
-.exam #graph-container {left:241px;width:min(400px,calc(100vw - var(--desktop-panel-width) - 249px))}}
+}
 @media(max-width:940px) and (min-aspect-ratio:1/1) and (max-height:710px){
 .exam #controls:not(.immersive){width:216px}
 .exam .panel-body {grid-template-areas:"playback" "views" "settings" "layers" "curves";grid-template-columns:1fr}
-.exam #graph-container {left:220px;width:calc(100vw - var(--desktop-panel-width) - 228px)}
+
 .exam #info-panel {left:104px;min-width:106px;width:auto;display:block;bottom:12px}
 }
 @media(max-width:760px) and (max-aspect-ratio:1/1){
 #controls {max-height:45dvh}
 .exam #controls {--section-gap:3px;--row:25px}
 .exam #controls .panel-section {margin-top:3px;padding-top:3px}
-.exam #graph-container {width:auto;height:88px}
+
 }
 #phase-row {
     --dial:#146b77; --handle:#146b77; --progress:0%; --pad:17px;
@@ -348,7 +354,7 @@ button:focus-visible,input:focus-visible { outline:2px solid var(--accent); outl
 #phase-scale.dragging {cursor:grabbing}
 #phase-scale.dragging #phase-thumb {width:40px;height:40px;box-shadow:0 0 0 6px #268e9830}
 #phase-ticks {position:absolute;left:var(--pad);right:var(--pad);top:45px;display:flex;justify-content:space-between;color:var(--ink-soft);font:11px Arial}
-#phase-ticks span {width:0;display:flex;justify-content:center}
+#phase-ticks span {position:absolute;width:0;display:flex;justify-content:center}
 #phase-ticks .selected {color:var(--dial);font-weight:bold}
 
 #phase-row label {gap:6px}
@@ -370,11 +376,42 @@ button:focus-visible,input:focus-visible { outline:2px solid var(--accent); outl
 .exam #controls .panel-body .panel-section {padding-top:2px;margin-top:2px}
 }
 @media (max-width:999px){#controls:not(.immersive) .panel-toolbar {gap:3px}#controls:not(.immersive) .panel-toolbar .ctrl-btn {font-size:11px;padding-inline:1px}}
-#controls{overflow:auto;max-height:calc(100dvh - 88px)}
+#controls{overflow:auto;max-height:calc(100dvh - 88px);clip-path:inset(0 round 9px)}
+#graph-container {
+    position:fixed; z-index:11; pointer-events:none;
+    right:var(--desktop-panel-width,278px);
+    top:50%; transform:translateY(-50%);
+    width:clamp(240px,32vw,560px);
+    height:min(60dvh,540px);
+    background:var(--bg);
+}
+#graph-canvas { display:block; width:100%; height:100%; }
+.vperp-key { --curve:#167447; }
+:root[data-dark] .vperp-key { --curve:#86d7a5; }
+@media (max-width:760px) {
+    #graph-container {
+        left:12px; right:var(--desktop-panel-width,12px);
+        top:auto; bottom:12px; transform:none;
+        width:auto; height:min(37dvh,290px);
+    }
+}
+@media (max-width:760px) and (max-aspect-ratio:1/1) {
+    #graph-container {
+        right:12px; bottom:calc(var(--panel-dock,0px) + 10px);
+        height:min(30dvh,270px);
+    }
+    body:has(#graph-container:not([hidden])) #info-panel {
+        bottom:calc(var(--panel-dock,0px) + min(30dvh,270px) + 14px);
+    }
+}
+@media (min-width:365px) and (max-width:760px) and (max-aspect-ratio:1/1) {
+    body:has(#graph-container:not([hidden])):has(#controls:not(.immersive)) #info-panel { bottom:116px; }
+}
+
 #methods,.studyRow{display:flex;gap:4px;margin-bottom:6px}
 :is(#methods,.studyRow) button{flex:1;padding:0;font-size:12px}
 #studyCanvas,#studyTools,.immersive #methods{display:none}
-.studying :is(#graph-container,#info-panel,#cut-visualization,.panel-views,.panel-settings,.panel-layers,.panel-curves){display:none!important}
+.studying :is(#info-panel,#cut-visualization,.panel-views,.panel-settings,.panel-layers,.panel-curves){display:none!important}
 .studying #studyCanvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;z-index:1}
 #cutEntryFrame{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
 .studying #studyTools{display:block}
@@ -388,6 +425,7 @@ button:focus-visible,input:focus-visible { outline:2px solid var(--accent); outl
 
 <div id="loading-overlay"><div class="loader-box"><div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div><span>加载中…</span></div></div>
 <canvas id="canvas3d"></canvas>
+<canvas id="lab-diagram" hidden aria-hidden="true"></canvas>
 <header id="title-bar">
   <h1>交流发电机</h1>
   <button type="button" class="title-icon-btn" id="btn-immersive" aria-label="进入沉浸模式" aria-pressed="false" title="沉浸模式" data-icon="immersive"></button>
@@ -399,7 +437,7 @@ button:focus-visible,input:focus-visible { outline:2px solid var(--accent); outl
 
 <div id="info-panel"><div class="info-row"><span class="info-label">转角 <var>θ</var></span><span class="info-val" id="v-theta">0.0°</span></div><div class="info-row"><span class="info-label">磁通量 <var>Φ</var></span><span class="info-val" id="v-flux">1.000</span></div><div class="info-row"><span class="info-label">感应电动势 <var>ε</var></span><span class="info-val" id="v-emf">0.000</span></div><div class="info-row"><span class="info-label">瞬时电流 <var>i</var></span><span class="info-val" id="v-current">0.000</span></div></div>
 
-<div id="graph-container"><h3>随转角变化</h3><div class="graph-legend"><span><i class="leg-line emf-key"></i><var>ε / i</var></span><span><i class="leg-line flux-key"></i><var>Φ</var></span></div><canvas id="graph-canvas"></canvas></div>
+<div id="graph-container" hidden><canvas id="graph-canvas" role="img" aria-label="随时间变化的曲线"></canvas></div>
 
 <aside id="controls" aria-label="演示设置">
   <div class="view-segment scene-switch"><button class="ctrl-btn" id="ac">交流发电机</button><button class="ctrl-btn" id="exam">换向式发电机</button></div>
@@ -439,6 +477,13 @@ button:focus-visible,input:focus-visible { outline:2px solid var(--accent); outl
     </section>
     <section class="panel-section panel-settings" aria-labelledby="params-heading">
       <h2 id="params-heading">参数</h2>
+      <div class="initial-position" id="lab-initial-position">
+        <span id="lab-initial-label">初始位置</span>
+        <div class="view-segment" role="group" aria-labelledby="lab-initial-label">
+          <button class="ctrl-btn" id="initial-neutral" aria-pressed="true">中性面</button>
+          <button class="ctrl-btn" id="initial-perpendicular" aria-pressed="false">垂直于中性面</button>
+        </div>
+      </div>
       <div class="param-line">
         <label for="sl-projx">投影距离</label>
         <input type="range" class="ctrl-slider" id="sl-projx" min="1" max="6" step="0.1" value="3.5">
@@ -473,8 +518,9 @@ button:focus-visible,input:focus-visible { outline:2px solid var(--accent); outl
     <section class="panel-section panel-curves" aria-labelledby="curves-heading">
       <h2 id="curves-heading">曲线</h2>
       <div class="check-grid">
-        <label class="check-item"><input type="checkbox" id="tog-graph-emf" checked aria-label="电动势与电流曲线"><span><i class="curve-key emf-key"></i> <var>ε / i</var></span></label>
-        <label class="check-item"><input type="checkbox" id="tog-graph-flux" checked aria-label="磁通量曲线"><span><i class="curve-key flux-key"></i> <var>Φ</var></span></label>
+        <label class="check-item"><input type="checkbox" id="tog-graph-emf" aria-label="电动势与电流曲线"><span><i class="curve-key emf-key"></i><i class="curve-key current-key"></i> <var>ε、i</var></span></label>
+        <label class="check-item"><input type="checkbox" id="tog-graph-flux" aria-label="磁通量曲线"><span><i class="curve-key flux-key"></i> <var>Φ</var></span></label>
+        <label class="check-item"><input type="checkbox" id="tog-graph-vperp" aria-label="垂直磁场的速度分量曲线"><span><i class="curve-key vperp-key"></i> <var>v<sub>⊥</sub></var></span></label>
       </div>
     </section>
   </div>
@@ -1961,6 +2007,7 @@ function switchScene(next) {
 }
 const phase = document.getElementById('phase');
 if (exam) {
+    document.getElementById('lab-initial-position').hidden = true;
     document.getElementById('btn-front').textContent = '二维视图';
     document.title = document.querySelector('h1').textContent = '换向式发电机';
     document.querySelectorAll('.check-item').forEach(el => {
@@ -1985,13 +2032,14 @@ if (exam) {
         state.hideLoad=!state.hideLoad;
         e.currentTarget.textContent=state.hideLoad?'显示外电路':'隐藏外电路';
     };
-    graphToggle.querySelector('span').textContent = '电流图像';
+    graphToggle.querySelector('span').append('电流图像');
+    graphToggle.querySelector('var').remove();
+    graphToggle.querySelector('.current-key').remove();
     graphToggle.querySelector('input').removeAttribute('aria-label');
     document.querySelector('.panel-layers .check-grid').append(graphToggle);
     document.getElementById('sl-projx').parentElement.hidden = true;
-    document.querySelector('#graph-container h3').textContent = 'i / Iₘ  随时间变化';
     document.getElementById('info-panel').innerHTML = [
-        ['θ','theta'],['i / Iₘ','current'],['R 向右为正','direction']
+        ['θ','theta'],['i (A)','current'],['R 向右为正','direction']
     ].map(([label,id]) => '<div class="info-row"><span class="info-label">'+label+'</span><span class="info-val" id="v-'+id+'"></span></div>').join('');
 }
 const phaseRow = document.getElementById('phase-row');
@@ -2002,6 +2050,14 @@ if (!exam) {
     phaseLabel.textContent = '时间 t';
     ['0','T/4','T/2','3T/4','T'].forEach((text, index) => { phaseTicks[index].textContent = text; });
 }
+const LAB_PHASE_LIMIT = 368;
+function phaseLimit() {
+    return exam || study?.active ? 360 : LAB_PHASE_LIMIT;
+}
+function displayedPhase() {
+    const limit = phaseLimit() * Math.PI / 180;
+    return !state.playing && state.theta <= limit + 1e-9 ? state.theta : cycleAngle();
+}
 setupPhaseScale();
 function setupPhaseScale() {
     const scale=document.getElementById('phase-scale');
@@ -2009,13 +2065,13 @@ function setupPhaseScale() {
     let drag=null;
     const seek=degrees=>{
         if(state.playing) { state.playing=false; setPlaybackUI(); }
-        state.theta=Math.min(360,Math.max(0,Math.round(degrees)))*Math.PI/180;
-        syncPhase(cycleAngle()*180/Math.PI);
+        state.theta=Math.min(phaseLimit(),Math.max(0,Math.round(degrees)))*Math.PI/180;
+        syncPhase(displayedPhase()*180/Math.PI);
     };
     phase.oninput=()=>seek(Number(phase.value));
     function move(e){
         if(!drag || e.pointerId!==drag.id) return;
-        seek((e.clientX-drag.offset-drag.left)*360/drag.width);
+        seek((e.clientX-drag.offset-drag.left)*phaseLimit()/drag.width);
     }
     scale.addEventListener('pointerdown',e=>{
         if(drag || e.button!==0 || !e.isPrimary) return;
@@ -2023,8 +2079,8 @@ function setupPhaseScale() {
         scale.setPointerCapture(e.pointerId);
         if(document.activeElement===phase) phase.blur();
         const {left,width}=rail.getBoundingClientRect();
-        const current=cycleAngle()*180/Math.PI;
-        const offset=e.clientX-(left+width*current/360);
+        const current=displayedPhase()*180/Math.PI;
+        const offset=e.clientX-(left+width*current/phaseLimit());
         const grip=Math.abs(offset)<=21 && e.clientY<scale.getBoundingClientRect().top+46;
         drag={id:e.pointerId,left,width,offset:grip?offset:0};
         scale.classList.add('dragging');
@@ -2040,8 +2096,13 @@ function setupPhaseScale() {
 }
 function syncPhase(deg){
     const value=Math.round(deg);
+    const limit = phaseLimit();
+    if (Number(phase.max) !== limit || !phaseTicks[0].style.left) {
+        phase.max = limit;
+        phaseTicks.forEach((tick, index) => { tick.style.left = index * 9000 / limit + '%'; });
+    }
     phase.value=value;
-    phaseRow.style.setProperty('--progress',deg/3.6+'%');
+    phaseRow.style.setProperty('--progress',deg * 100 / limit+'%');
     if (exam || study?.active) {
         degreesOut.textContent=value+'°';
     } else {
@@ -2063,6 +2124,7 @@ const CFG = {
 // ===== 状态 =====
 const state = {
     theta: Math.PI / 12,
+    initialAngle: 0,
     omega: 1.0,
     timeScale: 1.0,
     playing: false,
@@ -2077,8 +2139,9 @@ const state = {
     showAmpere: false,
     showVertexLabels: true,
     showCutEffect: false,
-    showGraphEMF: true,
-    showGraphFlux: true,
+    showGraphEMF: false,
+    showGraphFlux: false,
+    showGraphVPerp: false,
     currentView: '3d',   // '3d', 'front', 'side', 'top'
     fieldDensity: 0.25,    // 磁场线密度倍率
 };
@@ -2533,7 +2596,7 @@ function updateDiagramTheme() {
     const button = document.getElementById('btn-theme');
     button.textContent = darkMode ? '浅色' : '深色';
     button.setAttribute('aria-pressed', String(darkMode));
-    drawGraph();
+    drawLabGraph();
 }
 
 function addInkEdges(mesh) {
@@ -2973,8 +3036,8 @@ function init() {
     setupStudio();
     setExternalCircuitVisible(state.showExternalCircuit);
     setCutEffectVisible(state.showCutEffect);
-    previousCutTheta = state.theta;
-    drawGraph();
+    previousCutTheta = exam ? state.theta : labAngle();
+    drawLabGraph();
     animate();
 }
 
@@ -3045,16 +3108,21 @@ function updateCameraFraming() {
     const dock = docked && !collapsed ? Math.round(height - panel.top) : 0;
     document.documentElement.style.setProperty('--desktop-panel-width', panelWidth + 'px');
     document.documentElement.style.setProperty('--panel-dock', dock + 'px');
-    const x = Math.round(panelWidth / 2);
+    const graph = graphContainer.hidden ? null : graphContainer.getBoundingClientRect();
+    const graphWidth = graph && width > 760 ? graph.width + 10 : 0;
+    const graphHeight = graph && width <= 760 ? graph.height : 0;
+    const x = Math.round((panelWidth + graphWidth) / 2);
     const stageHeight = Math.max(1, height - dock - (docked ? 124 : 0));
     const short = !docked && height <= 710;
     const smallLandscape = short && width <= 700 && height <= 430;
-    const y = Math.round(docked ? (dock + 31) / 2 : short ? (smallLandscape ? 51 : 41) : height * 0.10);
+    const y = Math.round(docked ? (dock + 31 + (graphHeight ? graphHeight - 54 : 0)) / 2 : short ? (smallLandscape ? 51 : 41) + graphHeight / 2 : height * 0.10 + graphHeight / 2);
     const ratio=renderer.getPixelRatio();
     const dataTop=docked ? dock+99 : short ? 92 : 152;
     studio.readout.value.set(dataTop*ratio,(dataTop+Math.min(125,height*.15))*ratio);
-    const stageZoom = docked ? stageHeight / height / 0.55 : short ? (height - 151) / height / 0.63 : 1.09;
-    const zoom = (exam ? (docked ? .89 : height<=710 ? .92 : .99) : docked ? .9 : 1) * Math.min(docked ? 0.90 : 1.09, (width - panelWidth) / height / 0.90, stageZoom);
+    const stageZoom = docked
+        ? (graphHeight ? Math.max(1, height - dock - graphHeight - 54) : stageHeight) / height / 0.55
+        : short ? (height - 151 - graphHeight) / height / 0.63 : 1.09;
+    const zoom = (exam ? (docked ? .89 : height<=710 ? .92 : .99) : docked ? .9 : 1) * Math.min(docked ? 0.90 : 1.09, (width - panelWidth - graphWidth) / height / (graphWidth ? 0.97 : 0.90), stageZoom);
     framing = { aspect, zoom, shiftX: -2 * x / width, shiftY: 2 * y / height };
 
     for (const { camera } of viewCameras.values()) {
@@ -3204,7 +3272,7 @@ function rebuildMagneticField() {
     }
     // 重新创建
     createMagneticField();
-    previousCutTheta = state.theta;
+    previousCutTheta = exam ? state.theta : labAngle();
 }
 
 // ===== 旋转轴 =====
@@ -3323,6 +3391,7 @@ function setPrediction(hide) {
         input.checked = !hide;
     }
     state.showGraphEMF = state.showCurrent = !hide;
+    syncLabGraph();
     for(const id of ['v-current','v-direction']) document.getElementById(id).parentElement.hidden = hide;
 }
 
@@ -3718,7 +3787,7 @@ function setExternalCircuitVisible(visible) {
 
 function updateExternalCircuit() {
     if (!state.showExternalCircuit) return;
-    const current = Math.sin(state.theta);
+    const current = Math.sin(labAngle());
     const magnitude = Math.abs(current);
     const length = .38;
     const sign = Math.sign(current);
@@ -4065,7 +4134,7 @@ function updateCoilRotation(dt) {
     if (state.playing) {
         state.theta += state.omega * dt * state.timeScale;
     }
-    coilGroup.rotation.z = exam ? -Math.PI/2-state.theta : state.theta;
+    coilGroup.rotation.z = exam ? -Math.PI/2-state.theta : study?.active ? state.theta : labAngle();
 }
 
 // 只平移主箭头，流动纹仍附着在线圈上。屏幕偏移与电流正负无关。
@@ -4095,7 +4164,7 @@ function separateCoilArrows(){
 }
 
 function updateCurrentArrows() {
-    const I = Math.sin(state.theta);
+    const I = Math.sin(labAngle());
     const absI = Math.abs(I);
     const verts = getCoilVertices(coilGroup.rotation.z);
 
@@ -4134,6 +4203,134 @@ function updateCurrentArrows() {
     });
 }
 
+const labDiagram = document.getElementById('lab-diagram');
+const labDiagramContext = labDiagram.getContext('2d');
+
+function labFrontDiagramVisible() {
+    return !exam && state.currentView === 'front' && !viewTransition;
+}
+
+function drawLabFrontDiagram() {
+    const visible = labFrontDiagramVisible();
+    if (labDiagram.hidden === visible) labDiagram.hidden = !visible;
+    if (!visible) return;
+
+    const width = innerWidth, height = innerHeight, dpr = renderer.getPixelRatio();
+    const pixelWidth = Math.round(width * dpr), pixelHeight = Math.round(height * dpr);
+    if (labDiagram.width !== pixelWidth || labDiagram.height !== pixelHeight) {
+        labDiagram.width = pixelWidth;
+        labDiagram.height = pixelHeight;
+    }
+    const ctx = labDiagramContext;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    activeCamera.updateMatrixWorld();
+    const project = (x, y) => {
+        const p = new THREE.Vector3(x, y, CFG.coilA / 2).project(activeCamera);
+        return [(p.x + 1) * width / 2, (1 - p.y) * height / 2];
+    };
+    const [cx, cy] = project(0, 0);
+    const [edgeX, edgeY] = project(1, 0);
+    const scale = Math.hypot(edgeX - cx, edgeY - cy);
+    const theta = labAngle();
+    const coilDirection = Math.PI / 2 - theta;
+    const reference = Math.PI / 2 - state.initialAngle;
+    const sweep = displayedPhase();
+    const arcColor = darkMode ? '#ffca68' : '#935800';
+    const muted = darkMode ? '#a6b7be' : '#61727a';
+    const blue = darkMode ? '#71beff' : '#115fa7';
+    const green = darkMode ? '#48e5bd' : '#008069';
+    const point = (x, y, radius, direction) => [
+        x + radius * Math.cos(direction), y + radius * Math.sin(direction)
+    ];
+    function line(points, color, dashed = false) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash(dashed ? [5, 4] : []);
+        ctx.beginPath();
+        points.forEach(([x, y]) => ctx.lineTo(x, y));
+        ctx.stroke();
+        ctx.setLineDash([]);
+    }
+    function label(text, x, y, color) {
+        ctx.fillStyle = color;
+        ctx.font = 'italic 20px "Times New Roman", serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y);
+    }
+    function arc(x, y, radius, start, delta) {
+        ctx.strokeStyle = arcColor;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, start, start + delta, delta < 0);
+        ctx.stroke();
+    }
+    function arrow(x, y, dx, dy, color, width) {
+        const length = Math.hypot(dx, dy);
+        if (length < 1) return;
+        const head = Math.min(20, length * .65);
+        const ux = dx / length, uy = dy / length;
+        const bx = x + dx - ux * head, by = y + dy - uy * head;
+        const halfWidth = head * Math.tan(Math.PI / 12);
+        ctx.strokeStyle = ctx.fillStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(bx + ux, by + uy);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x + dx, y + dy);
+        ctx.lineTo(bx - uy * halfWidth, by + ux * halfWidth);
+        ctx.lineTo(bx + uy * halfWidth, by - ux * halfWidth);
+        ctx.fill();
+    }
+    const reach = scale * (CFG.coilB / 2 + .15);
+    const neutralInk = darkMode ? '#8ab4d5' : '#537b9a';
+    line([[cx, cy - reach], [cx, cy + reach]], neutralInk, true);
+    ctx.fillStyle = neutralInk;
+    ctx.font = '13px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('中性面', cx + 9, cy - reach);
+    if (state.initialAngle) {
+        line([point(cx, cy, -reach, reference), point(cx, cy, reach, reference)], muted, true);
+    }
+    const radius = scale * .57;
+    const turn = 2 * Math.PI;
+    if (sweep > 1e-4) {
+        arc(cx, cy, radius, reference, -Math.min(sweep, turn));
+        if (sweep > turn + 1e-4) {
+            line([point(cx, cy, radius, reference), point(cx, cy, radius + 7, reference)], arcColor);
+            arc(cx, cy, radius + 7, reference, -(sweep - turn));
+        }
+        const [x, y] = point(cx, cy, radius + (sweep > turn + 1e-4 ? 7 : 0), coilDirection);
+        ctx.fillStyle = arcColor;
+        ctx.beginPath();
+        ctx.arc(x, y, 2.5, 0, turn);
+        ctx.fill();
+    }
+    const reading = 'φ = ' + Math.round(sweep * 180 / Math.PI) + '°';
+    const labelDirection = sweep > turn ? reference - (sweep - turn) / 2 : reference - sweep / 2;
+    label(reading, ...point(cx, cy, radius + 24, labelDirection - .32), arcColor);
+
+    if (!state.showVelocity) return;
+    const [x, y] = point(cx, cy, scale * CFG.coilB / 2, coilDirection);
+    const length = scale * CFG.vScale * Math.abs(state.omega);
+    const dx = length * Math.cos(theta), dy = -length * Math.sin(theta);
+    const bothComponents = Math.abs(dx) >= 1 && Math.abs(dy) >= 1;
+    if (!state.showVComp || bothComponents) arrow(x, y, dx, dy, blue, 2);
+    if (!state.showVComp) return;
+    if (bothComponents) {
+        line([[x + dx, y], [x + dx, y + dy], [x, y + dy]], muted, true);
+    }
+    arrow(x, y, dx, 0, muted, 1);
+    arrow(x, y, 0, dy, green, 3);
+    if (state.showVectorLabels && Math.abs(dy) >= 1) {
+        label('v⊥', x + 13, y + dy + Math.sign(dy) * 9, green);
+    }
+}
+
 function updateVelocityArrows() {
     const theta = coilGroup.rotation.z;
     const omega = exam ? -1 : state.omega;
@@ -4147,7 +4344,7 @@ function updateVelocityArrows() {
     const leftCenter = new THREE.Vector3(b/2 * st, -b/2 * ct, 0);
     const leftVel = new THREE.Vector3(b/2 * omega * ct, b/2 * omega * st, 0).normalize().multiplyScalar(Math.abs(omega) * vScale);
 
-    const show = state.showVelocity;
+    const show = state.showVelocity && !labFrontDiagramVisible();
     velocityArrows[0].visible = show;
     velocityArrows[1].visible = show;
 
@@ -4165,7 +4362,7 @@ function updateVelocityArrows() {
 }
 
 function updateVelocityComponents() {
-    const theta = state.theta;
+    const theta = coilGroup.rotation.z;
     const omega = state.omega;
     const b = CFG.coilB;
     const ct = Math.cos(theta), st = Math.sin(theta);
@@ -4185,7 +4382,7 @@ function updateVelocityComponents() {
     const leftVxNorm = leftVx / (absOm * b/2) * absOm * vScale;
     const leftVyNorm = leftVy / (absOm * b/2) * absOm * vScale;
 
-    const show = state.showVComp && state.showVelocity;
+    const show = state.showVComp && state.showVelocity && !labFrontDiagramVisible();
     const minLen = 1e-5;
 
     const rArrowX = velocityCompArrows[0];
@@ -4289,7 +4486,7 @@ function updateFluxProjection(){
     });
 }
 function updateAmpereForceArrows() {
-    const theta = state.theta;
+    const theta = labAngle();
     const I = Math.sin(theta);
     const b = CFG.coilB;
     const ct = Math.cos(theta), st = Math.sin(theta);
@@ -4325,6 +4522,10 @@ function updateFieldVisibility() {
     }
 }
 
+function labAngle(phase = state.theta) {
+    return phase + state.initialAngle;
+}
+
 function cycleAngle() {
     return state.theta === 2*Math.PI ? state.theta : state.theta % (2*Math.PI);
 }
@@ -4336,21 +4537,20 @@ function updateInfoPanel() {
         const angleReadout=document.getElementById('v-theta');
         angleReadout.textContent = deg.toFixed(1)+'°';
         angleReadout.previousElementSibling.textContent = i===null && state.showCurrent ? '换向后' : 'θ';
-        document.getElementById('v-current').textContent = i===null ? '—' : zero ? '0.000' : i.toFixed(3);
+        document.getElementById('v-current').textContent = i===null ? '—' : (zero ? 0 : i * currentPeak()).toFixed(3);
         document.getElementById('v-direction').textContent = i===null ? (state.showCurrent?'向右':'换向') : zero ? '无电流' : i>0 ? '向右' : '向左';
-        document.getElementById('graph-container').hidden = !state.showGraphEMF;
         return;
     }
-    const theta = state.theta;
-    const flux = Math.cos(theta);
-    const emf = Math.sin(theta);
-    const current = Math.sin(theta);
-    const normalized = ((theta % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const theta = labAngle();
+    const flux = fluxCurve.value(theta);
+    const emf = emfCurve.value(theta);
+    const current = labCurrentCurve.value(theta);
+    const normalized = displayedPhase();
 
     document.getElementById('v-theta').textContent = (normalized * 180 / Math.PI).toFixed(1) + '°';
-    document.getElementById('v-flux').textContent = flux.toFixed(3);
-    document.getElementById('v-emf').textContent = emf.toFixed(3);
-    document.getElementById('v-current').textContent = current.toFixed(3);
+    document.getElementById('v-flux').textContent = flux.toFixed(3) + ' Wb';
+    document.getElementById('v-emf').textContent = emf.toFixed(3) + ' V';
+    document.getElementById('v-current').textContent = current.toFixed(3) + ' A';
     syncPhase(normalized * 180 / Math.PI);
 }
 
@@ -4510,165 +4710,163 @@ function updateView(now) {
 }
 
 // ===== 图表 =====
-function drawGraph() {
-    const canvas = document.getElementById('graph-canvas');
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width < 48 || rect.height < 32) return;
-    const pixelWidth = Math.round(rect.width * window.devicePixelRatio);
-    const pixelHeight = Math.round(rect.height * window.devicePixelRatio);
-    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
-        canvas.width = pixelWidth;
-        canvas.height = pixelHeight;
-    }
+const graphContainer = document.getElementById('graph-container');
+const graphCanvas = document.getElementById('graph-canvas');
+const fluxPeak = CFG.B * CFG.coilA * CFG.coilB;
+const emfPeak = () => fluxPeak * state.omega;
+const currentPeak = () => emfPeak() / CFG.R;
+const velocityPeak = () => CFG.coilB / 2 * state.omega;
+const emfCurve = {label:'ε', unit:'V', key:'emf-key', peak:emfPeak,
+    value:angle => emfPeak() * Math.sin(angle)};
+const fluxCurve = {label:'Φ', unit:'Wb', key:'flux-key', peak:() => fluxPeak,
+    value:angle => fluxPeak * Math.cos(angle)};
+// 与切割法中初始位于下方的有效边一致，向上为正。
+const velocityCurve = {label:'v⊥', unit:'m/s', key:'vperp-key', peak:velocityPeak,
+    value:angle => velocityPeak() * Math.sin(angle)};
+const labCurrentCurve = {label:'i', unit:'A', key:'current-key', peak:currentPeak,
+    value:angle => currentPeak() * Math.sin(angle)};
+const currentCurve = {
+    ...labCurrentCurve, key:'emf-key',
+    value:angle => {
+        const current = loadCurrent(angle);
+        return current === null ? null : current * currentPeak();
+    },
+    breaks:[0, .25, .75, 1]
+};
 
-    const ctx = canvas.getContext('2d');
-    const w = canvas.width, h = canvas.height;
+function syncLabGraph() {
+    graphContainer.hidden = !(state.showGraphEMF || state.showGraphFlux || state.showGraphVPerp);
+    if (renderer) updateCameraFraming();
+    drawLabGraph();
+}
+
+function drawLabGraph() {
+    if (graphContainer.hidden) return;
+    const series = exam ? [currentCurve] : [
+        state.showGraphEMF && emfCurve,
+        state.showGraphEMF && labCurrentCurve,
+        state.showGraphFlux && fluxCurve,
+        state.showGraphVPerp && velocityCurve
+    ].filter(Boolean);
+    if (!exam && state.initialAngle) {
+        drawGraph(series.map(curve => ({...curve, value:phase => curve.value(labAngle(phase))})), cycleAngle());
+    } else {
+        drawGraph(series, cycleAngle());
+    }
+}
+
+function drawGraph(series, angle, showTangent = false) {
+    const w = graphCanvas.clientWidth, h = graphCanvas.clientHeight;
+    if (w < 80 || h < 64) return;
     const dpr = window.devicePixelRatio;
-
+    const pixelWidth = Math.round(w * dpr), pixelHeight = Math.round(h * dpr);
+    if (graphCanvas.width !== pixelWidth || graphCanvas.height !== pixelHeight) {
+        graphCanvas.width = pixelWidth;
+        graphCanvas.height = pixelHeight;
+    }
+    const ctx = graphCanvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
+    const tau = 2 * Math.PI, phase = angle / tau;
+    const ink = darkMode ? '#eee9dd' : '#45443e';
+    const grid = darkMode ? '#62605a' : '#b8b1a4';
+    const left = 44, right = w - 32, bottom = h - 31;
+    const rowHeight = (bottom - 4) / series.length;
+    const fontSize = rowHeight < 65 ? 12 : 15;
+    const x = u => left + (right - left) * u;
 
-    if (exam) {
-        ctx.save();
-        ctx.scale(dpr,dpr);
-        const left=24, right=rect.width-17, mid=rect.height/2, amp=mid-7;
-        const x = u => left+(right-left)*u, y = i => mid-amp*i;
-        const ink = darkMode ? '#ddd7ca' : '#52524a';
-        const color = darkMode ? '#ffc17e' : '#ed4900';
-        ctx.font = 'italic 13px "Times New Roman"';
-        ctx.fillStyle = ctx.strokeStyle = ink;
-        ctx.lineWidth = 1;
+    function arrow(x0, y0, x1, y1) {
+        const direction = Math.atan2(y1 - y0, x1 - x0);
+        const head = 8, wing = 3;
+        const bx = x1 - head * Math.cos(direction), by = y1 - head * Math.sin(direction);
+        const dx = wing * Math.sin(direction), dy = -wing * Math.cos(direction);
         ctx.beginPath();
-        ctx.moveTo(left,1);ctx.lineTo(left,rect.height-1);
-        ctx.moveTo(left,mid);ctx.lineTo(right+7,mid);
-        ctx.lineTo(right+2,mid-3);ctx.moveTo(right+7,mid);ctx.lineTo(right+2,mid+3);
+        ctx.moveTo(x0, y0); ctx.lineTo(bx, by);
         ctx.stroke();
-        ctx.textAlign='right';
-        ctx.fillText('1',left-5,11);ctx.fillText('−1',left-5,rect.height-3);
-        ctx.fillText('O',left-5,mid+4);ctx.fillText('t',right+16,mid+4);
-        ctx.textAlign='center';
-        ctx.fillText('T/2',x(.5)+16,mid-7);ctx.fillText('T',right,mid+16);
-        ctx.setLineDash([4,3]);
-        if(!state.horizontal) for(const u of [.25,.75]){
-            ctx.beginPath();ctx.moveTo(x(u),y(1));ctx.lineTo(x(u),y(-1));ctx.stroke();
-        }
-        ctx.setLineDash([]);
-        ctx.strokeStyle=ctx.fillStyle=color;
-        ctx.lineWidth=2.4;
-        for (const [a,b,sign] of [[0,.25,-1],[.25,.75,1],[.75,1,-1]]) {
-            ctx.beginPath();
-            for(let k=0;k<=120;k++){
-                const u=a+(b-a)*k/120;
-                ctx.lineTo(x(u),y(state.horizontal ? loadCurrent(2*Math.PI*u) : sign*Math.sin(2*Math.PI*u)));
-            }
-            ctx.stroke();
-        }
-        const t=cycleAngle(), i=loadCurrent(t);
-        if(i!==null){
-            ctx.beginPath();ctx.arc(x(t/(2*Math.PI)),y(i),4,0,2*Math.PI);ctx.fill();
-        }
-        ctx.restore();
-        return;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1); ctx.lineTo(bx + dx, by + dy); ctx.lineTo(bx - dx, by - dy);
+        ctx.fill();
     }
-    const compact = rect.width < 280;
-    const padL = (compact ? 22 : 35) * dpr, padR = (compact ? 12 : 18) * dpr;
-    const padT = (compact ? 3 : 10) * dpr, padB = (compact ? 12 : 20) * dpr;
-    const gw = w - padL - padR, gh = h - padT - padB;
-    const cx = padL, cy = padT;
 
-    ctx.strokeStyle = darkMode ? '#a7a299' : '#77736a';
-    ctx.lineWidth = 1 * dpr;
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = grid;
     ctx.beginPath();
-    ctx.moveTo(cx, cy + gh / 2);
-    ctx.lineTo(cx + gw, cy + gh / 2);
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx, cy + gh);
+    for (const u of [.25, .5, .75, 1]) {
+        ctx.moveTo(x(u), 18); ctx.lineTo(x(u), bottom);
+    }
     ctx.stroke();
-
-    ctx.fillStyle = darkMode ? '#ddd7ca' : '#52524a';
-    ctx.font = `Bold ${10 * dpr}px Arial`;
-    ctx.textAlign = 'center';
-    const tickBaseline = compact ? h - dpr : cy + gh / 2 + 14 * dpr;
-    ctx.fillText('0', cx, tickBaseline);
-    if (rect.width >= 185) {
-        ctx.fillText('π/2', cx + gw / 4, tickBaseline);
-        ctx.fillText('3π/2', cx + gw * 3 / 4, tickBaseline);
-    }
-    ctx.fillText('π', cx + gw / 2, tickBaseline);
-    ctx.fillText('2π', cx + gw, tickBaseline);
-    ctx.textAlign = 'right';
-    ctx.fillText('1', cx - 4 * dpr, cy + 4 * dpr);
-    ctx.fillText('-1', cx - 4 * dpr, cy + gh + 4 * dpr);
-
-    ctx.strokeStyle = darkMode ? '#444646' : '#d9d6cc';
+    ctx.strokeStyle = ink;
+    ctx.setLineDash([4, 4]);
     ctx.beginPath();
-    for (let i = 1; i < 4; i++) {
-        const x = cx + gw * i / 4;
-        ctx.moveTo(x, cy); ctx.lineTo(x, cy + gh);
-    }
-    ctx.moveTo(cx, cy); ctx.lineTo(cx + gw, cy);
-    ctx.moveTo(cx, cy + gh); ctx.lineTo(cx + gw, cy + gh);
-    ctx.stroke();
-
-    if (state.showGraphFlux) {
-        ctx.strokeStyle = (darkMode ? '#b3d4e5' : '#0077aa');
-        ctx.lineWidth = 2 * dpr;
-        ctx.globalAlpha = 0.8;
-        ctx.beginPath();
-        for (let i = 0; i <= gw; i++) {
-            const angle = (i / gw) * Math.PI * 2;
-            const val = Math.cos(angle);
-            const x = cx + i;
-            const y = cy + gh / 2 - val * gh / 2;
-            i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-    }
-
-    if (state.showGraphEMF) {
-        ctx.strokeStyle = (darkMode ? '#ffc17e' : '#ed4900');
-        ctx.lineWidth = 2.5 * dpr;
-        ctx.beginPath();
-        for (let i = 0; i <= gw; i++) {
-            const angle = (i / gw) * Math.PI * 2;
-            const val = Math.sin(angle);
-            const x = cx + i;
-            const y = cy + gh / 2 - val * gh / 2;
-            i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-    }
-
-    const theta = state.theta;
-    const normAngle = ((theta % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-    const xPos = cx + (normAngle / (Math.PI * 2)) * gw;
-
-    ctx.strokeStyle = darkMode ? '#c4bdae' : '#737066';
-    ctx.lineWidth = 1 * dpr;
-    ctx.setLineDash([4 * dpr, 4 * dpr]);
-    ctx.beginPath();
-    ctx.moveTo(xPos, cy);
-    ctx.lineTo(xPos, cy + gh);
+    ctx.moveTo(x(phase), 18); ctx.lineTo(x(phase), bottom);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    if (state.showGraphEMF) {
-        const curVal = Math.sin(normAngle);
-        const dotY = cy + gh / 2 - curVal * gh / 2;
-        ctx.fillStyle = (darkMode ? '#ffc17e' : '#ed4900');
+    ctx.font = `italic ${fontSize}px "Times New Roman", serif`;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = ink;
+    const tickY = h - 16;
+    ctx.fillText('0', x(0), tickY + 4);
+    ctx.fillText('T', x(1), tickY + 4);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1;
+    for (const [position, numerator, denominator] of [[.25, '1', '4'], [.5, '1', '2'], [.75, '3', '4']]) {
+        const center = x(position) - 5;
+        ctx.save();
+        ctx.font = `italic ${fontSize - 2}px "Times New Roman", serif`;
+        ctx.fillText(numerator, center, tickY - 3);
+        ctx.fillText(denominator, center, tickY + fontSize - 2);
         ctx.beginPath();
-        ctx.arc(xPos, dotY, 4 * dpr, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(center - 4, tickY); ctx.lineTo(center + 4, tickY);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillText('T', center + 11, tickY + 4);
     }
 
-    if (state.showGraphFlux) {
-        const fluxVal = Math.cos(normAngle);
-        const dotY2 = cy + gh / 2 - fluxVal * gh / 2;
-        ctx.fillStyle = (darkMode ? '#b3d4e5' : '#0077aa');
-        ctx.beginPath();
-        ctx.arc(xPos, dotY2, 3 * dpr, 0, Math.PI * 2);
-        ctx.fill();
-    }
+    series.forEach((curve, index) => {
+        const top = 4 + index * rowHeight;
+        const mid = top + rowHeight / 2 + 7;
+        const amp = Math.max(3, rowHeight / 2 - 15);
+        const peak = curve.peak();
+        const y = value => mid - amp * value / peak;
+        const color = getComputedStyle(document.querySelector('.' + curve.key)).getPropertyValue('--curve').trim();
+        ctx.lineWidth = 1.3;
+        ctx.fillStyle = ctx.strokeStyle = ink;
+        arrow(left, top + rowHeight - 2, left, top + fontSize + 2);
+        arrow(left, mid, right + 11, mid);
+        ctx.textAlign = 'left';
+        ctx.fillText('t', right + 15, mid + 4);
+        ctx.fillStyle = ctx.strokeStyle = color;
+        const current = curve.value(angle);
+        ctx.fillText(curve.label + ' (' + curve.unit + ')', left + 6, top + fontSize);
+        ctx.lineWidth = 2.5;
+        const breaks = curve.breaks && !state.horizontal ? curve.breaks : [0, 1];
+        for (let i = 1; i < breaks.length; i++) {
+            const start = breaks[i-1], end = breaks[i];
+            ctx.beginPath();
+            for (let j = 0; j <= 160; j++) {
+                const u = start + (end - start) * j / 160;
+                const sample = Math.min(end - 1e-7, Math.max(start + 1e-7, u));
+                ctx.lineTo(x(u), y(curve.value(sample * tau)));
+            }
+            ctx.stroke();
+        }
+        if (current !== null) {
+            ctx.beginPath();
+            ctx.arc(x(phase), y(current), 4, 0, tau);
+            ctx.fill();
+        }
+        if (showTangent && curve === fluxCurve) {
+            const a = Math.max(0, angle - .62), b = Math.min(tau, angle + .62);
+            ctx.strokeStyle = darkMode ? '#f4cf72' : '#947018';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            const slope = -fluxPeak * Math.sin(angle);
+            ctx.moveTo(x(a / tau), y(current + slope * (a - angle)));
+            ctx.lineTo(x(b / tau), y(current + slope * (b - angle)));
+            ctx.stroke();
+        }
+    });
 }
 
 // ===== UI =====
@@ -4735,8 +4933,27 @@ function setupUI() {
         setCutEffectVisible(value);
         if (value) unlockCutSound();
     });
-    bindToggle('tog-graph-emf', 'showGraphEMF');
-    bindToggle('tog-graph-flux', 'showGraphFlux');
+    bindToggle('tog-graph-emf', 'showGraphEMF', syncLabGraph);
+    bindToggle('tog-graph-flux', 'showGraphFlux', syncLabGraph);
+    bindToggle('tog-graph-vperp', 'showGraphVPerp', syncLabGraph);
+
+    if (!exam) {
+        const initialOptions = [
+            [document.getElementById('initial-neutral'), 0],
+            [document.getElementById('initial-perpendicular'), Math.PI / 2]
+        ];
+        for (const [button, angle] of initialOptions) {
+            button.addEventListener('click', () => {
+                state.initialAngle = angle;
+                for (const [option, value] of initialOptions) {
+                    option.setAttribute('aria-pressed', String(value === angle));
+                }
+                state.playing = false;
+                resetSimulation();
+                drawLabGraph();
+            });
+        }
+    }
 
     document.getElementById('btn-3d').addEventListener('click', () => switchView('3d'));
     document.getElementById('btn-front').addEventListener('click', () => switchView('front'));
@@ -4812,8 +5029,9 @@ function setPlaybackUI() {
 function resetSimulation() {
     if (exam) state.playing = false;
     state.theta = 0;
-    previousCutTheta = 0;
-    coilGroup.rotation.z = 0;
+    previousCutTheta = exam ? 0 : labAngle();
+    coilGroup.rotation.z = previousCutTheta;
+    syncPhase(0);
     clearCutVisualization();
     setPlaybackUI();
 }
@@ -5151,7 +5369,7 @@ function updateSparkParticles(dt) {
 
 function getCutRate() {
     const stepY = fieldGroup?.userData?.stepY || (1.25 / state.fieldDensity);
-    const transverseSpeed = (CFG.coilB / 2) * Math.abs(state.omega * state.timeScale) * Math.abs(Math.sin(state.theta));
+    const transverseSpeed = (CFG.coilB / 2) * Math.abs(state.omega * state.timeScale) * Math.abs(Math.sin(labAngle()));
     return transverseSpeed / Math.max(stepY, 1e-4); // 每条有效边每秒切过的可视磁感线数
 }
 
@@ -5258,7 +5476,7 @@ function rowsCrossedBetween(previousY, currentY) {
 
 function updateCuttingEvents(dt) {
     cutSoundCooldown = Math.max(0, cutSoundCooldown - dt);
-    const currentTheta = state.theta;
+    const currentTheta = exam ? state.theta : labAngle();
     const previousTheta = previousCutTheta;
     previousCutTheta = currentTheta;
 
@@ -5412,6 +5630,7 @@ function animate(frameTime=performance.now()) {
         updateCurrentArrows();
         updateExternalCircuit();
     }
+    updateView(performance.now());
     updateVelocityArrows();
     updateVelocityComponents();
     updateFluxProjection();
@@ -5426,14 +5645,14 @@ function animate(frameTime=performance.now()) {
     cuttingHighlightR.visible = !exam && state.showVelocity;
 
     graphTimer += dt;
-    if (exam || graphTimer > 0.05) {
+    if (graphTimer > 0.05) {
         graphTimer = 0;
-        drawGraph();
+        drawLabGraph();
     }
 
-    updateView(performance.now());
     if(exam) updateExamArrows();
     updateSections();
+    drawLabFrontDiagram();
     separateCoilArrows();
     // 流动纹按电流大小推进，暂停时仍显示此刻的电流方向。
     for (const arrow of flowArrows) {
@@ -5483,7 +5702,7 @@ function createStudy(){
  let cam,screen;
  const V=(...a)=>new THREE.Vector3(...a),pi=Math.PI,tau=2*pi;
  const names=[[],['磁感线','电流方向','转角 ωt','速度分解','中性面','恢复另一边','同步图像'],['投影面积','投影辅助线','磁场点阵','平面夹角','线框法线','有向面积','初始位置','同步图像']];
- const flags=[[],[true,false,false,false,true,false,false],[true,true,false,true]];
+ const flags=[[],[true,false,false,false,true,false,false],[true,true,false,true,false,false,false,false]];
  let mode=0,pose=[.87,.37,1],motion,drag,zoom=1,fade=0,dirty='';
  let cutEntryStart=null,cutEntryFrame=null;
  const fadeMaterials=new WeakMap();
@@ -5611,7 +5830,8 @@ function createStudy(){
    $('[data-pose="2"]').style.display=i===2?'':'none';
    $('#options').innerHTML=names[i].map((t,j)=>'<label class="check-item"><input type="checkbox" '+(flags[i][j]?'checked':'')+'><span>'+t+'</span></label>').join('');
    $('#options').querySelectorAll('input').forEach((el,j)=>el.onchange=()=>{flags[i][j]=el.checked});
-   if(i)view(0);
+   if(i){graphContainer.hidden=!flags[i][names[i].length-1];view(0)}
+   else syncLabGraph();
    previousCutTheta=state.theta;
    panel.scrollTop=0;
  }
@@ -5719,7 +5939,11 @@ function createStudy(){
    }
    fade=THREE.MathUtils.clamp(fade+(cut&&f[5]?1:-1)*dt*1.6,0,1);
    const W=innerWidth,H=innerHeight,dpr=renderer.getPixelRatio(),dark=document.documentElement.hasAttribute('data-dark'),box=panel.getBoundingClientRect(),mobile=matchMedia('(max-width:760px) and (max-aspect-ratio:1/1)').matches&&!panel.classList.contains('immersive');
-   const w=mobile?W:box.left,h=mobile?box.top:H,gh=graph?Math.min(172,h*.32):0,top=H<550?50:72;
+   graphContainer.hidden=!graph;
+   const graphBox=graph?graphContainer.getBoundingClientRect():null;
+   const stageWidth=mobile?W:box.left;
+   const w=graphBox&&W>760?Math.min(stageWidth,graphBox.left-10):stageWidth;
+   const h=mobile?box.top:H,gh=graphBox&&W<=760?Math.max(0,h-graphBox.top):0,top=H<550?50:72;
    const projectionX=cut?0:state.projOffsetX;
    const projectionVisible=!cut&&(f[0]||f[1]||f[2]);
    const key=[mode,t,progress,...pose,zoom,fade,W,H,w,h,dark,projectionX,...f].join('/');
@@ -5934,24 +6158,8 @@ function createStudy(){
      dissolve.onfinish=()=>frame.remove();
    }
    if(graph){
-     const left=mobile?32:Math.max(125,w*.17),right=w-32,mid=h-gh*.47,amp=gh*.26;
-     const X=q=>left+(right-left)*q/tau,Y=q=>mid-amp*q;
-     function line(a,b,c,d,color){ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()}
-     ctx.font='13px Arial';ctx.lineWidth=1;
-     line(left,mid,right+12,mid,muted);line(left,Y(1.15),left,Y(-1.15),muted);
-     ctx.fillStyle=ink;ctx.fillText('t',right+18,mid);
-     ['0','T/4','T/2','3T/4','T'].forEach((str,i)=>ctx.fillText(str,X(i*pi/2),Math.min(h-12,Y(-1)+14)));
-     line(X(t),Y(1),X(t),Y(-1),muted);
-     function wave(fn,col,name,x){
-       ctx.strokeStyle=ctx.fillStyle=col;ctx.fillText(name,x,h-gh+10);ctx.lineWidth=2;ctx.beginPath();
-       for(let j=0;j<=240;j++)ctx.lineTo(X(tau*j/240),Y(fn(tau*j/240)));
-       ctx.stroke();ctx.beginPath();ctx.arc(X(t),Y(fn(t)),3.5,0,tau);ctx.fill();
-     }
-     const read=q=>Math.abs(q)<.005?'0.00':q.toFixed(2);
-     wave(cut?Math.sin:Math.cos,green,(cut?'v⊥ / v':'Φ / Φₘ')+' = '+read(cut?s:c),left+42);
-     if(cut)ctx.setLineDash([6,6]);
-     wave(Math.sin,copper,'e / Eₘ = '+read(s),left+148);ctx.setLineDash([]);
-     if(!cut){let a=Math.max(0,t-.62),b=Math.min(tau,t+.62);line(X(a),Y(c-s*(a-t)),X(b),Y(c-s*(b-t)),gold)}
+     const series=cut?[velocityCurve,emfCurve]:[fluxCurve,emfCurve];
+     drawGraph(series,t,!cut);
    }
    return true;
  }

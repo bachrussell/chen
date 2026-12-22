@@ -5,7 +5,7 @@ window.__ANIMATION_UPDATES__ = {
   "electromagnetism/习题：折形线框在匀强磁场中的转动.html": "2026-12-11T02:43:24+00:00",
   "electromagnetism/习题：立方体匀强电场中的粒子轨迹.html": "2026-11-19T06:38:06+00:00",
   "electromagnetism/交流发电机.html": "2026-12-01T16:01:29+00:00",
-  "electromagnetism/交流发电机·实验室版.html": "2026-12-21T14:05:03+00:00",
+  "electromagnetism/交流发电机·实验室版.html": "2026-12-22T01:55:18+00:00",
   "electromagnetism/劈尖干涉·检验平整度.html": "2026-12-20T12:30:03+00:00",
   "electromagnetism/半偏法.html": "2026-11-26T07:02:23+00:00",
   "electromagnetism/回旋加速器.html": "2026-07-01T01:01:32+00:00",

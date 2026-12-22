@@ -1,7 +1,7 @@
 /* 自动生成，请勿手动编辑。由刷新目录启动器调用 build.py 产生。 */
 /* 修改动画信息请编辑「动画清单.xlsx」后重新运行刷新目录。 */
 window.__MANIFEST__ = {
-  "generatedAt": "2026-12-21 23:31",
+  "generatedAt": "2026-12-22 09:57",
   "total": 90,
   "chapters": [
     {
