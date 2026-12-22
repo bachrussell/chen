@@ -419,6 +419,106 @@ button:focus-visible,input:focus-visible { outline:2px solid var(--accent); outl
 #studyTools h2{margin:11px 0 6px}
 #options{grid-template-columns:1fr 1fr}
 @media(max-width:760px) and (max-aspect-ratio:1/1){#controls:not(.immersive){max-height:45dvh}}
+/* 课堂提问与投影 */
+#lesson-open {width:100%;margin:0 0 6px;letter-spacing:.08em;color:var(--lesson-ink);border-color:currentColor;font-weight:bold}
+:root {--lesson-ink:#075c61;--lesson-accent:#116b70}
+:root[data-dark]{--lesson-ink:#9ee4da;--lesson-accent:#98d8d1}
+.immersive #lesson-open,.lesson #lesson-open,.lesson #title-bar,.lesson #info-panel,.lesson #cut-visualization,
+.lesson #controls :is(.scene-switch,#methods,.panel-body,#mini-controls){display:none!important}
+#lesson-prompt {position:fixed;z-index:13;inset:0 var(--desktop-panel-width) auto 0;padding:clamp(14px,2.6vh,32px) clamp(18px,2.3vw,50px) 8px;pointer-events:none;color:var(--ink);background:linear-gradient(var(--bg) 52%,transparent)}
+#lesson-kicker {display:flex;gap:1em;align-items:center;font-weight:650;color:var(--lesson-ink);font-size:clamp(15px,1.3vw,23px);letter-spacing:.06em}
+#lesson-question {font:700 clamp(22px,2.18vw,42px)/1.44 "Songti SC","STSong","SimSun",serif; margin:.22em 0 0; text-wrap:pretty}
+#lesson-answer {font-size:clamp(17px,1.56vw,30px);margin:.35em 0 0;color:var(--lesson-ink);line-height:1.5;font-weight:600}
+.lesson #controls:not(.immersive){top:20px;right:16px;width:clamp(250px,20vw,318px);max-height:calc(100dvh - 40px);padding:14px;--row:36px;font-size:15px}
+.lesson #controls .ctrl-btn {font-size:inherit}
+#lesson-tools {display:grid;gap:10px;padding-top:12px}
+#lesson-tools button:disabled {opacity:.4;cursor:default}
+#lesson-tools .pair {display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#lesson-numbers {display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#lesson-numbers button {min-height:29px}
+@media(min-width:761px) and (min-height:541px){#lesson-numbers button:nth-child(6){grid-column:span 2}}
+#lesson-tools .caption{color:var(--ink-soft);font-size:.9em;display:flex;justify-content:space-between;align-items:baseline}
+#lesson-angle {font:bold 22px Arial;color:var(--lesson-ink)}
+#lesson-range{width:100%;margin:0;accent-color:var(--lesson-accent);height:24px;cursor:pointer}
+#lesson-points {display:grid;grid-template-columns:repeat(var(--columns),1fr);gap:4px}
+#lesson-points button{min-height:30px;font-size:.94em;padding-inline:1px}
+#lesson-tools #lesson-test {background:var(--lesson-accent);color:var(--bg);border-color:transparent;font-weight:bold}
+#lesson-data {font-weight:bold;color:var(--lesson-ink);text-align:center;font-size:1.07em;line-height:1.5;font-variant-numeric:tabular-nums}
+#lesson-exit {border-color:transparent;background:transparent;color:var(--ink-soft)}
+.lesson #graph-container {background:color-mix(in srgb,var(--bg) 89%,transparent);top:calc((100% + var(--question-h)) / 2);height:min(53dvh,100dvh - var(--question-h) - 16px);width:min(33vw,580px)}
+@media(max-height:680px){
+ .lesson #controls:not(.immersive){top:8px;max-height:calc(100dvh - 16px);font-size:13px;--row:29px;padding:8px;width:225px}
+ #lesson-tools{gap:6px;padding-top:6px}
+ #lesson-prompt{padding:9px 14px 2px}
+ #lesson-question{font-size:clamp(18px,2vw,26px)}
+ #lesson-answer{font-size:16px}
+}
+@media(max-width:760px) and (min-aspect-ratio:1/1){
+ .lesson #graph-container{left:auto;bottom:auto;transform:translateY(-50%);width:31vw}
+ .lesson #controls:not(.immersive){width:202px;right:6px}
+}
+@media(max-width:760px) and (max-aspect-ratio:1/1){
+ .lesson #controls:not(.immersive){inset:auto 7px 8px auto;width:calc(100% - 98px);max-height:36dvh;padding:7px;--row:28px;font-size:12px}
+ #lesson-prompt{padding:10px 12px 4px}
+ #lesson-question{font-size:clamp(18px,4.4vw,24px)}
+ #lesson-answer{font-size:15px}
+ #lesson-kicker{font-size:13px}
+ .lesson #graph-container{top:auto;bottom:calc(var(--panel-dock) + 4px);height:min(21dvh,180px);width:auto}
+ #lesson-tools{gap:5px;padding-top:5px}
+ #lesson-numbers {grid-template-columns:repeat(7,1fr);gap:2px}
+ #lesson-numbers button {min-height:24px;padding:0}
+ #lesson-angle{font-size:17px}
+ #lesson-tools #lesson-points {grid-template-columns:repeat(var(--count),1fr);gap:2px}
+ #lesson-tools #lesson-points button{font-size:11px;min-height:24px}
+ #lesson-range{height:16px}
+ #lesson-tools>div:has(#lesson-range){display:grid;grid-template-columns:58px 1fr;gap:3px;align-items:center}
+ #lesson-tools .caption span{display:none}
+}
+#lesson-question{text-wrap:balance}
+@media(max-width:760px) and (orientation:portrait){
+ #lesson-question{font-size:clamp(16px,3.7vw,21px);line-height:1.35}
+}
+#lesson-data {min-height:1.55em}
+#lesson-data[hidden]{display:block!important;visibility:hidden}
+#lesson-prompt {text-shadow:0 0 5px var(--bg)}
+#lesson-tools #lesson-exit{border:1px solid var(--ink-line)}
+@media(max-width:760px) and (max-aspect-ratio:1/1), (max-height:540px){
+ #lesson-tools{grid-template-columns:1fr 1fr;gap:4px;padding-top:4px}
+ #lesson-tools>*{grid-column:1/-1}
+ #lesson-tools #lesson-pose,#lesson-tools #lesson-reveal{grid-column:auto}
+ #lesson-tools #lesson-exit{min-height:23px}
+ #lesson-numbers{grid-template-columns:repeat(7,1fr);gap:2px}
+ #lesson-numbers button{padding:0;min-height:24px}
+ #lesson-tools #lesson-points{grid-template-columns:repeat(var(--count),1fr);gap:2px}
+ #lesson-tools #lesson-points button{font-size:11px;padding:0;min-height:24px}
+ #lesson-tools>div:has(#lesson-range){display:grid;grid-template-columns:52px 1fr;align-items:center}
+ #lesson-tools .caption span{display:none}
+ #lesson-tools #lesson-angle {font-size:17px}
+ #lesson-range{height:19px}
+ .lesson #controls:not(.immersive){--row:26px;font-size:12px;padding:6px}
+ #lesson-data{font-size:13px}
+ #lesson-numbers button:nth-child(6){font-size:11px}
+ #lesson-answer{line-height:1.35;font-size:14px}
+}
+@media(max-height:540px) and (min-aspect-ratio:1/1){
+ .lesson #controls:not(.immersive){width:221px;right:5px}
+ #lesson-prompt{padding:6px 10px 2px}
+ #lesson-question{font-size:17px;margin:0;line-height:1.32}
+ #lesson-kicker{font-size:12px}
+ #lesson-tools #lesson-points button{font-size:10px}
+ .lesson #graph-container{height:min(62dvh,100dvh - var(--question-h) - 12px);width:29vw}
+}
+@media(max-width:760px) and (max-aspect-ratio:1/1){
+ .lesson #controls:not(.immersive){max-height:min(43dvh,315px)}
+ #lesson-tools #lesson-exit{min-height:24px}
+}
+@media(max-height:730px) and (max-width:760px) and (max-aspect-ratio:1/1){
+ #lesson-tools #lesson-numbers{display:none}
+ #lesson-prompt{padding-top:6px}
+ #lesson-question{font-size:16px;line-height:1.3}
+ #lesson-answer{font-size:13px}
+}
+
 </style>
 </head>
 <body>
@@ -1995,7 +2095,9 @@ window.addEventListener('hashchange', () => {
     if (exam !== next) switchScene(next);
 });
 function switchScene(next) {
-    document.body.classList.remove('studying');
+    // 旧动画在新模块装载前就应停止访问正在替换的面板。
+    window.__appRun=null;
+    document.body.classList.remove('studying','lesson');
     window.__nextExam = next;
     document.title = titleSnapshot;
     document.body.innerHTML = bodySnapshot;
@@ -3098,6 +3200,7 @@ function onResize() {
 }
 
 function updateCameraFraming() {
+    if(window.__appRun!==RUN)return;
     const width = window.innerWidth, height = window.innerHeight;
     const aspect = width / height;
     const docked = width <= 760 && height >= width;
@@ -3109,20 +3212,29 @@ function updateCameraFraming() {
     document.documentElement.style.setProperty('--desktop-panel-width', panelWidth + 'px');
     document.documentElement.style.setProperty('--panel-dock', dock + 'px');
     const graph = graphContainer.hidden ? null : graphContainer.getBoundingClientRect();
-    const graphWidth = graph && width > 760 ? graph.width + 10 : 0;
+    const graphWidth = graph && (width > 760 || (lesson?.active&&!docked)) ? graph.width + 10 : 0;
     const graphHeight = graph && width <= 760 ? graph.height : 0;
-    const x = Math.round((panelWidth + graphWidth) / 2);
+    let x = Math.round((panelWidth + graphWidth) / 2);
     const stageHeight = Math.max(1, height - dock - (docked ? 124 : 0));
     const short = !docked && height <= 710;
     const smallLandscape = short && width <= 700 && height <= 430;
-    const y = Math.round(docked ? (dock + 31 + (graphHeight ? graphHeight - 54 : 0)) / 2 : short ? (smallLandscape ? 51 : 41) + graphHeight / 2 : height * 0.10 + graphHeight / 2);
+    let y = Math.round(docked ? (dock + 31 + (graphHeight ? graphHeight - 54 : 0)) / 2 : short ? (smallLandscape ? 51 : 41) + graphHeight / 2 : height * 0.10 + graphHeight / 2);
     const ratio=renderer.getPixelRatio();
     const dataTop=docked ? dock+99 : short ? 92 : 152;
     studio.readout.value.set(dataTop*ratio,(dataTop+Math.min(125,height*.15))*ratio);
     const stageZoom = docked
         ? (graphHeight ? Math.max(1, height - dock - graphHeight - 54) : stageHeight) / height / 0.55
         : short ? (height - 151 - graphHeight) / height / 0.63 : 1.09;
-    const zoom = (exam ? (docked ? .89 : height<=710 ? .92 : .99) : docked ? .9 : 1) * Math.min(docked ? 0.90 : 1.09, (width - panelWidth - graphWidth) / height / (graphWidth ? 0.97 : 0.90), stageZoom);
+    let zoom = (exam ? (docked ? .89 : height<=710 ? .92 : .99) : docked ? .9 : 1) * Math.min(docked ? 0.90 : 1.09, (width - panelWidth - graphWidth) / height / (graphWidth ? 0.97 : 0.90), stageZoom);
+    if(lesson?.active){
+        const top=document.getElementById('lesson-prompt').offsetHeight+4;
+        const bottom=docked?(graph?graph.top:panel.top)-6:height-16;
+        const inset=!docked&&height<=540 ? (width<=600?82:108):0;
+        x-=inset/2;
+        const available=width-panelWidth-graphWidth-inset;
+        y=(height-top-bottom)/2;
+        zoom=Math.max(.08,Math.min(1.25,(bottom-top)/height*1.24,available/height*1.02));
+    }
     framing = { aspect, zoom, shiftX: -2 * x / width, shiftY: 2 * y / height };
 
     for (const { camera } of viewCameras.values()) {
@@ -4744,7 +4856,7 @@ function drawLabGraph() {
     if (graphContainer.hidden) return;
     const series = exam ? [currentCurve] : [
         state.showGraphEMF && emfCurve,
-        state.showGraphEMF && labCurrentCurve,
+        state.showGraphEMF && !lesson?.compare && labCurrentCurve,
         state.showGraphFlux && fluxCurve,
         state.showGraphVPerp && velocityCurve
     ].filter(Boolean);
@@ -4770,7 +4882,7 @@ function drawGraph(series, angle, showTangent = false) {
     const tau = 2 * Math.PI, phase = angle / tau;
     const ink = darkMode ? '#eee9dd' : '#45443e';
     const grid = darkMode ? '#62605a' : '#b8b1a4';
-    const left = 44, right = w - 32, bottom = h - 31;
+    const left = lesson?.active&&w<300 ? 23 : 44, right = w - (lesson?.active&&w<300 ? 22 : 32), bottom = h - 31;
     const rowHeight = (bottom - 4) / series.length;
     const fontSize = rowHeight < 65 ? 12 : 15;
     const x = u => left + (right - left) * u;
@@ -4826,7 +4938,7 @@ function drawGraph(series, angle, showTangent = false) {
     series.forEach((curve, index) => {
         const top = 4 + index * rowHeight;
         const mid = top + rowHeight / 2 + 7;
-        const amp = Math.max(3, rowHeight / 2 - 15);
+        const amp = Math.max(3, rowHeight / 2 - (lesson?.active?18:15));
         const peak = curve.peak();
         const y = value => mid - amp * value / peak;
         const color = getComputedStyle(document.querySelector('.' + curve.key)).getPropertyValue('--curve').trim();
@@ -4839,10 +4951,16 @@ function drawGraph(series, angle, showTangent = false) {
         ctx.fillStyle = ctx.strokeStyle = color;
         const current = curve.value(angle);
         ctx.fillText(curve.label + ' (' + curve.unit + ')', left + 6, top + fontSize);
+        if(lesson?.compare){
+            ctx.save();ctx.setLineDash([6,5]);ctx.strokeStyle=ink;ctx.lineWidth=1.8;
+            ctx.beginPath();
+            for(let n=0;n<=160;n++)ctx.lineTo(x(n/160),y(emfCurve.value(n*tau/160)));
+            ctx.stroke();ctx.restore();
+        }
         ctx.lineWidth = 2.5;
         const breaks = curve.breaks && !state.horizontal ? curve.breaks : [0, 1];
         for (let i = 1; i < breaks.length; i++) {
-            const start = breaks[i-1], end = breaks[i];
+            const start = breaks[i-1], end = lesson?.trace ? phase : breaks[i];
             ctx.beginPath();
             for (let j = 0; j <= 160; j++) {
                 const u = start + (end - start) * j / 160;
@@ -4857,14 +4975,17 @@ function drawGraph(series, angle, showTangent = false) {
             ctx.fill();
         }
         if (showTangent && curve === fluxCurve) {
-            const a = Math.max(0, angle - .62), b = Math.min(tau, angle + .62);
+            const reach=lesson?.active ? .98 : .62;
+            const a = Math.max(0, angle - reach), b = Math.min(tau, angle + reach);
             ctx.strokeStyle = darkMode ? '#f4cf72' : '#947018';
-            ctx.lineWidth = 1.5;
+            ctx.lineWidth = lesson?.active ? 3 : 1.5;
+            if(lesson?.active)ctx.strokeStyle=darkMode?'#ffcb65':'#ad480a';
             ctx.beginPath();
             const slope = -fluxPeak * Math.sin(angle);
             ctx.moveTo(x(a / tau), y(current + slope * (a - angle)));
             ctx.lineTo(x(b / tau), y(current + slope * (b - angle)));
             ctx.stroke();
+            if(lesson?.active){ctx.beginPath();ctx.arc(x(phase),y(current),4.5,0,tau);ctx.fill()}
         }
     });
 }
@@ -5057,6 +5178,12 @@ function toggleImmersiveMode() {
 }
 function handleKeyboardShortcuts(e) {
     if (window.__appRun !== RUN) return;
+    if(lesson?.active){
+        if(e.key.toLowerCase()==='f')toggleFullscreen();
+        if(e.key.toLowerCase()==='r')lesson.reset();
+        if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();lesson.toggle()}
+        return;
+    }
     const tag = e.target?.tagName?.toLowerCase();
     if (['input', 'select', 'textarea', 'button'].includes(tag)) return;
     if (e.code === 'Space') { e.preventDefault(); togglePlayback(); }
@@ -5605,6 +5732,8 @@ function animate(frameTime=performance.now()) {
     previousFrameTime=frameTime;
 
     updateCoilRotation(dt);
+    lesson?.tick();
+    if(lesson?.active)coilGroup.rotation.z=study.active?state.theta:labAngle();
     if(study?.draw(dt,frameTime)) return;
     coilAreaBorder.visible=false;
     if (exam) {
@@ -5942,11 +6071,13 @@ function createStudy(){
    graphContainer.hidden=!graph;
    const graphBox=graph?graphContainer.getBoundingClientRect():null;
    const stageWidth=mobile?W:box.left;
-   const w=graphBox&&W>760?Math.min(stageWidth,graphBox.left-10):stageWidth;
-   const h=mobile?box.top:H,gh=graphBox&&W<=760?Math.max(0,h-graphBox.top):0,top=H<550?50:72;
+   const offsetLeft=lesson?.active&&!mobile&&H<=540 ? (W<=600?82:108):0;
+   const w=(graphBox&&(W>760||(lesson?.active&&!mobile))?Math.min(stageWidth,graphBox.left-10):stageWidth)-offsetLeft;
+   const h=mobile?box.top:H,gh=graphBox&&W<=760&&(!lesson?.active||mobile)?Math.max(0,h-graphBox.top):0,
+     top=lesson?.active?document.getElementById('lesson-prompt').offsetHeight+6:H<550?50:72;
    const projectionX=cut?0:state.projOffsetX;
    const projectionVisible=!cut&&(f[0]||f[1]||f[2]);
-   const key=[mode,t,progress,...pose,zoom,fade,W,H,w,h,dark,projectionX,...f].join('/');
+   const key=[mode,t,progress,...pose,zoom,fade,W,H,w,h,top,gh,dark,projectionX,...f].join('/');
    if(key===dirty)return true;dirty=key;
    syncPhase(t*180/pi);
    if(hud.width!==Math.floor(W*dpr)||hud.height!==Math.floor(H*dpr)){hud.width=W*dpr;hud.height=H*dpr}
@@ -5954,12 +6085,12 @@ function createStudy(){
    const [az,el,p]=pose,dist=10/Math.max(.025,p);
    const span=projectionVisible?projectionX:0;
    const scale=Math.min(w/Math.max(5.85,span*Math.abs(Math.cos(az))+3.6),
-     (h-top-gh)/Math.max(5.5,span*Math.abs(Math.sin(az)*Math.sin(el))+4))*zoom;
+     Math.max(32,h-top-gh)/Math.max(5.5,span*Math.abs(Math.sin(az)*Math.sin(el))+4))*zoom;
    const target=V(span/2,0,0);
    cam=p<.0001?ortho:perspective;
    if(cam===ortho)Object.assign(cam,{left:-W/(2*scale),right:W/(2*scale),top:H/(2*scale),bottom:-H/(2*scale)});
    cam.position.set(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(dist);
-   cam.position.add(target);cam.lookAt(target);cam.fov=360/pi*Math.atan(H/(2*scale*dist));cam.setViewOffset(W,H,(W-w)/2,(H-h+gh-top)/2,W,H);cam.updateMatrixWorld();
+   cam.position.add(target);cam.lookAt(target);cam.fov=360/pi*Math.atan(H/(2*scale*dist));cam.setViewOffset(W,H,(W-w)/2-offsetLeft,(H-h+gh-top)/2,W,H);cam.updateMatrixWorld();
    if(entry && progress<1){
      cam.position.lerp(entry.position,1-progress);
      cam.quaternion.slerp(entry.quaternion,1-progress);
@@ -6068,7 +6199,7 @@ function createStudy(){
          rodSections.push({center:at(a,endSign*L),direction:currentDirection*endSign});
        }
        if(side===1&&Math.abs(Math.sin(az))+Math.abs(el)>.13){
-         label(at(a,-L),'A');label(at(a,L),'B',ink,0,18);
+         label(at(a,-L),'A');label(at(a,L),lesson?.active?'D':'B',ink,0,18);
        }
      }
    }else{
@@ -6111,8 +6242,10 @@ function createStudy(){
        label(mid,angle,gold,20,-14);
      }
      if(f[4]||f[5]){
-       arrow(O,V(1.95,0,0),blue,'B');arrow(O,V(c*1.36,s*1.36,0),green,'n');
-       if(Math.abs(Math.cos(az)*Math.cos(el))>.18&&t>.01&&tau-t>.01)label(arc(pi/2,pi/2+t,.83,0,green),'ωt',green);
+       arrow(O,V(1.95,0,0),blue,'B');
+       const baseN=lesson?.active?Z(.76):O;
+       arrow(baseN,V(c*1.36,s*1.36,baseN.z),green,'n');
+       if(!lesson?.active&&Math.abs(Math.cos(az)*Math.cos(el))>.18&&t>.01&&tau-t>.01)label(arc(pi/2,pi/2+t,.83,0,green),'ωt',green);
      }
    }
    for(const k in pools)for(let i=used[k];i<pools[k].length;i++)pools[k][i].visible=false;
@@ -6158,14 +6291,250 @@ function createStudy(){
      dissolve.onfinish=()=>frame.remove();
    }
    if(graph){
-     const series=cut?[velocityCurve,emfCurve]:[fluxCurve,emfCurve];
+     const series=cut?[velocityCurve,emfCurve]:[fluxCurve,lesson?.compareCurrent?labCurrentCurve:emfCurve];
      drawGraph(series,t,!cut);
    }
    return true;
  }
- return {draw,renderLab,get active(){return mode!==0}};
+ // 保存自由演示中的视角与各方法的显示选项。
+ function snapshot(){
+   return {mode,pose:pose.slice(),zoom,fade,flags:flags.map(row=>row.slice()),viewIndex:
+     [...panel.querySelectorAll('[data-pose]')].findIndex(b=>b.getAttribute('aria-pressed')==='true')};
+ }
+ function choose(i){
+   cutEntryStart=null;drag=null;select(i);motion=null;
+ }
+ function restore(saved){
+   choose(0);
+   saved.flags.forEach((row,i)=>flags[i]=row.slice());
+   if(saved.mode){
+     choose(saved.mode);
+     flags[saved.mode]=saved.flags[saved.mode].slice();
+     $('#options').querySelectorAll('input').forEach((el,j)=>el.checked=flags[mode][j]);
+   }
+   pose=saved.pose;zoom=saved.zoom;fade=saved.fade;
+   panel.querySelectorAll('[data-pose]').forEach((b,j)=>b.setAttribute('aria-pressed',j===saved.viewIndex));
+   dirty='';
+ }
+ function configure(i,options,direction){
+   flags[i]=options;
+   pose=[[.87,.37,1],[0,0,0],[pi/2,0,0]][direction].slice();
+   zoom=1;motion=null;fade=i===1&&options[5]?1:0;
+   graphContainer.hidden=!options.at(-1);dirty='';
+ }
+ return {draw,renderLab,select:choose,snapshot,restore,configure,get active(){return mode!==0}};
 }
 const study=exam?null:createStudy();
+// 问题模式共用原来的线圈、磁场、投影、图像和相位时钟。
+function createLesson(){
+ const el=id=>document.getElementById(id);
+ const questions=[
+  {name:'线圈各边',text:'哪些边产生感应电动势？',follow:'这些电动势是相加还是相抵消？',
+   answer:'前半周 D → A 与 B → C 沿回路同向，后半周两边同时反向。两边电动势始终相加。',test:'显示速度与电流',points:[45,90,135,225],start:45},
+  {name:'外电路',text:'线圈转一周，外电路中电流方向怎样变化？',follow:'如何根据 AD 边的运动判断电流何时换向？',
+   answer:'每过一次中性面，切割方向就反转。两滑环各接固定的线端，外电流每转一周换向两次。',test:'追踪电流方向',points:[150,180,210,330,360,30],start:150},
+  {name:'匀速转动',text:'线圈匀速转动，电动势大小恒定吗？',follow:'比较 0°、45° 和 90°，说说判断依据。',
+   answer:'只有垂直于磁场的速度分量起切割作用。过中性面时它为零，再转 90° 时它的绝对值最大。',test:'演示验证',points:[0,45,90,180,270,360],start:0,mode:1},
+  {name:'一周的图像',text:'从中性面计时，如何画出一周期的电动势图像？',follow:'N 匝线圈的瞬时电动势如何表示？',
+   answer:'两有效边相距 2r，边长为 L。ε = 2NBL·ωr sin ωt = NBSω sin ωt。增大 N、B、S 或 ω，峰值增大。',test:'逐段绘制曲线',points:[0,90,180,270,360],start:0,mode:1},
+  {name:'磁通量',text:'电动势为零、绝对值最大时，磁通量各有何特点？',follow:'如何用磁通量图像解释？',
+   answer:'电动势的大小取决于磁通量变化的快慢。Φ 在极值处切线水平，过零时切线最陡。',test:'对照两条曲线',points:[0,45,90,180,270,360],start:0,mode:2},
+  {name:'两个位置',text:'90°、180° 前后，磁通量变号吗？电流换向吗？',follow:'如何从磁通量图像判断电流何时换向？',
+   answer:'75° 到 105°，Φ 一直减小。165° 到 195°，Φ 先减小后增大。电流换向发生在 Φ 的变化率变号时。',test:'比较磁通量与电流',points:[75,90,105,165,180,195],start:75,mode:2},
+  {name:'计时起点',text:'改从 90° 处计时，初始电动势是多少？',follow:'对比两幅图像，哪些量变了，哪些不变？',
+   answer:'ε = Eₘ cos ωt。起始为正峰值，T/4 后为零。相对原图像向左平移 T/4，峰值和周期不变。',test:'对比两种起点',points:[0,90,180,270,360],start:0}
+ ];
+ const panel=el('controls');
+ panel.insertAdjacentHTML('afterbegin','<button class="ctrl-btn" id="lesson-open">问题模式</button>');
+ document.body.insertAdjacentHTML('beforeend',`<section id="lesson-prompt" hidden aria-live="polite"><div id="lesson-kicker"></div>
+ <h2 id="lesson-question"></h2><p id="lesson-answer" hidden></p></section>`);
+ panel.querySelector('.panel-toolbar').insertAdjacentHTML('afterend',`<section id="lesson-tools" hidden aria-label="课堂提问">
+  <div id="lesson-numbers">${questions.map((q,i)=>`<button class="ctrl-btn" title="${q.name}" aria-label="${q.name}">${i===5?'追问':Math.min(6,i+1)}</button>`).join('')}</div>
+  <div class="pair"><button class="ctrl-btn" id="lesson-prev">上一问</button><button class="ctrl-btn" id="lesson-next">下一问</button></div>
+  <button class="ctrl-btn" id="lesson-test"></button>
+  <div id="lesson-data" hidden></div>
+  <div><div class="caption"><span>转角 θ</span><output id="lesson-angle"></output></div><input type="range" id="lesson-range" min="0" max="360" step="1" aria-label="从计时起点转过的角度"></div>
+  <div id="lesson-points"></div>
+  <div class="pair"><button class="ctrl-btn" id="lesson-play"></button><button class="ctrl-btn" id="lesson-reset">重置本问</button></div>
+  <button class="ctrl-btn" id="lesson-pose"></button>
+  <button class="ctrl-btn" id="lesson-reveal">显示结论</button>
+  <button class="ctrl-btn" id="lesson-exit">退出问题模式</button>
+ </section>`);
+ let saved=null,index=0,verified=false,stop=null,position=0;
+ const prompt=el('lesson-prompt'),tools=el('lesson-tools'),range=el('lesson-range'),answer=el('lesson-answer');
+ const nums=[...el('lesson-numbers').children],points=el('lesson-points'),play=el('lesson-play'),test=el('lesson-test');
+ const rad=Math.PI/180;
+ const question=()=>questions[index];
+ function measure(){
+  if(!saved||window.__appRun!==RUN)return;
+  document.documentElement.style.setProperty('--question-h',Math.ceil(prompt.getBoundingClientRect().height)+'px');
+  updateCameraFraming();
+ }
+ new ResizeObserver(measure).observe(prompt);
+ function enter(){
+  if(saved)return;
+  const poses=[...viewCameras.values()].map(({camera,controls})=>[camera.position.clone(),controls.target.clone(),camera.zoom]);
+  saved={state:{...state},study:study.snapshot(),poses,scroll:panel.scrollTop};
+  tools.hidden=prompt.hidden=false;
+  document.body.classList.add('lesson');
+  setCutEffectVisible(false);
+  if(!state.singleLayer||state.fieldDensity!==.25){state.singleLayer=true;state.fieldDensity=.25;rebuildMagneticField()}
+  for(const [name,{camera,controls}] of viewCameras){
+   controls.target.set(0,0,0);
+   if(name==='3d')camera.position.set(4.65,3.9,8.9);
+   else {camera.position.set(0,0,10);camera.zoom=1}
+   controls.update();
+  }
+  show(0);
+ }
+ function exit(){
+  if(!saved)return;
+  const old=saved;
+  saved=null;stop=null;
+  document.body.classList.remove('lesson');
+  tools.hidden=prompt.hidden=true;
+  study.select(0);
+  const rebuild=old.state.fieldDensity!==state.fieldDensity||old.state.singleLayer!==state.singleLayer;
+  Object.assign(state,old.state);
+  if(rebuild)rebuildMagneticField();
+  [...viewCameras.values()].forEach(({camera,controls},i)=>{
+   const [pos,target,zoom]=old.poses[i];camera.position.copy(pos);controls.target.copy(target);camera.zoom=zoom;controls.update();
+  });
+  cameraTo(state.currentView);
+  magnetGroup.visible=state.showMagnets;
+  setExternalCircuitVisible(state.showExternalCircuit);
+  setCutEffectVisible(state.showCutEffect);
+  previousCutTheta=labAngle();
+  study.restore(old.study);
+  setPlaybackUI();updateCameraFraming();panel.scrollTop=old.scroll;
+ }
+ function cameraTo(name){
+  for(const view of viewCameras.values())view.controls.enabled=false;
+  state.currentView=name;
+  finishViewTransition(viewCameras.get(name));
+ }
+ function show(i){
+  index=i;verified=false;stop=null;
+  const q=question();
+  Object.assign(state,{theta:q.start*rad,initialAngle:i===6?Math.PI/2:0,playing:false,timeScale:.7,
+   showCurrent:false,showField:true,showVelocity:false,showVComp:false,showVertexLabels:true,showVectorLabels:true,
+   showAmpere:false,showFlux:false,showCutEffect:false,showGraphEMF:false,showGraphFlux:false,showGraphVPerp:false,projOffsetX:3.5});
+  previousCutTheta=labAngle();
+  position=q.mode===1?1:0;
+  study.select(q.mode||0);
+  el('lesson-kicker').textContent='交流电的产生　／　'+(i===5?'关键追问':'第 '+Math.min(6,i+1)+' 问');
+  const line=el('lesson-question');
+  const terms=text=>text.split(/(电动势|磁通量|外电路)/).map((part,k)=>{
+   if(k%2===0)return part;
+   const term=document.createElement('span');
+   term.style.whiteSpace='nowrap';term.textContent=part;return term;
+  });
+  line.replaceChildren(...terms(q.text),document.createElement('br'),...terms(q.follow));
+  answer.textContent=q.answer;
+  answer.hidden=true;el('lesson-reveal').textContent='显示结论';
+  nums.forEach((n,k)=>n.setAttribute('aria-pressed',i===k));
+  el('lesson-prev').disabled=!i;el('lesson-next').disabled=i===questions.length-1;
+  el('lesson-next').textContent=i===4?'关键追问':'下一问';
+  points.style.setProperty('--columns',q.points.length===6?3:q.points.length);
+  points.style.setProperty('--count',q.points.length);
+  points.replaceChildren(...q.points.map(d=>{
+   const b=document.createElement('button');b.className='ctrl-btn';b.textContent=d+'°';b.onclick=()=>seek(d);return b;
+  }));
+  apply();panel.scrollTop=0;
+ }
+ function apply(){
+  const q=question(),mode=q.mode;
+  test.textContent=verified?'隐藏验证':q.test;
+  test.setAttribute('aria-pressed',verified);
+  const poseButton=el('lesson-pose');
+  poseButton.textContent=position?'立体观察':mode===2?'正视投影':'沿轴观察';
+  if(mode){
+   const flags=mode===1?[true,false,false,verified,true,index===3,index===3&&verified]
+    :[true,true,true,false,true,true,false,verified];
+   study.configure(mode,flags,position);
+  }else{
+   const front=position===1;
+   cameraTo(front?'front':'3d');
+   magnetGroup.visible=state.showMagnets=!front;
+   setExternalCircuitVisible(!front && index!==0);
+   state.showCurrent=verified&&index!==6;state.showVelocity=index!==0||verified;
+   state.showGraphEMF=index===6&&verified;
+   syncLabGraph();
+  }
+  measure();readout();
+ }
+ function seek(deg){
+  state.playing=false;stop=null;state.theta=deg*rad;readout();
+ }
+ function nextPoint(d){
+  return question().points.find(v=>v>d+.001)??(index===1?30:question().points.find(v=>v>0));
+ }
+ function toggle(){
+  if(state.playing){state.playing=false;readout();return}
+  const deg=state.theta/rad;
+  if(stop===null){
+   stop=nextPoint(deg);
+   if(stop<=deg+.001){
+    if(index===1&&deg>359.99)state.theta=0;
+    else {state.theta=question().points[0]*rad;stop=nextPoint(question().points[0])}
+   }
+  }
+  state.timeScale=stop-state.theta/rad<=30 ? .32 : .7;
+  state.playing=true;readout();
+ }
+ function readout(){
+  const deg=state.theta/rad,d=Math.round(deg),q=question();
+  range.value=d;el('lesson-angle').textContent=d+'°';
+  [...points.children].forEach((b,j)=>b.setAttribute('aria-pressed',Math.abs(deg-q.points[j])<.001));
+  const next=nextPoint(deg);
+  play.textContent=state.playing?'暂停':stop!==null?'继续至 '+stop+'°':next<=deg+.001&&index!==1?'重演':'转至 '+next+'°';
+  const data=el('lesson-data'),s=Math.sin(labAngle()),c=Math.cos(labAngle());
+  const fmt=v=>Math.abs(v)<.0001?'0':String(Number(v.toFixed(3))).replace('-','−');
+  const direction=Math.abs(s)<1e-6?'为零':s>0?'正向':'反向';
+  data.hidden=!verified;
+  if(!verified){data.textContent='';return}
+  data.textContent=[
+   Math.abs(s)<1e-6?'电流为零':s>0?'D → A　　B → C':'A → D　　C → B',
+   '电流'+direction,
+   '|ε| / Eₘ = '+fmt(Math.abs(s)),
+   'ε / Eₘ = '+fmt(s),
+   'Φ / Φₘ = '+fmt(c)+'　 ε / Eₘ = '+fmt(s),
+   'Φ / Φₘ = '+fmt(c)+'　 电流'+direction,
+   '实线 · 新起点　虚线 · 原起点'
+  ][index];
+ }
+ function tick(){
+  if(!saved||!state.playing)return;
+  if(stop!==null&&state.theta>=stop*rad-1e-9)seek(stop);
+  else readout();
+ }
+ nums.forEach((n,i)=>n.onclick=()=>show(i));
+ el('lesson-open').onclick=enter;el('lesson-exit').onclick=exit;
+ el('lesson-prev').onclick=()=>show(index-1);
+ el('lesson-next').onclick=()=>show(index+1);
+ el('lesson-reset').onclick=()=>show(index);
+ el('lesson-pose').onclick=()=>{position=position?0:question().mode===2?2:1;apply()};
+ range.oninput=()=>seek(+range.value);
+ play.onclick=toggle;
+ test.onclick=()=>{
+  verified=!verified;
+  if(!verified){hideAnswer();seek(state.theta/rad)}
+  if(verified&&index===3)seek(0);
+  apply();
+  if(verified&&(index===3||index===2&&state.theta===0))toggle();
+ };
+ function hideAnswer(){answer.hidden=true;el('lesson-reveal').textContent='显示结论'}
+ el('lesson-reveal').onclick=()=>{
+  if(!answer.hidden)hideAnswer();
+  else {state.playing=false;readout();answer.hidden=false;el('lesson-reveal').textContent='隐藏结论'}
+  measure();
+ };
+ return {get active(){return !!saved},get trace(){return !!saved&&index===3&&verified},
+  get compare(){return !!saved&&index===6&&verified},get compareCurrent(){return !!saved&&index===5},
+  tick,toggle,reset:()=>show(index)};
+}
+const lesson=exam?null:createLesson();
+
 
 // ===== 启动 =====
 setLoaderProgress(30);
