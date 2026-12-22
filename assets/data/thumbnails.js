@@ -84,6 +84,7 @@ window.__THUMBNAILS__ = {
   "others/教师用书 选择性必修第1册.html": "assets/thumbnails/7338dae9af5a9efe58cf3d98.webp",
   "others/教师用书 选择性必修第2册.html": "assets/thumbnails/b107ca8aa70e972568cea042.webp",
   "others/教师用书 选择性必修第3册.html": "assets/thumbnails/d1016e4958b3a3fd59484c8a.webp",
+  "others/普通高中物理课程标准日常修订版（2017年版2025年修订）.html": "assets/thumbnails/b4cce741d8a6dcc1d08305d1.webp",
   "others/物理必修第1册.html": "assets/thumbnails/64693d6df1a10f4dbac20e97.webp",
   "others/物理必修第2册.html": "assets/thumbnails/f71771794bf0eed6ed3e9dc0.webp",
   "others/物理必修第3册.html": "assets/thumbnails/fc22aa11b5283776c6782a3c.webp",

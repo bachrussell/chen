@@ -1,8 +1,8 @@
 /* 自动生成，请勿手动编辑。由刷新目录启动器调用 build.py 产生。 */
 /* 修改动画信息请编辑「动画清单.xlsx」后重新运行刷新目录。 */
 window.__MANIFEST__ = {
-  "generatedAt": "2026-12-22 10:34",
-  "total": 90,
+  "generatedAt": "2026-12-22 22:04",
+  "total": 91,
   "chapters": [
     {
       "id": "mechanics",
@@ -944,43 +944,50 @@ window.__MANIFEST__ = {
           "tags": []
         },
         {
-          "file": "物理必修第1册.html",
+          "file": "普通高中物理课程标准日常修订版（2017年版2025年修订）.html",
           "figNo": "图 6.7",
+          "title": "普通高中物理课程标准日常修订版（2017年版2025年修订）",
+          "desc": "",
+          "tags": []
+        },
+        {
+          "file": "物理必修第1册.html",
+          "figNo": "图 6.8",
           "title": "物理必修第1册",
           "desc": "",
           "tags": []
         },
         {
           "file": "物理必修第2册.html",
-          "figNo": "图 6.8",
+          "figNo": "图 6.9",
           "title": "物理必修第2册",
           "desc": "",
           "tags": []
         },
         {
           "file": "物理必修第3册.html",
-          "figNo": "图 6.9",
+          "figNo": "图 6.10",
           "title": "物理必修第3册",
           "desc": "",
           "tags": []
         },
         {
           "file": "物理选择性必修第1册.html",
-          "figNo": "图 6.10",
+          "figNo": "图 6.11",
           "title": "物理选择性必修第1册",
           "desc": "",
           "tags": []
         },
         {
           "file": "物理选择性必修第2册.html",
-          "figNo": "图 6.11",
+          "figNo": "图 6.12",
           "title": "物理选择性必修第2册",
           "desc": "",
           "tags": []
         },
         {
           "file": "物理选择性必修第3册.html",
-          "figNo": "图 6.12",
+          "figNo": "图 6.13",
           "title": "物理选择性必修第3册",
           "desc": "",
           "tags": []
