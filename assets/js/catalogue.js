@@ -23,8 +23,6 @@
   var titleEl = document.getElementById("module-title");
   var descEl = document.getElementById("module-desc");
   var hintEl = document.getElementById("hint");
-  var toolsEl = document.getElementById("tools");
-  var pinnedTools = document.getElementById("pinned-tools");
   var form = document.getElementById("search");
   var qInput = document.getElementById("q");
   var sortSelect = document.getElementById("animation-sort");
@@ -278,7 +276,7 @@
       if (query) descEl.textContent = simpleLabels ? "" : "共 " + entries.length + " 个动画匹配「" + query + "」";
       else if (tag) descEl.textContent = simpleLabels ? "" : "标签「" + tag + "」· 共 " + entries.length + " 个动画";
       else if (topic) descEl.textContent = chapter.name + " · " + topic + (simpleLabels ? "" : " · " + entries.length + " 个动画");
-      else descEl.textContent = moduleId === "others" ? "补充练习和物理课堂工具。" : (chapter.sub || "");
+      else descEl.textContent = chapter.sub || "";
     }
     if (countEl) countEl.textContent = entries.length;
     if (scopeEl) scopeEl.textContent = "／ " + (query ? "搜索" : tag ? "标签" : topic ? topic : chapter.name);
@@ -321,10 +319,8 @@
     entriesEl.innerHTML = entries.map(function (entry, index) {
       return entryHTML(entry, index, filtering, now);
     }).join("");
-    if (pinnedTools && moduleId === "others") entriesEl.prepend(pinnedTools.content.cloneNode(true));
     scheduleUpdate();
     if (emptyEl) emptyEl.hidden = entries.length > 0;
-    if (toolsEl) toolsEl.hidden = filtering || moduleId !== "others";
   }
 
   window.addEventListener("hashchange", function () { render(); scrollToTop(); });

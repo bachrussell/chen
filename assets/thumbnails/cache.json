@@ -209,10 +209,10 @@
       "loop": "assets/thumbnails/96eb0fafdceac748d2ddd618-loop.webp"
     },
     "electromagnetism/交流发电机·实验室版.html": {
-      "sha256": "055999ea72eec12a5f2db2539e1cd46541a828a363116244efd51225c5fd8df5",
-      "image": "assets/thumbnails/055999ea72eec12a5f2db253.webp",
-      "loopDigest": "a9c0809b364a66d8ec3bce6d7a2a3b41be2423b9d6ab2f586c096e969f8b4723",
-      "loop": "assets/thumbnails/a9c0809b364a66d8ec3bce6d-loop.webp"
+      "sha256": "61141b5fd4d80856b9cdb52cc1e77ac44e10aa488d2b15b64e632b68e6bc13af",
+      "image": "assets/thumbnails/61141b5fd4d80856b9cdb52c.webp",
+      "loopDigest": "ccd7480266d86d72430d01a6a8becdf56a168fb1b10d22a6bd7423d1d836ffd8",
+      "loop": "assets/thumbnails/ccd7480266d86d72430d01a6-loop.webp"
     },
     "electromagnetism/劈尖干涉·检验平整度.html": {
       "sha256": "8834ae13d5619d7d6c69e7a83ffe194995c83be1592460a9d76698f6939e23d6",
@@ -479,9 +479,9 @@
       "loopDigest": "2b616728248e77642dc4ed14806204b8a957889b3dea116edab9f655b46f0768"
     },
     "others/普通高中物理课程标准日常修订版（2017年版2025年修订）.html": {
-      "sha256": "b4cce741d8a6dcc1d08305d1856f73fba4ccf41ab068e15f02a89d22802860f8",
-      "image": "assets/thumbnails/b4cce741d8a6dcc1d08305d1.webp",
-      "loopDigest": "d1aa8cd2ae9e672f1555748db71a5a30c433080dbcffd3df5f685f797746435a"
+      "sha256": "eb6b5a1aaba83f5ba8727f232a2a1e336e1f627b14cd27fa9c29678f9a971d7a",
+      "image": "assets/thumbnails/eb6b5a1aaba83f5ba8727f23.webp",
+      "loopDigest": "7a9f5a63f28c70701e7d1e6b36b247cde22b61a59486ec50c924d38bc04c3697"
     },
     "others/物理必修第1册.html": {
       "sha256": "64693d6df1a10f4dbac20e9754152f2ac6882056c7200899b587df24d4218b67",
@@ -512,6 +512,16 @@
       "sha256": "94218cdba673c6a4327339823c8d61aebe7819e66f733797ed9b52790999a91d",
       "image": "assets/thumbnails/94218cdba673c6a432733982.webp",
       "loopDigest": "6944c7a0453ce6f0d2598c7d6a451287510a7af030c50ced50ad90745a92b1ab"
+    },
+    "others/步步高2027大一轮复习讲义·物理.html": {
+      "sha256": "0b2bf67a9b85926ba7fe804fc78c230130e3e553d3ea2749db183f26f87381d4",
+      "image": "assets/thumbnails/0b2bf67a9b85926ba7fe804f.webp",
+      "loopDigest": "1cebc5f27ac2319c8b742697205e058f0a3c095d0d6a760daf074cfc3c41225e"
+    },
+    "others/步步高2027大一轮复习讲义·物理（培优版）.html": {
+      "sha256": "dc2bd4e3aca5f0415ed705c6276d26ed02d13b75836b1432f5d1c223bcd91847",
+      "image": "assets/thumbnails/dc2bd4e3aca5f0415ed705c6.webp",
+      "loopDigest": "bbbc8a64ef50c15f374d5e76393ad06153dc5395e9f45892494852416bcf499c"
     }
   },
   "errors": {

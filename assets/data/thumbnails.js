@@ -35,7 +35,7 @@ window.__THUMBNAILS__ = {
   "electromagnetism/习题：折形线框在匀强磁场中的转动.html": "assets/thumbnails/adface94986049e24813ad43.webp",
   "electromagnetism/习题：立方体匀强电场中的粒子轨迹.html": "assets/thumbnails/566cf99046702f6fbce7263f.webp",
   "electromagnetism/交流发电机.html": "assets/thumbnails/53f5ede0e818176034a1360b.webp",
-  "electromagnetism/交流发电机·实验室版.html": "assets/thumbnails/055999ea72eec12a5f2db253.webp",
+  "electromagnetism/交流发电机·实验室版.html": "assets/thumbnails/61141b5fd4d80856b9cdb52c.webp",
   "electromagnetism/劈尖干涉·检验平整度.html": "assets/thumbnails/8834ae13d5619d7d6c69e7a8.webp",
   "electromagnetism/半偏法.html": "assets/thumbnails/89b3ebe8eb9874f017200f18.webp",
   "electromagnetism/回旋加速器.html": "assets/thumbnails/490006d7c23256539ff628c7.webp",
@@ -84,13 +84,15 @@ window.__THUMBNAILS__ = {
   "others/教师用书 选择性必修第1册.html": "assets/thumbnails/7338dae9af5a9efe58cf3d98.webp",
   "others/教师用书 选择性必修第2册.html": "assets/thumbnails/b107ca8aa70e972568cea042.webp",
   "others/教师用书 选择性必修第3册.html": "assets/thumbnails/d1016e4958b3a3fd59484c8a.webp",
-  "others/普通高中物理课程标准日常修订版（2017年版2025年修订）.html": "assets/thumbnails/b4cce741d8a6dcc1d08305d1.webp",
+  "others/普通高中物理课程标准日常修订版（2017年版2025年修订）.html": "assets/thumbnails/eb6b5a1aaba83f5ba8727f23.webp",
   "others/物理必修第1册.html": "assets/thumbnails/64693d6df1a10f4dbac20e97.webp",
   "others/物理必修第2册.html": "assets/thumbnails/f71771794bf0eed6ed3e9dc0.webp",
   "others/物理必修第3册.html": "assets/thumbnails/fc22aa11b5283776c6782a3c.webp",
   "others/物理选择性必修第1册.html": "assets/thumbnails/90bf1cd86d8235cf7554dd10.webp",
   "others/物理选择性必修第2册.html": "assets/thumbnails/e1529cca29a5addd07a1af3d.webp",
-  "others/物理选择性必修第3册.html": "assets/thumbnails/94218cdba673c6a432733982.webp"
+  "others/物理选择性必修第3册.html": "assets/thumbnails/94218cdba673c6a432733982.webp",
+  "others/步步高2027大一轮复习讲义·物理.html": "assets/thumbnails/0b2bf67a9b85926ba7fe804f.webp",
+  "others/步步高2027大一轮复习讲义·物理（培优版）.html": "assets/thumbnails/dc2bd4e3aca5f0415ed705c6.webp"
 };
 window.__PREVIEW_LOOPS__ = {
   "mechanics/二维力学实验室：场景搭建与受力分析.html": "assets/thumbnails/17b0f451e84c6642a35ca524-loop.webp",
@@ -125,7 +127,7 @@ window.__PREVIEW_LOOPS__ = {
   "mechanics/追及与相遇的运动图像分析.html": "assets/thumbnails/2a7f5dde62c43aebe63e3f9e-loop.webp",
   "electromagnetism/习题：折形线框在匀强磁场中的转动.html": "assets/thumbnails/190e137fc644b46f16f6c44a-loop.webp",
   "electromagnetism/交流发电机.html": "assets/thumbnails/96eb0fafdceac748d2ddd618-loop.webp",
-  "electromagnetism/交流发电机·实验室版.html": "assets/thumbnails/a9c0809b364a66d8ec3bce6d-loop.webp",
+  "electromagnetism/交流发电机·实验室版.html": "assets/thumbnails/ccd7480266d86d72430d01a6-loop.webp",
   "electromagnetism/回旋加速器.html": "assets/thumbnails/1e59cd3a32a034a6216cbd85-loop.webp",
   "electromagnetism/圆盘发电机.html": "assets/thumbnails/deae6d8ea89db9ff62b1bcd8-loop.webp",
   "electromagnetism/地球磁场的三维磁感线.html": "assets/thumbnails/d5ca9ca342fd5f3728e90e6a-loop.webp",

@@ -1,8 +1,8 @@
 /* 自动生成，请勿手动编辑。由刷新目录启动器调用 build.py 产生。 */
 /* 修改动画信息请编辑「动画清单.xlsx」后重新运行刷新目录。 */
 window.__MANIFEST__ = {
-  "generatedAt": "2026-12-22 22:04",
-  "total": 91,
+  "generatedAt": "2026-12-23 09:57",
+  "total": 93,
   "chapters": [
     {
       "id": "mechanics",
@@ -895,11 +895,11 @@ window.__MANIFEST__ = {
     },
     {
       "id": "others",
-      "folder": "其他",
+      "folder": "教材和教辅",
       "number": 6,
-      "name": "其他",
-      "en": "Others",
-      "sub": "不在上述模块中的其他物理动画",
+      "name": "教材和教辅",
+      "en": "Textbooks & Study Guides",
+      "sub": "高中物理教材、教师用书、课程标准与复习讲义",
       "figures": [
         {
           "file": "教师用书 必修第1册.html",
@@ -951,43 +951,57 @@ window.__MANIFEST__ = {
           "tags": []
         },
         {
-          "file": "物理必修第1册.html",
+          "file": "步步高2027大一轮复习讲义·物理.html",
           "figNo": "图 6.8",
+          "title": "步步高2027大一轮复习讲义·物理",
+          "desc": "",
+          "tags": []
+        },
+        {
+          "file": "步步高2027大一轮复习讲义·物理（培优版）.html",
+          "figNo": "图 6.9",
+          "title": "步步高2027大一轮复习讲义·物理（培优版）",
+          "desc": "",
+          "tags": []
+        },
+        {
+          "file": "物理必修第1册.html",
+          "figNo": "图 6.10",
           "title": "物理必修第1册",
           "desc": "",
           "tags": []
         },
         {
           "file": "物理必修第2册.html",
-          "figNo": "图 6.9",
+          "figNo": "图 6.11",
           "title": "物理必修第2册",
           "desc": "",
           "tags": []
         },
         {
           "file": "物理必修第3册.html",
-          "figNo": "图 6.10",
+          "figNo": "图 6.12",
           "title": "物理必修第3册",
           "desc": "",
           "tags": []
         },
         {
           "file": "物理选择性必修第1册.html",
-          "figNo": "图 6.11",
+          "figNo": "图 6.13",
           "title": "物理选择性必修第1册",
           "desc": "",
           "tags": []
         },
         {
           "file": "物理选择性必修第2册.html",
-          "figNo": "图 6.12",
+          "figNo": "图 6.14",
           "title": "物理选择性必修第2册",
           "desc": "",
           "tags": []
         },
         {
           "file": "物理选择性必修第3册.html",
-          "figNo": "图 6.13",
+          "figNo": "图 6.15",
           "title": "物理选择性必修第3册",
           "desc": "",
           "tags": []
