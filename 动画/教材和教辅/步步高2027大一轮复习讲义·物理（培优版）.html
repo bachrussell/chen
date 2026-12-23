@@ -81,10 +81,79 @@ nav button:hover{background:#404f4e;color:#d2dddb}
 nav button.active{background:#485b59;color:#d6e1de;box-shadow:inset 3px 0 #83a49e}
 nav button.active i{color:#c7d5d2}
 nav button:focus-visible{outline:2px solid #90b1ab;outline-offset:-2px}
-</style><header><strong>步步高 · 物理（培优版）　<small>2027 大一轮复习讲义</small></strong><input id=q type=search placeholder="搜索全文" aria-label="搜索全文"><button id=find>搜索</button><span id=count></span><button id=up title="上一处">↑</button><button id=down title="下一处">↓</button><button id=notes>批注</button><button id=save>保存</button></header>
-<main><article>正在载入…</article></main>
-<footer><button id=prev>‹ 上页</button><span id=pos></span><button id=next>下页 ›</button><button id=spread>双页</button><input id=num inputmode=numeric placeholder="正文" aria-label="正文页码"><button id=go>跳转</button><button id=tool hidden>选字</button><button id=minus>−</button><button id=fit>100%</button><button id=plus>＋</button><button id=full>全屏</button></footer><nav aria-label="目录"></nav>
-<aside id=panel hidden></aside>
+
+
+:root{--left:clamp(238px,17vw,304px);--right:clamp(190px,19vw,314px);--strip:68px;--mini:48px}
+body{height:100dvh;overflow:hidden;background:#dfe6e5}
+body.folded{--left:var(--mini)}
+body.annotated{--margin:var(--right)}
+body main,body:has(#panel:not([hidden])) main,body:has(#panel.results:not([hidden])) main{position:fixed;inset:0 calc(var(--strip) + var(--margin,0px)) 0 var(--left);margin:0;padding:0;height:100dvh}
+#library{position:fixed;inset:0 auto 0 0;width:var(--left);display:flex;flex-direction:column;background:#344342;color:white;z-index:5}
+#library strong{display:block;margin:0;padding:20px 16px 16px;font-size:16px;line-height:1.7}
+#library small{display:block;font-size:12px;color:#b4cbc7}
+#tabs{display:flex;padding:0 9px;gap:4px;background:#293937}
+#tabs button{border:0;border-radius:0;background:transparent;color:#cedbd8;flex:1;padding:14px 0;font-size:14px}
+#tabs button:hover,#tabs button.active{color:white;background:#415755;box-shadow:inset 0 -3px #8ed8c6}
+#tabs #drawer{flex:0 0 29px;font-size:20px}
+#library nav,#library #panel{position:static;flex:1;width:100%;min-height:0;padding:10px;scroll-padding-top:4px;color:#23433f}
+#library nav:before{display:none}
+#library nav button{padding:9px 8px;font-size:14px}
+#library nav button.sub{padding:7px 8px 7px 18px;font-size:13px}
+#library #panel .bar{font-size:13px;padding:6px 0 12px}
+#library #panel button{font-size:14px}
+#library:not([data-view=toc]) nav,#library:not([data-view=search]) header,body.folded #library :is(strong,header,nav,#panel){display:none}
+body.folded #tabs{flex-direction:column;padding:6px 0;gap:10px;height:100%;justify-content:start}
+body.folded #tabs button{flex:none;padding:14px 0;font-size:13px}
+body.folded #tabs #drawer{order:-1;font-size:23px}
+#library header{display:grid;grid-template-columns:1fr 38px 50px;height:auto;padding:14px 10px;gap:6px;background:#edf3f1;color:#30534e}
+#library #q{grid-column:span 2;min-width:0;width:100%;max-width:none}
+#library header :is(input,button){padding:6px;font-size:14px}
+#count{cursor:pointer}
+body footer{position:fixed;inset:0 0 0 auto;width:var(--strip);height:100dvh;padding:12px 5px;display:flex;flex-flow:column nowrap;justify-content:space-between;overflow:auto;gap:14px;background:#f5f8f7;border-left:1px solid #cddad6}
+footer div{display:grid;gap:7px;width:100%;flex:none}
+body footer button,body footer #full{font-size:13px;padding:9px 0;min-width:0;border:0;background:transparent;color:#23534e;white-space:normal}
+body footer button:hover,body footer #full:hover{background:#dbeae6}
+body footer #save{background:#e0ede9}
+body footer #save.dirty{background:#ffe49b}
+#pager{gap:13px}
+body #pager button{background:#265a54;color:white;font-size:24px;line-height:1.2;padding:14px 0}
+body #pager button:hover{background:#14786c}
+#pos{font:12px/1.7 sans-serif;min-width:0;white-space:pre-line;color:#3a5552}
+#zoom{gap:2px;border-top:1px solid #d4e2de;padding-top:8px}
+#zoom :is(#minus,#plus){font-size:20px}
+#pop{z-index:8}
+#marginNotes{position:fixed;inset:0 0 0 auto;width:var(--right);overflow:auto;background:#f6f8f5;padding:0 10px 0 24px}
+#marginNotes button{display:block;width:100%;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;border:none;border-left:3px solid #168578;border-radius:0;line-height:1.6;padding:8px;background:#e3f0eb}
+#marginNotes button:hover{background:#cfe8df}
+#leaders{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+
+body #marginNotes{right:var(--strip)}
+@media(max-width:920px){:root{--strip:52px;--mini:40px;--right:29vw}
+body footer{padding:6px 3px}body footer button,body footer #full{font-size:12px}
+#pos{font-size:11px}#marginNotes{padding:0 4px 0 14px}#marginNotes button{font-size:12px;padding:4px}}
+@media(max-width:700px){body main,body:has(#panel:not([hidden])) main,body:has(#panel.results:not([hidden])) main{left:var(--mini)}}
+@media(max-height:620px){body footer,footer div,#pager,#zoom{gap:2px}body footer button,body footer #full,body #pager button{padding:3px 0}#library strong{display:none}}
+#pos{display:grid;place-content:center;height:54px;letter-spacing:-.3px}
+@media(min-height:650px){#pager{position:absolute;top:48%;transform:translateY(-50%);width:calc(100% - 10px)}}
+@media(max-width:920px){#pos{font-size:10px}}
+body footer{inset:auto 5px 9vh auto;width:calc(var(--strip) - 10px);height:auto;max-height:88dvh;justify-content:flex-start;gap:7px;padding:5px 3px;border:1px solid #cad8d4;border-radius:12px;box-shadow:0 3px 12px #17383315}
+body footer div,body footer #pager,body footer #zoom{gap:3px;position:static;transform:none;width:100%;padding:0;border:none}
+body footer button,body footer #full,body footer #zoom button{padding:4px 0;font-size:12px;line-height:20px}
+body footer #pager button{padding:5px 0;font-size:23px}
+body footer #zoom :is(#minus,#plus){font-size:18px}
+#toggleMargin[aria-pressed=true]{background:#cee8e1;color:#07554d}
+#toggleMargin.hasNotes:after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#df541e;vertical-align:top}
+mark.saved.memo{background:#ffcf56b8;border:0;box-shadow:inset 0 -.14em #d95119;cursor:pointer}
+.noteFlag{position:absolute;width:9px;height:9px;border-radius:50% 50% 50% 0;background:#ce4613;box-shadow:0 0 0 1px white;pointer-events:none}
+@media(max-height:490px){body footer{bottom:2vh;max-height:96dvh;gap:2px}body footer button,body footer #full,body footer #zoom button{padding:1px 0}}
+</style><div id=library data-view=toc><strong>步步高 · 物理（培优版）　<small>2027 大一轮复习讲义</small></strong>
+<div id=tabs><button id=tocTab class=active>目录</button><button id=lookup>搜索</button><button id=notes>批注</button><button id=drawer title="收起侧栏">‹</button></div>
+<header><input id=q type=search placeholder="搜索全文" aria-label="搜索全文"><button id=find>搜索</button><span id=count></span><button id=up title="上一处">↑</button><button id=down title="下一处">↓</button></header>
+<nav aria-label="目录"></nav><aside id=panel hidden></aside></div>
+<div id=marginNotes hidden></div><svg id=leaders></svg><main><article>正在载入…</article></main>
+<footer><div><button id=toggleMargin aria-pressed="false" title="显示或隐藏本页批注">批注</button><button id=full>全屏</button><button id=save>保存</button></div>
+<div id=pager><button id=prev title="上一页" aria-label="上一页">‹</button><button id=next title="下一页" aria-label="下一页">›</button></div>
+<div id=zoom><button id=spread>双页</button><button id=tool hidden>选字</button><button id=plus>＋</button><button id=fit title="恢复原始比例">100%</button><button id=minus>−</button></div></footer>
 <div id=pop hidden><button id=highlight>高亮</button> <button id=comment>备注</button></div>
 <dialog id=edit>文字备注<textarea rows=5 id=memo></textarea><button id=apply>确定</button> <button id=remove>删除</button> <button onclick="this.parentNode.close()">取消</button></dialog>
 <dialog id=options><b>保存带批注的完整 HTML</b><p>首次保存可选择原文件覆盖，之后直接写入所选文件。下载副本后，请打开新文件继续阅读。浏览器无法确认下载是否完成，关闭前仍会提醒。</p><button id=write>保存到文件</button> <button id=download>下载完整副本</button> <button onclick="this.parentNode.close()">取消</button></dialog>
@@ -93,8 +162,88 @@ nav button:focus-visible{outline:2px solid #90b1ab;outline-offset:-2px}
 const $=id=>document.getElementById(id),book=document.querySelector('article'),nav=document.querySelector('nav'),area=document.querySelector('main'),toc=[["封面",0,1],["书内目录",6,1],["第一章 运动的描述 匀变速直线运动的研究",10,1],["第1课时 运动的描述",11,2],["第2课时 匀变速直线运动的规律",15,2],["第3课时 自由落体运动和竖直上抛运动 多过程问题",18,2],["第4课时 专题强化:运动学图像问题",21,2],["微点突破1 追及相遇问题",23,2],["第5课时 实验一：探究小车速度随时间变化的规律",27,2],["第二章 相互作用",30,1],["第6课时 重力 弹力 摩擦力 牛顿第三定律",31,2],["微点突破2 摩擦力的突变问题",34,2],["第7课时 力的合成与分解",36,2],["第8课时 受力分析 共点力的平衡",39,2],["第9课时 专题强化:动态平衡和临界、极值问题",42,2],["第10课时 实验二:探究弹簧弹力与形变量的关系",45,2],["第三章 运动和力的关系",49,1],["第11课时 牛顿第一定律 牛顿第二定律",50,2],["第12课时 动力学两类基本问题 动力学图像问题",53,2],["第13课时 专题强化:动力学中的连接体和临界、极值问题",56,2],["第14课时 专题强化:传送带中的动力学问题",59,2],["第15课时 专题强化:“滑块—木板”模型中的动力学问题",62,2],["第16课时 实验四:探究加速度与物体受力、物体质量的关系",64,2],["阶段复习(一) 力与直线运动",68,2],["第四章 曲线运动",70,1],["第17课时 曲线运动 运动的合成与分解",71,2],["第18课时 抛体运动",73,2],["第19课时 专题强化：约束条件下的抛体运动",76,2],["第20课时 实验五：探究平抛运动的特点 实验六：探究向心力大小与半径、角速度、质量的关系",79,2],["第21课时 圆周运动",83,2],["第22课时 专题强化：圆周运动的临界问题",86,2],["第五章 万有引力与宇宙航行",89,1],["第23课时 万有引力定律及应用",90,2],["第24课时 人造卫星 宇宙速度",93,2],["第25课时 卫星变轨问题 双星模型 天体的“追及”共线问题",96,2],["阶段复习(二) 力与曲线运动",100,2],["第六章 机械能守恒定律",102,1],["第26课时 功、功率",103,2],["微点突破3 机车启动问题",105,2],["第27课时 动能 动能定理 动能定理与图像结合的问题",108,2],["第28课时 专题强化：动能定理在多过程问题中的应用",110,2],["第29课时 机械能守恒定律及其应用",112,2],["微点突破4 弹簧连接的系统机械能守恒问题",115,2],["第30课时 功能关系 能量守恒定律",117,2],["第31课时 专题强化：动力学和能量观点的综合应用",120,2],["第32课时 实验七:验证机械能守恒定律",122,2],["第七章 动量守恒定律",126,1],["第33课时 动量 动量定理",127,2],["第34课时 动量守恒定律",129,2],["第35课时 碰撞模型及拓展",133,2],["第36课时 专题强化：动量守恒在“子弹打木块”模型和“滑块—木板” 模型中的应用",135,2],["第37课时 专题强化：力学三大观点的综合应用",138,2],["第38课时 实验八：验证动量守恒定律",140,2],["阶段复习(三) 能量与动量",143,2],["第八章 机械振动与机械波",145,1],["第39课时 机械振动",146,2],["第40课时 单摆 实验九：用单摆测量重力加速度",149,2],["第41课时 机械波",152,2],["微点突破5 振动图像与波的图像的综合应用",155,2],["第九章 静电场",158,1],["第42课时 库仑定律 电场强度",159,2],["微点突破6 电场强度矢量叠加的几种特殊方法",162,2],["第43课时 静电场中能的性质",164,2],["第44课时 专题强化：电场中的图像问题 电场中的功能关系",168,2],["第45课时 电容器 带电粒子在电场中的直线运动",170,2],["第46课时 带电粒子在电场中的偏转",173,2],["第47课时 专题强化：带电粒子的力电综合问题",177,2],["第48课时 实验十：观察电容器的充、放电现象",180,2],["第十章 恒定电流",182,1],["第49课时 电路的基本概念及规律",183,2],["第50课时 闭合电路欧姆定律及应用",186,2],["第51课时 电学实验基础",189,2],["第52课时 实验十一：导体电阻率的测量",193,2],["第53课时 专题强化：测量电阻的其他几种方法",196,2],["第54课时 实验十二：测量电源的电动势和内阻",200,2],["第55课时 实验十三：用多用电表测量电学中的物理量",204,2],["微点突破7 定值电阻在电学实验中的作用",207,2],["第十一章 磁场",209,1],["第56课时 磁场及其对电流的作用",210,2],["第57课时 磁场对运动电荷(带电体)的作用",214,2],["第58课时 专题强化：带电粒子在有界匀强磁场中的运动",217,2],["微点突破8 用“动态圆”思想分析临界问题",219,2],["微点突破9 磁聚焦与磁发散",221,2],["第59课时 洛伦兹力与现代科技",224,2],["第60课时 专题强化：带电粒子在组合场中的运动",227,2],["第61课时 专题强化:带电粒子在叠加场中的运动",230,2],["第62课时 专题强化：带电粒子在立体空间和交变电磁场中的运动",233,2],["阶段复习(四) 电场和磁场",235,2],["第十二章 电磁感应",237,1],["第63课时 电磁感应现象 楞次定律 实验十四：探究影响感应电流方向的因素",238,2],["第64课时 法拉第电磁感应定律、自感和涡流",241,2],["第65课时 专题强化:电磁感应中的电路及图像问题",244,2],["第66课时 专题强化:电磁感应中的动力学和能量问题",247,2],["第67课时 专题强化：电磁感应中的动量问题",250,2],["第十三章 交变电流 电磁振荡 电磁波 传感器",253,1],["第68课时 交变电流的产生和描述",254,2],["第69课时 变压器 远距离输电 实验十五:探究变压器原、副线圈电压与匝数的关系",257,2],["第70课时 电磁振荡 电磁波 传感器 实验十六:利用传感器制作简单的自动控制装置",260,2],["阶段复习(五) 电磁感应和交变电流",265,2],["第十四章 光",267,1],["第71课时 光的折射、全反射",268,2],["第72课时 光的干涉、衍射和偏振",271,2],["第73课时 实验十七：测量玻璃的折射率 实验十八：用双缝干涉实验测量光的波长",273,2],["第十五章 热学",277,1],["第74课时 分子动理论 内能 固体和液体",278,2],["第75课时 实验十九：用油膜法估测油酸分子的大小 实验二十：探究等温情况下一定质量气体压强与体积的关系",282,2],["第76课时 气体实验定律 理想气体状态方程",285,2],["第77课时 专题强化：理想气体的变质量问题",288,2],["微点突破10 液柱移动问题 关联气体问题",291,2],["第78课时 热力学定律与能量守恒定律",293,2],["第十六章 近代物理",297,1],["第79课时 能量量子化 光电效应",298,2],["第80课时 波粒二象性 物质波 原子结构与玻尔理论",301,2],["第81课时 原子核",305,2],["封底",309,1]];
 let doc,p=0,z=1,seq=0,hits=[],cur=-1,query='',pages=[],double=innerWidth>=700,wide=()=>double,first=n=>wide()&&n?n-(n%2===0?1:0):n;
 const template=document.documentElement.cloneNode(true),notes=JSON.parse($('data').textContent),panel=$('panel'),pop=$('pop');
+
+
+function fold(value){
+ document.body.classList.toggle('folded',value);
+ $('drawer').textContent=value?'›':'‹';
+ $('drawer').title=value?'展开侧栏':'收起侧栏';
+}
+function view(name){
+ fold(false);
+ $('library').dataset.view=name;
+ for(const [id,key] of [['tocTab','toc'],['lookup','search'],['notes','notes']])$(id).classList.toggle('active',key===name);
+ panel.hidden=true;
+}
+fold(innerWidth<1150);
+$('drawer').onclick=()=>fold(!document.body.classList.contains('folded'));
+$('tocTab').onclick=()=>view('toc');
+$('lookup').onclick=()=>{view('search');results();$('q').focus();$('q').select()};
+function afterPick(){if(innerWidth<1150)fold(true)}
+nav.addEventListener('click',afterPick);
+panel.addEventListener('click',e=>{if(e.target.closest('button')?.querySelector('div'))afterPick()});
+const rail=$('marginNotes'),leaders=$('leaders');
+let anchors=[],marginOpen=false;
+function setMargin(open,index=-1){
+ marginOpen=open;
+ $('toggleMargin').setAttribute('aria-pressed',String(open));
+ show(p,index);
+}
+$('toggleMargin').onclick=()=>setMargin(!marginOpen);
+function drawLeaders(){
+ const bounds=area.getBoundingClientRect();
+ let paths='';
+ for(const {marks,card} of anchors){
+  const box=card.getBoundingClientRect();
+  if(box.bottom<=0||box.top>=innerHeight)continue;
+  const r=marks.map(m=>m.getBoundingClientRect()).find(r=>r.right>bounds.left&&r.left<bounds.right&&r.bottom>0&&r.top<innerHeight);
+  if(!r)continue;
+  const x=Math.min(bounds.right,r.right),y=r.top+r.height/2,end=Math.max(2,Math.min(innerHeight-2,box.top+Math.min(21,box.height/2))),bend=(bounds.right+box.left)/2;
+  paths+='<polyline points="'+x+','+y+' '+(bend-5)+','+y+' '+(bend-5)+','+end+' '+box.left+','+end+'" fill="none" stroke="#148478" stroke-width="1.4"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="#148478"/>';
+ }
+ leaders.innerHTML=paths;
+}
+function arrangeNotes(){
+ anchors=[];leaders.replaceChildren();rail.replaceChildren();rail.scrollTop=0;
+ const groups=new Map();
+ for(const m of book.querySelectorAll('mark[data-ids]'))for(const i of m.dataset.ids.split(',')){
+  if(!groups.has(i))groups.set(i,[]);
+  groups.get(i).push(m);
+ }
+ for(const [i,marks] of groups){
+  if(notes[i].memo){
+   const m=marks[0],sheet=m.closest('section'),r=m.getBoundingClientRect(),b=sheet.getBoundingClientRect();
+   const flag=document.createElement('i');flag.className='noteFlag';
+   flag.style.left=Math.max(0,r.left-b.left-6)+'px';flag.style.top=Math.max(0,r.top-b.top-6)+'px';sheet.append(flag);
+  }
+  if(rail.hidden)continue;
+  const card=document.createElement('button');
+  card.textContent=notes[i].memo||notes[i].quote;
+  card.onclick=()=>editor(+i);
+  anchors.push({marks,card,y:marks[0].getBoundingClientRect().top});
+ }
+ if(!rail.hidden&&!anchors.length){const empty=document.createElement('p');empty.textContent='本页暂无批注';rail.append(empty)}
+ anchors.sort((a,b)=>a.y-b.y);
+ let bottom=innerHeight-8;
+ for(const item of anchors)rail.append(item.card);
+ for(const item of [...anchors].reverse()){
+  item.top=Math.min(item.y+12,bottom-item.card.offsetHeight);
+  bottom=item.top-10;
+ }
+ let last=0;
+ for(const item of anchors){
+  const gap=Math.max(10,item.top-last);
+  item.card.style.marginTop=gap+'px';last+=gap+item.card.offsetHeight;
+ }
+ anchors.find(a=>a.marks.some(m=>m.classList.contains('on')))?.card.scrollIntoView({block:'nearest'});
+ drawLeaders();
+}
+area.addEventListener('scroll',drawLeaders);
+rail.addEventListener('scroll',drawLeaders);
+new MutationObserver(arrangeNotes).observe(book,{childList:true});
+
 let dirty=false,handle,selection=[],editing=-1,focusNote=-1;
-function state(change=false){dirty=dirty||change;$('notes').textContent='批注 '+notes.length;$('save').textContent=dirty?'保存 •':'保存'}
+function state(change=false){dirty=dirty||change;$('notes').title='批注 '+notes.length;$('save').classList.toggle('dirty',dirty);$('save').textContent=dirty?'保存 •':'保存'}
 state()
 addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=true}})
 let sum=0,stamp=0,last=-1000,lastDir=0,pace=530,accelerate=null;
@@ -103,11 +252,13 @@ area.addEventListener('wheel',e=>{
  let d=Math.sign(e.deltaY),now=performance.now();
  if(!moving&&(d>0?area.scrollTop+area.clientHeight<area.scrollHeight-2:area.scrollTop>1))return;
  e.preventDefault();
- if(now-stamp>150||Math.sign(sum)!==d)sum=0;
+ const fresh=!stamp||now-stamp>190||d!==lastDir;
+ if(fresh||Math.sign(sum)!==d)sum=0;
  stamp=now;
  sum+=e.deltaY*(e.deltaMode?35:1);
  const gap=now-last,same=d===lastDir;
- if(Math.abs(sum)<38||(same&&gap<32))return;
+ if(!fresh&&(Math.abs(sum)<55||gap<120))return;
+ if(!fresh&&e.deltaMode===0&&Math.abs(e.deltaY)<4&&now-last<380)return;
  sum=0;
  // Follow the cadence of the wheel, including when a leaf is already in flight.
  pace=same&&gap<460?Math.min(530,Math.max(88,gap*.86+16)):moving?140:530;
@@ -117,7 +268,10 @@ area.addEventListener('wheel',e=>{
 },{passive:false})
 function label(k){return k===0?'封面':k===309?'封底':k===308?'留白':k<10?'卷首 '+(k+1):'第 '+(k-9)+' 页'}
 function chapter(k){return toc.filter(t=>t[1]<=k).at(-1)[0]}
-function openList(title,isSearch=false){panel.classList.toggle("results",isSearch);panel.hidden=false;panel.innerHTML='<div class="bar"><button style="float:right">关闭</button></div>';panel.firstChild.prepend(title);panel.querySelector('button').onclick=()=>panel.hidden=true}
+function openList(title,isSearch=false){
+ panel.classList.toggle('results',isSearch);panel.hidden=false;
+ panel.innerHTML='<div class="bar"></div>';panel.firstChild.textContent=title;
+}
 function row(k,s,fn){let b=document.createElement('button'),i=document.createElement('div');i.textContent=label(k)+' · '+chapter(k);b.append(i,s);b.onclick=fn;panel.append(b);return b}
 function results(){
  if(!query){panel.hidden=true;return}
@@ -128,9 +282,10 @@ function results(){
 function updateCount(){$('count').textContent=query?(hits.length?(cur+1)+' / '+hits.length:'未找到'):''}
 $('count').onclick=results;
 $('notes').onclick=()=>{
- openList('我的批注')
+ if($('library').dataset.view==='notes'&&!document.body.classList.contains('folded')){view('toc');return}
+ view('notes');openList('我的批注 · '+notes.length)
  if(!notes.length)panel.append('选中书中文字，点击“高亮”或“备注”。完成后点击“保存”，将批注写入 HTML。')
- notes.forEach((n,i)=>{let b=row(n.parts[0].k,n.quote+(n.memo?'\n✎ '+n.memo:''),()=>{panel.hidden=true;show(n.parts[0].k,i)});let edit=document.createElement('button');edit.textContent='编辑 / 删除';edit.onclick=()=>editor(i);panel.append(edit)})
+ notes.forEach((n,i)=>{let b=row(n.parts[0].k,n.quote+(n.memo?'\n✎ '+n.memo:''),()=>{marginOpen=true;$('toggleMargin').setAttribute('aria-pressed','true');show(n.parts[0].k,i)});let edit=document.createElement('button');edit.textContent='编辑 / 删除';edit.onclick=()=>editor(i);panel.append(edit)})
 }
 document.addEventListener('selectionchange',()=>{
  let s=getSelection();pop.hidden=true;if(!s.rangeCount||s.isCollapsed||!book.contains(s.anchorNode)||!book.contains(s.focusNode))return;
@@ -148,8 +303,8 @@ function add(memo){let parts=selection;notes.push({parts,quote:parts.map(x=>x.te
 $('highlight').onclick=()=>add('')
 function editor(i){editing=i;$('memo').value=notes[i]?.memo||'';$('remove').hidden=i<0;$('edit').showModal();$('memo').focus()}
 $('comment').onclick=()=>editor(-1)
-$('apply').onclick=()=>{let t=$('memo').value;$('edit').close();panel.hidden=true;if(editing<0)add(t);else{notes[editing].memo=t;state(true);show(notes[editing].parts[0].k,editing)}}
-$('remove').onclick=()=>{if(confirm('删除这条高亮及备注？')){notes.splice(editing,1);$('edit').close();state(true);show(p);$('notes').click()}}
+$('apply').onclick=()=>{let t=$('memo').value;$('edit').close();if($('library').dataset.view==='notes')view('toc');if(editing<0)add(t);else{notes[editing].memo=t;state(true);show(notes[editing].parts[0].k,editing)}}
+$('remove').onclick=()=>{if(confirm('删除这条高亮及备注？')){notes.splice(editing,1);$('edit').close();state(true);show(p);view('toc');$('notes').click()}}
 $('save').onclick=async()=>{
  const pending=Array.from(document.querySelectorAll('script.asset[data-page]'));
  const button=$('save'), label=button.textContent;
@@ -196,14 +351,14 @@ toc.forEach(([t,n,level])=>{let b=document.createElement('button'),i=document.cr
 function syncFull(){$('full').textContent=document.fullscreenElement?'退出全屏':'全屏'}
 document.addEventListener('fullscreenchange',syncFull)
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('当前浏览器不允许全屏，可尝试在 Edge 中打开。')}}
-area.onpointerdown=()=>{if(!panel.classList.contains('results'))panel.hidden=true};
+area.onpointerdown=()=>{if(innerWidth<=700)fold(true)};
 const clean=t=>t.replace(/\s/g,'').toLowerCase()
 let moving=false,pending=0,finishSlide=null;
 const cache=new Map();
 function prepare(a,noteId=-1){
  const b=a+(wide()&&a&&a<309?1:0);
  return Promise.all(Array.from({length:b-a+1},async(_,j)=>{
- let k=a+j,{size:[W,H],rows}=pages[k],h=z*Math.min(area.clientHeight-12,(area.clientWidth-16)/Array.from({length:b-a+1},(_,i)=>pages[a+i].size).reduce((sum,[w,h])=>sum+w/h,0)),w=h*W/H;
+ let k=a+j,{size:[W,H],rows}=pages[k],h=z*Math.min(area.clientHeight,(area.clientWidth-4)/Array.from({length:b-a+1},(_,i)=>pages[a+i].size).reduce((sum,[w,h])=>sum+w/h,0)),w=h*W/H;
  let sheet=document.createElement('section'),c=document.createElement('canvas'),l=document.createElement('div');l.dataset.k=k;l.className='layer';sheet.append(c,l);sheet.style.cssText='width:'+w+'px;height:'+h+'px';
  const img=new Image();img.src=$('p'+(k+1)).dataset.page || 'data:image/webp;base64,'+$('p'+(k+1)).textContent;await img.decode();
  c.height=Math.min(H,Math.ceil(h*Math.max(devicePixelRatio,2)));c.width=Math.round(c.height*W/H);
@@ -226,7 +381,7 @@ function prepare(a,noteId=-1){
  cuts.slice(1).forEach((end,j)=>{let start=cuts[j],part=t.slice(map[start],map[end]),rs=list.filter(x=>x.start<=start+off&&x.end>start+off);
  if(!rs.length){el.append(part);return}
  let m=document.createElement('mark');m.textContent=part;
- let saved=rs.find(x=>x.i!=null);if(saved){m.className='saved';if(saved.memo){m.classList.add('memo');m.title=saved.memo}m.onclick=()=>{if(getSelection().isCollapsed)editor(saved.i)}}
+ let saved=rs.find(x=>x.i!=null);if(saved){m.dataset.ids=rs.filter(x=>x.i!=null).map(x=>x.i).join(',');m.className='saved';if(saved.memo){m.classList.add('memo');m.title=saved.memo}m.onclick=()=>{if(getSelection().isCollapsed){if(rail.hidden&&saved.memo)setMargin(true,saved.i);else editor(saved.i)}}}
  if(rs.some(x=>x.active))m.classList.add('on');el.append(m)})}
  off+=len}
  return sheet}))
@@ -393,9 +548,13 @@ function turnPaper(sheets,dir){
 }
 async function show(n,noteId=-1,dir=0){
  if(!dir){lastDir=0;pace=530;sum=0;pending=0;moving=false;finishSlide?.();cache.clear()}
- lastSize=area.clientWidth+'x'+area.clientHeight;pop.hidden=true;
+ pop.hidden=true;
  p=Math.max(0,Math.min(309,n));let a=first(p),b=a+(wide()&&a&&a<309?1:0),id=++seq;
- $('pos').textContent=a===b?label(a):a<10?'卷首 '+(a+1)+'–'+(b+1):(a-9)+'–'+(b-9)+' / 298';
+ const hasNotes=notes.some(t=>t.parts.some(part=>part.k>=a&&part.k<=b));
+ $('toggleMargin').classList.toggle('hasNotes',hasNotes);
+ const annotated=marginOpen;
+ if(annotated===rail.hidden){cache.clear();rail.hidden=!annotated;document.body.classList.toggle('annotated',annotated)}
+ lastSize=area.clientWidth+'x'+area.clientHeight;
  $('spread').textContent=double?'双页':'单页';$('spread').title=double?'切换至单页':'切换至双页';
  history.replaceState(null,'','#'+(p+1));
  $('prev').disabled=!a;$('next').disabled=b===309;
@@ -429,8 +588,6 @@ function turn(dir,fromWheel=false){
  moving=true;show(k,-1,dir).catch(err=>{moving=false;pending=0;finishSlide?.();console.error(err)})
 }
 $('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
-$('go').onclick=()=>{let n=+$('num').value;if(Number.isInteger(n)&&n>=1&&n<=298)show(n+9);$('num').value=''};
-$('num').onkeydown=e=>{if(e.key==='Enter')$('go').click()}
 let pan=true,drag=null,suppress=false;
 const tool=$('tool')
 function mode(){
@@ -487,7 +644,7 @@ async function search(dir){let t=clean($('q').value),job=++ticket;
  updateCount();if(job===ticket)results();await show(hits[cur]?.k??p)}
 $('find').onclick=()=>search(query===clean($('q').value)?0:1);$('down').onclick=()=>search(1);$('up').onclick=()=>search(-1);
 $('q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)search(e.shiftKey?-1:1)};$('q').oninput=()=>{if(!$('q').value)search(1)}
-onkeydown=e=>{if(document.querySelector('dialog[open]'))return;if(e.key==='Escape')panel.hidden=true;if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft'||e.key==='ArrowRight')turn(e.key==='ArrowLeft'?-1:1)}
+onkeydown=e=>{if(document.querySelector('dialog[open]'))return;if(e.key==='Escape')fold(true);if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft'||e.key==='ArrowRight')turn(e.key==='ArrowLeft'?-1:1)}
 let lastSize='';
 new ResizeObserver(()=>{if(doc&&lastSize!==area.clientWidth+'x'+area.clientHeight)show(p)}).observe(area)
 $('spread').onclick=()=>{double=!double;show(p)}

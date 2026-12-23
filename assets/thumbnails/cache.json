@@ -449,79 +449,79 @@
       "loop": "assets/thumbnails/13a8628a1bd45bbbde127b3a-loop.webp"
     },
     "others/教师用书 必修第1册.html": {
-      "sha256": "da76d05405204fc94dd0e93141607a0082709c053dc2e47199a4462a80755b09",
-      "image": "assets/thumbnails/da76d05405204fc94dd0e931.webp",
-      "loopDigest": "87ea1952de750aa30e709c75aef77bd98435811534ff9271fc8b9a34ec0d1d84"
+      "sha256": "66bce8125b9a1c9fe76a8551bbc678a2e35ea2eb62253d1028119f8eca2257c2",
+      "image": "assets/thumbnails/66bce8125b9a1c9fe76a8551.webp",
+      "loopDigest": "146cdb4547dfe26d546d6f2168a6577becce2d586bc990198295ca5c3fc9063e"
     },
     "others/教师用书 必修第2册.html": {
-      "sha256": "4b16b0facffdcff249d5ee57065092aa31d87b52b49a9671ecd7a0168be8d32f",
-      "image": "assets/thumbnails/4b16b0facffdcff249d5ee57.webp",
-      "loopDigest": "6055cb7c81686f1b1e30380b9729fa75e8a196e685f300088345b7d38d7c804e"
+      "sha256": "0cbb0ab553b4f4aba0cc5bc728cd13c5e66fcb7b5b5039a24cab0b2b94beb5b2",
+      "image": "assets/thumbnails/0cbb0ab553b4f4aba0cc5bc7.webp",
+      "loopDigest": "ba597cb0870b9fc084f86f7338553fee30e22e0800110184cf67655391a13e8d"
     },
     "others/教师用书 必修第3册.html": {
-      "sha256": "63d8ac3d036fa9c95440f83ec5f2d081de64872da76cae0a8e1e5b1fb4266dab",
-      "image": "assets/thumbnails/63d8ac3d036fa9c95440f83e.webp",
-      "loopDigest": "f47c62a5a0c7ff190dcbc241b8b3ae038057f2a37f744d798b57853c54e34687"
+      "sha256": "e8bc3dc2a9a8c3d30d531e624c54120b4b924afc5b8a0c70eb6049fba02f5be9",
+      "image": "assets/thumbnails/e8bc3dc2a9a8c3d30d531e62.webp",
+      "loopDigest": "c9d1442a9c9e33e78aa60cfc11769e0484fb916d93842acaada7e43e5cbef5ee"
     },
     "others/教师用书 选择性必修第1册.html": {
-      "sha256": "7338dae9af5a9efe58cf3d9867c837e076af0fd2a268e42807b09efe95678bc0",
-      "image": "assets/thumbnails/7338dae9af5a9efe58cf3d98.webp",
-      "loopDigest": "87047e20aca8a90b89efdcdc15288793667170fe6eaeeec4f47cdc8e6dcedb5d"
+      "sha256": "a9dad094bedb4c5267fc1818650854ec52e98959ceadf49c1230a59478a96c09",
+      "image": "assets/thumbnails/a9dad094bedb4c5267fc1818.webp",
+      "loopDigest": "6f88275eae6ac5bb5afac72b4b3c7f7b4e3f999f46ec75c22ee4ceeb5b37ad5b"
     },
     "others/教师用书 选择性必修第2册.html": {
-      "sha256": "b107ca8aa70e972568cea04298606515f89a640304f94a7579705c5925875877",
-      "image": "assets/thumbnails/b107ca8aa70e972568cea042.webp",
-      "loopDigest": "0800832e71f8fc05de09bcd1ba7db8b6078feaeb68bc3266df88e792d8769019"
+      "sha256": "b9971af503b5b1ee8e37fefa726895363b1ef8299d9dfe52a8c19344be22ed18",
+      "image": "assets/thumbnails/b9971af503b5b1ee8e37fefa.webp",
+      "loopDigest": "ab7c5ea898ad0e8d5ff9b242349fb21a0a6956343baf536bcc98b5778bdcf3de"
     },
     "others/教师用书 选择性必修第3册.html": {
-      "sha256": "d1016e4958b3a3fd59484c8ad4837a393c1caba0eab12d11cfebfa8dc1bdab73",
-      "image": "assets/thumbnails/d1016e4958b3a3fd59484c8a.webp",
-      "loopDigest": "2b616728248e77642dc4ed14806204b8a957889b3dea116edab9f655b46f0768"
+      "sha256": "c019641325fbd0662196e0295c43018debe17f7b5a2ea30fd6cc5cd2d5b45281",
+      "image": "assets/thumbnails/c019641325fbd0662196e029.webp",
+      "loopDigest": "0ec6b56ebc2391d34f647b8f70ef49ef8415f584f08abbedc77f45f704ce0dd2"
     },
     "others/普通高中物理课程标准日常修订版（2017年版2025年修订）.html": {
-      "sha256": "eb6b5a1aaba83f5ba8727f232a2a1e336e1f627b14cd27fa9c29678f9a971d7a",
-      "image": "assets/thumbnails/eb6b5a1aaba83f5ba8727f23.webp",
-      "loopDigest": "7a9f5a63f28c70701e7d1e6b36b247cde22b61a59486ec50c924d38bc04c3697"
-    },
-    "others/物理必修第1册.html": {
-      "sha256": "64693d6df1a10f4dbac20e9754152f2ac6882056c7200899b587df24d4218b67",
-      "image": "assets/thumbnails/64693d6df1a10f4dbac20e97.webp",
-      "loopDigest": "db8e5478ccada5bac9d00b519d7eb9a0158f0ead89d48bade2ad4022ff54463d"
-    },
-    "others/物理必修第2册.html": {
-      "sha256": "f71771794bf0eed6ed3e9dc00cbb139da23027a1d0c44a52f755a920037c2798",
-      "image": "assets/thumbnails/f71771794bf0eed6ed3e9dc0.webp",
-      "loopDigest": "83dc185a2dece9085469b41fb4d52b9eef2ee15348dec416e421bad4a014bec2"
-    },
-    "others/物理必修第3册.html": {
-      "sha256": "fc22aa11b5283776c6782a3ce51d93dcc9102d2e574a352500e67ee30de7d205",
-      "image": "assets/thumbnails/fc22aa11b5283776c6782a3c.webp",
-      "loopDigest": "ad1fd0d9572b7d9cc4b373b974a6651f4f3f1bbaf9d61a62fbd71495737fc7ec"
-    },
-    "others/物理选择性必修第1册.html": {
-      "sha256": "90bf1cd86d8235cf7554dd10a8353c453b792b458ad48471665b06e0529e30b8",
-      "image": "assets/thumbnails/90bf1cd86d8235cf7554dd10.webp",
-      "loopDigest": "d156b2b784895c83eb6d261a3320c7fbd315ca9d2142ff55e6da67814fd86ece"
-    },
-    "others/物理选择性必修第2册.html": {
-      "sha256": "e1529cca29a5addd07a1af3dd9846c493e695088c4b4a8d68d44997cb9b3cc30",
-      "image": "assets/thumbnails/e1529cca29a5addd07a1af3d.webp",
-      "loopDigest": "c37cd681878a1bf4b2f19903a41e5b25a16388d787f1ed3cfe12b8d2cc4857e8"
-    },
-    "others/物理选择性必修第3册.html": {
-      "sha256": "94218cdba673c6a4327339823c8d61aebe7819e66f733797ed9b52790999a91d",
-      "image": "assets/thumbnails/94218cdba673c6a432733982.webp",
-      "loopDigest": "6944c7a0453ce6f0d2598c7d6a451287510a7af030c50ced50ad90745a92b1ab"
+      "sha256": "7f0f4265203681c6ed0c5d3f70644fa7487e87afcfbbe832b61f26d24b15f413",
+      "image": "assets/thumbnails/7f0f4265203681c6ed0c5d3f.webp",
+      "loopDigest": "338fbe6a5967fb67dbdc0f15ec27e22b0577229e1bcc6c96b4420318619b18e3"
     },
     "others/步步高2027大一轮复习讲义·物理.html": {
-      "sha256": "0b2bf67a9b85926ba7fe804fc78c230130e3e553d3ea2749db183f26f87381d4",
-      "image": "assets/thumbnails/0b2bf67a9b85926ba7fe804f.webp",
-      "loopDigest": "1cebc5f27ac2319c8b742697205e058f0a3c095d0d6a760daf074cfc3c41225e"
+      "sha256": "1d7a641360236c6748af47586bfd71298bfee0690700a716990832c0037dbc10",
+      "image": "assets/thumbnails/1d7a641360236c6748af4758.webp",
+      "loopDigest": "72615e602846db31bb6f90fee4c444eebb3807086a17deae9b758080946ad159"
     },
     "others/步步高2027大一轮复习讲义·物理（培优版）.html": {
-      "sha256": "dc2bd4e3aca5f0415ed705c6276d26ed02d13b75836b1432f5d1c223bcd91847",
-      "image": "assets/thumbnails/dc2bd4e3aca5f0415ed705c6.webp",
-      "loopDigest": "bbbc8a64ef50c15f374d5e76393ad06153dc5395e9f45892494852416bcf499c"
+      "sha256": "395f16aece1732ed415620955b1b856ab1c6c5557a8dc98f2973a51d2d3efbe8",
+      "image": "assets/thumbnails/395f16aece1732ed41562095.webp",
+      "loopDigest": "187fe0e55788674abb37cc25d751101e467d930d3bff8e74cb31422b252186bb"
+    },
+    "others/物理必修第1册.html": {
+      "sha256": "7b96237aab3ec0881eefbfbcda427d7faf6e7cf6b4f3f70246cb8287b46a5e10",
+      "image": "assets/thumbnails/7b96237aab3ec0881eefbfbc.webp",
+      "loopDigest": "ecc5f3587ed79ad74d214dffdb382f40137e149f581a161d7acbf794c60cde0f"
+    },
+    "others/物理必修第2册.html": {
+      "sha256": "01be493b8c16a5a0885c1f06d68d0a1bd7b1a223c13749ec5427ab83e8b680a8",
+      "image": "assets/thumbnails/01be493b8c16a5a0885c1f06.webp",
+      "loopDigest": "d4f8de2f341aa06ddc28d71f9c87d4430405a73c9704c01fe3b916e5aa36d356"
+    },
+    "others/物理必修第3册.html": {
+      "sha256": "4cad5e52ae06da5cf010588e05d48002ac0b44e2ac3f29fa54a18b0daeb090a9",
+      "image": "assets/thumbnails/4cad5e52ae06da5cf010588e.webp",
+      "loopDigest": "c9ab80aa7b62bff7e777686b9cd5550a068ca5655e8caf9e3dc89f07594f326d"
+    },
+    "others/物理选择性必修第1册.html": {
+      "sha256": "7e7756e7a96ea01039688f03aa1b9fbcec07fb966b9c973e80cb889876f47eef",
+      "image": "assets/thumbnails/7e7756e7a96ea01039688f03.webp",
+      "loopDigest": "7fc06ef501b95246d3b2a98b2dd9597c277f6e4376e5ae9d6cf70be254a41243"
+    },
+    "others/物理选择性必修第2册.html": {
+      "sha256": "b8629c78570fdf547a5f6023c601ccc826f9c4e794f5a85bfe0587cc2a1b75e4",
+      "image": "assets/thumbnails/b8629c78570fdf547a5f6023.webp",
+      "loopDigest": "46efd0a7a71b04b2b8acc738f8633a5bdaecb42e87d5af3975bf64c4b20ff48a"
+    },
+    "others/物理选择性必修第3册.html": {
+      "sha256": "66363099cf732cce0a370d9b48a780eb4b8809a0cf9736b6b940ef350a74f938",
+      "image": "assets/thumbnails/66363099cf732cce0a370d9b.webp",
+      "loopDigest": "1344f86255fb615e716aae1c2a5fafd171c8b2c2a770bd7ebe79019f21461128"
     }
   },
   "errors": {
