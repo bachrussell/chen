@@ -89,6 +89,49 @@ function addEffectLayer(film, name) {
   film.append(layer);
 }
 
+function prepareMaglev(art) {
+  const poster = art.querySelector('.portrait-poster');
+  let scene;
+  let ready = false;
+  let playing = false;
+
+  function playWhenReady() {
+    if (!ready || !playing) return;
+    scene.canvas.hidden = false;
+    poster.hidden = true;
+    scene.setPlaying(true);
+  }
+
+  function preload() {
+    if (scene) return;
+    scene = window.topicScenes.maglevScene();
+    scene.canvas.hidden = true;
+    art.append(scene.canvas);
+    scene.ready.then(loaded => {
+      if (!loaded) {
+        scene.canvas.remove();
+        scene = undefined;
+        return;
+      }
+      ready = true;
+      playWhenReady();
+    });
+  }
+
+  return {
+    preload,
+    setPlaying(active) {
+      playing = active;
+      if (playing) {
+        preload();
+        playWhenReady();
+      } else {
+        scene?.setPlaying(false);
+      }
+    }
+  };
+}
+
 function preparePoster(art, topic) {
   const poster = art.querySelector('.portrait-poster');
   const film = document.createElement('div');
@@ -123,14 +166,13 @@ function preparePoster(art, topic) {
 
 const track = document.querySelector('.portrait-track');
 const cards = Array.from(track.querySelectorAll('.portrait'));
+const maglevCard = track.querySelector('[data-topic="electromagnetism"]');
+const maglev = prepareMaglev(maglevCard.querySelector('.portrait-art'));
 const playback = cards.map(card => {
   const art = card.querySelector('.portrait-art');
   const topic = card.dataset.topic;
-  const maglev = topic === 'electromagnetism' ? window.topicScenes.maglevScene() : null;
   const svg = topic === 'optics' ? preparePrism(art) : null;
-  if (maglev) {
-    art.append(maglev.canvas);
-  } else {
+  if (card !== maglevCard) {
     if (!svg) preparePoster(art, topic);
     frames.get(art)();
     portraitResize.observe(art);
@@ -138,7 +180,7 @@ const playback = cards.map(card => {
 
   return playing => {
     card.classList.toggle('is-playing', playing);
-    if (maglev) maglev.setPlaying(playing);
+    if (card === maglevCard) maglev.setPlaying(playing);
     if (svg) {
       if (playing) svg.unpauseAnimations();
       else svg.pauseAnimations();
@@ -147,8 +189,10 @@ const playback = cards.map(card => {
 });
 
 const rotationDelay = 3000;
+const maglevPreloadLead = 1500;
 let currentIndex = 0;
 let rotationTimer;
+let maglevPreloadTimer;
 let hoveredCard;
 let rowVisible = false;
 let touching = false;
@@ -164,6 +208,7 @@ function revealPortrait(card) {
 
 function updatePortraits(reveal = false) {
   clearTimeout(rotationTimer);
+  clearTimeout(maglevPreloadTimer);
   const canPlay = background.playing && !reduced.matches && rowVisible && !document.hidden;
   const manual = track.querySelector('.portrait:focus-visible') || hoveredCard;
   const active = manual || (canPlay && cards[currentIndex]);
@@ -175,8 +220,12 @@ function updatePortraits(reveal = false) {
 
   if (!canPlay || manual || touching) return;
   if (reveal) revealPortrait(active);
+  const nextIndex = (currentIndex + 1) % cards.length;
+  if (cards[nextIndex] === maglevCard) {
+    maglevPreloadTimer = setTimeout(maglev.preload, rotationDelay - maglevPreloadLead);
+  }
   rotationTimer = setTimeout(() => {
-    currentIndex = (currentIndex + 1) % cards.length;
+    currentIndex = nextIndex;
     updatePortraits(true);
   }, rotationDelay);
 }

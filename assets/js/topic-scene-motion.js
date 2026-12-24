@@ -1,10 +1,11 @@
 window.topicScenes = (() => {
   const assetRoot = 'assets/topic-backgrounds/';
+  const guidewayFile = 'maglev-guideway.webp';
   const sources = {
-    mechanics: 'tiangong.png',
-    electromagnetism: 'china-maglev.png',
-    thermal: 'dunhuang-solar-thermal.png',
-    modern: 'lop-nur-1964-illustration.png',
+    mechanics: 'tiangong.webp',
+    electromagnetism: 'china-maglev.webp',
+    thermal: 'dunhuang-solar-thermal.webp',
+    modern: 'lop-nur-1964-illustration.webp',
   };
   const imageSize = { width: 1536, height: 1024 };
 
@@ -241,11 +242,11 @@ window.topicScenes = (() => {
       previousTime = 0;
       if (playing) timer = requestAnimationFrame(tick);
     }
-    const landscape = photo('maglev-guideway.png');
+    const landscape = photo(guidewayFile);
     const source = photo(sources.electromagnetism);
     sky.fillStyle = '#132630';
     sky.fillRect(0, 0, width, height);
-    landscape.addEventListener('load', () => {
+    const ready = Promise.all([landscape.decode(), source.decode()]).then(() => {
       // Sample the treetops under the old viaduct for the foreground.
       sky.drawImage(landscape, 685, 891, 346, 133, 0, 488, width, 536);
       sky.save();
@@ -253,16 +254,14 @@ window.topicScenes = (() => {
       sky.clip();
       sky.drawImage(landscape, 0, 0, width, height);
       sky.restore();
-      paint();
-    }, {once: true});
-    source.addEventListener('load', () => {
       polygon(body, trainShape);
       body.clip();
       body.drawImage(source, 0, 0);
       paint();
-    }, {once: true});
+      return true;
+    }, () => false);
     paint();
-    return {canvas, setPlaying};
+    return {canvas, setPlaying, ready};
   }
 
   function paintEllipse(ctx, x, y, radiusX, radiusY, opaqueTo) {
@@ -507,8 +506,7 @@ window.topicScenes = (() => {
       scenery.append(distantLand);
       frame.append(land, cloud(source));
     } else if (theme === 'electromagnetism') {
-      const landscape = 'maglev-guideway.png';
-      scenery.append(photo(landscape, 'motion-atmosphere'));
+      scenery.append(photo(guidewayFile, 'motion-atmosphere'));
       const maglev = maglevScene();
       frame.append(maglev.canvas);
       maglev.setPlaying(true);

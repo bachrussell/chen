@@ -32,9 +32,18 @@
   var chapters = Object.create(null);
   var tagIndex = Object.create(null);
   var catalog = [];
+  var bookTopics = ["课本", "教师用书", "课标", "辅导书"];
   M.chapters.forEach(function (chapter) {
     chapters[chapter.id] = chapter;
     chapter.figures.forEach(function (item) {
+      if (chapter.id === "others") {
+        var name = item.title || item.file;
+        var bookTopic = /教师用书/.test(name) ? "教师用书" :
+          /课程标准|课标/.test(name) ? "课标" :
+          /^物理(?:选择性)?必修/.test(name) ? "课本" : "辅导书";
+        item.tags = (item.tags || []).filter(function (tag) { return bookTopics.indexOf(tag) === -1; });
+        item.tags.unshift(bookTopic);
+      }
       var timestamp = Date.parse(updatedAt[chapter.id + "/" + item.file]);
       var entry = { chapterId: chapter.id, chapterName: chapter.name, item: item, updated: timestamp || 0 };
       catalog.push(entry);
@@ -136,7 +145,11 @@
       var tag = event.target.closest(".tag");
       if (!tag) return;
       event.preventDefault();
-      navigate("tag", tag.dataset.tag, "", false);
+      if (location.hash.slice(1) === "others" && bookTopics.indexOf(tag.dataset.tag) !== -1) {
+        navigate("topic", tag.dataset.tag, "others", false);
+      } else {
+        navigate("tag", tag.dataset.tag, "", false);
+      }
     });
   }
 
@@ -244,8 +257,9 @@
     if (qInput && qInput.value !== query) qInput.value = query;
     if (sortSelect) sortSelect.value = sort;
     tabs.forEach(function (tab) {
-      tab.classList.toggle("is-active", !filtering && tab.dataset.module === moduleId);
-      tab.setAttribute("aria-pressed", (!filtering && tab.dataset.module === moduleId) ? "true" : "false");
+      var active = !query && !tag && (!topic || moduleId === "others") && tab.dataset.module === moduleId;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-pressed", active ? "true" : "false");
     });
 
     if (query) {
@@ -288,7 +302,17 @@
 
     if (topicsEl) {
       topicsEl.replaceChildren();
-      if (!filtering && entries.length >= 10) {
+      if (moduleId === "others" && !query && !tag) {
+        bookTopics.forEach(function (name) {
+          var button = document.createElement("button");
+          button.type = "button";
+          button.className = "topic-button";
+          button.textContent = name;
+          button.setAttribute("aria-pressed", topic === name ? "true" : "false");
+          button.addEventListener("click", function () { navigate("topic", name, "others", false); });
+          topicsEl.appendChild(button);
+        });
+      } else if (!filtering && entries.length >= 10) {
         var counts = Object.create(null);
         entries.forEach(function (entry) {
           (entry.item.tags || []).forEach(function (name) { counts[name] = (counts[name] || 0) + 1; });
